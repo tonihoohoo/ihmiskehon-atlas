@@ -833,7 +833,7 @@ function still() {
       let w, chain = Promise.resolve(), shown = 0, up = false, deaf = 0; const alive = setInterval(() => {if (document.hidden) deaf = 0; else if (++deaf > (up ? 6 : 3)) stop(Error('purkaja ei vastaa'));}, 5000), stop = e => {clearInterval(alive); w?.terminate(); w = null; e ? chain.then(() => fail(e)) : done();}, url = f => import.meta.resolve('./' + f);
       try {w = new Worker(url('purkaja.js'), {type:'module'});} catch (e) {stop(e); return;} w.onerror = e => stop(Error(e.message || 'purkaja'));
       const lot = async d => {
-        let t = -1e9; for (const u of d.lot) {if (performance.now() - t > 4) {await quiet(); t = performance.now();} renew(P[u.k], null, null, u); if (core.qn > 1e6) {await put(); t = -1e9;}} if (core.q.length) await put();
+        let t = -1e9; for (const u of d.lot) {if (performance.now() - t > 4) {await quiet(); t = performance.now();} renew(P[u.k], null, null, u); if (core.qn > 1e6) {await put(); t = -1e9;}} if (core.q.length) await put(); hair();
         shown += d.size; w?.postMessage({done:d.size}); vaihe.elossa(); if (d.last) vaihe('siirretty ' + m.chunks[d.g].f.replace(/data\/|\.bin/g, '')); if (d.last || shown > 16e6 || F?.playing) {shown = 0; dirty = Math.max(dirty, 1); shadowDirty = true;}
       };
       w.onmessage = ({data:d}) => {
@@ -842,7 +842,8 @@ function still() {
       };
     });
     if (!light) await load(m.chunks[0], 0); $('load').classList.add('mini'); setView('koko', 1); cam.position.copy(ctl.target).add(new T.Vector3(-14, 3, 34)); fly.p0.copy(cam.position); fly.r0 = 37;
-    const hair = () => {if (!nainen.on && !lite) import('./karvat.js').then(h => h.grow(core, {small:small || power < 2})).then(() => {U.uKal.value.w = 1; wake(1);}).catch(e => console.warn('hiukset', e));};
+    const hair = () => { // hair needs the true skin and nothing else of the body: it starts to grow as soon as that is there
+      if (!nainen.on && !lite && core.skin && !hair.on) {hair.on = true; import('./karvat.js').then(h => h.grow(core, {small:small || power < 2})).then(() => {U.uKal.value.w = 1; wake(1);}).catch(e => console.warn('hiukset', e));}};
     if (!light) {if (thrift) for (const [i, c] of m.chunks.entries()) {if (i) await load(c, i);} else await Promise.all(m.chunks.slice(1).map((c, i) => load(c, i + 1))); hair(); allIn = true; told1();}
     for (const p of P) if (p.ham !== undefined) CUTTEETH.add(p.ham); const ids = new Set(buried); for (const p of P) if (ids.has(p.id)) core.buried.add(p.k); sights?.then(o => {core.sights(o); wake(1);});
     const ac = {}; for (const p of P) if (p.s === 'bone') {const l = ['kasi','kasivarsi','jalka','jalkatera'].includes(p.r), s = p.c.x > .25 ? 1 : p.c.x < -.25 ? -1 : 0, k = p.r + (l ? s : ''); (ac[k] ||= []).push(p.rc);}
@@ -853,8 +854,8 @@ function still() {
     if (scope && view || d.view) setView(d.view || view, 1); else if (view === 'koko' && !touched) setView('koko', 1); else apply(); if (d.ex) setEx(d.ex); // a view chosen while loading stays
     routing = false; if (!d.view && location.hash.length > 1) route();
     else if (!store.get('atlas-ohje')) {hint(matchMedia('(pointer:coarse)').matches ? 'Pyöritä vetämällä, zoomaa nipistämällä, napauta osaa' : 'Pyöritä vetämällä, zoomaa rullalla, napsauta osaa'); nudge();}
-    const after = f => light ? allDone.then(f) : f(); // the big surfaces first, one file at a time
-    if (light) (async () => {const order = [1, 0, 5, 3, 4, 2, 6]; try {await renewAll(order);} catch (e) {console.warn('purkaja', e); for (const i of order) for (let n = 0; P.some(p => p.g === i && p.full); n++) try {await load(m.chunks[i], i);} catch (e) {console.warn('muodot', e); if (gl.getContext().isContextLost()) throw e; if (n === 2) {allDone.stuck = true; hint('Tarkkoja muotoja ei saatu ladattua. Keho näkyy karkeampana, ja latausta yritetään uudelleen.');} await again(n);}} /* without the worker the page does it itself */ if (ex) layout(); allIn = true; vaihe('koko keho tarkkana'); hair(); wake(1); told1();})().catch(e => {console.error(e); hint('Tarkkoja muotoja ei saatu ladattua. Keho näkyy karkeampana.');});
+    const after = f => light ? allDone.then(f) : f(); // the skin and the big surfaces first, one file at a time
+    if (light) (async () => {const order = [5, 1, 0, 3, 4, 2, 6]; /* the skin is small, and the hair waits for it */ try {await renewAll(order);} catch (e) {console.warn('purkaja', e); for (const i of order) for (let n = 0; P.some(p => p.g === i && p.full); n++) try {await load(m.chunks[i], i);} catch (e) {console.warn('muodot', e); if (gl.getContext().isContextLost()) throw e; if (n === 2) {allDone.stuck = true; hint('Tarkkoja muotoja ei saatu ladattua. Keho näkyy karkeampana, ja latausta yritetään uudelleen.');} await again(n);}} /* without the worker the page does it itself */ if (ex) layout(); allIn = true; vaihe('koko keho tarkkana'); hair(); wake(1); told1();})().catch(e => {console.error(e); hint('Tarkkoja muotoja ei saatu ladattua. Keho näkyy karkeampana.');});
     after(() => setTimeout(() => {steady = performance.now(); fall.ok(); vaihe.ok(); if (fall.n && !store.get('atlas-kevyt-kerrottu')) {store.set('atlas-kevyt-kerrottu', 1); hint('Kevyt kuva käytössä, koska edellinen lataus katkesi');}}, light ? 2000 : 6000));
     after(() => setTimeout(async () => {if (thrift) return; if (!core.sl) {core.slices(); await gl.compileAsync(scene, cam); dirty = Math.max(dirty, 1);} core.rest(cam);}, 2500));
     poster.test(); vaihe('käynnissä'); $('loadb').style.transform = 'none'; $('load').classList.add('valmis'); setTimeout(() => $('load').remove(), 900);
