@@ -12,7 +12,7 @@ import {sharing} from './jaa.js';
 import {blurring} from './sumennus.js';
 import {mobile} from './mobiili.js';
 import {presses} from './paina.js';
-import {MODES, meter, pacer, probe, strength} from './tahti.js';
+import {lapse, MODES, meter, pacer, probe, strength} from './tahti.js';
 
 const $ = i => document.getElementById(i), html = document.createElement.bind(document);
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -716,6 +716,7 @@ function tick(now) {
   requestAnimationFrame(tick); if (press.first && ready || swapping) return; /* the answer to a press comes before the next picture */ if (poster.on || core && !ready && !core.P.some(p => p.m)) return; /* nothing to show yet: all the power to loading */ const t0 = performance.now(); if (beat.heavy > 100 && (t0 - pressAt < 150 || t0 - pressAt < 1000 && navigator.scheduling?.isInputPending?.())) return; /* a press is answered on the screen before the next slow picture */ step(now);
 }
 tick.now = () => step(performance.now());
+const fade = lapse();
 function step(now) {
   const clip = !!F?.playing, t0 = performance.now(); if (fence) {const c = gl.getContext(); if (c.getSyncParameter(fence, c.SYNC_STATUS) === c.UNSIGNALED && t0 - sentAt < 3000) return; c.deleteSync(fence); fence = null; beat.late(t0 - sentAt, t0);} // a very slow device: never more than one picture on the way, so that the buttons answer in between
   if (!beat.tick(now, ready && !poster.trial && (clip || !!fly || t0 - moveAt < Math.max(250, Math.min(1500, slow*3))), clip) && !poster.trial) return;
@@ -737,7 +738,8 @@ function step(now) {
         if (Math.abs(x) + Math.abs(y) + Math.abs(z) > .0015) {const k = F?.playing ? 1 : g; o.x += x*k; o.y += y*k; o.z += z*k; core.put(p, 0, o.x, o.y, o.z); moved = any = true;}
       } settled = any || exNow !== ex ? 0 : settled + 1;}
     for (const p of [sel, hov, ...warm, ...F?.tour ? [...F.tour.hot].map(k => P[k]) : []]) if (p) {const want = p === sel ? (joint ? .55 : 1) : p === hov ? .4 : F?.tour?.hot.has(p.k) ? 1.75 : 0; if (Math.abs(want - p.hot) > .01) {p.hot += (want - p.hot)*Math.min(1, dt*12); if (Math.abs(want - p.hot) <= .01) p.hot = want; core.set1(p, 0, 3, p.hot); warm.add(p); dirty = Math.max(dirty, 1);} else if (!want) warm.delete(p);}
-    for (const y of SYS) {const d = dis[y.k], to = !scope && mode[y.k] === 0 ? 1 : 0; if (d.value > 0 && d.value !== to) {d.value = to ? Math.min(1, d.value + dt*1.1) : Math.max(0, d.value - dt*1.1); dirty = 2; if (d.value === to) apply();}}
+    const fades = SYS.some(y => dis[y.k].value > 0 && dis[y.k].value !== (!scope && mode[y.k] === 0 ? 1 : 0)), fd = fade(now, fades, dt); // by the clock: on a slow device a layer that came by the picture stayed in patches for half a minute
+    for (const y of SYS) {const d = dis[y.k], to = !scope && mode[y.k] === 0 ? 1 : 0; if (d.value > 0 && d.value !== to) {d.value = to ? Math.min(1, d.value + fd*1.1) : Math.max(0, d.value - fd*1.1); dirty = 2; if (d.value === to) apply();}}
     const full = !scope && mode.lih === 2 ? 1 : scope && !joint ? (F?.tab === 'rakenne' ? .8 : .12) : .35, gw = full*(1 - Math.min(1, exNow*5)); if (Math.abs(U.uGrp.value - gw) > .004) {U.uGrp.value += (gw - U.uGrp.value)*Math.min(1, dt*8); dirty = Math.max(dirty, 1);}
     floor.material.uniforms.o.value = scope && view !== 'luuranko' ? 0 : Math.max(0, 1 - exNow*2.5); floor.position.y = -.085; floor.visible = !F?.noFloor;
     if (moved || fly || F?.playing) moveAt = now;

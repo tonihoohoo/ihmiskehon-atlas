@@ -292,6 +292,8 @@ await test('Leikkauspinnan tarkkuus', () => {
 
 await test('Tahti', async () => {
   const {pacer, strength} = await load('tahti.js').catch(() => ({})); if (!pacer) return ok(false, 'tahti.js puuttuu');
+  /* a layer fades in by the clock: as fast on a slow device as on a fast one, and never at once after a pause */
+  {const {lapse} = await load('tahti.js'); if (!lapse) ok(false, 'tahti.js: lapse puuttuu'); else for (const ms of [16, 200, 2000]) {const f = lapse(); f(0, false, .05); let v = 1, t = 60000, n = 0; while (v > 0 && n < 200) {v -= f(t, true, Math.min(.05, ms/1000))*1.1; n++; if (n === 1) ok(v > .9, `${ms} ms: kerros ilmestyi tauon jälkeen kerralla`); if (v > 0) t += ms;} ok(t - 60000 < 950 + ms, `${ms} ms: kerroksen häivytys kesti ${t - 60000} ms`);}}
   /* a made-up screen and device: a picture that takes "need" ms is ready at the next beat of the screen after that; sharp: how much of the time goes away with the sharpness */
   const run = (p, need, s, {hz = 60, clip = false, on = true, at = 0} = {}) => {
     const B = 1000/hz, L = []; let t = at || 1000, n = 0; const end = t + s*1000; while (t < end) {const d = p.tick(t, on, clip), ms = d && on ? need(p, n++) : 0; if (d && on) {L.push([t, p.iv, p.ratio, p.fps, p.dt]); p.drew(clip, 0, t);} t += Math.max(1, Math.ceil(ms/B - .02))*B;} L.end = t; return L;};
