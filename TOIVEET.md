@@ -12,7 +12,7 @@ Päivitetty 27.12.2026.
 
 | Toive | Tila | Miten tarkistettu tai mitä puuttuu |
 |---|---|---|
-| Koko keho osina, haku, zoomaus, räjäytys, liittyvät osat | ✅ | 2 234 osaa, selaintesti ja kuvat |
+| Koko keho osina, haku, zoomaus, räjäytys, liittyvät osat | ✅ | 2 198 osaa, selaintesti ja kuvat |
 | Suomenkieliset nimet | ✅ | 1 182 nimeä: 230 vahvistettu avatusta lähteestä, 434 johdettu, 518 yleisen termistön mukaan; luvut kerrotaan tietosivulla |
 | Korva: korvalehti, avoin korvakäytävä, väli- ja sisäkorva | ✅ | kuvat, mitat julkaistuihin |
 | Hampaan kerrokset | ✅ | kerrokset, leuan hermokanava, viisaudenhampaat ja niiden kuopat; kuvat leikattuna |

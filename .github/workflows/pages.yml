@@ -2,16 +2,16 @@ name: Sivu GitHub Pagesiin
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'testit/**', '.github/workflows/pages.yml']
+    paths: ['site/**', 'testit/**', 'tyokalut/leima.py', '.github/workflows/pages.yml']
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || 'pages' }}
   cancel-in-progress: true
-# Three jobs start at the same time; the page goes out only when all of them pass. The picture comparison (testit/kuvat.mjs) is slow and is run by hand before a push.
+# A pull request runs the tests only. On main the jobs start at the same time, and the page goes out only when all of them pass. The marks of index.html are made anew in every job (tyokalut/leima.py), so that pull requests need not carry them. The picture comparison (testit/kuvat.mjs) is slow and is run by hand before a push.
 jobs:
   data:
     name: Tiedot, liikkeet ja rakenne
@@ -24,7 +24,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Viisi testiä rinnakkain
+      - run: python3 tyokalut/leima.py site
+      - name: Testit rinnakkain
         run: |
           for t in data yksikko iho liike rakenne leikkaus lapi; do node testit/$t.mjs > $t.txt 2>&1 & echo "$t $!" >> ajot.txt; done
           virhe=0
@@ -44,24 +45,41 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: python3 tyokalut/leima.py site
       - run: npm install --no-save playwright@1.63 && npx playwright install --with-deps chromium
       - run: node testit/${{ matrix.testi }}.mjs
+  testit:
+    name: Testit
+    needs: [data, selain]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    permissions: {}
+    steps:
+      - name: Kaikki testit menivät läpi
+        run: '[ "${{ needs.data.result }}" = success ] && [ "${{ needs.selain.result }}" = success ]'
   paketti:
     name: Paketti julkaisua varten
-    if: ${{ !github.event.repository.private }}
+    if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !github.event.repository.private }}
     runs-on: ubuntu-latest
     timeout-minutes: 4
+    permissions:
+      contents: read
+      pages: write
     steps:
       - uses: actions/checkout@v4
+      - run: python3 tyokalut/leima.py site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
   julkaise:
-    needs: [data, selain, paketti]
-    if: ${{ !github.event.repository.private }}
+    needs: [testit, paketti]
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.sivu.outputs.page_url }}
