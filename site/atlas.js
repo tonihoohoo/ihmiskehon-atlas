@@ -3,7 +3,7 @@ import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {hide, Core, U, LOOKS} from './ydin.js';
 import {start as features} from './toiminnot.js';
-import {ALT, SKIP, PAIN, NEAR, LAY, SYN, forms, meant, slips} from './haku.js';
+import {ALT, SKIP, PAIN, NEAR, LAY, SYN, forms, meant, slips, mend} from './haku.js';
 import {shape, keep, whole} from './muoto.js';
 import * as nainen from './nainen.js';
 import * as about from './tietoa.js';
@@ -148,7 +148,7 @@ Object.assign(ctl, {enableDamping:!calm, dampingFactor:.08, rotateSpeed:.75, zoo
   const s = new T.Scene(), box = (w,h,x,y,z,c,i) => {const m = new T.Mesh(new T.PlaneGeometry(w,h), new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i), side:T.DoubleSide})); m.position.set(x,y,z); m.lookAt(0,0,0); s.add(m);};
   s.background = new T.Color('#25302f');
   box(9,12,-9,6,8,'#fff1df',5); box(5,14,11,2,3,'#dff3ff',2.2); box(12,5,0,12,0,'#fff8ee',4); box(4,14,7,3,-10,'#cfe6e8',4.2); box(4,14,-9,1,-8,'#ffd2b0',2.6); box(16,16,0,-11,0,'#6a4c3e',1);
-  const p = new T.PMREMGenerator(gl); scene.environment = p.fromScene(s, .035).texture; scene.environmentIntensity = .62;
+  const p = new T.PMREMGenerator(gl); scene.environment = p.fromScene(s, .035).texture; p.dispose(); s.traverse(o => {o.geometry?.dispose(); o.material?.dispose();}); scene.environmentIntensity = .62;
 }
 vaihe('valot');
 const key = new T.DirectionalLight('#fff0dd', 2.7), rim = new T.DirectionalLight('#c4e2e4', 1.5), rim2 = new T.DirectionalLight('#ffd6b4', .8);
@@ -607,6 +607,7 @@ let hits = [];
 const TOK = new Map(), split = s => {let L = TOK.get(s); if (!L) TOK.set(s, L = s.split(/[^a-z0-9]+/).filter(x => x.length > 2)); return L;}, KIPU = {lab:'Osoita kipukohta kehosta', l:'Kipu', go:() => F.go('kipu')};
 /* how well a text answers all the words: 0 the words themselves, 1 in another form, 2 as the beginning of a longer word, 3 with a slip; -1 not at all */
 const answer = (text, W) => {let s = 0, T = null; for (const [x, L] of W) {if (text.includes(x)) continue; T ||= split(text); const n = L.findIndex(l => T.some(t => l.has(t))); if (n < 0) return -1; s = Math.max(s, n + 1);} return s;};
+let kept_ = null; const known = () => {let n = 0; for (const p of P) n += p.m ? 1 : 0; const k = [n, F?.finds, F?.finds?.length, nainen.on && {}]; if (!kept_ || k.some((x, i) => x !== kept_.k[i])) {const L = topics(); kept_ = {k, L, vocab:new Set([...P.filter(p => p.m).map(p => p.q), ...L.map(o => o.f + ' ' + o.x)].flatMap(split))};} return kept_;}; // the topics and their words, made again only when there are new ones
 function topics() { // views, injuries, diseases, functions, movements
   return [...Object.entries(VIEWS).map(([k, v]) => ({n:v[0], l:'Näkymä', q:SYN[k], go:() => {if (F.tab !== 'rakenne') hop(); setView(k);}})), ...F?.finds || [], ...(nainen.on ? nainen.abroad(() => $('q').value && !$('hits').hidden && search()) : [])].map(o => ({...o, lab:o.n, f:fold(o.n).replace(/\u00ad/g, ''), x:fold((o.q || '') + ' ' + o.l)}));
 }
@@ -614,8 +615,8 @@ function others(L, W) { // the name first, then the words people use for it
   return L.map(o => {const a = answer(o.f, W), b = a < 0 ? answer(o.f + ' ' + o.x, W) : 0; return [a >= 0 ? a*3 + (o.f.startsWith(W[0][0]) ? 0 : 1) : b >= 0 ? b*3 + 2 : -1, o];}).filter(a => a[0] >= 0).sort((a, b) => !!a[1].mies - !!b[1].mies || a[0] - b[0]).map(a => a[1]);
 }
 function search(all) {
-  const u = $('hits'), typed = fold($('q').value).replace(/[^a-z0-9. -]/g, ' ').trim(), raw = typed.split(/\s+/).filter(Boolean), w = raw.filter(x => raw.length < 2 || !SKIP.has(x)).map(x => LATIN[x] || ALT[x] || x); u.replaceChildren(); u.hidden = !w.length; hits = []; if (!w.length) return;
-  const starts = (q, x) => q.startsWith(x) || q.includes(' ' + x) || q.includes('-' + x), L = topics(), vocab = new Set([...P.filter(p => p.m).map(p => p.q), ...L.map(o => o.f + ' ' + o.x)].flatMap(split)), W = w.map(x => [x, [...meant(x, vocab), slips(x, vocab)].map(l => new Set(l))]);
+  const {L, vocab} = known(), u = $('hits'), typed = fold($('q').value).replace(/[^a-z0-9. -]/g, ' ').trim().split(/\s+/).map(x => mend(x, vocab)).join(' '), raw = typed.split(/\s+/).filter(Boolean), w = raw.filter(x => raw.length < 2 || !SKIP.has(x)).map(x => LATIN[x] || ALT[x] || x); u.replaceChildren(); u.hidden = !w.length; hits = []; if (!w.length) return;
+  const starts = (q, x) => q.startsWith(x) || q.includes(' ' + x) || q.includes('-' + x), W = w.map(x => [x, [...meant(x, vocab), slips(x, vocab)].map(l => new Set(l))]);
   const leads = (p, W) => W[0][1].some(l => l.has(split(p.q)[0])), find = W => P.map(p => [p.m ? answer(p.q, W) : -1, p]).filter(a => a[0] >= 0).sort(([m, a], [n, b]) => m - n || !m && (!starts(a.q, w[0]) - !starts(b.q, w[0]) || a.q.indexOf(w[0]) - b.q.indexOf(w[0])) || m && !leads(a, W) - !leads(b, W) || a.q.length - b.q.length).map(a => a[1]);
   const add = (p, c) => {const l = html('li'), b = button('', () => pick(p), c), i = html('i'); b.textContent = p.lab; i.textContent = p.l || ''; b.append(i); l.append(b); u.append(l);}, say = t => {const l = html('li'); l.textContent = t; l.className = 'say'; u.append(l);};
   let parts = find(W), more = others(L, W);
@@ -647,7 +648,7 @@ addEventListener('keydown', e => { // Esc closes the topmost thing, one step at 
   if (document.body.classList.contains('sheet')) sheet(false); else if (F?.tab !== 'rakenne') {if (sel) select(null); else F?.escape();} else if (joint || scope && !view) setView('koko'); else if (sel) select(null); else if (scope) setView('koko');
 });
 addEventListener('hashchange', () => {if (!about.left() && ready && location.hash !== here) route();});
-for (const i of ['tietoai', 'tietoab']) $(i).onclick = () => {sheet(false); about.open().catch(() => {$('say').textContent = 'Sivun lataus epäonnistui.';});};
+for (const i of ['tietoai', 'tietoab']) $(i).onclick = () => {sheet(false); about.open().catch(() => {hint('Tietoa mallista ei latautunut. Tarkista verkkoyhteys.');});};
 canvas.addEventListener('keydown', e => {
   const m = {ArrowLeft:[-.15, 0, 1], ArrowRight:[.15, 0, 1], ArrowUp:[0, -.12, 1], ArrowDown:[0, .12, 1], '+':[0, 0, .87], '-':[0, 0, 1.15]}[e.key]; if (!m || !ready || e.ctrlKey || e.metaKey) return; e.preventDefault(); fly = null; touched = true;
   const s = new T.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)); s.theta += m[0]; s.phi = T.MathUtils.clamp(s.phi + m[1], .05, 3.09); s.radius = T.MathUtils.clamp(s.radius*m[2], ctl.minDistance, ctl.maxDistance); cam.position.setFromSpherical(s).add(ctl.target); wake();
@@ -703,7 +704,7 @@ const poster = {on:false, trial:false, begin() {
   this.stop = () => this.end(); for (const n of ['pointerdown', 'keydown', 'wheel', 'hashchange']) addEventListener(n, this.stop, {capture:true, passive:true});
 }, end() {if (!this.on) return; this.on = false; for (const n of ['pointerdown', 'keydown', 'wheel', 'hashchange']) removeEventListener(n, this.stop, true); this.drop = true; pressAt = performance.now(); wake(1);},
 /* two pictures behind the still one: the first builds the shaders, the second is timed */
-async test() {if (!this.on) return; hint('Napauta, niin malli alkaa liikkua. Kuva on tällä laitteella karkea.'); const g = gl.getContext(); for (let i = 0; i < 2; i++) {await new Promise(r => setTimeout(r, 1500)); if (!this.on) return; const t = performance.now(); this.trial = true; beat.off = -1e9; wake(1); tick.now(); this.trial = false; const s = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); g.flush(); while (this.on && g.getSyncParameter(s, g.SYNC_STATUS) === g.UNSIGNALED && performance.now() - t < 5000) await new Promise(r => setTimeout(r, 10)); g.deleteSync(s); if (i && performance.now() - t < 300) this.end();}}};
+async test() {if (!this.on) return; hint('Napauta, niin malli alkaa liikkua. Kuva on tällä laitteella karkea.'); const g = gl.getContext(); for (let i = 0; i < 2; i++) {await new Promise(r => setTimeout(r, 1500)); if (!this.on) return; const t = performance.now(); this.trial = true; beat.off = -1e9; wake(1); tick.now(); this.trial = false; const s = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); g.flush(); while (s && this.on && g.getSyncParameter(s, g.SYNC_STATUS) === g.UNSIGNALED && performance.now() - t < 5000) await new Promise(r => setTimeout(r, 10)); g.deleteSync(s); if (i && performance.now() - t < 300) this.end();}}};
 let swapping = false /* true shapes are going to the graphics card this very moment: no picture is started */; let turnN = 0, fence = null, sentAt = 0, told = '', firsts = 0, slow = 0, settled = 0, heavy = 0, moveAt = 0; const warm = new Set();
 const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
 function tick(now) {
@@ -825,7 +826,7 @@ function still() {
        Nothing is drawn in between: the picture is made anew for each file, or about every 16 megabytes, so that the graphics card is idle when its memory changes and nobody has to wait for it. */
     const again = n => new Promise(r => {const go = () => {clearTimeout(t); removeEventListener('online', go); r();}, t = setTimeout(go, Math.min(30000, 1000*2**n)); addEventListener('online', go);}); // the next try: after a while, or at once when the network returns
     const nap = ms => new Promise(r => setTimeout(r, ms)), quiet = async () => {const t = performance.now(); for (let n = 0; ; n++) {const now = performance.now(), hand = fingers.size || ctl.state !== -1, plays = !!F?.playing, going = hand || fly || !plays && now - moveAt < 400; if (document.hidden || !hand && now - t > 5000) return; if (!going && !press.first && (plays ? n > 0 : dirty <= 0 && (acc >= SHOTS || lite || slow > 60) || now - t > 1500)) return; if (plays) await breath(); else await nap(going ? 60 : 16);}}; // while a movement plays, one short piece after each picture
-    const put = async () => {await quiet(); const c = gl.getContext(), s = c.fenceSync(c.SYNC_GPU_COMMANDS_COMPLETE, 0); c.flush(); swapping = true; try {for (let i = 0; i < 60; i++) {await nap(4); if (c.getSyncParameter(s, c.SYNC_STATUS) === c.SIGNALED || c.isContextLost()) break;} core.flush();} finally {swapping = false; c.deleteSync(s);}}; // memory that a picture is still using would be copied whole
+    const put = async () => {await quiet(); const c = gl.getContext(), s = c.fenceSync(c.SYNC_GPU_COMMANDS_COMPLETE, 0); c.flush(); swapping = true; try {for (let i = 0; i < 60; i++) {await nap(4); if (!s || c.isContextLost() || c.getSyncParameter(s, c.SYNC_STATUS) === c.SIGNALED) break;} core.flush();} finally {swapping = false; c.deleteSync(s);}}; // memory that a picture is still using would be copied whole
     const renewAll = order => new Promise((done, fail) => {
       let w, chain = Promise.resolve(), shown = 0, up = false, deaf = 0; const alive = setInterval(() => {if (document.hidden) deaf = 0; else if (++deaf > (up ? 6 : 3)) stop(Error('purkaja ei vastaa'));}, 5000), stop = e => {clearInterval(alive); w?.terminate(); w = null; e ? chain.then(() => fail(e)) : done();}, url = f => import.meta.resolve('./' + f);
       try {w = new Worker(url('purkaja.js'), {type:'module'});} catch (e) {stop(e); return;} w.onerror = e => stop(Error(e.message || 'purkaja'));

@@ -12,10 +12,10 @@ function build(d) {
   }
   box.addEventListener('keydown', e => e.stopPropagation()); box.addEventListener('cancel', e => {e.preventDefault(); close();}); box.addEventListener('click', e => {if (e.target === box) close();}); document.body.append(box);
 }
-function go(id) {const t = box.querySelector('#tietoa-' + id + ' h3'); if (t) {t.scrollIntoView({block:'start'}); t.focus({preventScroll:true});}}
+function go(id) {const t = document.getElementById('tietoa-' + id)?.querySelector('h3'); if (t) {t.scrollIntoView({block:'start'}); t.focus({preventScroll:true});}}
 export async function open(id, linked) { // linked: the address already points here
   ready ||= fetch('data/tietoa.json').then(r => {if (!r.ok) throw Error(r.status); return r.json();}).then(build).catch(e => {ready = null; throw e;}); await ready;
-  if (!box.open) {back = linked ? null : location.hash; if (!linked) try {history.pushState(null, '', '#tietoa');} catch {} box.showModal(); box.querySelector('.tb').scrollTop = 0; box.querySelector('.th button').blur();} if (id) go(id);
+  if (!box.open) {back = linked ? null : location.hash; if (!linked) try {history.pushState(null, '', '#tietoa');} catch {} box.showModal(); box.querySelector('.tb').scrollTop = 0; const h = box.querySelector('#tietoah'); h.tabIndex = -1; h.focus({preventScroll:true});} if (id) go(id);
 }
 export function close() {if (!isOpen()) return; if (back !== null && location.hash.startsWith('#tietoa')) history.back(); else {try {history.replaceState(null, '', location.pathname + location.search);} catch {}} box.close();}
 export function left() {const same = back !== null && location.hash === back; if (isOpen()) box.close(); back = null; return same;} // the address moved on: true if it is back where it was, and the view needs nothing

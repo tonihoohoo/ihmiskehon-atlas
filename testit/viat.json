@@ -73,137 +73,117 @@
   {
    "laji": "vika",
    "kohde": "^vapaauinti:kyynarpaa\\|askel$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Peritty oikeasta liikkeestä (vapaauinti): sama nopea käden vaihe on oikeassa suorituksessa samassa kohdassa. Virheen lisäämä ero ei aiheuta ylitystä. Raja on hitaiden liikkeiden mukaan."
   },
   {
    "laji": "vika",
    "kohde": "^vapaauinti:kyynarpaa\\|kiiht$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Peritty oikeasta liikkeestä (vapaauinti): sama nopea käden vaihe on oikeassa suorituksessa samassa kohdassa. Virheen lisäämä ero ei aiheuta ylitystä. Raja on hitaiden liikkeiden mukaan."
   },
   {
    "laji": "vika",
    "kohde": "^vapaauinti:kyynarpaa\\|kulma$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Peritty oikeasta liikkeestä (vapaauinti): sama nopea käden vaihe on oikeassa suorituksessa samassa kohdassa. Virheen lisäämä ero ei aiheuta ylitystä. Raja on hitaiden liikkeiden mukaan."
   },
   {
-   "laji": "vika",
+   "laji": "luonnollinen",
    "kohde": "^vapaauinti:kyynarpaa\\|sauma$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Silmukka alkaa, kun oikea käsi menee veteen. Vasemman käden sama hetki puoli kierrosta myöhemmin, silmukan keskellä, on lähes yhtä jyrkkä (8,3 ja 7,9 °/kuva²). Kyse on siis liikkeestä eikä saumasta."
   },
   {
    "laji": "vika",
    "kohde": "^vapaauinti:kyynarpaa\\|katkos$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Peritty oikeasta liikkeestä (vapaauinti): sama nopea käden vaihe on oikeassa suorituksessa samassa kohdassa. Virheen lisäämä ero ei aiheuta ylitystä. Raja on hitaiden liikkeiden mukaan."
   },
   {
    "laji": "vika",
    "kohde": "^vapaauinti:ristiin\\|askel$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Peritty oikeasta liikkeestä (vapaauinti): sama nopea käden vaihe on oikeassa suorituksessa samassa kohdassa. Virheen lisäämä ero ei aiheuta ylitystä. Käden vienti yli keskiviivan lisää arvoa vähän. Raja on hitaiden liikkeiden mukaan."
   },
   {
    "laji": "vika",
    "kohde": "^vapaauinti:ristiin\\|kiiht$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Peritty oikeasta liikkeestä (vapaauinti): sama nopea käden vaihe on oikeassa suorituksessa samassa kohdassa. Virheen lisäämä ero ei aiheuta ylitystä. Käden vienti yli keskiviivan lisää arvoa vähän. Raja on hitaiden liikkeiden mukaan."
   },
   {
-   "laji": "vika",
+   "laji": "luonnollinen",
    "kohde": "^vapaauinti:ristiin\\|sauma$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Silmukka alkaa, kun oikea käsi menee veteen. Vasemman käden sama hetki puoli kierrosta myöhemmin, silmukan keskellä, on lähes yhtä jyrkkä (9,2 ja 9,5 °/kuva²). Kyse on siis liikkeestä eikä saumasta."
   },
   {
    "laji": "vika",
    "kohde": "^vapaauinti:ristiin\\|katkos$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Peritty oikeasta liikkeestä (vapaauinti): sama nopea käden vaihe on oikeassa suorituksessa samassa kohdassa. Virheen lisäämä ero ei aiheuta ylitystä. Raja on hitaiden liikkeiden mukaan."
   },
   {
    "laji": "vika",
    "kohde": "^vapaauinti:katse\\|askel$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Peritty oikeasta liikkeestä (vapaauinti): sama nopea käden vaihe on oikeassa suorituksessa samassa kohdassa. Virheen lisäämä ero ei aiheuta ylitystä. Raja on hitaiden liikkeiden mukaan."
   },
   {
    "laji": "vika",
    "kohde": "^vapaauinti:katse\\|kiiht$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Peritty oikeasta liikkeestä (vapaauinti): sama nopea käden vaihe on oikeassa suorituksessa samassa kohdassa. Virheen lisäämä ero ei aiheuta ylitystä. Raja on hitaiden liikkeiden mukaan."
   },
   {
    "laji": "vika",
    "kohde": "^vapaauinti:katse\\|kulma$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Peritty oikeasta liikkeestä (vapaauinti): sama nopea käden vaihe on oikeassa suorituksessa samassa kohdassa. Virheen lisäämä ero ei aiheuta ylitystä. Raja on hitaiden liikkeiden mukaan."
   },
   {
-   "laji": "vika",
+   "laji": "luonnollinen",
    "kohde": "^vapaauinti:katse\\|sauma$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Silmukka alkaa, kun oikea käsi menee veteen. Vasemman käden sama hetki puoli kierrosta myöhemmin, silmukan keskellä, on lähes yhtä jyrkkä (8,2 ja 6,8 °/kuva²). Kyse on siis liikkeestä eikä saumasta."
   },
   {
    "laji": "vika",
    "kohde": "^vapaauinti:katse\\|katkos$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
-  },
-  {
-   "laji": "vika",
-   "kohde": "^rintauinti:levea hAL\\|yli$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
-  },
-  {
-   "laji": "vika",
-   "kohde": "^rintauinti:levea hAR\\|yli$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
-  },
-  {
-   "laji": "vika",
-   "kohde": "^rintauinti:liuku\\|katkos$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Peritty oikeasta liikkeestä (vapaauinti): sama nopea käden vaihe on oikeassa suorituksessa samassa kohdassa. Virheen lisäämä ero ei aiheuta ylitystä. Raja on hitaiden liikkeiden mukaan."
   },
   {
    "laji": "vika",
    "kohde": "^selkauinti:suora\\|askel$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Peritty oikeasta liikkeestä (selkauinti): sama nopea käden vaihe on oikeassa suorituksessa samassa kohdassa. Virheen lisäämä ero ei aiheuta ylitystä. Raja on hitaiden liikkeiden mukaan."
   },
   {
    "laji": "vika",
    "kohde": "^selkauinti:suora\\|kiiht$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Peritty oikeasta liikkeestä (selkauinti): sama nopea käden vaihe on oikeassa suorituksessa samassa kohdassa. Virheen lisäämä ero ei aiheuta ylitystä. Raja on hitaiden liikkeiden mukaan."
   },
   {
-   "laji": "vika",
+   "laji": "luonnollinen",
    "kohde": "^selkauinti:suora\\|sauma$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Silmukka alkaa, kun oikea käsi menee veteen. Vasemman käden sama hetki puoli kierrosta myöhemmin, silmukan keskellä, on lähes yhtä jyrkkä (8,7 ja 8,7 °/kuva²). Kyse on siis liikkeestä eikä saumasta."
   },
   {
    "laji": "vika",
    "kohde": "^selkauinti:suora\\|katkos$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Peritty oikeasta liikkeestä (selkauinti): sama nopea käden vaihe on oikeassa suorituksessa samassa kohdassa. Virheen lisäämä ero ei aiheuta ylitystä. Raja on hitaiden liikkeiden mukaan."
   },
   {
-   "laji": "vika",
-   "kohde": "^selkauinti:sivu\\|kiiht$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
-  },
-  {
-   "laji": "vika",
+   "laji": "luonnollinen",
    "kohde": "^selkauinti:sivu\\|sauma$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Silmukka alkaa, kun oikea käsi menee veteen. Vasemman käden sama hetki puoli kierrosta myöhemmin, silmukan keskellä, on lähes yhtä jyrkkä (7,6 ja 7,6 °/kuva²). Kyse on siis liikkeestä eikä saumasta."
   },
   {
    "laji": "vika",
    "kohde": "^selkauinti:sivu\\|katkos$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Peritty oikeasta liikkeestä (selkauinti): sama nopea käden vaihe on oikeassa suorituksessa samassa kohdassa. Virheen lisäämä ero ei aiheuta ylitystä. Raja on hitaiden liikkeiden mukaan."
   },
   {
    "laji": "vika",
    "kohde": "^perhosuinti:paa\\|kiiht$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Peritty oikeasta liikkeestä (perhosuinti): sama nopea käden vaihe on oikeassa suorituksessa samassa kohdassa. Virheen lisäämä ero ei aiheuta ylitystä. Raja on hitaiden liikkeiden mukaan."
   },
   {
    "laji": "vika",
    "kohde": "^perhosuinti:paa\\|sauma$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Peritty oikeasta liikkeestä (perhosuinti): sama nopea käden vaihe on oikeassa suorituksessa samassa kohdassa. Virheen lisäämä ero ei aiheuta ylitystä. Raja on hitaiden liikkeiden mukaan."
   },
   {
    "laji": "vika",
    "kohde": "^perhosuinti:paa\\|katkos$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Peritty oikeasta liikkeestä (perhosuinti): sama nopea käden vaihe on oikeassa suorituksessa samassa kohdassa. Virheen lisäämä ero ei aiheuta ylitystä. Raja on hitaiden liikkeiden mukaan."
   },
   {
    "laji": "luonnollinen",
@@ -254,11 +234,6 @@
   },
   {
    "laji": "vika",
-   "kohde": "^sairaudet migreeni → Z703b8\\|tyhja$",
-   "syy": "Migreeni viittaa osaan, jota ei enää ole. Osa pitää vaihtaa nykyiseen tunnukseen."
-  },
-  {
-   "laji": "vika",
    "kohde": "\\|sidonta$",
    "syy": "Osa pisteistä seuraa eri luita kuin viereiset osat. Osa on aitoa (nivelen kaksi puolta), osaa ei ole tarkistettu."
   },
@@ -268,14 +243,9 @@
    "syy": "Lähtötaso 27.12.2026: mitattu arvo, syytä ei ole selvitetty."
   },
   {
-   "laji": "vika",
-   "kohde": "^kasvot_kolmoishermo_L Kolmoishermon juuri ja hermosolmu L\\|koko$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
-  },
-  {
-   "laji": "vika",
+   "laji": "luonnollinen",
    "kohde": "^kasvot_n_phrenicus_L Palleahermo L\\|peili$",
-   "syy": "Tuli versiossa 1d44184 (27.12.2026). Mitattu arvo hyväksytty lähtötasoksi, ei korjattu."
+   "syy": "Vasen ja oikea palleahermo kulkevat aidosti eri tavalla: vasen kiertää sydämen vasemman kammion kautta, oikea laskee yläonttolaskimon ja oikean eteisen vieressä. Vasen on myös pidempi (keskiarvot 33 ja 30 cm, PMC10532453)."
   }
  ],
  "lapi": [

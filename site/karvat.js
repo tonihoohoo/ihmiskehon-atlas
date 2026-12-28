@@ -27,7 +27,7 @@ function site(x, y, z, nx, ny, nz) {
   const arm = a > 178 + ss(1000, 1100, y)*-8 && y < 1290;
   if (arm) {
     if (y > 1010) {d = 1.3*ss(1260, 1180, y); L = 7; w = .09; D = [-s*.35, -1, 0];}
-    else if (y > 735) {const back = ss(.55, -.15, nz + .35*-nx*s*-1); d = (6.5*ss(775, 830, y) + 1.6*(1 - ss(775, 830, y)))*(.12 + .88*back)*ss(740, 765, y); L = 8 + 5*ss(790, 860, y); D = [-s*.75, -1, -.2];}
+    else if (y > 735) {const back = ss(.55, -.15, nz + .35*-nx*s*-1); d = (6.5*ss(775, 830, y) + 1.6*(1 - ss(775, 830, y)))*(.12*ss(805, 835, y) + (1 - .12*ss(805, 835, y))*back)*ss(740, 765, y); L = 8 + 5*ss(790, 860, y); D = [-s*.75, -1, -.2];}
   } else if (y < 860 && a < 200 && !(y > 790 && a < 30 + (y - 800)*.62 && nz > -.05) || y < 700) { // legs
     const th = ss(440, 490, y); d = th ? 2.6*th*ss(860, 760, y)*(.45 + .55*ss(-.5, .3, nz + nx*s*.5)) : 0; d += 5.2*(1 - th)*ss(70, 135, y)*ss(400, 380, y)*(.55 + .45*ss(-.8, .2, nz + nx*s*.4)) + 1.6*(1 - th)*ss(380, 400, y)*ss(1, .4, nz); L = th ? 13 : 14; D = [s*.25*(nz > 0 ? 1 : -.4), -1, 0]; old = .75*(1 - th);
     if (y < 30 && ny > .5 && z > 175 && z < 203) {d = .8; L = 5; D = [s*.3, 0, 1];}
@@ -50,7 +50,7 @@ export async function grow(core, {small}) {
   const rad = (x, y, z) => {const r = hypot(x, y, z), p = Math.acos(y/r)/Math.PI*(LA-1), q = (Math.atan2(z, x)/(2*Math.PI) + 1)%1*LO, a = min(LA-2, p|0), o = q|0, u = p-a, v = q-o, t = (i, j) => tab[i*LO + j%LO]; return (t(a,o)*(1-v) + t(a,o+1)*v)*(1-u) + (t(a+1,o)*(1-v) + t(a+1,o+1)*v)*u;};
   await yieldNow();
 
-  const Q = small ? .36 : 1, QB = small ? .8 : 1.15, WI = small ? 1.65 : 1, out = [[], []], P = [0,0,0], n = [0,0,0], B = [0,0,0], tufts = [], cell = new Map(), key = (x, y, z) => (x/9|0)*73856093 ^ (y/9|0)*19349663 ^ (z/9|0)*83492791;
+  const Q = small ? .36 : 1, QB = small ? .8 : 1.15, WI = small ? 1.65 : 1, out = [[], [], []], P = [0,0,0], n = [0,0,0], B = [0,0,0], tufts = [], cell = new Map(), key = (x, y, z) => (x/9|0)*73856093 ^ (y/9|0)*19349663 ^ (z/9|0)*83492791;
   const heading = (x, y, z, n) => { // hair fans out from a whorl on the crown, forwards on the top and down at the sides and back
     let a = x + 9, b = y - 1629, c = z - 34; const l = hypot(a, b, c) || 1, sw = .95*Math.exp(-l/26) + .10, top = ss(1592, 1622, y)*ss(40, 90, z); a /= l; b /= l; c /= l;
     let sx = n[1]*c - n[2]*b, sy = n[2]*a - n[0]*c, sz = n[0]*b - n[1]*a; let dx = a*(1-sw) + sx*sw, dy = b*(1-sw) + sy*sw - .35*(1-top), dz = c*(1-sw) + sz*sw; dx += top*.45; dz += top*.35; const q = dx*n[0] + dy*n[1] + dz*n[2]; dx -= q*n[0]; dy -= q*n[1]; dz -= q*n[2]; const m = hypot(dx, dy, dz) || 1; return [dx/m, dy/m, dz/m];
@@ -72,7 +72,7 @@ export async function grow(core, {small}) {
     const up = ss(1540, 1614, y), nape = ss(1545, 1470, y)*ss(100, 60, z); let L = (9 + 31*up)*(1 - .5*nape)*(t ? t.l : 1)*(.72 + .4*R())*(.45 + .55*edge)*(1 - .38*ss(146, 170, z)), H = (3.2 + 10.5*up)*(1 - .55*nape)*(.4 + .6*edge); const lay = R(), want = .8 + H*(.12 + .88*lay)*(t ? .7 + .5*t.h : 1), p = P.slice(), seg = 9, ds = L/seg, pts = [], an = (t ? t.a : 0) + (R() - .5)*.42, r0 = p.slice(); let nn = n.slice(), hh = 0;
     for (let i = 1; i <= seg; i++) {const dx = p[0]-C[0], dy = p[1]-C[1], dz = p[2]-C[2], r = hypot(dx, dy, dz); if (i > 1) {nn = [dx/r, dy/r, dz/r]; hh = r - rad(dx, dy, dz);} const T0 = heading(p[0], p[1], p[2], nn), s = [nn[1]*T0[2] - nn[2]*T0[1], nn[2]*T0[0] - nn[0]*T0[2], nn[0]*T0[1] - nn[1]*T0[0]], ca = cos(an), sa = sin(an); let e = max(-.45, min(.88, (want - hh)/(5 + .22*L))); if (i === 1) e = .62 + .25*up; const c = sqrt(1 - e*e); for (let j = 0; j < 3; j++) {p[j] += ds*((T0[j]*ca + s[j]*sa)*c + nn[j]*e); if (t && i > 2) p[j] += (t.p[j] - r0[j])*.055*(1 - abs(nn[j]));}
       if (i%3 === 0) pts.push([p[0]-r0[0], p[1]-r0[1], p[2]-r0[2]]);}
-    put(0, i3, B.slice(), 0, L, (.17 + .06*ss(13, 26, L))*WI*(.75 + .5*R())*(.6 + .4*edge), norwood(P[0], y, z) + (soft(P[0]/9, y/9, z/9 + 7) - .5)*.16, pts, lay, 0, ss(1590, 1540, y)*ss(35, 65, abs(P[0])));
+    const thin = R() < ss(18, 11, L)*ss(1580, 1555, y); put(thin ? 2 : 0, i3, B.slice(), 0, L, (thin ? .115*(small ? 1.25 : 1) : (.17 + .06*ss(13, 26, L))*WI)*(.75 + .5*R())*(.6 + .4*edge), norwood(P[0], y, z) + (soft(P[0]/9, y/9, z/9 + 7) - .5)*.16, pts, lay, 0, ss(1590, 1540, y)*ss(35, 65, abs(P[0])));
   }
   function short(i3, kind, L, w, D, lift, curl, spare, ord = 9) { // a short hair that leaves the skin at an angle and bends flat
     const an = (R() - .5)*.7 + (soft(P[0]/30, P[1]/30, P[2]/30) - .5)*1.2, q = D[0]*n[0] + D[1]*n[1] + D[2]*n[2]; let t = [D[0]-q*n[0], D[1]-q*n[1], D[2]-q*n[2]], m = hypot(...t) || 1; t = t.map(v => v/m); const s = [n[1]*t[2] - n[2]*t[1], n[2]*t[0] - n[0]*t[2], n[0]*t[1] - n[1]*t[0]], ca = cos(an), sa = sin(an), f = R()*6.28, a = curl*L*.20, pts = [];
@@ -100,7 +100,7 @@ export async function grow(core, {small}) {
   await yieldNow();
 
   /* one buffer per group; the order is shuffled, so that any first part of it is an even sample */
-  const D = 'attribute vec4 c1,c2,c3,kd,ke;\nuniform vec3 uKv,uKh;uniform vec4 uKo[3];uniform float uPxm,uCount,uHq;\n' + NOR, un = core.hair = {uKv:{value:new T.Vector3(1,1,1)}, uKh:{value:new T.Vector3()}, uKo:{value:[0,1,2].map(() => new T.Vector4())}, uPxm:{value:1}, uHq:{value:1}};
+  const D = 'attribute vec4 c1,c2,c3,kd,ke;\nuniform vec3 uKv,uKh;uniform vec4 uKo[3];uniform float uPxm,uCount,uHq,uAlfa;\n' + NOR, un = core.hair = {uKv:{value:new T.Vector3(1,1,1)}, uKh:{value:new T.Vector3()}, uKo:{value:[0,1,2].map(() => new T.Vector4())}, uPxm:{value:1}, uHq:{value:1}};
   const VS = HEAD.replace('if(sk&&uAn.y>0.', 'if(false&&uAn.y>0.') + '\n' + D + `varying vec3 vC,vT;varying float vO,vA;
   void strand(out vec3 P,out vec3 N){
     vec3 q0,n0;body(P,N);P+=uKo[int(ke.x*255.+.5)].xyz;float kind=floor(ke.x*255.+.5),L=ke.y*64.,w=ke.z*.8/uHq,lod=(float(gl_InstanceID)+.5)/uCount;vec3 q=vRest;
@@ -113,15 +113,15 @@ export async function grow(core, {small}) {
     mat3 M=mat3(1.);if(uRest<.5){vec4 bk=bw/255.;vec3 r0=vec3(0.),r1=vec3(0.),r2=vec3(0.);for(int i=0;i<4;i++)if(bk[i]>0.){r0+=bk[i]*fetchB(bi[i],0).xyz;r1+=bk[i]*fetchB(bi[i],1).xyz;r2+=bk[i]*fetchB(bi[i],2).xyz;}M=transpose(mat3(r0,r1,r2));}
     float t=position.y*cut,s=1.-t,m=L*kd.z*2.;vec3 b1=c1.xyz*m,b2=c2.xyz*m,b3=c3.xyz*m,c=3.*s*s*t*b1+3.*s*t*t*b2+t*t*t*b3,d=3.*s*s*b1+6.*s*t*(b2-b1)+3.*t*t*(b3-b2);
     c=M*c;if(kind<.5)c-=N*dot(c,N)*.6*flat1;d=normalize(M*d+vec3(0.,1e-5,0.));P+=c*.01;
-    e=cameraPosition-P;float lim=kind>1.5?.38:.45,kp=smoothstep(.05,.9,ke.z*.8/mm/lim);w*=1.-.65*position.y*position.y;if(kind>.5){float f=min(uHq,clamp(ke.z*3.2/mm,.25,1.)),wd=max(w,1.1*mm);if(lod>f)show=0.;vA=min(1.,w/wd*uHq/f)*(1.-.5*position.y*position.y);w=wd;kp=1.;}else{vA=1.;if(lod>min(uHq,ke.z*.8/mm/lim))show=0.;w=max(w,lim*mm*(1.-.4*position.y));}
+    e=cameraPosition-P;float lim=kind>1.5?.38:.45,kp=smoothstep(.05,.9,ke.z*.8/mm/lim);w*=1.-.65*position.y*position.y;if(uAlfa>.5){float f=min(uHq,clamp(ke.z*3.2/mm,.25,1.)),wd=max(w,1.1*mm);if(lod>f)show=0.;vA=min(1.,w/wd*uHq/f)*(1.-.5*position.y*position.y);w=wd;kp=1.;}else{vA=1.;if(lod>min(uHq,ke.z*.8/mm/lim))show=0.;w=max(w,lim*mm*(1.-.4*position.y));}
     P+=normalize(cross(d,e)+1e-6)*position.x*w*.005*show;if(show<.5)P=vec3(0.,-900.,0.);
     vec3 v=normalize(e),up=normalize(v-d*dot(v,d));N=normalize(N*(kind<.5?.85:1.)+up*.45);vT=d;
     float gr=kind<.5?uAge.z*(1.+.3*c1.w)-.008:uAge.z*(kind<1.5?.75:.6);bool wh=kd.w<gr;vec3 col=mix(vec3(.020,.0105,.0062),vec3(.074,.037,.019),fract(kd.w*7.3+kd.y*3.1));if(kind>1.5)col*=2.;
-    if(wh)col=vec3(.54,.49,.415)*(.75+.35*kd.y);else col=mix(col,vec3(.17,.14,.115),uAge.z*.35);col=mix(mix(vec3(.047,.024,.0126)*(kind>1.5?2.:1.),vec3(.52,.47,.40),clamp(gr,0.,1.)),col,kp);vC=col*(kind<.5?mix(.80,1.35,position.y):1.);
-    float ly=mix(.6,c2.w*.5+.5,kp);vO=kind<.5?mix(mix(.38,1.,smoothstep(0.,.8,t)*(.45+.55*ly)),1.,max(op*.8,wh?.45:0.)):mix(.6,1.,position.y);
+    if(wh)col=vec3(.54,.49,.415)*(.75+.35*kd.y);else col=mix(col,vec3(.17,.14,.115),uAge.z*.35);col=mix(mix(vec3(.047,.024,.0126)*(kind>1.5?2.:1.),vec3(.52,.47,.40),clamp(gr,0.,1.)),col,kp);float sh=kind<.5?smoothstep(20.,10.,L):0.;vC=col*(kind<.5?mix(mix(.80,1.35,position.y),1.45,sh)*mix(vec3(1.),vec3(1.12,.95,.82),sh):vec3(1.));
+    float ly=mix(.6,c2.w*.5+.5,kp);vO=kind<.5?mix(mix(.38,1.,smoothstep(0.,.8,t)*(.45+.55*ly)),1.,max(op*.8,wh?.45:0.)):mix(.6,1.,position.y);vO=mix(vO,1.05,sh*.85);
   }`;
   const mat = new T.MeshStandardMaterial({roughness:.6, metalness:0, side:T.DoubleSide}), mk = (count, thin) => {const m = mat.clone(); if (thin) {m.transparent = true; m.depthWrite = false;} m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U, un, {uCount:{value:count}});
+    Object.assign(s.uniforms, U, un, {uCount:{value:count}, uAlfa:{value:thin ? 1 : 0}});
     s.vertexShader = (VS + '\n' + s.vertexShader).replace('#include <batching_pars_vertex>', '').replace('#include <batching_vertex>', 'vec3 gP,gN;strand(gP,gN);').replace('#include <beginnormal_vertex>', 'vec3 objectNormal=gN;').replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal=normalMatrix*gN;')
       .replace('#include <begin_vertex>', 'vec3 transformed=gP;').replace('#include <project_vertex>', 'vec4 mvPosition=viewMatrix*vec4(gP,1.);gl_Position=projectionMatrix*mvPosition;').replace('#include <worldpos_vertex>', 'vec4 worldPosition=vec4(gP,1.);');
     s.fragmentShader = ('varying vec3 vC,vT;varying float vO,vA;centroid varying vec3 vRest,vW;uniform float uCut,uDis[16];uniform vec4 uPl;uniform vec3 uKh;\n' + s.fragmentShader)
@@ -133,9 +133,9 @@ export async function grow(core, {small}) {
          reflectedLight.directSpecular=reflectedLight.directSpecular*.1+hs*vO*vO;}
         #endif`).replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,outgoingLight*1.18+vec3(1.,.78,.5)*.06,uKh.x);\n#include <opaque_fragment>');
   }; m.customProgramCacheKey = () => 'karva'; return m;};
-  const mesh = []; for (const g of [0, 1]) {
+  const mesh = []; for (const g of [0, 1, 2]) {
     const A = out[g], I = A.length; for (let i = I - 1; i > 0; i--) {const j = R()*(i+1)|0; [A[i], A[j]] = [A[j], A[i]];}
-    const seg = g ? 7 : small ? 4 : 5, geo = new T.InstancedBufferGeometry(), ps = [], id = []; for (let i = 0; i <= seg; i++) ps.push(-1, i/seg, 0, 1, i/seg, 0); for (let i = 0; i < seg; i++) id.push(i*2, i*2+1, i*2+2, i*2+1, i*2+3, i*2+2);
+    const seg = g === 1 ? 7 : g ? 3 : small ? 4 : 5, geo = new T.InstancedBufferGeometry(), ps = [], id = []; for (let i = 0; i <= seg; i++) ps.push(-1, i/seg, 0, 1, i/seg, 0); for (let i = 0; i < seg; i++) id.push(i*2, i*2+1, i*2+2, i*2+1, i*2+3, i*2+2);
     geo.setAttribute('position', new T.Float32BufferAttribute(ps, 3)); geo.setIndex(id); const pa = new Uint16Array(I*4), b = {nt:new Uint8Array(I*4), fb:new Uint8Array(I*4), bi:new Uint8Array(I*4), bw:new Uint8Array(I*4)}, c = [0,1,2].map(() => new Int8Array(I*4)), kd = new Uint8Array(I*4), ke = new Uint8Array(I*4), pid = new Uint16Array(I).fill(S.k), u8 = v => max(0, min(255, Math.round(v*255)));
     for (let i = 0; i < I; i++) {if (!(i & 63) && performance.now() - t0 > slice) {await yieldNow(); t0 = performance.now();} const h = A[i], at = i*4; for (let j = 0; j < 4; j++) pa[at+j] = j < 3 ? h.i3.reduce((s, v, m) => s + h16[v*8+j]*h.c[m], 0) : h16[h.i3[0]*8+3]; for (const [nm, o] of [['nt', 8], ['fb', 12]]) for (let j = 0; j < 4; j++) {const v = h.i3.reduce((s, v, m) => {const x = raw[v*16+o+j]; return s + (j < 3 && x > 127 ? x - 256 : x)*h.c[m];}, 0); b[nm][at+j] = Math.round(v) & 255;}
       const w = new Map(); h.i3.forEach((v, m) => {for (let j = 0; j < 4; j++) if (sk[v*8+4+j]) w.set(sk[v*8+j], (w.get(sk[v*8+j]) || 0) + sk[v*8+4+j]*h.c[m]);}); const W = [...w].sort((x, y) => y[1] - x[1]).slice(0, 4), t = W.reduce((s, x) => s + x[1], 0); let left = 255; W.forEach((x, j) => {const v = j === W.length - 1 ? left : Math.round(x[1]/t*255); left -= v; b.bi[at+j] = x[0]; b.bw[at+j] = max(0, v);});

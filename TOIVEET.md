@@ -12,7 +12,7 @@ Päivitetty 27.12.2026.
 
 | Toive | Tila | Miten tarkistettu tai mitä puuttuu |
 |---|---|---|
-| Koko keho osina, haku, zoomaus, räjäytys, liittyvät osat | ✅ | 2 222 osaa, selaintesti ja kuvat |
+| Koko keho osina, haku, zoomaus, räjäytys, liittyvät osat | ✅ | 2 234 osaa, selaintesti ja kuvat |
 | Suomenkieliset nimet | ✅ | 1 182 nimeä: 230 vahvistettu avatusta lähteestä, 434 johdettu, 518 yleisen termistön mukaan; luvut kerrotaan tietosivulla |
 | Korva: korvalehti, avoin korvakäytävä, väli- ja sisäkorva | ✅ | kuvat, mitat julkaistuihin |
 | Hampaan kerrokset | ✅ | kerrokset, leuan hermokanava, viisaudenhampaat ja niiden kuopat; kuvat leikattuna |
@@ -74,6 +74,7 @@ Päivitetty 27.12.2026.
 | Ihon rakenne: osat eivät mene toistensa läpi, nimestä saa tiedot, osat saa näkyviin yksitellen | ✅ | valinta, eristäminen, piilotus ja räjäytys; testi ja kuvat tietokoneella ja puhelimella |
 | Karvan kasvu ihon rakenteessa: kasvukierto, nypitty karva, tuhoutunut karvatuppi, kaljuuntuminen, harmaantuminen | ✅ | kasvukierto, nypitty ja tuhoutunut karva, kaljuuntuminen, harmaantuminen; kuvat |
 | Sairaudet, kansansairaudet, syövät, sukupuolitaudit, ihosairaudet | ✅ | lähteet korteissa |
+| Huulten iho: väri, raja, uurteet ja suuviiva | 🟡 | työn alla |
 | Esinahka ja sen jänne, kivespussin iho (keskisauma, poimut), lihaskalvo ja väliseinä | ✅ | muodot, kuvat yksittäisistä osista, etäisyysmittaukset ja testit; muoto on mallinnettu |
 | Välilihan lihakset, Cowperin rauhaset, siemensyöksytiehyet | ✅ | muodot, kuvat ja testit |
 | Välilihan iho maastavedon ala-asennossa | 🟡 | lihakset ja paisuvaiset tulevat ihon läpi 7–14 mm, housut peittävät |

@@ -321,6 +321,41 @@ void anatomy(vec3 a,float sx,vec3 nr,float n1,float n2,inout vec3 cA,inout vec3 
   cA=mix(cA,cA*vec3(.72,.50,.44),smoothstep(1.5,.2,abs(sd-.4))*.5);cA=mix(cA,bed,in1);rgh=mix(rgh+.10*smoothstep(2.4,.4,sd),-.10,in1);
   vec3 g=normalize(S*U/hs.x+NA[i]*V/hs.y*.6+1e-4)*smoothstep(1.6,.2,abs(sd-.5))*.55;gh=mix(gh+vec3(g.x*sx,g.yz),vec3(S.x*sx,S.yz)*(sin(U*5.2)*.20*(.15+old)+U/hs.x*.12),in1);}
 }
+// Creases of the hand (shape and place by common anatomical knowledge, on the joints of the model's own bones): joint, direction to the tip, outwards on the back of the hand, across; the first five bend creases at the roots of the fingers lie on the palm side only.
+const vec3 JC[14]=${v3([[308,767,150],[292,716,141],[269,715,146],[247,719,145],[228,730,146],[313.7,749.4,157.2],[298.1,698,150.2],[271.7,695.8,157.3],[247.7,701.3,155.5],[225.3,714.8,153.6],[304.9,683.3,167.5],[275.3,674,175.9],[249,681.4,175.9],[221.9,698.4,166.5]])},
+JA[14]=${v3([[.36,-.84,.41],[.28,-.86,.42],[.14,-.85,.5],[.03,-.88,.47],[-.13,-.88,.45],[.36,-.87,.42],[.3,-.77,.57],[.13,-.79,.6],[.05,-.77,.64],[-.16,-.83,.54],[.24,-.62,.75],[.12,-.6,.79],[.06,-.54,.84],[-.13,-.75,.65]])},
+JN[14]=${v3([[.77,.02,-.63],[-.06,-.45,-.89],[-.02,-.51,-.86],[-.01,-.47,-.88],[.03,-.46,-.89],[.78,.02,-.63],[-.01,-.6,-.8],[-0,-.61,-.8],[0,-.64,-.77],[.01,-.55,-.84],[.05,-.76,-.65],[.03,-.79,-.61],[.02,-.84,-.54],[-.01,-.65,-.76]])},
+JS[14]=${v3([[.52,.54,.66],[.96,.22,-.18],[.99,.11,-.09],[1,.02,-.02],[.99,-.1,.08],[.52,.54,.66],[.95,.23,-.19],[.99,.1,-.08],[1,.04,-.03],[.99,-.13,.1],[.97,.19,-.15],[.99,.1,-.08],[1,.05,-.04],[.99,-.1,.08]])};
+void crease(float s,float w,float k,vec3 d,float px,inout vec3 cA,inout vec3 g){float W=max(w,px*.75);k*=w/W;float q=s/W,e=exp(-q*q);g+=d*(2.*q*e*k);cA*=mix(vec3(1.),vec3(.74,.58,.52),min(e*k,1.));} // s: mm from the furrow, w: its half width, d: direction in which s grows
+void hands(vec3 a,float sx,vec3 nr,float n1,float n2,inout vec3 cA,inout vec3 gh,inout float rgh){
+ float px=length(fwidth(a));if(px>1.6)return;vec3 g=vec3(0.);float sf=1.-smoothstep(.7,1.6,px),bend=(vn(a*.23+4.)-.5)*1.8+(n1-.5)*.5;
+ if(a.y<785.)for(int i=0;i<14;i++){vec3 e=a-JC[i];if(dot(e,e)>(i==0?330.:210.))continue;vec3 A=JA[i];float s=dot(e,A)+bend*.6;if(abs(s)>7.)continue;float u=dot(e,JS[i]),f=dot(nr,JN[i]);
+  float pa=smoothstep(.05,-.45,f)*sf,ba=smoothstep(.15,.6,f)*sf*(i<5?0.:1.);
+  if(pa>0.){s+=u*u*.012;crease(s-(i<10?.9:0.),.42,.52*pa,A,px,cA,g);if(i<10)crease(s+1.5,.36,.42*pa*(.45+.55*h3(vec3(float(i),3.,sx))),A,px,cA,g);}
+  if(ba>0.){float m=i<10?1.:.62,t=s+sign(s)*u*u*.030,en=exp(-s*s/(i<10?15.:7.))*exp(-u*u/42.)*ba,ph=t*(i<10?2.5:3.3)+(n1-.5)*1.3,w=.5+.5*cos(ph);w*=w*w;float vis=smoothstep(1.,.35,px);g+=A*(1.5*w*sin(ph)*en*m*vis);cA*=mix(vec3(1.),vec3(.86,.70,.64),en*(.30+.55*w*vis)*m);rgh+=.08*en;}} // folds of loose skin over the bent side of a finger joint, redder than the rest
+ float pm=smoothstep(.15,.5,nr.z)*sf;if(pm>0.&&a.y>715.&&a.y<830.){float b=bend*.8; // the palm: two cross creases, the one round the ball of the thumb, the wrist
+  float t=(a.x-226.)/51.,s=a.y-(750.-4.*t-19.*t*t*t)+b;crease(s,.62,.62*pm*smoothstep(-.12,.08,t)*smoothstep(1.03,.85,t),vec3(.18,.98,0.),px,cA,g);
+  t=(a.x-238.)/55.;s=a.y-(764.-10.*t-7.*t*t)+b;crease(s,.58,.52*pm*smoothstep(-.05,.3,t)*smoothstep(1.08,.95,t),vec3(.3,.95,0.),px,cA,g);
+  t=(a.y-748.)/56.;s=a.x-(293.-62.*t+31.*t*t)+b;crease(s,.66,.66*pm*smoothstep(-.02,.1,t)*smoothstep(1.05,.7,t),vec3(.9,.42,0.),px,cA,g);
+  float wr=smoothstep(236.,244.,a.x)*smoothstep(290.,282.,a.x);crease(a.y-813.+b,.55,.45*pm*wr,vec3(0.,1.,0.),px,cA,g);crease(a.y-820.5+b*1.3,.5,.34*pm*wr,vec3(0.,1.,0.),px,cA,g);
+  cA*=mix(vec3(1.),vec3(1.03,.90,.86),pm*smoothstep(800.,770.,a.y)*(.35+.4*vn(a*.11+3.)));}
+ float bk=smoothstep(.1,-.4,nr.z)*smoothstep(705.,730.,a.y)*smoothstep(880.,800.,a.y)*sf;if(bk>0.){vec4 v=vd(vec3(a.x*sx*.105,a.y*.036,a.z*.06)+3.);float l=exp(-pow((v.x-.5)/.055,2.))*bk*.30;cA*=mix(vec3(1.),vec3(.72,.86,.94),l);g-=v.yzw*vec3(.105*sx,.036,.06)*(v.x-.5)/.055*l*2.2;} // faint veins of the back of the hand
+ gh+=vec3(g.x*sx,g.yz);}
+void knees(vec3 a,float sx,vec3 nr,float n1,inout vec3 cA,inout vec3 gh,inout float rgh){ // loose skin over the kneecap, two bend lines at the back
+ float px=length(fwidth(a)),sf=1.-smoothstep(.8,2.2,px);if(sf<=0.)return;vec3 e=(a-vec3(83.,426.,112.))/vec3(30.,34.,60.);float w=exp(-dot(e.xy,e.xy)*1.4)*smoothstep(.1,.6,nr.z)*sf;vec3 g=vec3(0.);
+ if(w>.01){float ph=a.y*.95+(a.x-83.)*(a.x-83.)*.0045+9.*vn(a*vec3(.06,.07,.06))+(n1-.5)*1.2,c=.5+.5*cos(ph);c*=c;float k=w*(.12+.88*smoothstep(.38,.72,vn(a*vec3(.09,.17,.09)+7.)));g.y+=.30*c*sin(ph)*k;cA*=mix(vec3(1.),vec3(.88,.76,.70),k*(.12+.24*c));rgh+=.10*w;}
+ float b=smoothstep(-.2,-.7,nr.z)*sf*smoothstep(38.,24.,abs(a.x-83.));if(b>0.){float q=(vn(a*.06)-.5)*7.+(a.x-83.)*.10;crease(a.y-432.+q,.75,.34*b,vec3(0.,1.,0.),px,cA,g);crease(a.y-421.+q*.7,.65,.22*b,vec3(0.,1.,0.),px,cA,g);}
+ gh+=vec3(g.x*sx,g.yz);}
+void face(vec3 a,vec3 p,vec3 nr,float hd,float n1,float blo,inout vec3 cA,inout vec3 gh,inout float rgh,inout float matt){
+ float fz=hd*smoothstep(84.,120.,a.z)*smoothstep(1452.,1470.,a.y);if(fz<=0.)return;float px=length(fwidth(p)),fo=smoothstep(1551.,1560.,a.y);
+ float tz=max(max(fo*smoothstep(62.,30.,a.x),smoothstep(18.,9.,a.x)*smoothstep(1484.,1492.,a.y)*(1.-fo)),smoothstep(44.,26.,a.x)*smoothstep(1482.,1492.,a.y)*smoothstep(1514.,1504.,a.y)*.9),v=vn(p*.085+9.); // forehead, nose and inner cheeks: larger pores
+ rgh+=fz*(.06+.15*(v-.5)+.10*(blo-.5)+.05*fo);matt=max(matt,fz*mix(.55,.95,clamp(v*1.3-.1+.25*fo,0.,1.)));
+ float near=smoothstep(.42,.16,px);if(near>0.){vec3 g=vec3(0.);float pc=0.;for(int l=0;l<2;l++){float cs=l==0?1.55:1.05;vec3 q=RO*p/cs+float(l)*7.3,i=floor(q);float h=h3(i+3.);if(h<.34)continue;vec3 e=((q-i-(.34+.32*vec3(fract(h*91.),fract(h*317.),fract(h*733.))))*RO)*cs;vec3 N=vec3(nr.x*sign(p.x),nr.yz);e-=N*dot(e,N);
+   float R=cs*(.11+.11*fract(h*57.)),d=dot(e,e)/(R*R),x=exp(-d)*(.30+.70*tz)*(.25+.75*fract(h*23.))*near;g+=e/R*x*.62;pc=max(pc,x);}
+  gh+=g*fz;cA*=mix(vec3(1.),vec3(.80,.66,.60),pc*fz*.42);}
+ float w=fo*smoothstep(1604.,1590.,a.y)*smoothstep(56.,34.,a.x)*smoothstep(.40,.14,px)*(1.-.6*uAge.y); // the lines that raising the brows leaves: faint in the young, the deep ones of age lie on the same rows
+ if(w>0.){float ph=p.y*.40+2.2*vn(p*vec3(.036,.02,.036))+.9*vn(p*vec3(.09,.05,.09)),s=sin(ph),e=exp(-s*s*22.)*w*smoothstep(.30,.62,vn(p*vec3(.05,.12,.05)+5.));gh.y+=.40*44.*s*cos(ph)*e*.05;cA*=mix(vec3(1.),vec3(.86,.74,.69),e*.6);}
+}
 #ifndef RAUHA
 ${REL}uniform sampler2D tF;
 vec3 lean(vec3 q,float s,out float ve){ // slope of the relief at rest (mm per mm), worked out from three readings; ve: how much of a vein lies here
@@ -336,7 +371,7 @@ void years(vec3 a,vec3 p,vec3 nr,float n1,float n2,inout vec3 cA,inout vec3 gh,i
  if(tr>0.){float am=smoothstep(.12,.9,uAge.x);vec3 c=p/19.,i=floor(c);float h=h3(i+21.);if(h>1.-.20*am){vec3 o=(i+.3+.4*vec3(fract(h*97.),fract(h*331.),fract(h*719.)))*19.;float d=length(p-o),R=.6+1.3*fract(h*53.)*(.4+am),w=1.-smoothstep(R*.8,R*1.1+.1,d);cA=mix(cA,vec3(.36,.020,.024),w*.85*tr);rgh-=.15*w;gh-=(p-o)/R*w*.5;}
   c=p/37.+5.;i=floor(c);h=h3(i+57.);if(h>1.-.17*am*(p.z<80.?1.6:.7)){vec3 o=(i-5.+.3+.4*vec3(fract(h*97.),fract(h*331.),fract(h*719.)))*37.;float R=2.2+3.6*fract(h*53.),d=length(p-o)+(n1-.5)*1.6,w=1.-smoothstep(R*.85,R*1.05,d);cA=mix(cA,mix(vec3(.22,.115,.060),vec3(.36,.22,.13),n2),w*.75*tr);rgh+=.18*w;gh+=((n2-.5)*1.2-(1.-smoothstep(0.,R,d))*.2)*(p-o)/R*w-(p-o)/R*w*smoothstep(R*.5,R,d)*.8;}}
  if(fa>0.){float o=smoothstep(.62,1.,uAge.x),b=vn(p*.043+31.)+.06*(n1-.5);cA=mix(cA,vec3(.19,.045,.060),smoothstep(.70,.80,b)*o*.55*fa*smoothstep(.6,-.1,nr.z)*smoothstep(730.,760.,a.y));
-  float bk=smoothstep(.1,-.4,nr.z)*smoothstep(690.,715.,a.y)*smoothstep(880.,800.,a.y);if(bk>0.){vec4 v=vd(vec3(p.x*.105,p.y*.036,p.z*.06)+3.);float l=exp(-pow((v.x-.5)/.055,2.)),st=bk*(.22+.78*smoothstep(.2,.9,uAge.x));cA=mix(cA,cA*vec3(.74,.84,.90),l*st*.55);gh-=v.yzw*vec3(.105,.036,.06)*(v.x-.5)/.055*l*st*2.6;}}
+  float bk=smoothstep(.1,-.4,nr.z)*smoothstep(690.,715.,a.y)*smoothstep(880.,800.,a.y);if(bk>0.){vec4 v=vd(vec3(p.x*.105,p.y*.036,p.z*.06)+3.);float l=exp(-pow((v.x-.5)/.055,2.)),st=bk*.88*smoothstep(.08,.9,uAge.x);cA=mix(cA,cA*vec3(.74,.84,.90),l*st*.55);gh-=v.yzw*vec3(.105,.036,.06)*(v.x-.5)/.055*l*st*2.6;}}
 }
 #endif`;
 // The cut face of a healthy part is painted first: the lights are never worked out for it
@@ -372,7 +407,7 @@ const CUTFACE = `
           }}
         #endif`;
 export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets the depth itself (layered teeth), which costs a lot: then nothing hidden can be left unshaded
-  const m = new T.MeshPhysicalMaterial({clearcoat:kind === 4 || LOOKS.MATTA ? 0 : 1, /* hair has no wet film, and a weak device draws none */ clearcoatRoughness:kind === 3 ? .42 : .24, side:cuts ? T.DoubleSide : T.FrontSide}); m.defines = {...m.defines, KIND:LOOKS.PLAIN ? 9 : kind, ...LOOKS}; if (cuts) m.defines.CUTS = 1; if (deep) m.defines.DEEP = 1; if (calm) m.defines.RAUHA = 1;
+  const m = new T.MeshPhysicalMaterial({clearcoat:kind === 4 || LOOKS.MATTA ? 0 : 1, /* hair has no wet film, and a weak device draws none */ clearcoatRoughness:kind === 3 ? .42 : .24, side:cuts ? T.DoubleSide : T.FrontSide}); m.defines = {...m.defines, KIND:LOOKS.PLAIN ? 9 : kind, ...LOOKS}; if (kind === 3) m.defines.IHO = 1; if (cuts) m.defines.CUTS = 1; if (deep) m.defines.DEEP = 1; if (calm) m.defines.RAUHA = 1;
   m.onBeforeCompile = s => {
     share(s); s.vertexShader = vert(s.vertexShader);
     s.fragmentShader = FHEAD + '\n' + (kind === 3 && !LOOKS.NAIS && !LOOKS.PLAIN ? DETAIL + '\n' : '') + s.fragmentShader.replace('#include <clipping_planes_fragment>', DISC)
@@ -435,6 +470,8 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
             cA=mix(cA,mix(vec3(.050,.030,.021),vec3(.26,.235,.205),gy)*(.8+.4*g2.x),ed*(uKal.w>0.?.92*ha*ha:.16+.62*ha)*(.80+.4*(n1-.5)*kf));rgh+=.12*ha*ed-.13*(1.-ha);cA=mix(cA,cA*vec3(1.05,.95,.92),lost*.5);}
           #ifndef NAIS
           {vec3 nr=vFib*vec3(sign(vRest.x),1.,1.);anatomy(a,sign(vRest.x),nr,n1,g2.x,cA,gh,rgh);if(a.x>205.&&a.y<740.)occ=mix(occ,1.,.7);
+          if(a.x>205.&&a.y<880.&&a.y>640.)hands(a,sign(vRest.x),nr,n1,g2.x,cA,gh,rgh);else if(a.y>385.&&a.y<475.)knees(a,sign(vRest.x),nr,n1,cA,gh,rgh);else if(hd>0.&&vEx>-.35)face(a,vRest,nr,hd,n1,blo,cA,gh,rgh,matt);
+          {float bz=smoothstep(.05,-.45,nr.z)*smoothstep(900.,960.,a.y)*(1.-hd);rgh+=.10*bz;matt=max(matt,.75*bz);} // the back has less grease on it than the face
           #ifndef RAUHA
           if(uRel.x+uRel.y>0.){float ve;gh+=lean(vRest,vAF.w,ve)*1.25;cA=mix(cA,cA*vec3(.68,.84,1.02),min(ve*uRel.w,1.));} // muscles and veins under a thin skin
           if(uAge.x>.02)years(a,vRest,nr,n1,g2.x,cA,gh,rgh);
@@ -545,6 +582,14 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
       .replace('#include <aomap_fragment>', `
         #if defined(NAIS) && KIND==3
           reflectedLight.indirectDiffuse*=vec3(1.30,1.,.80); // the sky light alone makes skin in the shade grey: her skin is warmed there
+        #endif
+        #if defined(IHO) && !defined(NAIS)
+        {const vec3 LU=vec3(.3,.5,.2);vec3 c=max(diffuseColor.rgb,vec3(.02)),E=reflectedLight.directDiffuse/c,I=reflectedLight.indirectDiffuse/c; // the cool and the warm light from behind would paint grey and orange bands: skin takes most of their brightness, little of their tint
+         reflectedLight.directDiffuse=c*mix(E,vec3(1.13,.985,.84)*dot(E,LU),.72);reflectedLight.indirectDiffuse=c*mix(I,vec3(1.09,.98,.915)*dot(I,LU),.72);reflectedLight.directSpecular=mix(reflectedLight.directSpecular,vec3(1.10,.99,.88)*dot(reflectedLight.directSpecular,LU),.8);
+         #ifdef USE_CLEARCOAT
+         clearcoatSpecularDirect=mix(clearcoatSpecularDirect,vec3(1.10,.99,.88)*dot(clearcoatSpecularDirect,LU),.8);
+         #endif
+        }
         #endif
         reflectedLight.indirectDiffuse*=occ;reflectedLight.indirectSpecular*=occ*occ;reflectedLight.directDiffuse*=mix(.45,1.,occ);reflectedLight.directSpecular*=occ;
         #ifdef USE_CLEARCOAT
@@ -793,7 +838,7 @@ export class Core {
   comb(cam, f, b) { // hair: how many strands are worth drawing from here
     const {mesh, un} = this.strands, S = this.P.find(p => p.en === 'skin'), px = un.uPxm.value = 200*Math.tan(cam.fov*Math.PI/360)/(innerHeight*this.gl.getPixelRatio()); let tri = 0;
     this.kp.forEach((p, i) => {const o = un.uKo.value[i]; o.set(p.off.x - S.off.x, p.off.y - S.off.y, p.off.z - S.off.z, 0); un.uKh.value.x = this.pd[p.k*COLS*4 + 3];});
-    mesh.forEach((m, i) => {const on = i ? un.uKv.value.z + un.uKv.value.y : un.uKv.value.x, h = this.kp[0], q = i ? S : h; if (q) {b.copy(q.box); b.expandByScalar(.4 + (this.bulge || 0)).translate(q.off);} m.visible = !!on && !!q && f.intersectsBox(b); if (!m.visible) return; const d = Math.max(.2, b.distanceToPoint(cam.position)), hq = un.uHq.value = this.calmHair || 1, k = Math.min(hq, i ? Math.max(.25, m.wide*4/(d*px)) : m.wide*1.6/(d*px*.45)); m.geometry.instanceCount = Math.ceil(m.N*k); tri += m.N*k*m.geometry.index.count/3;});
+    mesh.forEach((m, i) => {const on = i === 1 ? un.uKv.value.z + un.uKv.value.y : un.uKv.value.x, h = this.kp[0], q = i === 1 ? S : h; /* 2: the short hair of the sideburns and round the ears */ if (q) {b.copy(q.box); b.expandByScalar(.4 + (this.bulge || 0)).translate(q.off);} m.visible = !!on && !!q && f.intersectsBox(b); if (!m.visible) return; const d = Math.max(.2, b.distanceToPoint(cam.position)), hq = un.uHq.value = this.calmHair || 1, k = Math.min(hq, i ? Math.max(.25, m.wide*4/(d*px)) : m.wide*1.6/(d*px*.45)); m.geometry.instanceCount = Math.ceil(m.N*k); tri += m.N*k*m.geometry.index.count/3;});
     return tri;
   }
   pick(cam, x, y, ok, rest) { // what is under the pointer: exact also for bent, cut or exploded bodies

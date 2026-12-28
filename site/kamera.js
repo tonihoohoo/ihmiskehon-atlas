@@ -15,13 +15,13 @@ export async function start(A, F) {
   addEventListener('keydown', e => {if (e.key !== 'Escape') return; if (tour) stop(); else if (!pan.hidden) {show(false); open.focus();} else return; e.stopPropagation();}, true);
   const first = button('Esittelyt', () => show(pan.hidden || pan.dataset.osa !== 'esittelyt', 'esittelyt')); first.id = 'esitn'; $('views').prepend(first);
   /* ---------- slow turn ---------- */
-  let spinning = false, held = 0, raf = 0, was = 0; const canvas = A.gl.domElement;
-  canvas.addEventListener('pointerdown', () => {held++;}, true); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => {held = Math.max(0, A.touches() - 1);}, true);
+  const down = new Set(); let spinning = false, raf = 0, was = 0; const canvas = A.gl.domElement;
+  canvas.addEventListener('pointerdown', e => {down.add(e.pointerId);}, true); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, e => {down.delete(e.pointerId);}, true); document.addEventListener('visibilitychange', () => {if (document.hidden) down.clear();});
   canvas.addEventListener('pointerdown', () => {if (tour) hold(true);});
   const spin = v => {spinning = v; turn.setAttribute('aria-pressed', v); run();}, run = () => {if (!raf) {was = performance.now(); raf = requestAnimationFrame(step);}};
   function step(now) {
     raf = 0; const dt = Math.min(.05, (now - was)/1000); was = now; if (!spinning && !tour) return; raf = requestAnimationFrame(step);
-    if (spinning && !tour && !held) A.orbit(dt*.35);
+    if (spinning && !tour && !down.size) A.orbit(dt*.35);
     if (tour && !paused) {if (!calm && !A.flying()) A.orbit(dt*.35/total*(at % 2 ? -1 : 1)) /* 20 degrees in a scene: what the text points at stays in sight */; if (!A.loading()) left -= dt; fill.style.transform = `scaleX(${Math.max(0, Math.min(1, 1 - left/total))})`; if (left <= 0) {if (at < tour.a.length - 1) go(at + 1); else hold(true);}}
   }
   /* ---------- tours ---------- */

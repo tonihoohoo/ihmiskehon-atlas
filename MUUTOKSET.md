@@ -2,7 +2,7 @@
 
 Numerointi: ensimmäinen numero on 1, kun [toivelista](TOIVEET.md) on vihreä. Keskimmäinen kasvaa uusista ominaisuuksista ja viimeinen korjauksista. Avoinna oleva versio näkyy sivun kohdassa Tietoa mallista.
 
-## 0.44.0, 28.12.2026
+## 0.45.0, 28.12.2026
 
 **Lisätty**
 - Esinahka ja sen jänne. Kivespussin ihossa on keskisauma ja poimut.
@@ -16,6 +16,26 @@ Numerointi: ensimmäinen numero on 1, kun [toivelista](TOIVEET.md) on vihreä. K
 **Korjattu**
 - Lisäkivekset ovat samankokoiset, ja kivekset ja siemenjohtimet ovat tarkempia.
 - Kivekset eivät enää tule ihon läpi liikkeissä.
+
+## 0.44.1, 28.12.2026
+
+**Korjattu**
+- Kolmoishermon vasen juuri oli noin 5 mm liian pitkä. Nyt se on lähes samankokoinen kuin oikea.
+- Rintauinnin liian leveän potkun virheliike ei enää mene lonkan liikerajan yli.
+
+## 0.44.0, 28.12.2026
+
+**Parannettu**
+- Iho: otsassa ja kasvoissa huokosia ja hienoja juonteita, selän väriraidat pois, käsiin ja polviin poimut ja ohuet laskimot.
+- Ohimoiden ja pulisonkien hiukset ovat ohuempia ja samaa ruskeaa kuin muu tukka.
+- Haku ymmärtää arkisia yhdyssanoja ja niiden kirjoitusvirheitä, kuten polvikierukka ja pohjeliha.
+
+**Korjattu**
+- Vapaan asennon painosäädin ei jää kuormitusselitteen alle tietokoneella.
+- Välilehden lista aukeaa aina ylhäältä.
+- Hidas kierto pysähtyy, kunnes kaikki sormet on nostettu.
+- Ohjeteksti näkyy korttien päällä, ja latausvirheistä kerrotaan.
+- Grafiikkamuistia vapautuu käynnistyksen jälkeen.
 
 ## 0.43.1, 28.12.2026
 
