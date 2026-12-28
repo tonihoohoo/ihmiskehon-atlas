@@ -53,11 +53,21 @@ async function shoot({f, a, sivu}) {
   else if (f === 'tab') {all(); A.setView('koko'); A.F.go(a.t); if (a.t === 'rakenne') A.setView('koko'); /* the tab returns to the view it was left in */ if (a.t !== 'rakenne' && A.F.playing && $('play').getAttribute('aria-pressed') === 'true') $('play').click(); await settle(); await wait(250); await settle(8);}
   for (let i = 0; i < 40 && A.busy; i++) {T.step(1); await wait(5);} $('hint').hidden = true; A.setEx(ex()); T.step(2); A.setEx(ex()); T.skip = false; if (a.cut) for (let i = 0; i < 10; i++) {T.step(1); await wait(60);} T.step(1); T.skip = true; return A.F.tab;
 }
+/* The external genitals are covered before the picture is taken (AGENTS.md, rule 9); how they fit is measured in suku.mjs and lapi.mjs. The cover lies right on the picture of the body, under the panels. The movement tab does not draw them. */
+function cover() {
+  document.querySelectorAll('.peite').forEach(e => e.remove()); const {atlas:A} = window, F = A.F, own = p => /penis|testis|scrotum|foreskin|spermatic|epididymis|pampiniform|cremaster|cavernosus|spongiosus/.test(p.en || ''), skin = A.P.find(p => p.en === 'skin'), on = A.live(), parts = on.filter(own); if (F.tab === 'liike' || F.dressed && A.core.shorts?.on) return 0;
+  if (!F.kuva && F.tab === 'rakenne' && !parts.length && !on.includes(skin)) return 0; const v3 = A.cam.position.constructor, c = document.getElementById('c'), R = c.getBoundingClientRect(), last = ['c3', 'c2', 'c'].map(i => document.getElementById(i)).find(Boolean); let n = 0; A.cam.updateMatrixWorld();
+  const boxes = [[-.8, 6.3, .9, .8, 8.05, 2.15, skin.off], ...parts.map(({box:{min:a, max:b}, off}) => [a.x, a.y, a.z, b.x, Math.min(b.y, 8.15), b.z, off])]; // decimetres of the view; the cords are covered up to the groin
+  for (const [x0, y0, z0, x1, y1, z1, o] of boxes) {if (y1 <= y0) continue; let l = 1e9, t = 1e9, r = -1e9, b = -1e9, behind = 0; for (let i = 0; i < 8; i++) {const q = new v3(i & 1 ? x1 : x0, i & 2 ? y1 : y0, i & 4 ? z1 : z0).add(o); if (q.clone().applyMatrix4(A.cam.matrixWorldInverse).z > -.01) behind++; q.project(A.cam); const x = R.left + (q.x + 1)/2*R.width, y = R.top + (1 - q.y)/2*R.height; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y);}
+    if (behind === 8) continue; if (behind) [l, t, r, b] = [R.left, R.top, R.right, R.bottom]; l = Math.max(l - 3, R.left); t = Math.max(t - 3, R.top); r = Math.min(r + 3, R.right); b = Math.min(b + 3, R.bottom); if (r <= l || b <= t) continue;
+    const e = document.createElement('div'); e.className = 'peite'; e.style.cssText = `position:fixed;left:${l}px;top:${t}px;width:${r - l}px;height:${b - t}px;background:#7d8587;pointer-events:none;z-index:${getComputedStyle(last).zIndex}`; last.after(e); n++;}
+  return n;
+}
 let page = null, kind = ''; async function open(sivu) {
   const phone = sivu === 'puhelin', k = phone ? 'puhelin' : 'kone', [width, height] = SIZE[sivu]; if (kind === k) {if (page.viewportSize().width !== width) {await page.setViewportSize({width, height}); await page.waitForTimeout(60);} return;} await page?.context().close(); kind = k;
   const c = await b.newContext({viewport:{width, height}, hasTouch:phone, isMobile:phone, reducedMotion:'reduce', deviceScaleFactor:1, locale:'fi-FI'}); page = await c.newPage(); page.on('pageerror', e => errors.push('virhe sivulla: ' + e.message)); await page.addInitScript(clock); await page.addInitScript(() => {try {localStorage.setItem('atlas-ohje', '1');} catch {}});
   if (process.env.KIRJASTOT) await page.route('https://cdn.jsdelivr.net/npm/**', r => r.fulfill({path:path.join(process.env.KIRJASTOT, r.request().url().replace('https://cdn.jsdelivr.net/npm/', '').replace(/@[\d.]+\//, '/')), contentType:'text/javascript', headers:{'access-control-allow-origin':'*'}})); await page.route('https://fonts.g**', r => r.abort()); // the same fonts with and without a network
-  await page.goto(`http://localhost:${srv.address().port}/`, {waitUntil:'domcontentloaded'}); await page.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}html.vain-runko body>*:not(#c):not(#c2):not(#c3),html.vain-runko body::before,html.vain-runko body::after{display:none!important}'});
+  await page.goto(`http://localhost:${srv.address().port}/`, {waitUntil:'domcontentloaded'}); await page.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}html.vain-runko body>*:not(#c):not(#c2):not(#c3):not(.peite),html.vain-runko body::before,html.vain-runko body::after{display:none!important}'});
   await page.waitForFunction(() => window.atlas && !atlas.busy && atlas.F, null, {timeout:100000, polling:200}); await page.waitForTimeout(1000); await page.evaluate(() => {clearInterval(testi.pump); document.getElementById('load')?.remove();}); log('sivu auki');
 }
 
@@ -79,7 +89,7 @@ const data = u => Buffer.from(u.slice(u.indexOf(',') + 1), 'base64'), changed = 
 
 try {
   for (const p of todo) {
-    try {await open(p.sivu); await page.evaluate(shoot, p);} catch (e) {errors.push(`${p.n}: ${e.message.split('\n')[0]}`); log(`${p.n}: EI ONNISTUNUT`); if (kind === '' || /closed|crash|Timeout/.test(e.message)) break; continue;}
+    try {await open(p.sivu); await page.evaluate(shoot, p); await page.evaluate(cover);} catch (e) {errors.push(`${p.n}: ${e.message.split('\n')[0]}`); log(`${p.n}: EI ONNISTUNUT`); if (kind === '' || /closed|crash|Timeout/.test(e.message)) break; continue;}
     const png = await page.screenshot({timeout:60000, animations:'allow'}), F = path.join(OLD, p.n + '.webp'), old = fs.existsSync(F), r = await compare(url(png, 'png'), old ? url(F, 'webp') : null); fs.writeFileSync(path.join(OUT, 'nyt', p.n + '.webp'), data(r.webp)); const S = path.join(OUT, `ero-${p.n}.jpg`); fs.rmSync(S, {force:true});
     if (!old) {fresh.push(p.n); log(`${p.n}: uusi`); continue;} const bad = r.share > .004 || r.worst > .7; log(`${p.n}: ${bad ? 'MUUTTUNUT' : 'sama'} (${(r.share*100).toFixed(2)} % pinnasta, tihein kohta ${Math.round(r.worst*100)} %${r.size ? ', eri koko' : ''})`); if (bad) {changed.push(p.n); if (r.sheet) fs.writeFileSync(S, data(r.sheet));} else same.push(p.n);
   }
