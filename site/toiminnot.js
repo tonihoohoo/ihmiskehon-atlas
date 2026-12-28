@@ -19,7 +19,7 @@ export async function start(A) {
   const [clips, dis, inj, phys, pain, mt, food, ageD, skinD, compD, emgD, faults] = await Promise.all(['liikkeet', 'sairaudet', 'vammat', 'fysiologia', 'kipu', 'lihastiedot', 'ruoansulatus', 'ika', 'iho', 'koostumus', 'emg', 'virheet'].map(get));
   const el = (t, c, x) => {const e = html(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e;};
   const outer = p => p.s === 'skin' || p.s === 'sense' && /^(Kovakalvo|Sarveiskalvo|Värikalvo|Mykiö|Kyynelnysty|Puolikuupoimu)/.test(p.n); // skin, hair and the eyes between the lids
-  const F = {realId:s => s && [...(clips?.klipit || []), ...(inj?.vammat || []), ...(dis?.sairaudet || []), ...(skinD?.taudit || [])].map(c => c.id).find(i => i.replace(/_/g, '-') === s) || s, setAge:a => {agePlay = 0; ageFn(a);}, playing:false, noFloor:false, tick, click, busy:() => !!drag, card, ghosts:new Set(), see:null, tab:'rakenne', go};
+  const F = {outer, realId:s => s && [...(clips?.klipit || []), ...(inj?.vammat || []), ...(dis?.sairaudet || []), ...(skinD?.taudit || [])].map(c => c.id).find(i => i.replace(/_/g, '-') === s) || s, setAge:a => {agePlay = 0; ageFn(a);}, playing:false, noFloor:false, tick, click, busy:() => !!drag, card, ghosts:new Set(), see:null, tab:'rakenne', go};
 
   /* ---------- body and muscle worker ---------- */
   const rig0 = structuredClone(A.rig), mus0 = structuredClone(A.mus), body = new Body(A.rig, A.mus), gone = new Float32Array(1);
@@ -581,7 +581,7 @@ export async function start(A) {
   function dials(own, layer, pins) {
     const my = ++shapeNo, wait = el('p', 'k', 'Ladataan kehon muotoa…'), base = KEHOT.normaali; own.append(wait); if (A.whole.stuck) wait.textContent = 'Tarkkoja muotoja ei ole saatu ladattua. Säätimet avautuvat, kun yhteys palaa.';
     A.whole.then(() => import('./koostumuskuva.js')).then(m => m.load(core).then(s => {
-      if (my !== shapeNo) return; shape = s; s.show({elin:1, sivu:2, poikki:2}[layer] || 0); const [f0, f1] = m.RANGE.fat, [l0, l1] = m.RANGE.lean, [b0, b1] = m.RANGE.belly, kg = v => s.numbers({...shapeS, lean:v}).muscle; let vs = false;
+      if (my !== shapeNo) return; shape = s; s.show({iho:2, elin:1, sivu:2, poikki:2}[layer] || 0); const [f0, f1] = m.RANGE.fat, [l0, l1] = m.RANGE.lean, [b0, b1] = m.RANGE.belly, kg = v => s.numbers({...shapeS, lean:v}).muscle; let vs = false;
       const grid = el('div', 'saadot'), tab = el('dl', 'mitat'), odd = el('p', 'k'), low = el('p', 'k'), put = pins.map(p => p.at.clone());
       const dial = (k, n, a, b, step, say) => {const r = el('label'), i = document.createElement('input'), o = el('b'); i.type = 'range'; i.min = a; i.max = b; i.step = step; i.value = shapeS[k]; const tell = () => {o.textContent = say(); i.setAttribute('aria-valuetext', o.textContent); pct(i);}; let due = 0; i.oninput = () => {shapeS[k] = +i.value; cmp(false); read(); if (due) return; due = 1; requestAnimationFrame(() => {due = 0; if (my !== shapeNo) return; clearInterval(shapeT); s.set(shapeS); s.now = {...shapeS}; seat(); A.wake(2);});}; r.append(el('span', '', n), o, i); grid.append(r); return tell;};
       const tells = [dial('fat', 'Rasvaprosentti', f0, f1, .5, () => fi(shapeS.fat, 1) + ' %' + (shapeS.fat < LEAN ? ' (arvio)' : '')), dial('lean', 'Lihasmassa', l0, l1, .1, () => fi(kg(shapeS.lean), 0) + ' kg'), dial('belly', 'Rasva vatsaontelossa', b0, b1, .1, () => fi(s.numbers(shapeS).belly, 1) + ' l')];
