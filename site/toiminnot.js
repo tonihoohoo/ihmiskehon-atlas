@@ -1,7 +1,7 @@
 // Everything that moves or explains: poses, measured movements, body functions, conditions, the pain map and the quiz.
 import {CASES as HAIR, shape as hairShape, phase as hairPhase, status as hairStatus} from './karvankasvu.js'; import {Body, DOF, MID, MAP, M, range, plateAt} from './liike.js'; import {Osuma} from './osuma.js';
 import {MARKS, LOOKS} from './ydin.js';
-import {OTE, BAR, DISC, discs, hold, handle} from './ote.js';
+import {OTE, BAR, DISC, discs, hold, handle, carry, oneBar, grips as fists} from './ote.js';
 import {faulty} from './tekniikka.js';
 import {plot} from './kuvaaja.js';
 import {SYN, PLACES} from './haku.js';
@@ -61,7 +61,7 @@ export async function start(A) {
   function shade(G) {const g = A.ground, P0 = G ? M.pt(G[0], [0,-60,900]) : [0,-60,900]; g.m.value.set(P0[0]*.01, -P0[1]*.01); [['footL', [88,-95,20]], ['footR', [-88,-95,20]], ['handL', [257,-157,748]], ['handR', [-257,-157,748]]].forEach(([n, p], i) => {const q = G ? M.pt(G[body.ix[n]], p) : p; g.c.value[i].set(q[0]*.01, -q[1]*.01, clamp(1 - (q[2]-20)/160, 0, 1));});}
   function rest() {posed = dirtyPose = false; shade(); Object.assign(body.q, body.rest); body.root = M.id(); core.bones(body.g.map(() => M.id())); core.posed = false; core.contacts(null); relax(); bar.hide(); cyc?.off(); sea.hide(); for (const p of P) if (shown[p.k][0] || shown[p.k][1]) {shown[p.k] = [0, 0]; core.set1(p, 5, 1, -1); core.set1(p, 5, 2, 0);} heat = false; F.noFloor = false; A.wake(1);}
   function posePlain() {
-    body.mob = mob; Object.assign(body.q, body.rest); for (const k in manual) body.set(k, manual[k]); if (load > 0 && at !== 'back') for (const s of at === 'hand' ? 'LR' : at.slice(-1)) if (body.q['aE'+s] < .7 && body.q['eF'+s] < .7) {if (!('pS'+s in manual)) body.set('pS'+s, 0); if (!('aE'+s in manual) && body.q['aE'+s] < .21) body.set('aE'+s, .21);} body.settle(body.q); body.load = load; body.at = at; grab(body.q); if (fingers) body.q.ote = fingers; body.stand = true; body.balance = true; body.plant(); if (left && !inside()) refit = true; left = false; if (refit) {refit = false; A.frame([reach()], null, 1);}
+    body.mob = mob; Object.assign(body.q, body.rest); for (const k in manual) body.set(k, manual[k]); body.settle(body.q); body.load = load; body.at = at; grab(body.q); if (fingers) body.q.ote = fingers; body.stand = true; body.balance = true; body.plant(); if (load > 0 && at !== 'back') carry(body, at === 'hand' ? 'LR' : at.slice(-1), faced, manual); if (left && !inside()) refit = true; left = false; if (refit) {refit = false; A.frame([reach()], null, 1);}
     const near = null; asked = {q:{...body.q}, root:body.root, load, at, stand:true, on:body.on, near}; redo = 6; ask(asked);
     if (down) {const u = (performance.now() - down.at)/250, w = u*u*(3 - 2*u); if (u >= 1) down = null; else {for (const k in down.q) body.q[k] = down.q[k] + (body.q[k] - down.q[k])*w; dirtyPose = true;}} // the other foot comes down to the floor in a quarter of a second
     show(body.fk(body.q)); gripShow(); A.wake(1);
@@ -142,7 +142,7 @@ export async function start(A) {
     const db = [0, 1].map(() => {const d = new T.Group(); d.add(cyl(BAR.r*.01, 1.7, steel)); for (const s of [-1, 1]) {const c = cyl(.62, .75, iron); c.position.y = s*1.05; d.add(c);} return d;}); g.add(long, ...db); g.visible = false; A.scene.add(g);
     const up = new T.Vector3(0,1,0), w = (G, i, p) => new T.Vector3(...zup(M.pt(G[i], p))).multiplyScalar(.01);
     const grip = (G, s) => {const i = body.ix['hand'+s], h = handle(faced, s, at === 'back'), p = w(G, i, h.p); return {p, ax:w(G, i, h.p.map((v, k) => v + 100*h.ax[k])).sub(p).normalize()};};
-    const level = G => {const l = grip(G, 'L').p, r = grip(G, 'R').p, m = l.clone().add(r).multiplyScalar(.5), c = w(G, body.ix.chest, [0, -110, 1250]), wide = l.distanceTo(r); return Math.abs(l.y - r.y) < .8 && Math.abs(l.z - r.z) < .8 && wide > 2 && wide < 12 && (m.z > c.z + 1.6 || m.y > c.y + 5);}; // one long bar has to pass clear of the trunk, otherwise the weight is in two dumbbells
+    const level = G => oneBar(fists(body, G, faced));
     const put = (o, p, ax) => {o.position.copy(p); o.quaternion.setFromUnitVectors(up, ax);};
     const eye = new T.Vector3(), axis = new T.Vector3();
     return {g, hide() {g.visible = false;}, rods() { // bars and handles as they are drawn, mm, z up

@@ -377,6 +377,17 @@ await test('Käsipainojen törmäys', async () => {
 });
 
 
+/* ---------- free pose: the palms turn towards the thighs with dumbbells, and never lie across a long bar ---------- */
+await test('Painon ote vapaassa asennossa', async () => {
+  const O = await load('ote.js'), b = body(), view = 'muscle'; b.load = 20; b.at = 'hand'; b.stand = b.balance = true;
+  const pose = (eF, aE, own) => {Object.assign(b.q, b.rest); for (const s of 'LR') {b.set('eF' + s, eF*D); if (aE !== null) b.set('aE' + s, aE*D);} b.settle(b.q); O.hold(b.q, view, 'RL', false); b.plant(); O.carry(b, 'LR', view, own); const g = O.grips(b, b.fk(b.q), view);
+    return {bar:O.oneBar(g), tilt:g.tilt, ax:g.l.ax, pS:b.q.pSL/D, x:g.l.p[0]};};
+  const still = pose(0, null, {}); ok(!still.bar && Math.abs(still.pS) < 25, `kädet alhaalla kämmen on kääntynyt ${still.pS.toFixed(0)}° eikä osoita reiteen`);
+  for (let i = 0; i <= 32; i++) {const p = pose(i, null, {}); ok(p.x > 290, `kyynärpään koukistus ${i}°: ote on ${p.x.toFixed(0)} mm keskilinjasta, raskas paino osuu reiteen`);} // a 100 kg pair clears the skin of the thighs from 33 degrees on also with the palms forward
+  for (const [n, f] of [['kyynärpään koukistus', i => [i, null]], ['käden nosto', i => [0, i]], ['käden nosto kyynärpää 30° koukussa', i => [30, i]]]) {let last = null; for (let i = 0; i <= 70; i++) {const p = pose(...f(i), {}); ok(!p.bar || p.tilt < 30, `${n} ${i}°: levytanko on ${p.tilt.toFixed(0)}° vinossa otteeseen nähden`); if (last) {const j = Math.acos(Math.min(1, p.ax.reduce((a, v, k) => a + v*last[k], 0)))/D; ok(j < 12, `${n} ${i}°: käsi kääntyy yhdellä asteella ${j.toFixed(0)}°`);} last = p.ax;} ok(n !== 'kyynärpään koukistus' || pose(70, null, {}).bar, 'koukussa olevissa käsissä ei ole levytankoa');}
+  const own = pose(0, null, {pSL:1, pSR:1}); ok(Math.abs(own.pS - b.rest.pSL/D) < .1, 'itse säädetty kämmenen asento muuttui');
+});
+
 const V = path.join(import.meta.dirname, 'viat.json'), known = (fs.existsSync(V) && JSON.parse(fs.readFileSync(V)).yksikko) || [], used = new Set(), left = bad.filter(m => {const i = known.findIndex(f => new RegExp(f.kohde).test(m)); if (i < 0) return true; used.add(i); return false;});
 if (!only) for (const [i, f] of known.entries()) if (!used.has(i)) console.log(`Vika on korjattu, poista se tiedostosta viat.json: ${f.kohde}`);
 finish(left, `${areas} aluetta, ${count} tarkistusta, tunnettuja vikoja ${used.size}`);

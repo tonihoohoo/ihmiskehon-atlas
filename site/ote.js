@@ -17,3 +17,17 @@ export const handle = (view, s, back) => {const o = OTE[view][back ? 'back' : 'h
 // discs on one side of a 20 kg bar, heaviest first: [radius, width] in mm of rubber bumper plates; the small ones are iron
 export const DISC = {25:[225,63], 20:[225,54], 15:[225,42], 10:[225,34], 5:[115,27], 2.5:[95,20], 1.25:[80,15]};
 export const discs = kg => {let m = Math.max(0, kg - 20)/2; const L = []; for (const k of [25, 20, 15, 10, 5, 2.5, 1.25]) while (m >= k - .3) {L.push(k); m -= k;} return L;};
+const at = (m, p) => [0, 4, 8].map(i => m[i]*p[0] + m[i+1]*p[1] + m[i+2]*p[2] + m[i+3]), sub = (a, b) => a.map((v, i) => v - b[i]), unit = v => {const n = Math.hypot(...v); return v.map(c => c/n);}, across = (a, b) => Math.acos(Math.min(1, Math.abs(a[0]*b[0] + a[1]*b[1] + a[2]*b[2])))/D;
+/* how the hands hold a weight, mm: the handles l and r, the directions through the fists, how far in front of the chest they are, and how many degrees a straight bar through both hands would lie across the grip */
+export function grips(body, G, view) {
+  const [l, r] = ['L', 'R'].map(s => {const h = handle(view, s, false), m = G[body.ix['hand' + s]], p = at(m, h.p); return {p, ax:unit(sub(at(m, h.p.map((v, i) => v + 100*h.ax[i])), p))};}), c = at(G[body.ix.chest], [0, -110, 1250]), line = sub(l.p, r.p), u = unit(line);
+  return {l, r, wide:Math.hypot(...line), line, ahead:c[1] - (l.p[1] + r.p[1])/2, over:(l.p[2] + r.p[2])/2 - c[2], tilt:Math.max(across(u, l.ax), across(u, r.ax))};
+}
+export const oneBar = g => Math.abs(g.line[2]) < 80 && Math.abs(g.line[1]) < 80 && g.wide > 200 && g.wide < 1200 && (g.ahead > 160 || g.over > 500) && g.tilt < 30; // one long bar has to pass clear of the trunk and lie along both grips, otherwise the weight is in two dumbbells
+/* Dumbbells in hanging arms: palms towards the thighs and the arms a little out, so that the weights pass the legs. The turn fades out as the arm bends or rises or the hands come forward, but only
+   after the weights are in front of the thighs. Joints the visitor has set (own) stay as they are. */
+export function carry(body, sides, view, own = {}) {
+  const q = body.q, off = (a, b, x) => {const t = Math.max(0, Math.min(1, (x - a)/(b - a))); return 1 - t*t*(3 - 2*t);}, front = off(180, 280, grips(body, body.fk(q), view).ahead); let turned = false;
+  for (const s of sides) {const w = front*off(.6, .95, q['aE' + s])*off(.6, .95, q['eF' + s]); if (w <= 0) continue; if (!('pS' + s in own)) q['pS' + s] *= 1 - w; if (!('aE' + s in own)) q['aE' + s] += Math.max(0, .21 - q['aE' + s])*w; turned = true;}
+  if (turned) {if (body.lean) for (const s of 'RL') q['nF' + s] = body.lean[s]; body.plant();}
+}
