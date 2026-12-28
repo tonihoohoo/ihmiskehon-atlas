@@ -66,6 +66,8 @@ vec3 rwt(float s){float a=smoothstep(.25,.75,s),l=smoothstep(.25,.75,-s);return 
 // the same relief in the vertex program: limb() tells the arm from the trunk by the bones that carry the point
 const LIMB = `${REL}float limb(){vec4 w=bw/255.;float s=0.;for(int i=0;i<4;i++){float g=bi[i];if(g>10.5&&g<29.5||g>36.5&&g<55.5)s+=w[i];else if(g>29.5&&g<34.5||g>55.5)s-=w[i];}return s;}
 float relief(vec3 q,float s){vec3 w=rwt(s),m=vec3(abs(q.x),q.yz);vec2 o=vec2(0.);if(w.x>0.)o+=w.x*rtx(0,ruv(0,q).xy);if(w.y>0.)o+=w.y*rtx(1,ruv(1,m).xy);if(w.z>0.)o+=w.z*rtx(2,ruv(2,m).xy);return dot(o,uRel.xy);} // mm along the normal, for whatever has to follow the skin
+vec3 sink(int c,vec3 q){float f=c>0&&q.x<0.?-1.:1.;vec3 m=vec3(q.x*f,q.yz);vec4 a=uRc[c*3],b=uRc[c*3+1];float t=q.y/700.-1.,h=min(dot(rtx(c,ruv(c,m).xy),uRel.xy),0.)*1.4;vec2 d=vec2(m.x-((a.x*t+a.y)*t+a.z),m.z+(b.x*t+b.y)*t+b.z);return vec3(d.x*f,0.,d.y)*h/max(length(d),1.);}
+vec3 sunk(vec3 q,float s){vec3 w=rwt(s),o=vec3(0.);if(w.x>0.)o+=w.x*sink(0,q);if(w.y>0.)o+=w.y*sink(1,q);if(w.z>0.)o+=w.z*sink(2,q);return o;} // the way in, a little more than the skin, towards the axis of the limb, where the skin of a lean man sinks between his muscles: for the vessels and nerves under it, whose own normals point every way
 `;
 /* Soft tissue pressed by what the body rests on: the same as Contact.press() in painauma.js. Bones stay. n: the normal turns with the surface */
 const YIELD = `uniform sampler2D tC;uniform vec4 uTo,uRo[4],uBx[3];
@@ -215,6 +217,7 @@ void body(out vec3 P,out vec3 N){
   bool sk=t6.x>9.5&&PT(8).y<13.5;
   if(sk&&uAn.y>0.&&uAge.x>0.){int i=gl_VertexID-int(uAn.x+.5);n=normalize(n+sg(texelFetch(tA,ivec2(i&511,i>>9),0).xyz*255.)*min(ageF(q).x,1.2));} // folds catch the light
   float mk;vec3 p=q;if(uKeh.x>.5&&t6.z>-.5){float s=KSLAB;vec4 e=keh(t6.z>.5?PT(4).xyz:q,s);vec3 d=e.xyz;if(t6.z>.1&&t6.z<.5&&e.w>.01)d=mix(d,keh(q,0.).xyz,min(e.w,1.));bool fat=t6.x>5.5&&t6.x<6.5;if(fat)d=mix(d,keh(q,0.).xyz,fb.w/255.);p+=d; // fat under the skin: its outer side goes with the skin, the inner side with the muscles, fb.w tells which
+    if(uRel.x>0.&&t6.z>.1&&t6.z<.5&&e.w>.03)p+=sunk(q,limb())*smoothstep(.03,.2,e.w);
     if(fat&&uRel.x+uRel.y>0.)p+=n*relief(q,limb())*fb.w/255.;
     if(s<.5){vec3 a=vec3(1.,0.,0.)+(keh(q+vec3(6.,0.,0.),s).xyz-d)/6.,b=vec3(0.,1.,0.)+(keh(q+vec3(0.,6.,0.),s).xyz-d)/6.,c=vec3(0.,0.,1.)+(keh(q+vec3(0.,0.,6.),s).xyz-d)/6.;n=normalize(n.x*cross(b,c)+n.y*cross(c,a)+n.z*cross(a,b));}
     }if(uRel.x+uRel.y>0.&&sk)p+=n*relief(q,limb()); // the skin leans as the field stretches it; a lean one follows the veins and muscles
@@ -764,7 +767,7 @@ function pickMaterial(uWhat, sliced) { // the choice under the pointer follows t
     fragmentShader:FHEAD + `\nuniform int uWhat;uniform float uBack;vec2 pk(float v){v=clamp(v,0.,1.)*65535.;float h=floor(v/256.);return vec2(h,floor(v-h*256.+.5))/255.;}
       void main(){${DISC}\n ${sliced ? `vec4 t8=PF(8);bool thin=t8.y>15.5&&t8.y<19.5;if(!gl_FrontFacing&&uBack<.5&&!thin)discard;${LIPCUT}
        gl_FragDepth=gl_FragCoord.z;if(thin&&!gl_FrontFacing){vec3 rd=vW-cameraPosition;float dn=dot(rd,uPl.xyz),t=(uPl.w-dot(cameraPosition,uPl.xyz))/(abs(dn)<1e-5?-1e-5:dn);if(t>0.&&t<1.){vec3 X=cameraPosition+rd*t;float dp=length(X-vW)*100.;${ONPLANE}}}` : ''}
-       vec3 r=(vRest+vec3(1000.,200.,1000.))/2200.;gl_FragColor=uWhat==0?vec4(pk((floor(vPid+.5)+1.)/65535.),0.,1.):uWhat==1?vec4(pk(r.x),pk(r.y)):vec4(pk(r.z),0.,1.);}`});
+       vec3 r=(vRest+vec3(1000.,200.,1000.))/2200.;gl_FragColor=uWhat==0?vec4(pk((floor(vPid+.5)+1.)/65535.),0.,1.):uWhat==1?vec4(pk(r.x),pk(r.y)):uWhat==2?vec4(pk(r.z),0.,1.):vec4(pk((floor(vPid+.5)+1.)/65535.),(abs(vRest.x)<38.&&vRest.y>676.&&vRest.y<792.&&vRest.z>(abs(vRest.x)<26.?112.:120.)?.6:0.)+(vRest.y<800.?.3:0.),1.);}`});
 }
 const SUN = [-.75, .95, 1.1];
 const UNDER = /^(FMA18247|esinah\w+|dartos|kivespussin_valiseina|siittimen_syva_kalvo|v_dorsalis_superficialis_penis)$/;
@@ -929,6 +932,12 @@ export class Core {
     return tri;
   }
   pick(cam, x, y, ok, rest) {return this.under(cam, x, y, ok, rest, false) || this.under(cam, x, y, ok, rest, true);} // the clear parts of the eye are found only where nothing is seen through them
+  async within(cam, r, ok, own) { // where in the rectangle r of the screen do the external genitals show, with what is in front of them taken into account? The light meshes on a small picture of their own; the answer comes a picture or two later, so that nothing waits. own: the numbers of the parts, and of the skin
+    const n = 48, B = this.pickB, C = this.pickC, cut = U.uCut.value > .5, b = new T.Box3(), f = new T.Frustum(), c = this.wc ||= new T.PerspectiveCamera(); c.copy(cam); const v = cam.view, ox = v?.enabled ? v.offsetX : 0, oy = v?.enabled ? v.offsetY : 0; c.setViewOffset(innerWidth, innerHeight, ox + r.l, oy + r.t, r.w, r.h); c.updateMatrixWorld(); f.setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); B._multiDrawCount = C._multiDrawCount = 0;
+    for (const p of this.P) if (p.m && !p.glass && !this.unseen.has(p) && ok(p)) {b.copy(p.box).translate(p.off); if (this.bulge) b.expandByScalar(this.bulge); if (f.intersectsBox(b)) (cut && !this.side(p, b) ? C : B).add(p, true);}
+    const g = this.gl, t = this.wrt ||= new T.WebGLRenderTarget(n, n), px = this.wpx ||= new Uint8Array(n*n*4), was = g.getRenderTarget(), au = g.shadowMap.autoUpdate; B.material.uniforms.uWhat.value = 3; g.shadowMap.autoUpdate = false; g.setRenderTarget(t); g.setClearColor(0, 0); g.clear(); g.render(this.pickS, c); g.setRenderTarget(was); g.shadowMap.autoUpdate = au; B._multiDrawCount = C._multiDrawCount = 0;
+    const x = g.getContext(), read = g.readRenderTargetPixelsAsync(t, 0, 0, n, n, px); x.bindBuffer(x.PIXEL_PACK_BUFFER, null); /* three.js leaves its buffer bound while it waits, and a tap on the body could not read its own point */ await read; const L = []; for (let i = 0; i < n*n; i++) {const k = px[i*4]*256 + px[i*4+1] - 1, q = px[i*4+2]; if (k === own.skin ? q > 140 : own.parts.has(k) && (q > 60 && q < 100 || q > 200)) L.push([(i%n + .5)/n, 1 - (Math.floor(i/n) + .5)/n]);} return L;
+  }
   under(cam, x, y, ok, rest, clear) { // what the picture shows under the pointer: the same parts, sides, meshes and depths as in gather(), also for bent, cut or exploded bodies
     const ray = this.ray ||= new T.Raycaster(), b = new T.Box3(), B = this.pickB, C = this.pickC, cut = U.uCut.value > .5; ray.setFromCamera({x:x/innerWidth*2-1, y:1-y/innerHeight*2}, cam); B._multiDrawCount = C._multiDrawCount = 0;
     for (const p of this.P) if (p.m && !this.unseen.has(p) && (clear ? p.glass : true) && ok(p) && ray.ray.intersectsBox(b.copy(p.box).translate(p.off).expandByScalar(.06 + (this.bulge || 0)))) {b.copy(p.box).translate(p.off); if (this.bulge) b.expandByScalar(this.bulge); if (!clear && p.glass && !this.lens(p, b, cut)) continue; (cut && !this.side(p, b) ? C : B).add(p, p.lt);} if (!B._multiDrawCount && !C._multiDrawCount) return null;
