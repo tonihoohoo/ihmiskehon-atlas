@@ -6,7 +6,7 @@ Opetuskäyttöön, ei diagnoosiin.
 
 ## Mitä siinä on
 
-- **Rakenne:** miehen kehossa on 2 186 osaa suomeksi ja latinaksi. Osia voi hakea, eristää, räjäyttää ja leikata. Mukana ovat myös korvan sisäosat: kuuloluut, simpukka ja kaarikäytävät. Hammas-näkymä avaa hampaan kerroksiksi: kiille, hammasluu, ydin, juurisementti ja juurikalvo.
+- **Rakenne:** miehen kehossa on 2 222 osaa suomeksi ja latinaksi. Osia voi hakea, eristää, räjäyttää ja leikata. Mukana ovat myös korvan sisäosat: kuuloluut, simpukka ja kaarikäytävät. Hammas-näkymä avaa hampaan kerroksiksi: kiille, hammasluu, ydin, juurisementti ja juurikalvo.
 - **Kiinnitysalueet ja reitit:** lihasten lähtö- ja kiinnitysalueet luissa, hermon ja valtimon reitti lihakseen sekä luiden nimetyt kohdat, joista voi pitää visan.
 - **Röntgen ja magneettikuva:** kuva lasketaan mallista kudosten mitatuilla vaimennus- ja relaksaatioarvoilla, ja murtuma tai repeämä näkyy siinä. Vertailuksi on oikeita potilaskuvia avoimista artikkeleista.
 - **Liikkuvuus:** vapaassa asennossa nivelet pysähtyvät miehiltä mitattuihin rajoihin. Säädin vie jäykästä notkeaan, ja yliliikkuvuutta voi kokeilla Beightonin testin liikkeillä.

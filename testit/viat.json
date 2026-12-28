@@ -281,16 +281,6 @@
  "lapi": [
   {
    "laji": "vika",
-   "kohde": "(lonkkavaltimo|lonkkalaskimo|Kives|kives|Nivusseudun|häpy|Häpy).*\\|(ilma|ilmaosa)$",
-   "syy": "Välilihan ja kivesten suonet ja hermot jäävät ilmaan, kun iho ja sukuelimet ovat piilossa. Omistajan havainto pyöräilystä."
-  },
-  {
-   "laji": "vika",
-   "kohde": "\\|(ilma|ilmaosa)$",
-   "syy": "Ihonalainen suoni tai hermo on kaukana lihaksista, kun iho on piilossa. Ei eroteltu, mikä on oikea paikka ja mikä venymistä."
-  },
-  {
-   "laji": "vika",
    "kohde": "\\|(ulos|ulososa)$",
    "syy": "Lähtötaso 27.12.2026: iho ja osa seuraavat eri luita taipuneessa asennossa, tai osa on jo levossa ihon pinnassa. Ei korjattu."
   },

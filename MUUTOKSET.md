@@ -2,6 +2,21 @@
 
 Numerointi: ensimmäinen numero on 1, kun [toivelista](TOIVEET.md) on vihreä. Keskimmäinen kasvaa uusista ominaisuuksista ja viimeinen korjauksista. Avoinna oleva versio näkyy sivun kohdassa Tietoa mallista.
 
+## 0.44.0, 28.12.2026
+
+**Lisätty**
+- Esinahka ja sen jänne. Kivespussin ihossa on keskisauma ja poimut.
+- Kivespussin lihaskalvo ja väliseinä.
+- Siemennuoran kalvot, kiveksen kohottajalihas ja laskimopunos.
+- Kiveksen seroosi kalvo, valkokalvo, kivesverkko ja vientitiehyet. Kiveksen lohkot näkyvät leikattuna.
+- Välilihavaltimo ja -hermo, alempi peräsuolivaltimo ja virtsaputken paisuvaisen valtimo.
+- Siittimen selkävaltimot, selkähermot, syvä ja pinnallinen selkälaskimo, syvät valtimot, syvä kalvo ja ripustinside.
+- Uusien osien muoto on mallinnettu yleisen anatomisen tiedon mukaan, ja osien tekstit kertovat sen. Kalvot näkyvät, kun kehoa leikataan tai kalvo valitaan.
+
+**Korjattu**
+- Lisäkivekset ovat samankokoiset, ja kivekset ja siemenjohtimet ovat tarkempia.
+- Kivekset eivät enää tule ihon läpi liikkeissä.
+
 ## 0.43.1, 28.12.2026
 
 **Parannettu**

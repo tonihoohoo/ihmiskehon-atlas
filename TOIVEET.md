@@ -12,7 +12,7 @@ Päivitetty 27.12.2026.
 
 | Toive | Tila | Miten tarkistettu tai mitä puuttuu |
 |---|---|---|
-| Koko keho osina, haku, zoomaus, räjäytys, liittyvät osat | ✅ | 2 169 osaa, selaintesti ja kuvat |
+| Koko keho osina, haku, zoomaus, räjäytys, liittyvät osat | ✅ | 2 222 osaa, selaintesti ja kuvat |
 | Suomenkieliset nimet | ✅ | 1 182 nimeä: 230 vahvistettu avatusta lähteestä, 434 johdettu, 518 yleisen termistön mukaan; luvut kerrotaan tietosivulla |
 | Korva: korvalehti, avoin korvakäytävä, väli- ja sisäkorva | ✅ | kuvat, mitat julkaistuihin |
 | Hampaan kerrokset | ✅ | kerrokset, leuan hermokanava, viisaudenhampaat ja niiden kuopat; kuvat leikattuna |
@@ -74,10 +74,10 @@ Päivitetty 27.12.2026.
 | Ihon rakenne: osat eivät mene toistensa läpi, nimestä saa tiedot, osat saa näkyviin yksitellen | ✅ | valinta, eristäminen, piilotus ja räjäytys; testi ja kuvat tietokoneella ja puhelimella |
 | Karvan kasvu ihon rakenteessa: kasvukierto, nypitty karva, tuhoutunut karvatuppi, kaljuuntuminen, harmaantuminen | ✅ | kasvukierto, nypitty ja tuhoutunut karva, kaljuuntuminen, harmaantuminen; kuvat |
 | Sairaudet, kansansairaudet, syövät, sukupuolitaudit, ihosairaudet | ✅ | lähteet korteissa |
-| Esinahka ja kivespussin iho (keskisauma, poimut) | 🟡 | muoto puuttuu: turvasuodatin pysäytti mallinnuksen. Terskan ja ihon teksti kertoo rakenteen ja puutteen |
+| Esinahka ja sen jänne, kivespussin iho (keskisauma, poimut), lihaskalvo ja väliseinä | ✅ | muodot, kuvat yksittäisistä osista, etäisyysmittaukset ja testit; muoto on mallinnettu |
 | Välilihan lihakset, Cowperin rauhaset, siemensyöksytiehyet | ✅ | muodot, kuvat ja testit |
 | Välilihan iho maastavedon ala-asennossa | 🟡 | lihakset ja paisuvaiset tulevat ihon läpi 7–14 mm, housut peittävät |
-| Siemennuora, kivesten kalvot, välilihan hermojen ja valtimoiden haarat, siittimen suonet ja hermot | 🟡 | muodot puuttuvat: turvasuodatin pysäytti mallinnuksen |
+| Siemennuora, kivesten kalvot ja sisärakenne, välilihan hermojen ja valtimoiden haarat, siittimen suonet, hermot, syvä kalvo ja ripustinside | ✅ | muodot, kuvat yksittäisistä osista, etäisyysmittaukset ja testit; kulku ja muoto on mallinnettu |
 | Virhetilat: visa, katkennut lataus, viallinen linkki, selain ilman WebGL 2:ta | ✅ | testit/virhetilat.mjs |
 | Vammat ja murtumat lajin mukaan | ✅ | lähteet korteissa |
 | Kipukartta | ✅ | julkaistut kipualueet |

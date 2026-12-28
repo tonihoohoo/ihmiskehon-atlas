@@ -133,9 +133,10 @@ def vie(keho, id, v, f, tiedot, lahteet=(), matka=None, w=None, fb=None, virhe=(
     json.dump(dict(id=id, V=np.asarray(v).round(4).ravel().tolist(), raw=raw.ravel().tolist(), W=w.ravel().tolist(), F=f.ravel().tolist(), virhe=virhe, c=c, t=tiedot), open(TYO + f'ulos/{id}.json', 'w'), ensure_ascii=False)
     print(f'{id}: {len(f)} kolmiota, koko {np.ptp(v, 0).round(1).tolist()}, tilavuus {abs(m.volume)/1000:.2f} ml, umpinainen {m.is_watertight}, koskettaa {[q[0] for q in c][:8]}')
 
-def vaihda(keho, i, pois=None, oksat=(), lahteet=(), tiedot={}):
-    """an old vessel or nerve whose loose pieces in the genital layer (the last triangles, p.suku) are taken away and replaced by new branches [(C, r, n, start distance mm)]. pois: which points leave; None: every point of the loose pieces"""
+def vaihda(keho, i, pois=None, oksat=(), lahteet=(), tiedot={}, irti=None):
+    """an old vessel or nerve whose loose pieces in the genital layer (the last triangles, p.suku) are taken away and replaced by new branches [(C, r, n, start distance mm)]. irti: which points of the rest leave too. pois: which points leave; None: every point of the loose pieces"""
     v, f, j, raw, w = keho.v(i), keho.f(i), keho.j(i), keho.r(i), keho.w(i); n0, n1 = [q//3 for q in keho.P[i].get('suku') or (0, 0)]; A, B = f[:len(f) - n0], f[len(f) - n0:]; a, b = j[:len(j) - n1], j[len(j) - n1:]
+    if irti is not None: A, a = A[~irti[A].any(1)], a[~irti[a].any(1)]
     if pois is None: B, b = B[:0], b[:0]
     else: A, B, a, b = [q[~pois[q].any(1)] for q in (A, B, a, b)]
     X, F, G, D, o = [np.zeros((0, 3))], [np.zeros((0, 3), int)], [np.zeros((0, 3), int)], [np.zeros(0)], len(v)
