@@ -356,6 +356,15 @@ await test('Lattian luku paloina', () => { // the page draws and answers presses
   ok(whole, 'kehon asento ei ole ennallaan palojen välissä'); ok(k >= c.f, `paloja on ${k}, pitäisi olla vähintään ${c.f}`); ok(JSON.stringify(r.value) === JSON.stringify(b.tour(...a)), 'paloina laskettu tulos poikkeaa yhdellä kertaa lasketusta');
 });
 
+await test('karvaryhmät', async () => {
+  const {groups, bounds, upTo} = await load('karvaryhmat.js'); let s = 5; const R = () => (s = s*16807%2147483647)/2147483647, n = 4000, x = Float32Array.from({length:n*3}, (_, i) => R()*[4, 16, 2][i%3]), G = groups(n, x, 2.6, 50);
+  same([...G.flatMap(g => [...g])].sort((a, b) => a - b), Array.from({length:n}, (_, i) => i), 'jokainen karva on täsmälleen yhdessä ryhmässä'); ok(G.every(g => g.every((v, i) => !i || v > g[i-1])), 'ryhmän järjestys sekoittui'); ok(G.every(g => [0, 1, 2].every(c => {const v = [...g].map(i => x[i*3+c]); return Math.max(...v) - Math.min(...v) <= 2.6;})), 'ryhmä on liian laaja');
+  /* two bones: one stays, the other turns 90 degrees about z and moves; every root weighted between them stays in the box */
+  const d = new Float32Array(24); d.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -1, 0, 5, 1, 0, 0, -2, 0, 0, 1, 1]); const g = G[0], lo = [0, 1, 2].map(c => Math.min(...[...g].map(i => x[i*3+c]))), hi = [0, 1, 2].map(c => Math.max(...[...g].map(i => x[i*3+c]))), b = bounds([{g:0, lo, hi}, {g:1, lo, hi}], d, []);
+  ok([...g].every(i => {const [a, y, z] = x.subarray(i*3, i*3+3), w = R(), p = [a*w + (5 - y)*(1-w), y*w + (a - 2)*(1-w), z*w + (z + 1)*(1-w)]; return p.every((v, c) => v >= b[c] - 1e-4 && v <= b[c+3] + 1e-4);}), 'karvan tyvi on asennossa ryhmänsä rajojen ulkopuolella, karvoja katoaisi kuvasta'); same(bounds([{g:0, lo:[1, 2, 3], hi:[2, 4, 6]}], null, []), [1, 2, 3, 2, 4, 6], 'rajat levossa');
+  same([0, .1, .25, .5, 1].map(k => upTo([.1, .2, .5], k)), [0, 1, 2, 3, 3], 'piirrettävien karvojen määrä');
+});
+
 const V = path.join(import.meta.dirname, 'viat.json'), known = (fs.existsSync(V) && JSON.parse(fs.readFileSync(V)).yksikko) || [], used = new Set(), left = bad.filter(m => {const i = known.findIndex(f => new RegExp(f.kohde).test(m)); if (i < 0) return true; used.add(i); return false;});
 if (!only) for (const [i, f] of known.entries()) if (!used.has(i)) console.log(`Vika on korjattu, poista se tiedostosta viat.json: ${f.kohde}`);
 finish(left, `${areas} aluetta, ${count} tarkistusta, tunnettuja vikoja ${used.size}`);

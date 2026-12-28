@@ -2,6 +2,7 @@
 // Posing, breathing, heartbeat, gut waves, muscle bulging and lesions are all computed in the vertex shader from small data textures.
 import * as T from 'three';
 import {RUN, unpack, gauge} from './avaus.js';
+import {bounds, upTo} from './karvaryhmat.js';
 
 export const KINDS = 5, MARKS = 12, COLS = 12; // column 8: bump strength, surface type, subsurface softness, slenderness (see SURF in atlas.js); 9-11: how a disease changes the whole part (paint in toiminnot.js): tint and its strength | swelling mm, height and width of nodules mm, opacity when see-through | from-to along the vessel or gut, winding mm, softness of the ends
 export function noiseTable() { // 64^3 random lattice. Each texel also holds its y and z neighbours, so two fetches give all eight corners of a cell.
@@ -952,7 +953,13 @@ export class Core {
   comb(cam, f, b) { // hair: how many strands are worth drawing from here
     const {mesh, un} = this.strands, S = this.P.find(p => p.en === 'skin'), px = un.uPxm.value = 200*Math.tan(cam.fov*Math.PI/360)/(innerHeight*this.gl.getPixelRatio()); let tri = 0;
     this.kp.forEach((p, i) => {const o = un.uKo.value[i]; o.set(p.off.x - S.off.x, p.off.y - S.off.y, p.off.z - S.off.z, 0); un.uKh.value.x = this.pd[p.k*COLS*4 + 3];});
-    mesh.forEach((m, i) => {const on = i === 1 ? un.uKv.value.z + un.uKv.value.y : un.uKv.value.x, h = this.kp[0], q = i === 1 ? S : h; /* 2: the short hair of the sideburns and round the ears */ if (q) {b.copy(q.box); b.expandByScalar(.4 + (this.bulge || 0)).translate(q.off);} m.visible = !!on && !!q && f.intersectsBox(b); if (!m.visible) return; const d = Math.max(.2, b.distanceToPoint(cam.position)), hq = un.uHq.value = this.calmHair || 1, k = Math.min(hq, i ? Math.max(.25, m.wide*4/(d*px)) : m.wide*1.6/(d*px*.45)); m.geometry.instanceCount = Math.ceil(m.N*k); tri += m.N*k*m.geometry.index.count/3;});
+    const o = this.kb ||= [], kb2 = this.kb2 ||= new T.Box3(), kw = (this.kw ||= new T.Vector3()).copy(un.uKo.value[1]), pl = U.uPl.value, cut = U.uCut.value > .5, pad = .5 + (this.bulge || 0), hq = un.uHq.value = this.calmHair || 1; /* pad: the length of a hair, and how far soft tissue gives way */
+    for (const m of mesh) {
+      const i = m.kind, on = i === 1 ? un.uKv.value.z + un.uKv.value.y : un.uKv.value.x, q = i === 1 ? S : this.kp[0]; m.visible = false; if (!on || !q) continue; /* 2: the short hair of the sideburns and round the ears */
+      bounds(m.sub, this.posed ? this.bd : null, o); b.min.set(o[0], o[1], o[2]); b.max.set(o[3], o[4], o[5]); b.expandByScalar(pad).translate(q.off); if (i === 1 && kw.lengthSq() > 1e-6) {kb2.copy(b).translate(kw); b.union(kb2);} /* the brows may lie apart from the skin */ if (!f.intersectsBox(b)) continue;
+      if (cut && (pl.x > 0 ? b.min.x : b.max.x)*pl.x + (pl.y > 0 ? b.min.y : b.max.y)*pl.y + (pl.z > 0 ? b.min.z : b.max.z)*pl.z > pl.w) continue; // on the side that is cut away
+      const d = Math.max(.2, b.distanceToPoint(cam.position)), k = Math.min(hq, i ? Math.max(.25, m.wide*4/(d*px)) : m.wide*1.6/(d*px*.45)), n = upTo(m.ord, k); if (!n) continue; m.visible = true; m.geometry.instanceCount = n; tri += n*m.geometry.index.count/3;
+    }
     return tri;
   }
   pick(cam, x, y, ok, rest) {return this.under(cam, x, y, ok, rest, false) || this.under(cam, x, y, ok, rest, true);} // the clear parts of the eye are found only where nothing is seen through them

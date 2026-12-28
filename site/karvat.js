@@ -3,6 +3,7 @@
 // scattered black strokes: there a thin hair is drawn a pixel wide but as see-through as it is thin, and at most three of four are left out.
 import * as T from 'three';
 import {HEAD, U, MARKS, NOR} from './ydin.js';
+import {groups} from './karvaryhmat.js';
 
 const ss = (a, b, x) => {const t = Math.min(1, Math.max(0, (x - a)/(b - a))); return t*t*(3 - 2*t);}, g2 = (x, s) => Math.exp(-(x*x)/(s*s)), {sqrt, abs, min, max, hypot, cos, sin} = Math;
 function rnd(s) {return () => {s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0)/4294967296;};}
@@ -102,11 +103,11 @@ export async function grow(core, {small}) {
   }
   await yieldNow();
 
-  /* one buffer per group; the order is shuffled, so that any first part of it is an even sample */
-  const D = 'attribute vec4 c1,c2,c3,kd,ke;\nuniform vec3 uKv,uKh;uniform vec4 uKo[3];uniform float uPxm,uCount,uHq,uAlfa;\n' + NOR, un = core.hair = {uKv:{value:new T.Vector3(1,1,1)}, uKh:{value:new T.Vector3()}, uKo:{value:[0,1,2].map(() => new T.Vector4())}, uPxm:{value:1}, uHq:{value:1}};
+  /* one buffer per kind and place (karvaryhmat.js); the order is shuffled, so that any first part of it is an even sample. ord: the place of the hair in the order of its kind, 0..1 */
+  const D = 'attribute vec4 c1,c2,c3,kd,ke;attribute float ord;\nuniform vec3 uKv,uKh;uniform vec4 uKo[3];uniform float uPxm,uHq,uAlfa;\n' + NOR, un = core.hair = {uKv:{value:new T.Vector3(1,1,1)}, uKh:{value:new T.Vector3()}, uKo:{value:[0,1,2].map(() => new T.Vector4())}, uPxm:{value:1}, uHq:{value:1}};
   const VS = HEAD.replace('if(sk&&uAn.y>0.', 'if(false&&uAn.y>0.') + '\n' + D + `varying vec3 vC,vT;varying float vO,vA;
   void strand(out vec3 P,out vec3 N){
-    vec3 q0,n0;body(P,N);P+=uKo[int(ke.x*255.+.5)].xyz;float kind=floor(ke.x*255.+.5),L=ke.y*64.,w=ke.z*.8/uHq,lod=(float(gl_InstanceID)+.5)/uCount;vec3 q=vRest;
+    vec3 q0,n0;body(P,N);P+=uKo[int(ke.x*255.+.5)].xyz;float kind=floor(ke.x*255.+.5),L=ke.y*64.,w=ke.z*.8/uHq,lod=ord;vec3 q=vRest;
     vec3 e=cameraPosition-P;float mm=length(e)*uPxm;float show=kind<.5?uKv.x:kind<1.5?uKv.y:uKv.z,cut=1.,op=0.,flat1=0.;
     if(kind<.5){float g=max(uAge.w,uKal.x<0.?-uKal.x:uKal.x*(.2+.8*uSev)),x=g-kd.x*2.;op=smoothstep(0.,.06,g);float mini=smoothstep(-.34,.10,x)*op,gone=smoothstep(-.16,.17,x)*op;if(kd.y<gone*1.01)show=0.;flat1=mini;w*=1.-.62*mini;cut=(1.-.62*mini)*(1.-.38*uAge.x);op=gone;} // hairs turn finer and shorter before they are gone
     else if(kind<1.5){cut=1.+.28*smoothstep(.5,1.,uAge.x);w*=1.+.35*smoothstep(.5,1.,uAge.x);if(kd.y<.30*uAge.x)show=0.;}
@@ -123,8 +124,8 @@ export async function grow(core, {small}) {
     if(wh)col=vec3(.54,.49,.415)*(.75+.35*kd.y);else col=mix(col,vec3(.17,.14,.115),uAge.z*.35);col=mix(mix(vec3(.047,.024,.0126)*(kind>1.5?2.:1.),vec3(.52,.47,.40),clamp(gr,0.,1.)),col,kp);float sh=kind<.5?smoothstep(20.,10.,L):0.;vC=col*(kind<.5?mix(mix(.80,1.35,position.y),1.45,sh)*mix(vec3(1.),vec3(1.12,.95,.82),sh):vec3(1.));
     float ly=mix(.6,c2.w*.5+.5,kp);vO=kind<.5?mix(mix(.38,1.,smoothstep(0.,.8,t)*(.45+.55*ly)),1.,max(op*.8,wh?.45:0.)):mix(.6,1.,position.y);vO=mix(vO,1.05,sh*.85);
   }`;
-  const mat = new T.MeshStandardMaterial({roughness:.6, metalness:0, side:T.DoubleSide}), mk = (count, thin) => {const m = mat.clone(); if (thin) {m.transparent = true; m.depthWrite = false;} m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, U, un, {uCount:{value:count}, uAlfa:{value:thin ? 1 : 0}});
+  const mat = new T.MeshStandardMaterial({roughness:.6, metalness:0, side:T.DoubleSide}), mk = thin => {const m = mat.clone(); if (thin) {m.transparent = true; m.depthWrite = false;} m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, U, un, {uAlfa:{value:thin ? 1 : 0}});
     s.vertexShader = (VS + '\n' + s.vertexShader).replace('#include <batching_pars_vertex>', '').replace('#include <batching_vertex>', 'vec3 gP,gN;strand(gP,gN);').replace('#include <beginnormal_vertex>', 'vec3 objectNormal=gN;').replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal=normalMatrix*gN;')
       .replace('#include <begin_vertex>', 'vec3 transformed=gP;').replace('#include <project_vertex>', 'vec4 mvPosition=viewMatrix*vec4(gP,1.);gl_Position=projectionMatrix*mvPosition;').replace('#include <worldpos_vertex>', 'vec4 worldPosition=vec4(gP,1.);');
     s.fragmentShader = ('varying vec3 vC,vT;varying float vO,vA;centroid varying vec3 vRest,vW;uniform float uCut,uDis[16];uniform vec4 uPl;uniform vec3 uKh;\n' + s.fragmentShader)
@@ -137,15 +138,17 @@ export async function grow(core, {small}) {
         #endif`).replace('#include <opaque_fragment>', 'outgoingLight=mix(outgoingLight,outgoingLight*1.18+vec3(1.,.78,.5)*.06,uKh.x);\n#include <opaque_fragment>');
   }; m.customProgramCacheKey = () => 'karva'; return m;};
   const mesh = []; for (const g of [0, 1, 2]) {
-    const A = out[g], I = A.length; for (let i = I - 1; i > 0; i--) {const j = R()*(i+1)|0; [A[i], A[j]] = [A[j], A[i]];}
-    const seg = g === 1 ? small ? 7 : 10 : g ? 3 : small ? 4 : 5, geo = new T.InstancedBufferGeometry(), ps = [], id = []; for (let i = 0; i <= seg; i++) ps.push(-1, i/seg, 0, 1, i/seg, 0); for (let i = 0; i < seg; i++) id.push(i*2, i*2+1, i*2+2, i*2+1, i*2+3, i*2+2);
-    geo.setAttribute('position', new T.Float32BufferAttribute(ps, 3)); geo.setIndex(id); const pa = new Uint16Array(I*4), b = {nt:new Uint8Array(I*4), fb:new Uint8Array(I*4), bi:new Uint8Array(I*4), bw:new Uint8Array(I*4)}, c = [0,1,2].map(() => new Int8Array(I*4)), kd = new Uint8Array(I*4), ke = new Uint8Array(I*4), pid = new Uint16Array(I).fill(S.k), u8 = v => max(0, min(255, Math.round(v*255)));
-    for (let i = 0; i < I; i++) {if (!(i & 63) && performance.now() - t0 > slice) {await yieldNow(); t0 = performance.now();} const h = A[i], at = i*4; for (let j = 0; j < 4; j++) pa[at+j] = j < 3 ? h.i3.reduce((s, v, m) => s + h16[v*8+j]*h.c[m], 0) : h16[h.i3[0]*8+3]; for (const [nm, o] of [['nt', 8], ['fb', 12]]) for (let j = 0; j < 4; j++) {const v = h.i3.reduce((s, v, m) => {const x = raw[v*16+o+j]; return s + (j < 3 && x > 127 ? x - 256 : x)*h.c[m];}, 0); b[nm][at+j] = Math.round(v) & 255;}
-      const w = new Map(); h.i3.forEach((v, m) => {for (let j = 0; j < 4; j++) if (sk[v*8+4+j]) w.set(sk[v*8+j], (w.get(sk[v*8+j]) || 0) + sk[v*8+4+j]*h.c[m]);}); const W = [...w].sort((x, y) => y[1] - x[1]).slice(0, 4), t = W.reduce((s, x) => s + x[1], 0); let left = 255; W.forEach((x, j) => {const v = j === W.length - 1 ? left : Math.round(x[1]/t*255); left -= v; b.bi[at+j] = x[0]; b.bw[at+j] = max(0, v);});
+    const all = out[g], NA = all.length, wide = max(...all.slice(0, 4000).map(h => h.wid)); for (let i = NA - 1; i > 0; i--) {const j = R()*(i+1)|0; [all[i], all[j]] = [all[j], all[i]];}
+    const root = new Float32Array(NA*3); all.forEach((h, i) => {h.r1 = R()*256; h.r2 = R()*256; for (let j = 0; j < 3; j++) root[i*3+j] = (X[h.i3[0]*3+j]*h.c[0] + X[h.i3[1]*3+j]*h.c[1] + X[h.i3[2]*3+j]*h.c[2])*.01;}); await yieldNow(); t0 = performance.now(); const mt = mk(g);
+    const seg = g === 1 ? small ? 7 : 10 : g ? 3 : small ? 4 : 5, ps = [], id = []; for (let i = 0; i <= seg; i++) ps.push(-1, i/seg, 0, 1, i/seg, 0); for (let i = 0; i < seg; i++) id.push(i*2, i*2+1, i*2+2, i*2+1, i*2+3, i*2+2);
+    const strip = new T.Float32BufferAttribute(ps, 3), index = new T.Uint16BufferAttribute(id, 1);
+    for (const cell of groups(NA, root, 2.6, 1500)) {const I = cell.length, geo = new T.InstancedBufferGeometry(), ord = new Float32Array(I), subs = new Map(); geo.setAttribute('position', strip); geo.setIndex(index); const pa = new Uint16Array(I*4), b = {nt:new Uint8Array(I*4), fb:new Uint8Array(I*4), bi:new Uint8Array(I*4), bw:new Uint8Array(I*4)}, c = [0,1,2].map(() => new Int8Array(I*4)), kd = new Uint8Array(I*4), ke = new Uint8Array(I*4), pid = new Uint16Array(I).fill(S.k), u8 = v => max(0, min(255, Math.round(v*255)));
+    for (let i = 0; i < I; i++) {if (!(i & 63) && performance.now() - t0 > slice) {await yieldNow(); t0 = performance.now();} const n = cell[i], h = all[n], at = i*4; ord[i] = (n + .5)/NA; for (let j = 0; j < 4; j++) pa[at+j] = j < 3 ? h.i3.reduce((s, v, m) => s + h16[v*8+j]*h.c[m], 0) : h16[h.i3[0]*8+3]; for (const [nm, o] of [['nt', 8], ['fb', 12]]) for (let j = 0; j < 4; j++) {const v = h.i3.reduce((s, v, m) => {const x = raw[v*16+o+j]; return s + (j < 3 && x > 127 ? x - 256 : x)*h.c[m];}, 0); b[nm][at+j] = Math.round(v) & 255;}
+      const w = new Map(); h.i3.forEach((v, m) => {for (let j = 0; j < 4; j++) if (sk[v*8+4+j]) w.set(sk[v*8+j], (w.get(sk[v*8+j]) || 0) + sk[v*8+4+j]*h.c[m]);}); const W = [...w].sort((x, y) => y[1] - x[1]).slice(0, 4), t = W.reduce((s, x) => s + x[1], 0); let left = 255; W.forEach((x, j) => {const v = j === W.length - 1 ? left : Math.round(x[1]/t*255); left -= v; b.bi[at+j] = x[0]; b.bw[at+j] = max(0, v); let s = subs.get(x[0]); if (!s) subs.set(x[0], s = {g:x[0], lo:[1e9, 1e9, 1e9], hi:[-1e9, -1e9, -1e9]}); for (let c = 0; c < 3; c++) {s.lo[c] = min(s.lo[c], root[n*3+c]); s.hi[c] = max(s.hi[c], root[n*3+c]);}});
       const sc = h.M/h.len; [h.b1, h.b2, h.b3].forEach((p, m) => {for (let j = 0; j < 3; j++) c[m][at+j] = Math.round(p[j]/h.M*127); c[m][at+3] = Math.round((m === 0 ? h.tem : m === 1 ? h.layer*2 - 1 : 0)*127);});
-      kd[at] = u8(h.ord/2); kd[at+1] = R()*256; kd[at+2] = u8(sc/2); kd[at+3] = R()*256; ke[at] = h.kind; ke[at+1] = u8(h.len/64); ke[at+2] = u8(h.wid/.8); ke[at+3] = u8(h.spare);}
-    const ia = (nm, a, n, z) => geo.setAttribute(nm, new T.InstancedBufferAttribute(a, n, z)); ia('pa', pa, 4, false); for (const nm in b) ia(nm, b[nm], 4, false); ia('pid', pid, 1, false); c.forEach((a, j) => ia('c' + (j+1), a, 4, true)); ia('kd', kd, 4, true); ia('ke', ke, 4, true);
-    geo.instanceCount = I; const m = new T.Mesh(geo, mk(I, g)); m.frustumCulled = false; m.matrixAutoUpdate = false; m.receiveShadow = true; m.renderOrder = 1; m.visible = false; m.N = I; m.wide = max(...A.slice(0, 4000).map(h => h.wid)); core.scene.add(m); mesh.push(m);
+      kd[at] = u8(h.ord/2); kd[at+1] = h.r1; kd[at+2] = u8(sc/2); kd[at+3] = h.r2; ke[at] = h.kind; ke[at+1] = u8(h.len/64); ke[at+2] = u8(h.wid/.8); ke[at+3] = u8(h.spare);}
+    const ia = (nm, a, n, z) => geo.setAttribute(nm, new T.InstancedBufferAttribute(a, n, z)); ia('pa', pa, 4, false); for (const nm in b) ia(nm, b[nm], 4, false); ia('pid', pid, 1, false); c.forEach((a, j) => ia('c' + (j+1), a, 4, true)); ia('kd', kd, 4, true); ia('ke', ke, 4, true); ia('ord', ord, 1, false);
+    geo.instanceCount = I; const m = new T.Mesh(geo, mt); m.frustumCulled = false; m.matrixAutoUpdate = false; m.receiveShadow = true; m.renderOrder = 1; m.visible = false; m.kind = g; m.ord = ord; m.sub = [...subs.values()]; m.wide = wide; core.scene.add(m); mesh.push(m);}
   }
   core.strands = {mesh, un};
 }

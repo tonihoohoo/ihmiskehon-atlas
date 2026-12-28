@@ -48,6 +48,7 @@ npx serve site
 | `site/nainen.js` | naisen malli, sen lähteet ja vertailu mittauksiin |
 | `site/tekniikka.js` | väärät suoritustekniikat ja vertailu oikeaan |
 | `site/karvat.js` | hiukset, kulmakarvat ja ihokarvat |
+| `site/karvaryhmat.js` | karvojen ryhmittely paikan mukaan: vain kuvassa olevat piirretään |
 | `site/housut.js` | treenishortsit liikkeiden ajaksi, itse mallinnettu, ei osa anatomiaa |
 | `site/muoto.js` | muototiedostojen avaus (`data/*.muoto.json`, tehty skriptillä `tyokalut/muotoile.py` `.bin`-tiedostoista) |
 | `site/haku.js` | haun arkisanat |
