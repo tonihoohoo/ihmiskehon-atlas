@@ -12,7 +12,7 @@ Tämä tiedosto on ohje kaikille: Claude, Codex, Cursor, Gemini, Copilot, muut o
 
 ```bash
 python3 tyokalut/leima.py site
-for t in data yksikko iho liike rakenne leikkaus lapi; do node testit/$t.mjs || echo "VIKA: $t"; done
+for t in data yksikko iho liike rakenne leikkaus lapi paa; do node testit/$t.mjs || echo "VIKA: $t"; done
 ```
 
 4. Selaintestit tarvitsevat Playwrightin ja pääsyn osoitteeseen `cdn.jsdelivr.net`. Jos verkko estää sen, anna three.js:n ja meshoptimizerin kansio muuttujassa `KIRJASTOT`, tai jätä selaintestit CI:lle ja kerro siitä PR:ssä:

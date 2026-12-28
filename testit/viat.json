@@ -209,8 +209,8 @@
   },
   {
    "laji": "luonnollinen",
-   "kohde": "(Värikalvo|Sarveiskalvo|Mykiö|Kovakalvo|Verkkokalvo|Näköhermo|liikelihakset|liikehermo|Silmähermo).*\\|(ulkona|keski)$",
-   "syy": "Ihossa on silmän kohdalla aukko, ja iho kiertää silmäkuopan pohjaan."
+   "kohde": "(Värikalvo|Sarveiskalvo|Mykiö|Kovakalvo|Verkkokalvo|Näköhermo|liikelihakset|liikehermo|Silmähermo|Kyynelnysty|Puolikuupoimu).*\\|(ulkona|keski)$",
+   "syy": "Silmä on auki: sarveiskalvo, värikalvo, kyynelnysty ja puolikuupoimu näkyvät luomien välistä. Iho sulkeutuu silmämunan etuosassa."
   },
   {
    "laji": "luonnollinen",

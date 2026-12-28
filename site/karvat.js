@@ -40,12 +40,15 @@ function site(x, y, z, nx, ny, nz) {
   return d > .15 ? {d, L, w, D, old, curl} : null;
 }
 
+/* where the lashes grow: front edge of the upper and the lower lid from the inner corner outwards, mm in the frame of the eye (EYEG in ydin.js) */
+const LASH = [[[-12.6,.1,10.8],[-11.7,.8,10.7],[-10.7,1.5,10.2],[-9.6,2.2,10.5],[-8.3,2.8,11.5],[-6.9,3.3,12.4],[-5.4,3.8,13.2],[-4,4.1,13.9],[-2.5,4.4,14.3],[-1,4.6,14.5],[.5,4.6,14.5],[2,4.6,14.3],[3.5,4.5,13.9],[5,4.3,13.2],[6.4,4,12.4],[7.8,3.6,11.5],[9.1,3.2,10.6],[10.3,2.8,9.4],[11.4,2.3,8.1],[12.4,1.9,6.9],[13.2,1.4,6.1],[13.9,.9,5.4]],
+  [[-12.6,-3.7,10.8],[-11.7,-4.1,10.7],[-10.7,-4.7,10],[-9.6,-5.1,9.7],[-8.3,-5.5,10.6],[-6.9,-5.9,11.4],[-5.4,-6.2,12.1],[-4,-6.4,12.7],[-2.5,-6.6,13.1],[-1,-6.6,13.4],[.5,-6.5,13.4],[2,-6.4,13.3],[3.5,-6.1,13],[5,-5.7,12.5],[6.4,-5.2,11.9],[7.8,-4.6,11.2],[9,-3.9,10.4],[10.3,-3.2,9.3],[11.4,-2.5,8],[12.3,-1.8,7],[13.2,-1.1,6.2],[13.9,-0.4,5.4]]], EYE = s => s > 0 ? [27.85, 1527.6, 157.8] : [-29.5, 1527.4, 157.5];
 const yieldNow = () => new Promise(r => setTimeout(r));
 export async function grow(core, {small}) {
   const S = core.skin; if (!S) return; core.skin = null; const R = rnd(7), {raw, sk, ix} = S, V = raw.length/16, h16 = new Uint16Array(raw.buffer, raw.byteOffset, V*8), sg = b => (b > 127 ? b - 256 : b)/127, k = core.sc/65535, lo = core.lo;
   const X = new Float32Array(V*3), N = new Float32Array(V*3); for (let i = 0; i < V; i++) {X[i*3] = h16[i*8]*k + lo[0]; X[i*3+1] = h16[i*8+2]*k + lo[2]; X[i*3+2] = -(h16[i*8+1]*k + lo[1]); N[i*3] = sg(raw[i*16+8]); N[i*3+1] = sg(raw[i*16+10]); N[i*3+2] = -sg(raw[i*16+9]);}
   /* the scalp as a distance from the middle of the head, so that long hair can lie on it */
-  const C = [0, 1558, 86], LA = 25, LO = 48, tab = new Float32Array(LA*LO), hv = [], hvEye = []; for (let i = 0; i < V; i += 1) {const y = X[i*3+1]; if (y > 1515 && y < 1540 && X[i*3+2] > 163) hvEye.push(i); if (y > 1445 && (raw[i*16+15] || y > 1562 || X[i*3+2] > 150 && y > 1535)) hv.push(i);}
+  const C = [0, 1558, 86], LA = 25, LO = 48, tab = new Float32Array(LA*LO), hv = [], hvEye = []; for (let i = 0; i < V; i += 1) {const y = X[i*3+1]; if (y > 1515 && y < 1540 && X[i*3+2] > 158 && abs(X[i*3]) < 46) hvEye.push(i); if (y > 1445 && (raw[i*16+15] || y > 1562 || X[i*3+2] > 150 && y > 1535)) hv.push(i);}
   for (let a = 0; a < LA; a++) {await yieldNow(); for (let o = 0; o < LO; o++) {const p = a/(LA-1)*Math.PI, q = o/LO*2*Math.PI, dx = sin(p)*cos(q), dy = cos(p), dz = sin(p)*sin(q); let s = 0, w = 0; for (const i of hv) {const x = X[i*3]-C[0], y = X[i*3+1]-C[1], z = X[i*3+2]-C[2], r = hypot(x, y, z), c = (x*dx + y*dy + z*dz)/r; if (c < .5) continue; const e = Math.exp((c-1)*160) + 1e-20; s += r*e; w += e;} tab[a*LO+o] = w ? s/w : 90;}}
   const rad = (x, y, z) => {const r = hypot(x, y, z), p = Math.acos(y/r)/Math.PI*(LA-1), q = (Math.atan2(z, x)/(2*Math.PI) + 1)%1*LO, a = min(LA-2, p|0), o = q|0, u = p-a, v = q-o, t = (i, j) => tab[i*LO + j%LO]; return (t(a,o)*(1-v) + t(a,o+1)*v)*(1-u) + (t(a+1,o)*(1-v) + t(a+1,o+1)*v)*u;};
   await yieldNow();
@@ -75,7 +78,7 @@ export async function grow(core, {small}) {
     const thin = R() < ss(18, 11, L)*ss(1580, 1555, y); put(thin ? 2 : 0, i3, B.slice(), 0, L, (thin ? .115*(small ? 1.25 : 1) : (.17 + .06*ss(13, 26, L))*WI)*(.75 + .5*R())*(.6 + .4*edge), norwood(P[0], y, z) + (soft(P[0]/9, y/9, z/9 + 7) - .5)*.16, pts, lay, 0, ss(1590, 1540, y)*ss(35, 65, abs(P[0])));
   }
   function short(i3, kind, L, w, D, lift, curl, spare, ord = 9) { // a short hair that leaves the skin at an angle and bends flat
-    const an = (R() - .5)*.7 + (soft(P[0]/30, P[1]/30, P[2]/30) - .5)*1.2, q = D[0]*n[0] + D[1]*n[1] + D[2]*n[2]; let t = [D[0]-q*n[0], D[1]-q*n[1], D[2]-q*n[2]], m = hypot(...t) || 1; t = t.map(v => v/m); const s = [n[1]*t[2] - n[2]*t[1], n[2]*t[0] - n[0]*t[2], n[0]*t[1] - n[1]*t[0]], ca = cos(an), sa = sin(an), f = R()*6.28, a = curl*L*.20, pts = [];
+    const an = kind === 1 ? (R() - .5)*.42 + (soft(P[0]/12, P[1]/12, P[2]/12) - .5)*.5 : (R() - .5)*.7 + (soft(P[0]/30, P[1]/30, P[2]/30) - .5)*1.2, q = D[0]*n[0] + D[1]*n[1] + D[2]*n[2]; let t = [D[0]-q*n[0], D[1]-q*n[1], D[2]-q*n[2]], m = hypot(...t) || 1; t = t.map(v => v/m); const s = [n[1]*t[2] - n[2]*t[1], n[2]*t[0] - n[0]*t[2], n[0]*t[1] - n[1]*t[0]], ca = cos(an), sa = sin(an), f = R()*6.28, a = curl*L*.20, pts = [];
     for (const u of [1/3, 2/3, 1]) {const x = L*u*(1 - curl*.30), hgt = L*lift*(u - .52*u*u) + curl*L*.10*(1 - cos(u*5 + f)), o = a*(sin(u*6 + f) - sin(f)) + L*.05*sin(f*7)*u*u; pts.push([0,1,2].map(j => (t[j]*ca + s[j]*sa)*x + (s[j]*ca - t[j]*sa)*o + n[j]*max(.3*u, hgt)));}
     put(1, i3, B.slice(), kind, L, w, ord, pts, R(), spare, 0);
   }
@@ -84,18 +87,18 @@ export async function grow(core, {small}) {
     const a = ix[f*3], b = ix[f*3+1], c = ix[f*3+2], i3 = [a, b, c], y = X[a*3+1], wa = raw[a*16+15] + raw[b*16+15] + raw[c*16+15]; B[0] = B[1] = B[2] = 1/3; at(a, b, c); const ax = abs(P[0]);
     if (y > 1436) {
       if (wa) {let m = area(a, b, c)*(ax > 60 || y < 1585 ? 1.35 : .98)*Q; m = (m|0) + (R() < m%1 ? 1 : 0); while (m--) {bary(); at(a, b, c); scalp(i3);}}
-      else if (P[1] > 1538 && P[1] < 1558 && P[2] > 140 && ax > 6 && ax < 58) {let m = area(a, b, c)*1.9*(small ? .8 : 1); m = (m|0) + (R() < m%1 ? 1 : 0); while (m--) {bary(); at(a, b, c); const x = abs(P[0]), s = P[0] < 0 ? -1 : 1, bx = x - 31, by = P[1] - (1549.5 - bx*bx*.006), tp = 1 - .55*ss(0, 22, bx), e = abs(by)/(4.9*tp); if (R() > ss(1.05, .35, e)*ss(-23, -14, bx)*ss(25, 14, bx)) continue; const g = .95 - (bx + 20)*.031 - by*.10; short(i3, 1, (5.2 + 3.2*ss(-20, -4, bx))*(.75 + .5*R()), .085*(small ? 1.25 : 1), [s, g, 0], .42, .0, 0);}}
+      else if (P[1] > 1538 && P[1] < 1558 && P[2] > 140 && ax > 6 && ax < 58) {let m = area(a, b, c)*1.9*(small ? .8 : 1); m = (m|0) + (R() < m%1 ? 1 : 0); while (m--) {bary(); at(a, b, c); const x = abs(P[0]), s = P[0] < 0 ? -1 : 1, bx = x - 31, by = P[1] - (1549.5 - bx*bx*.006), tp = 1 - .55*ss(0, 22, bx), e = abs(by)/(4.9*tp); if (R() > ss(1.05, .35, e)*ss(-23, -14, bx)*ss(25, 14, bx)) continue; const g = .95 - (bx + 20)*.031 - by*.10; short(i3, 1, (5.2 + 3.2*ss(-20, -4, bx))*(.75 + .5*R()), .085*(small ? 1.25 : 1), [s, g, 0], .34, .16, 0);}}
       continue;
     }
     const q = site(P[0], P[1], P[2], n[0], n[1], n[2]); if (!q) continue; let m = area(a, b, c)*.01*q.d*QB*1.25; m = (m|0) + (R() < m%1 ? 1 : 0); while (m--) {bary(); at(a, b, c); short(i3, 2, q.L*(.55 + .75*R()), q.w*(small ? .75 : .62)*(.55 + .8*R()), q.D, .75, q.curl, q.old);}
   }
   for (const side of [-1, 1]) for (const low of [0, 1]) { // eyelashes on the edges of the lids
-    const edge = []; for (let b = 17; b < 42.5; b += 1.7) {let m = -1, far = 0; for (const i of hvEye) {const x = X[i*3]*side, y = X[i*3+1], z = X[i*3+2], v = N[i*3+1]; if (x < b || x >= b + 1.7 || z < 164 || (low ? v < .6 || y > 1527 || y < 1520 : v > -.5 || y > 1532 || y < 1525)) continue; const d = hypot(x - 28.6, y - 1527.6, z - 157); if (d > far && d < 19) {far = d; m = i;}} if (m >= 0) edge.push(m);} // front edge of the lid, from the nose outwards
+    const edge = [], c = EYE(side); for (const q of LASH[low]) {let m = -1, near = .5; for (const i of hvEye) {const d = hypot((X[i*3] - c[0])*side - q[0], X[i*3+1] - c[1] - q[1], X[i*3+2] - c[2] - q[2]); if (d < near) {near = d; m = i;}} if (m >= 0 && m !== edge[edge.length-1]) edge.push(m);} // front edge of the lid, from the nose outwards
     if (edge.length < 4) continue; edge.sort((a, b) => (X[a*3] - X[b*3])*side); const xs = edge.map(i => X[i*3]*side), x0 = xs[0], x1 = xs[xs.length-1];
-    for (let k = 0, m = low ? 60 : 125; k < m; k++) { // one hair after another
-      const g = x0 + (x1 - x0)*(k + .5 + (R() - .5)*.8)/m; let l = 0; while (l < xs.length - 2 && xs[l+1] < g) l++; const E = edge, u = l, v = l + 1, t = min(1, max(0, (xs[v] - g)/(xs[v] - xs[u] || 1))), o = (g - 31)/11;
-      const L = (low ? 4.2 : 8)*(.82 + .26*R())*max(.35, 1 - .38*o*o + .14*o), f = (R() - .5)*.13 + .05*sin(k*1.9), b = .9 + .2*R();
-      put(1, [E[u], E[v], E[v]], [t, 1-t, 0], 1, L, .075*(.8 + .35*R()), 9, [1/3, 2/3, 1].map(w => [side*(o*.5 + f)*L*w, L*b*(low ? -.42*w + .10*w*w : -.12*w + .62*w*w), L*(.88*w - .25*w*w)]), R(), 0, 0);}
+    let tip = 0, left = 0; for (let k = 0, m = low ? 62 : 128; k < m; k++) { // one hair after another, two to five lean together
+      const g = x0 + (x1 - x0)*(k + .5 + (R() - .5)*.9)/m; if (left-- <= 0) {left = 1 + (R()*4 | 0); tip = x0 + (x1 - x0)*(k + left*.5 + .5)/m;} let l = 0; while (l < xs.length - 2 && xs[l+1] < g) l++; const E = edge, u = l, v = l + 1, t = min(1, max(0, (xs[v] - g)/(xs[v] - xs[u] || 1))), o = (g - 31)/11;
+      const L = (low ? 3.9 : 8.4)*(.70 + .42*R())*max(.38, 1 - .30*o*o + .20*o), f = (R() - .5)*.16, b = .82 + .32*R(), lean = (tip - g)*.75;
+      put(1, [E[u], E[v], E[v]], [t, 1-t, 0], 1, L, (low ? .055 : .075)*(.75 + .45*R()), 9, [1/3, 2/3, 1].map(w => [side*((o*.52 + f)*L*w + lean*w), L*b*(low ? -.52*w + .16*w*w : -.30*w + .78*w*w), L*(.90*w - .26*w*w)]), R(), 0, 0);}
   }
   await yieldNow();
 
@@ -112,7 +115,7 @@ export async function grow(core, {small}) {
     if(uSev>0.&&(uKal.y>0.||uKal.z>0.))for(int i=0;i<${MARKS};i++){vec4 k=uMk[i];if(k.w<=0.||kind<.5&&uKal.y<=0.||uKal.z>0.&&kind<.5)continue;float d=distance(q,k.xyz)/(k.w*(.5+.5*uSev));if(d+(kd.y-.5)*.16<(uKal.z>0.?.85:.92)){show=0.;}else if(uKal.y>0.&&distance(q+c3.xyz*L*kd.z*2.,k.xyz)<k.w*(.5+.5*uSev)*1.02)cut*=.42;else if(uKal.y>0.&&d+(kd.w-.5)*.2<1.06)cut*=.3;}
     mat3 M=mat3(1.);if(uRest<.5){vec4 bk=bw/255.;vec3 r0=vec3(0.),r1=vec3(0.),r2=vec3(0.);for(int i=0;i<4;i++)if(bk[i]>0.){r0+=bk[i]*fetchB(bi[i],0).xyz;r1+=bk[i]*fetchB(bi[i],1).xyz;r2+=bk[i]*fetchB(bi[i],2).xyz;}M=transpose(mat3(r0,r1,r2));}
     float t=position.y*cut,s=1.-t,m=L*kd.z*2.;vec3 b1=c1.xyz*m,b2=c2.xyz*m,b3=c3.xyz*m,c=3.*s*s*t*b1+3.*s*t*t*b2+t*t*t*b3,d=3.*s*s*b1+6.*s*t*(b2-b1)+3.*t*t*(b3-b2);
-    c=M*c;if(kind<.5)c-=N*dot(c,N)*.6*flat1;d=normalize(M*d+vec3(0.,1e-5,0.));P+=c*.01;
+    if(uLev.z>0.&&kind>.5&&kind<1.5&&q.y<1537.&&q.z>157.){vec3 e=eyeL(q);float t2=eyeT(e.x);if(e.y>.5*(lidU(t2)+lidD(t2))&&e.y<lidU(t2)+2.5)c.y*=1.-1.25*uLev.z;}c=M*c;if(kind<.5)c-=N*dot(c,N)*.6*flat1;d=normalize(M*d+vec3(0.,1e-5,0.));P+=c*.01;
     e=cameraPosition-P;float lim=kind>1.5?.38:.45,kp=smoothstep(.05,.9,ke.z*.8/mm/lim);w*=1.-.65*position.y*position.y;if(uAlfa>.5){float f=min(uHq,clamp(ke.z*3.2/mm,.25,1.)),wd=max(w,1.1*mm);if(lod>f)show=0.;vA=min(1.,w/wd*uHq/f)*(1.-.5*position.y*position.y);w=wd;kp=1.;}else{vA=1.;if(lod>min(uHq,ke.z*.8/mm/lim))show=0.;w=max(w,lim*mm*(1.-.4*position.y));}
     P+=normalize(cross(d,e)+1e-6)*position.x*w*.005*show;if(show<.5)P=vec3(0.,-900.,0.);
     vec3 v=normalize(e),up=normalize(v-d*dot(v,d));N=normalize(N*(kind<.5?.85:1.)+up*.45);vT=d;

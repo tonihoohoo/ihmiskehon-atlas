@@ -37,6 +37,7 @@ const SELKASITEET = ['selkarangan etummainen pitkittaisside', 'selkarangan takim
 const FASETIT = ['kannattajanikaman ja kiertonikaman sivunivelten nivelrusto', ...['c2–c3', 'c3–c4', 'c4–c5', 'c5–c6', 'c6–c7', 'c7–t1', 'l1–l2', 'l2–l3', 'l3–l4', 'l4–l5'].map(k => 'nikamien ' + k + ' pikkunivelten'), 'nikaman l5 ja ristiluun pikkunivelten'];
 const SAGITTA = ['etusormen', 'keskisormen', 'nimettoman', 'pikkusormen'].map(s => s + ' sagittaaliside');
 export const LAY = [
+  [/^((polven )?ristisi(de|teet|te|teen|tee)|acl|pcl)$/, ['eturistiside', 'takaristiside']],
   [/^(lanne-?selkakalvo|lanne-?selan (kalvo|faskia)|lannefaskia|selan (peitinkalvo|kalvo|faskia)|selkafaskia|t(h)?orakolumbaali\w*( (faskia|kalvo))?|fascia thoracolumbalis)$/, ['lanneselan peitinkalvo']],
   [/^(suolisto(n|a|ssa|sta|on)?|suolet|suolten|suolissa)$/, ['pohjukaissuoli', 'tyhjasuoli', 'sykkyrasuoli', 'umpilisake', 'paksusuoli', 'perasuoli']],
   [/^(kantakalvo|jalkapohjan (kalvojanne|kalvo)|plantaarifaski\w*|aponeurosis plantaris)$/, ['jalkapohjan jannekalvo']],
