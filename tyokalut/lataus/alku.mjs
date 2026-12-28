@@ -13,8 +13,10 @@ for (const q of parts) {
   const u = new Uint16Array(raw.buffer), x = q.x = new Float32Array(p.v*3); for (let i = 0; i < p.v; i++) for (let j = 0; j < 3; j++) x[i*3+j] = u[i*8+j]/65535*m.sc; // mm
   const at = new Map(); for (let i = 0; i < ix.length; i++) {const v = ix[i], k = u[v*8] + u[v*8+1]*65536 + u[v*8+2]*4294967296, w = at.get(k); if (w === undefined) at.set(k, v); else ix[i] = w;} // seams of the normals are closed: they would keep the outline of every patch
 }
+/* The skin keeps its normals and its shade too: in the folds of the groin long triangles carried them from one side to the other, and the skin there showed dark red patches with sharp edges. A full change of a normal or a shade counts as LOOK millimetres. */
+const LOOK = [2, 2, 2, 2, 2], look = (raw, v) => {const s = new Int8Array(raw.buffer), a = new Float32Array(v*5); for (let i = 0; i < v; i++) {for (let j = 0; j < 3; j++) a[i*5+j] = s[i*16+8+j]/127; for (let j = 3; j < 5; j++) a[i*5+j] = raw[i*16+9+j]/255;} return a;};
 function pack(q, e) {
-  const {p, raw, sk, x} = q, tol = e*(p.s === 'skin' ? 1.2 : q.see ? 1 : 3.5); let ix = q.ix; const n0 = ix.length; if (n0 > 36) {const min = 36; [ix] = Z.simplify(q.ix, x, 3, min, tol, ['ErrorAbsolute', ...(q.see ? [] : ['Prune'])]); if (!ix.length) ix = q.ix;
+  const {p, raw, sk, x} = q, tol = e*(p.s === 'skin' ? 1.2 : q.see ? 1 : 3.5); let ix = q.ix; const n0 = ix.length; if (n0 > 36) {const min = 36; [ix] = p.s === 'skin' ? Z.simplifyWithAttributes(q.ix, x, 3, q.look ||= look(raw, p.v), 5, LOOK, null, min, tol, ['ErrorAbsolute']) : Z.simplify(q.ix, x, 3, min, tol, ['ErrorAbsolute', ...(q.see ? [] : ['Prune'])]); if (!ix.length) ix = q.ix;
   }
   ix = Uint32Array.from(ix); const [map, n] = E.reorderMesh(ix, true, true), v = new Uint8Array(n*16), s = new Uint8Array(n*8), v16 = new Uint16Array(v.buffer), r16 = new Uint16Array(raw.buffer);
   for (let i = 0; i < p.v; i++) {const t = map[i]; if (t === 0xffffffff) continue; for (let j = 0; j < 3; j++) v16[t*8+j] = Math.min(65535, r16[i*8+j] + 8 & 0xfff0); v16[t*8+3] = r16[i*8+3]; for (let j = 8; j < 16; j++) v[t*16+j] = j < 11 ? (raw[i*16+j] + (raw[i*16+j] === 127 ? 0 : 2)) & 0xfc : raw[i*16+j];
