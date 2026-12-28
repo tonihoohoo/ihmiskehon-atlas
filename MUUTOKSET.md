@@ -2,6 +2,17 @@
 
 Numerointi: ensimmäinen numero on 1, kun [milestone 1.0](https://github.com/tonihoohoo/ihmiskehon-atlas/milestone/1) on valmis. Keskimmäinen kasvaa uusista ominaisuuksista ja viimeinen korjauksista. Avoinna oleva versio näkyy sivun kohdassa Tietoa mallista.
 
+## 0.46.0, 28.12.2026
+
+**Parannettu**
+- Silmä: luomet, silmänurkka, värikalvo, sarveiskalvo, ripset ja kulmakarvat ovat luonnollisemmat. Mukana ovat nyt kyynelnysty ja puolikuupoimu.
+- Huulet: väri, raja, uurteet ja suuviiva. Reunan repeämät ja tummat täplät poistuivat.
+- Haku "ristiside" näyttää ensin polven ristisiteet.
+
+**Korjattu**
+- Huulet eivät enää irtoa ihosta, kun pää taipuu tai kääntyy. Kasvojen iho seuraa päätä kokonaan.
+- Pupilli on musta eikä ruskea.
+
 ## 0.45.0, 28.12.2026
 
 **Lisätty**
