@@ -686,7 +686,7 @@ canvas.addEventListener('pointerleave', () => {hov = null; $('tip').hidden = tru
 ctl.addEventListener('change', () => {dirty = Math.max(dirty, 2); moveAt = performance.now();});
 
 /* ---------- sharing a view ---------- */
-const blur = blurring({T, $, canvas, cam, store, wake:() => wake(), parts:() => P, shown:p => st(p) === 2 && !(hide.suku && p.suku && p.s !== 'uro'), dressed:() => F?.tab === 'liike' || !!core?.shorts?.on});
+const blur = blurring({T, $, canvas, cam, store, wake:() => wake(), parts:() => P, shown:p => st(p) === 2 && !(hide.suku && p.suku && p.s !== 'uro'), within:(r, own) => core.within(cam, r, p => st(p) === 2, own), flat:() => !!F?.kuva, dressed:() => F?.tab === 'liike' || !!core?.shorts?.on});
 const share = sharing({blur:(g, k) => blur.picture(g, k), parts:() => P.length, lost:() => hint('Linkki on viallinen, joten näkymää ei voitu palauttaa kokonaan.'), old:() => hint('Linkki on tehty mallin eri versiolla. Piilotettuja osia ei voitu palauttaa.'), T, $, button, html, cam, ctl, gl, SYS, mode, hint, get hidden() {return hidden;}, ex:() => ex, plane:() => fixed ? null : plane,
   restore(o) {
     fly = null; for (const k of o.hide) if (P[k]) hidden.add(k); if (!scope && o.modes.length === SYS.length) SYS.forEach((y, i) => {if (o.modes[i] <= 2) mode[y.k] = o.modes[i]; dis[y.k].value = 0;});
