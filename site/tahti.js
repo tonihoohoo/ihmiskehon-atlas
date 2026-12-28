@@ -1,5 +1,5 @@
 // Keeps the pictures coming at an even pace and lowers the quality only as far as this device needs. No browser objects in the pacing itself, so that testit/yksikko.mjs can run it with made-up frame times.
-// The steps, in the order they are taken: smaller shadow map, fewer hairs, lighter meshes, less sharp in motion, and last 30 pictures a second. (Smoothing of edges and wet reflections can only be chosen when the page opens: see strength.)
+// The steps, in the order they are taken: smaller shadow map, lighter meshes, fewer hairs together with less sharp in motion, and last 30 pictures a second. Fewer hairs come late, because close to the skin everybody sees the rest of them appear when the body stops. (Smoothing of edges and wet reflections can only be chosen when the page opens: see strength.)
 export const MODES = [['auto', 'Automaattinen'], ['sujuva', 'Sujuva, 30 kuvaa/s'], ['tasainen', 'Tasainen, 60 kuvaa/s'], ['tarkka', 'Tarkka kuva']];
 const SOFT = 3, SCALE = [1, 1, 1, 1, .85, .72, .6, .5, .4];
 
@@ -68,7 +68,7 @@ export function pacer({mode = 'auto', power = 3, max = 2, phone = false, saved =
     get heavy() {return Math.max(cost, load);}, // ms the last picture took
     dt:0, iv:0, off:-1e9, rest, reset, power,
     get ratio() {return ratioAt(q);}, get q() {return q;}, get fps() {return fps;}, get mode() {return mode;}, get every() {return every();}, get beat() {return T;},
-    get hair() {return q > 1 ? .4 : 1;}, get mesh() {return q > 2 ? 110 : 70;}, get shadow() {return q > 0 ? .5 : 1;}, get tiny() {return q > 2 ? power ? 1 : 3 : 0;}, get state() {return {mode, q, fps:hold ? 30 : 60, drop:mode === 'auto' && hold && q >= SCALE.length - 3 && power > 1 ? power - 1 : undefined};},
+    get hair() {return q > SOFT || power < 2 ? .4 : 1;}, get mesh() {return q > 2 ? 110 : 70;}, get shadow() {return q > 0 ? .5 : 1;}, get tiny() {return q > 2 ? power ? 1 : 3 : 0;}, get state() {return {mode, q, fps:hold ? 30 : 60, drop:mode === 'auto' && hold && q >= SCALE.length - 3 && power > 1 ? power - 1 : undefined};},
   };
 }
 
