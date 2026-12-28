@@ -7,6 +7,11 @@ import {HEAD, U, vert, Batch} from './ydin.js';
 
 const lerp = (a, b, t) => a + (b - a)*t, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const HEIGHT = 1.76, RANGE = {fat:[5, 40], lean:[16.5, 28], belly:[-1.5, 2]};
+/* The great muscle of the chest. Its field M was made with the full measured ratio of steroid users to untrained men (2.25, Fuchs 2026), but at rest the muscle of the model (475 cm³ a side) is already bigger than theirs at the same height: 458 cm³ at 1.81 m is 347 cm³ at the 1.65 m of the model.
+   Brought to the height of the model, trained men have 641 cm³ (1.35 times the model) and steroid users 742 cm³ (1.56 times). chest() is the share of the growth that gives those volumes, pec() the place: 1 at the muscle, 0 at the shoulder, belly and back.
+   Fat over a big chest muscle is an estimate: nothing measured was found, and with the full fat the chest hung over the belly. The fat fades out over a longer way down, so that no fold is left under the chest. */
+const ease = (a, b, x) => {const t = clamp((x - a)/(b - a), 0, 1); return t*t*(3 - 2*t);};
+export const chest = m => m > 0 ? {muscle:1/(1 + .95*m), fat:1 - .3*Math.min(1, m)} : {muscle:1, fat:1}, pec = (x, y, z, low = 1130, full = 1180) => (1 - ease(125, 165, Math.abs(x)))*(1 - ease(-95, -65, y))*ease(low, full, z)*(1 - ease(1350, 1400, z));
 /* How much shows through the skin at a fat percentage and lean mass: x share of the relief of the muscles, y height of the veins (mm), z fibre bundles, w tint of the veins.
    No measured course was found: it follows general knowledge (muscles from 17 %, veins from 15 %, both clear at 8-10 % and strong below). */
 export const show = ({fat, lean}) => {const at = L => {let i = 0; while (i < L.length - 2 && fat > L[i+1][0]) i++; const [a, b] = [L[i], L[i+1]]; return lerp(a[1], b[1], clamp((fat - a[0])/(b[0] - a[0]), 0, 1));}, m = clamp(1 + .05*(lean - 22), .7, 1.2), v = clamp(1 + .09*(lean - 22), .55, 1.45);
@@ -33,10 +38,11 @@ async function open(core) {
   }
   const D = new Float32Array(N*2*4), tex = new T.Data3DTexture(D, X, Y, Z*2); tex.format = T.RGBAFormat; tex.type = T.FloatType; tex.internalFormat = 'RGBA16F'; tex.minFilter = tex.magFilter = T.LinearFilter; tex.unpackAlignment = 4;
   U.uKel.value.set(...h.O, h.h); U.uKen.value.set(X, Y, Z); let far = 0;
+  const zone = (...z) => Float32Array.from(ix, i => pec(h.O[0] + i%X*h.h, h.O[1] + (i/X | 0)%Y*h.h, h.O[2] + (i/(X*Y) | 0)*h.h, ...z)), pecs = zone(), fats = zone(1020, 1220);
   function fill(g) { // both halves of the texture: the skin, and all that lies under it
-    far = 0; for (let i = 0; i < h.m; i++) {let w = 0; for (let k = 0; k < 8; k++) w += f.R[i*8 + k]*g[k]; const a = i*3; const o = ix[i]*4, p = o + N*4, m = g[8], v = g[9];
+    far = 0; const c = chest(g[8]); for (let i = 0; i < h.m; i++) {let w = 0; for (let k = 0; k < 8; k++) w += f.R[i*8 + k]*g[k]; if (w > 0) w *= lerp(1, c.fat, fats[i]); const a = i*3; const o = ix[i]*4, p = o + N*4, m = g[8]*lerp(1, c.muscle, pecs[i]), v = g[9];
       const X_ = f.M[a]*m + f.V[a]*v, Y_ = f.M[a+1]*m + f.V[a+1]*v, Z_ = f.M[a+2]*m + f.V[a+2]*v; let x = f.F[a]*w + f.MS[a]*m + f.VS[a]*v, y = f.F[a+1]*w + f.MS[a+1]*m + f.VS[a+1]*v, z = f.F[a+2]*w + f.MS[a+2]*m + f.VS[a+2]*v;
-      const l = Math.hypot(f.F[a], f.F[a+1], f.F[a+2]), c = l > 1e-3 ? Math.min(1, l/2)/l : 0, A = f.F[a]*c, B = f.F[a+1]*c, C = f.F[a+2]*c, e = -f.L[i] - ((x - X_)*A + (y - Y_)*B + (z - Z_)*C); if (e > 0) {x += A*e; y += B*e; z += C*e;} // the skin never sinks into a muscle
+      const l = Math.hypot(f.F[a], f.F[a+1], f.F[a+2]), u = l > 1e-3 ? Math.min(1, l/2)/l : 0, A = f.F[a]*u, B = f.F[a+1]*u, C = f.F[a+2]*u, e = -f.L[i] - ((x - X_)*A + (y - Y_)*B + (z - Z_)*C); if (e > 0) {x += A*e; y += B*e; z += C*e;} // the skin never sinks into a muscle
       D[o] = x; D[o+1] = z; D[o+2] = -y; far = Math.max(far, Math.abs(x), Math.abs(y), Math.abs(z)); D[p+3] = f.S[i]; D[p] = X_; D[p+1] = Z_; D[p+2] = -Y_;}
     tex.needsUpdate = true;
   }
