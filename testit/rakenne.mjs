@@ -54,6 +54,16 @@ for (const [title, S] of [['hermot', ['nerve', 'nervep']], ['valtimot', ['artery
   for (const [p, [n, e, w]] of R) if (e/n > .05) put(name(p), 'sidonta', e/n*100, w);
 }
 
+/* ---------- the capsules of the middle and end joints of the toes lie around their own joints (issue #87) ---------- */
+{
+  const TOE = ['Isovarpaan', '2. varpaan', '3. varpaan', '4. varpaan', 'Pikkuvarpaan'], pts = p => Array.from({length:p.v}, (_, i) => [p.x[i*3], p.x[i*3+1], p.x[i*3+2]]), mean = L => [0, 1, 2].map(c => L.reduce((s, q) => s + q[c], 0)/L.length), dist = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
+  const near = (A, B) => mean(A.map(q => [Math.min(...B.map(r => dist(q, r))), q]).sort((a, b) => a[0] - b[0]).slice(0, 25).map(a => a[1])); // the middle of the surface that faces the other bone
+  for (const e of ['L', 'R']) for (let t = 0; t < 5; t++) for (const j of t ? ['keski', 'karki'] : ['karki']) {
+    const bone = n => X.find(p => p.s === 'bone' && p.e === e && p.n === `${TOE[t]} ${n}`), id = `varvas${t+1}_${j}_kapseli_${e}`, c = byId.get(id), a = bone(t && j === 'karki' ? 'keskijäsen' : 'tyvijäsen'), b = bone(j === 'karki' ? 'kärkijäsen' : 'keskijäsen'); if (!c?.x || !a || !b) {bad.push(`${id}: nivelkapseli tai sen luu puuttuu`); continue;}
+    const A = pts(a), B = pts(b), d = dist(mean(pts(c)), mean([near(A, B), near(B, A)])); if (d > 3) bad.push(`${id} ${c.n}: kapselin keskikohta on ${d.toFixed(1)} mm nivelestä, raja 3 mm`);
+  }
+}
+
 /* ---------- left and right ---------- */
 {
   const T = new Map(); for (const p of P) if (p.e) {const k = p.s + '|' + p.n; (T.get(k) || T.set(k, {L:[], R:[]}).get(k))[p.e]?.push(p);}
