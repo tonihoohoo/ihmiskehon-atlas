@@ -4,7 +4,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {hide, Core, U, LOOKS} from './ydin.js';
 import {start as features} from './toiminnot.js';
 import {ALT, SKIP, PAIN, NEAR, LAY, SYN, forms, meant, slips, mend} from './haku.js';
-import {shape, keep, whole} from './muoto.js';
+import {next, open as fetched, shape, keep, whole} from './muoto.js';
 import * as nainen from './nainen.js';
 import * as about from './tietoa.js';
 import {around} from './ymparisto.js';
@@ -12,6 +12,7 @@ import {sharing} from './jaa.js';
 import {blurring} from './sumennus.js';
 import {mobile} from './mobiili.js';
 import {presses} from './paina.js';
+import {crashed, fine, level} from './kevyt.js';
 import {lapse, MODES, meter, pacer, probe, strength} from './tahti.js';
 
 const $ = i => document.getElementById(i), html = document.createElement.bind(document);
@@ -74,13 +75,13 @@ const SY = {}; for (const y of SYS) for (const s of y.s) SY[s] = y; const sysOf 
 
 /* ---------- scene ---------- */
 const small = Math.min(innerWidth, innerHeight) < 600;
-/* If the page dies while it loads (the phone runs out of memory and the browser opens it again), the next try is lighter: 1 = light meshes, no strands of hair, less sharp; 2 = no shadows either; 3 = stop and say so.
-   The mark is written when loading starts and taken away when the page has run for a while or is closed in the ordinary way. */
+/* If the page dies while it loads (the phone runs out of memory and the browser opens it again), the next try is lighter (kevyt.js).
+   The mark is written when loading starts and taken away when the page has run for a while, is closed in the ordinary way or goes out of sight. */
 const fall = (() => {
-  const K = 'atlas-kevyt3', H = 36e5*24*3; let v = {}; const get = () => {try {const s = localStorage.getItem(K); if (s) return s;} catch {} return /^atlas\{/.test(window.name) ? window.name.slice(5) : null;}, put = () => {const s = JSON.stringify(v); try {localStorage.setItem(K, s);} catch {} try {window.name = 'atlas' + s;} catch {}};
-  try {v = JSON.parse(get()) || {};} catch {} if (Date.now() - (v.t || 0) > H) v = {}; let n = v.n | 0; if (v.open) n = Math.min(3, n + 1); if (!n && /grafiikka (katkesi|poikki)|virhe: .*(null|webgl)/i.test(vaihe.old)) {n = 1; v.why = 'grafiikka katkesi aiemmin';}
-  const o = {n, why:v.why || (v.open ? 'sivu sulkeutui kesken' : ''), up(why) {v = {n:Math.min(3, n + 1), t:Date.now(), why}; put();}, ok() {v = {n, t:n ? v.t || Date.now() : 0, why:o.why}; put();}, clear() {v = {}; put();}, least(k, why) {if (n >= k) return; o.n = n = k; o.why = why; v = {...v, n, t:Date.now(), why}; put();}};
-  if (n < 3) {v = {n, t:Date.now(), open:1, why:o.why}; put();} addEventListener('pagehide', () => {if (v.open) o.ok();}); return o;
+  const K = 'atlas-kevyt4'; let v = null; const get = () => {try {const s = localStorage.getItem(K); if (s) return s;} catch {} return /^atlas4\{/.test(window.name) ? window.name.slice(6) : null;}, put = () => {const s = JSON.stringify(v); try {localStorage.setItem(K, s);} catch {} try {window.name = 'atlas4' + s;} catch {}};
+  try {v = JSON.parse(get());} catch {} const o = level(v, vaihe.old); let loading = o.n < 3; const mark = () => {const {n, c, t, why} = o; v = {n, c, t, why, ...!document.hidden && {open:1}}; put();};
+  Object.assign(o, {up(why) {loading = false; v = crashed(o, why); put();}, ok() {loading = false; v = fine(o); put();}, clear() {loading = false; v = {}; put();}, least(k, why) {if (o.n >= k) return; o.n = k; o.c++; o.why = why; o.t = Date.now(); mark();}});
+  if (loading) mark(); document.addEventListener('visibilitychange', () => {if (loading) mark();}); /* a phone closes tabs that are out of sight without a word: that is no crash */ addEventListener('pagehide', () => {if (loading) o.ok();}); return o;
 })();
 const store = {get(k) {try {return localStorage.getItem(k);} catch {return null;}}, set(k, v) {try {localStorage.setItem(k, v);} catch {}}};
 /* How strong this device is, 3 to 0: measured at every start, never guessed from the size of the screen. The test pages always look the same (?teho=0…3 chooses). A phone is measured with the real canvas, because every extra one costs it memory. */
@@ -107,7 +108,7 @@ const [canvas, context] = await (async () => {
       if (fall.n > 1) {const x = g.getExtension.bind(g); g.getExtension = n => n === 'WEBGL_multi_draw' ? null : x(n);} // last try: one part at a time
       return [c, g];
     }
-    vaihe(`grafiikka poikki, yritys ${i + 1}`); fall.least(1, 'grafiikka oli poikki'); await new Promise(r => setTimeout(r, 300 + 250*i));
+    vaihe(`grafiikkaa odotetaan, yritys ${i + 1}`); if (i > 1) fall.least(1, 'grafiikka oli poikki'); /* a tab that comes back from the background often gets it at the second try */ await new Promise(r => setTimeout(r, 300 + 250*i));
   }
   $('c').style.visibility = 'hidden'; loadFail('Selaimen grafiikka on jumissa. Sulje selain kokonaan, avaa se uudelleen ja tule takaisin tälle sivulle.'); page(); return new Promise(() => {});
 })(); if (small) gauge(context); const lite = fall.n > 0 || !power, thrift = small || power < 2 || navigator.deviceMemory <= 4; // thrift: nothing is fetched or built in advance
@@ -126,8 +127,9 @@ const soft = (() => { // four filtered comparisons have exactly the weights of t
 })();
 gl.shadowMap.enabled = fall.n < 2 && power > 0; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
 const beat = pacer({mode:saved.mode, power, max:Math.min(devicePixelRatio || 1, [2, 1.5, 1.25, 1][fall.n]), phone:small, saved, light:sluggish}); let ratio = beat.rest, sharp = true; // ratio: the sharpness now, full at rest
-let steady = 0, away = false; // steady: when the page had loaded and run for a while
-canvas.addEventListener('webglcontextlost', e => {e.preventDefault(); vaihe('grafiikka katkesi'); away = document.hidden; if (!away && (!steady || performance.now() - steady < 2e4)) fall.up('grafiikkamuisti katkesi');});
+let steady = 0, away = false, shownAt = -1e9; // steady: when the page had loaded and run for a while
+document.addEventListener('visibilitychange', () => {if (!document.hidden) shownAt = performance.now();});
+canvas.addEventListener('webglcontextlost', e => {e.preventDefault(); away = document.hidden || performance.now() - shownAt < 5000; /* a phone may tell only on return what happened in the background */ vaihe(away ? 'grafiikkamuisti vapautettu taustalla' : 'grafiikka katkesi'); if (!away && (!steady || performance.now() - steady < 2e4)) fall.up('grafiikkamuisti katkesi');});
 canvas.addEventListener('webglcontextrestored', () => {if (fall.n < 3) location.reload();}); // phones drop the graphics memory of background tabs
 const scene = new T.Scene(), cam = new T.PerspectiveCamera(27, 1, .05, 400);
 // A phone does not always tell that a finger was lifted (a screenshot, a call or a system gesture takes it). The controls would go on counting that finger, and pinching would never work again.
@@ -190,9 +192,9 @@ let F = null, scope = null, hidden = new Set(), faint = new Set(), sel = null, h
 let anew = true; /* what is on show may have changed */ const wake = (sh) => {dirty = 3; if (sh) {anew = shadowDirty = true; settled = 0;}};
 
 /* ---------- loading ---------- */
-async function stream(url, n, got) { // reads a file and tells how far it has come
-  const rd = (await shape(url)).getReader(), o = new Uint8Array(n); let k = 0;
-  for (;;) {const {done, value} = await rd.read(); if (done) break; if (k + value.length > n) throw Error(url + ' on väärän kokoinen'); o.set(value, k); k += value.length; await got(o, k, value.length);}
+async function stream(url, n, got, again) { // reads a file and tells how far it has come; again: past every cache
+  const rd = (await shape(url, again)).getReader(), o = new Uint8Array(n); let k = 0;
+  for (;;) {const {done, value} = await next(rd); if (done) break; if (k + value.length > n) throw Error(url + ' on väärän kokoinen'); o.set(value, k); k += value.length; await got(o, k, value.length);}
   if (k < n) throw Error(url + ' jäi kesken');
 }
 async function decoder() {
@@ -710,10 +712,10 @@ const poster = {on:false, trial:false, begin() {
 }, end() {if (!this.on) return; this.on = false; for (const n of ['pointerdown', 'keydown', 'wheel', 'hashchange']) removeEventListener(n, this.stop, true); this.drop = true; pressAt = performance.now(); wake(1);},
 /* two pictures behind the still one: the first builds the shaders, the second is timed */
 async test() {if (!this.on) return; hint('Napauta, niin malli alkaa liikkua. Kuva on tällä laitteella karkea.'); const g = gl.getContext(); for (let i = 0; i < 2; i++) {await new Promise(r => setTimeout(r, 1500)); if (!this.on) return; const t = performance.now(); this.trial = true; beat.off = -1e9; wake(1); tick.now(); this.trial = false; const s = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); g.flush(); while (s && this.on && g.getSyncParameter(s, g.SYNC_STATUS) === g.UNSIGNALED && performance.now() - t < 5000) await new Promise(r => setTimeout(r, 10)); g.deleteSync(s); if (i && performance.now() - t < 300) this.end();}}};
-let swapping = false /* true shapes are going to the graphics card this very moment: no picture is started */; let turnN = 0, fence = null, sentAt = 0, told = '', firsts = 0, slow = 0, settled = 0, heavy = 0, moveAt = 0; const warm = new Set();
+let veiled = true; /* until the skin, the eyes and the hair have their true shapes, no picture is shown */ let swapping = false /* true shapes are going to the graphics card this very moment: no picture is started */; let turnN = 0, fence = null, sentAt = 0, told = '', firsts = 0, slow = 0, settled = 0, heavy = 0, moveAt = 0; const warm = new Set();
 const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
 function tick(now) {
-  requestAnimationFrame(tick); if (press.first && ready || swapping) return; /* the answer to a press comes before the next picture */ if (poster.on || core && !ready && !core.P.some(p => p.m)) return; /* nothing to show yet: all the power to loading */ const t0 = performance.now(); if (beat.heavy > 100 && (t0 - pressAt < 150 || t0 - pressAt < 1000 && navigator.scheduling?.isInputPending?.())) return; /* a press is answered on the screen before the next slow picture */ step(now);
+  requestAnimationFrame(tick); if (press.first && ready || swapping) return; /* the answer to a press comes before the next picture */ if (poster.on || veiled) return; /* nothing to show yet: all the power to loading */ const t0 = performance.now(); if (beat.heavy > 100 && (t0 - pressAt < 150 || t0 - pressAt < 1000 && navigator.scheduling?.isInputPending?.())) return; /* a press is answered on the screen before the next slow picture */ step(now);
 }
 tick.now = () => step(performance.now());
 const fade = lapse();
@@ -769,7 +771,7 @@ const gauges = meter(), keepPace = () => {const v = beat.state; store.set('atlas
   for (const [v, t] of MODES) s.append(new Option(t, v)); s.value = beat.mode; const TELL = {auto:'Kuva pysyy tasaisena, ja tarkkuus sovitetaan laitteeseen.', sujuva:'Kevyt kuva ja tasainen 30 kuvan tahti. Säästää myös akkua.', tasainen:'Tarkkuus laskee liikkeessä niin paljon kuin tahti vaatii.', tarkka:'Paras kuva myös liikkeessä. Voi olla hidas.' + (power < 3 && !small ? ' Tulee kokonaan käyttöön, kun avaat sivun uudelleen.' : '')};
   const tell = () => {p.textContent = TELL[beat.mode];}; tell(); s.onchange = () => {delete saved.drop; beat.reset(s.value); keepPace(); tell(); wake(1);};
   c.type = 'checkbox'; n.className = 'valinta'; n.append(c, 'Näytä kuvanopeus'); c.onchange = () => {store.set('atlas-mittari', c.checked ? '1' : ''); gauges.show(c.checked);}; c.checked = !!store.get('atlas-mittari'); gauges.show(c.checked);
-  d.append(h, l, p, n); $('layers').append(d);
+  d.append(h, l, p, n); if (fall.n) {const b = button('Lataa tarkka kuva', () => {fall.clear(); location.reload();}); d.append(b);} $('layers').append(d);
 }
 
 let sewn = 0; // the shorts: in the movement tab only, over the whole skin
@@ -786,8 +788,11 @@ const timer = {ms:0, n:0, x:gl.getContext().getExtension('EXT_disjoint_timer_que
 
 /* ---------- the resting picture ----------
    When nothing moves, frames are averaged while the lights wander over a softbox and the whole sky dome: soft area shadows, true ambient shadowing and clean edges. */
-const ENV = .62; let acc = 0, aRT = null, quad = null;
+const ENV = .62; let weigh = null; /* times one picture at rest, so that the next turn begins as light as this view needs */ let acc = 0, aRT = null, quad = null;
 const seen = new T.Matrix4(), halton = (i, b) => {let f = 1, r = 0; while (i > 0) {f /= b; r += f*(i % b); i = Math.floor(i/b);} return r;}, SHOTS = small ? 24 : power < 2 ? 16 : 48;
+function timed(s) { // asks again and again for a few tens of ms: a timer would answer only every 4 ms
+  const c = gl.getContext(), m = new MessageChannel(); m.port1.onmessage = () => {const ms = performance.now() - s.at; if (c.isContextLost() || ms > 200) {c.deleteSync(s); return m.port1.close();} if (c.getSyncParameter(s, c.SYNC_STATUS) === c.UNSIGNALED) return m.port2.postMessage(0); c.deleteSync(s); m.port1.close(); beat.weigh(ms);}; m.port2.postMessage(0);
+}
 function still() {
   if (ready && !document.hidden && !fly) settle(); if (ready && !document.hidden && !F?.playing && !fly && performance.now() - moveAt > (ctl.state === -1 ? 160 : 600)) {const t = performance.now(); do sight(); /* not while a finger only pauses: reading back stops everything until the graphics card is done */ while (performance.now() - t < 6 && shown.length && rounds < 6);} // as many names as fit in the time of one frame
   if (performance.now() - moveAt < 450) return; // a short pause of the fingers is not rest yet
@@ -796,11 +801,12 @@ function still() {
   if (!aRT || aRT.image.width !== W || aRT.image.height !== H) {aRT?.sum.forEach(s => s.dispose()); aRT?.dispose(); aRT = new T.FramebufferTexture(W, H); const o = {type:T.HalfFloatType, depthBuffer:false}; aRT.sum = [new T.WebGLRenderTarget(W, H, o), new T.WebGLRenderTarget(W, H, o)];
     quad ||= (() => {const m = new T.ShaderMaterial({depthTest:false, depthWrite:false, blending:T.NoBlending, uniforms:{a:{value:null}, b:{value:null}, k:{value:1}, out1:{value:0}}, vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader:'varying vec2 u;uniform sampler2D a,b;uniform float k;uniform float out1;void main(){vec4 x=texture2D(a,u);if(out1<.5){gl_FragColor=mix(texture2D(b,u),x,k);return;}gl_FragColor=x;}'}); const s = new T.Scene(), q = new T.Mesh(new T.PlaneGeometry(2, 2), m); q.frustumCulled = false; s.add(q); return {s, m, c:new T.Camera()};})();}
-  const i = ++acc, L = live(); lights(L); const R = key.position.distanceTo(key.target.position), kp = key.position.clone(), a = halton(i, 2)*6.283, r = Math.sqrt(halton(i, 3))*.05*R, d = kp.clone().sub(key.target.position).normalize(), u = new T.Vector3(0,1,0).cross(d).normalize(), w = d.clone().cross(u);
+  const c = gl.getContext(); if (acc === 1 && weigh) {if (c.getSyncParameter(weigh, c.SYNC_STATUS) === c.UNSIGNALED && performance.now() - weigh.at < 500) return; c.deleteSync(weigh); weigh = null;} // the graphics card is free: the second picture is timed alone
+  const t0 = performance.now(), i = ++acc, L = live(); lights(L); const R = key.position.distanceTo(key.target.position), kp = key.position.clone(), a = halton(i, 2)*6.283, r = Math.sqrt(halton(i, 3))*.05*R, d = kp.clone().sub(key.target.position).normalize(), u = new T.Vector3(0,1,0).cross(d).normalize(), w = d.clone().cross(u);
   key.position.addScaledVector(u, Math.cos(a)*r).addScaledVector(w, Math.sin(a)*r);
-  gl.shadowMap.needsUpdate = true; // the light is the same as in motion: only the edges and the shadow borders get smoother, so that nothing seems to change when the picture stops
+  if (i !== 2) gl.shadowMap.needsUpdate = true; /* a moving picture draws no shadows anew, so the timed one does not either */ // the light is the same as in motion: only the edges and the shadow borders get smoother, so that nothing seems to change when the picture stops
   cam.setViewOffset(innerWidth, innerHeight, shift.x + (halton(i, 2) - .5)/gl.getPixelRatio(), shift.y + (halton(i, 3) - .5)/gl.getPixelRatio(), innerWidth, innerHeight);
-  gl.render(scene, cam); gl.copyFramebufferToTexture(aRT); setShift(); key.position.copy(kp); const S = aRT.sum, m = quad.m.uniforms; // the very picture that is drawn in motion is averaged, so that colours and see-through parts stay the same at rest
+  gl.render(scene, cam); if (i < 3 && power > 1) {const s = c.fenceSync(c.SYNC_GPU_COMMANDS_COMPLETE, 0); c.flush(); if (s) {s.at = t0; if (i === 1) weigh = s; else timed(s);}} gl.copyFramebufferToTexture(aRT); setShift(); key.position.copy(kp); const S = aRT.sum, m = quad.m.uniforms; // the very picture that is drawn in motion is averaged, so that colours and see-through parts stay the same at rest
   m.a.value = aRT; m.b.value = S[0].texture; m.k.value = 1/i; m.out1.value = 0; gl.setRenderTarget(S[1]); gl.render(quad.s, quad.c); S.reverse(); gl.setRenderTarget(null);
   m.a.value = S[0].texture; m.out1.value = 1; gl.render(quad.s, quad.c); shadowDirty = true;
 }
@@ -811,8 +817,8 @@ function still() {
   size(); cam.position.set(9, 10, 40); ctl.target.set(0, 8.3, 0);
   try {
     const json = f => fetch(`data/${f}.json`).then(r => {if (!r.ok) throw Error(f + ' ' + r.status); return r.json();});
-    const [m, rig, mus, buried, D] = await Promise.all([json(nainen.on ? 'nainen' : 'osat'), json('luusto'), json('lihasmalli'), nainen.on ? [] : json('piilossa').catch(() => []), decoder()]), early = nainen.on ? null : whole('data/alku.bin').catch(e => {console.warn('alku', e); return null;}); vaihe('tiedot luettu');
-    P = m.parts; P.forEach((p, k) => {p.k_ = p.k; p.k = k; p.c3 = p.c;}); core = new Core(gl, scene, m, rig.groups.length, lite); core.start(); vaihe('muisti varattu');
+    const [m, rig, mus, buried, D] = await Promise.all([json(nainen.on ? 'nainen' : 'osat'), json('luusto'), json('lihasmalli'), nainen.on ? [] : json('piilossa').catch(() => []), decoder()]), early = nainen.on ? null : whole('data/alku.bin').catch(e => {console.warn('alku', e); return null;}), skin = nainen.on ? null : fetched('data/iho.bin').then(r => r.arrayBuffer()).catch(() => null) /* on its way while the light body is being opened */; vaihe('tiedot luettu');
+    P = m.parts; P.forEach((p, k) => {p.k_ = p.k; p.k = k; p.c3 = p.c;}); core = new Core(gl, scene, m, rig.groups.length, lite ? fall.n > 1 || !power ? 2 : 1 : 0); core.start(); vaihe('muisti varattu');
     const breath = () => new Promise(r => {const busy = ready && !document.hidden && (F?.playing || performance.now() - moveAt < 500); if (busy) requestAnimationFrame(() => setTimeout(r)); else setTimeout(r);}), slot = () => !ready ? 14 : F?.playing || performance.now() - moveAt < 500 ? 4 : 10; // ms of work at a time: while the picture moves, one short piece after each picture
     /* The whole body as light meshes from one small file (alku.mjs), so that it can be turned and used long before the 35 megabytes of true shapes are here. The surfaces are compiled meanwhile. */
     const sketch = async () => {
@@ -821,34 +827,41 @@ function still() {
       for (let j = 0; j < P.length; j++) {const [k, v, f, ...n] = h.subarray(2 + j*6, 8 + j*6), p = P[k]; core.sketch(p, D, buf, o, v, f, n); o += n[0] + n[1] + n[2]; outfit(p); if (performance.now() - t > 45) {$('loadb').style.transform = `scaleX(${.3 + .6*j/P.length})`; await new Promise(r => setTimeout(r)); t = performance.now();}}
       vaihe('kevyt keho purettu'); return true;
     }, soon = {}, drawn = sketch().catch(e => {console.warn('alku', e); return false;}); await core.warm(cam, vaihe); vaihe('pinnat valmiit'); $('loadb').style.transform = 'scaleX(.3)'; const light = await drawn; if (light) {core.flush(); dirty = Math.max(dirty, 1); shadowDirty = true; vaihe('kevyt keho näkyy');} const sights = nainen.on ? null : json('nakyvat').catch(() => null); const total = m.chunks.reduce((a, c) => a + c.n, 0); let done = 0, t = performance.now(), shade = 0;
-    // Each part appears as soon as its bytes are here. The bones come first, so that there is a skeleton to turn while the rest arrives.
-    const load = async (c, g) => {
+    const face = P.filter(p => p.s === 'skin' || !nainen.on && p.g === 2 && /^(Korvat|Värikalvo|Kovakalvo \(s|Sarveiskalvo|Mykiö|Huulet)/.test(p.n)), need = nainen.on ? total : m.chunks[5].n + Math.max(...face.filter(p => p.g === 2).map(p => p.b.reduce((a, b) => a + b, p.o)));
+    const come = n => { // bytes are arriving: the bar tells first how far the first picture is, then the rest of the body
+      done += n; vaihe.elossa(); if (!light || !$('load')) return; const k = Math.min(1, done/(veiled ? need : total)), s = Math.round(k*100); $('loadb').style.transform = `scaleX(${veiled ? .3 + .65*k : k})`; $('loadp').setAttribute('aria-valuenow', s); if (!veiled) $('loadt').textContent = `Tarkennetaan muita kerroksia ${s} %`;
+    };
+    // Each file is opened as its bytes arrive.
+    const load = async (c, g, again) => {
       const Q = P.filter(p => p.g === g && (!light || p.full)).sort((a, b) => a.o - b.o), end = p => p.b.reduce((a, b) => a + b, p.o); let i = 0;
       await stream(c.f, c.n, async (buf, have, n) => {
-        done += n; vaihe.elossa(); if (!light) $('loadb').style.transform = `scaleX(${.08 + .92*Math.min(1, done/total)})`; if (!light) $('loadp').setAttribute('aria-valuenow', Math.min(100, Math.round(done/total*100))); 
+        come(n); if (!light) $('loadb').style.transform = `scaleX(${.08 + .92*Math.min(1, done/total)})`; if (!light) $('loadp').setAttribute('aria-valuenow', Math.min(100, Math.round(done/total*100))); 
         while (i < Q.length && end(Q[i]) <= have) {(light ? renew : build)(Q[i++], D, buf); if (core.qn > (light ? 8e6 : 24e6)) {core.flush(); if (light) {dirty = Math.max(dirty, 1); shadowDirty = true;}} if (performance.now() - t > slot()) {await breath(); t = performance.now();}}
-      }); vaihe('siirto ' + c.f.replace(/data\/|\.bin/g, '')); core.flush(); gl.getContext().finish(); vaihe('siirretty'); dirty = Math.max(dirty, 1); shadowDirty = true;
+      }, again); vaihe('siirto ' + c.f.replace(/data\/|\.bin/g, '')); core.flush(); gl.getContext().finish(); vaihe('siirretty'); dirty = Math.max(dirty, 1); shadowDirty = true;
     };
     /* The true shapes behind the light ones. A worker opens them (purkaja.js); here they only move to the graphics card, a lot at a time, when the picture is finished, nothing moves and no finger is on the screen.
        Nothing is drawn in between: the picture is made anew for each file, or about every 16 megabytes, so that the graphics card is idle when its memory changes and nobody has to wait for it. */
     const again = n => new Promise(r => {const go = () => {clearTimeout(t); removeEventListener('online', go); r();}, t = setTimeout(go, Math.min(30000, 1000*2**n)); addEventListener('online', go);}); // the next try: after a while, or at once when the network returns
-    const nap = ms => new Promise(r => setTimeout(r, ms)), quiet = async () => {const t = performance.now(); for (let n = 0; ; n++) {const now = performance.now(), hand = fingers.size || ctl.state !== -1, plays = !!F?.playing, going = hand || fly || !plays && now - moveAt < 400; if (document.hidden || !hand && now - t > 5000) return; if (!going && !press.first && (plays ? n > 0 : dirty <= 0 && (acc >= SHOTS || lite || slow > 60) || now - t > 1500)) return; if (plays) await breath(); else await nap(going ? 60 : 16);}}; // while a movement plays, one short piece after each picture
+    let patience = 1500; const nap = ms => new Promise(r => setTimeout(r, ms)), quiet = async () => {if (veiled) return nap(0); /* until the first picture there is nobody to disturb */ const t = performance.now(); for (let n = 0; ; n++) {const now = performance.now(), hand = fingers.size || ctl.state !== -1, plays = !!F?.playing, going = hand || fly || !plays && now - moveAt < 400; if (document.hidden || !hand && now - t > 5000) return; if (!going && !press.first) {if (plays ? n > 0 : dirty <= 0 && (acc >= SHOTS || lite || slow > 60)) {patience = 1500; return;} if (now - t > patience) {patience = 100; return;}} /* a device that finishes its pictures slowly is waited for once, not again for every lot: that made the loading five times as long */ if (plays) await breath(); else await nap(going ? 60 : 16);}}; // while a movement plays, one short piece after each picture
     const put = async () => {await quiet(); const c = gl.getContext(), s = c.fenceSync(c.SYNC_GPU_COMMANDS_COMPLETE, 0); c.flush(); swapping = true; try {for (let i = 0; i < 60; i++) {await nap(4); if (!s || c.isContextLost() || c.getSyncParameter(s, c.SYNC_STATUS) === c.SIGNALED) break;} core.flush();} finally {swapping = false; c.deleteSync(s);}}; // memory that a picture is still using would be copied whole
     const renewAll = order => new Promise((done, fail) => {
       let w, chain = Promise.resolve(), shown = 0, up = false, deaf = 0; const alive = setInterval(() => {if (document.hidden) deaf = 0; else if (++deaf > (up ? 6 : 3)) stop(Error('purkaja ei vastaa'));}, 5000), stop = e => {clearInterval(alive); w?.terminate(); w = null; e ? chain.then(() => fail(e)) : done();}, url = f => import.meta.resolve('./' + f);
       try {w = new Worker(url('purkaja.js'), {type:'module'});} catch (e) {stop(e); return;} w.onerror = e => stop(Error(e.message || 'purkaja'));
       const lot = async d => {
-        let t = -1e9; for (const u of d.lot) {if (performance.now() - t > 4) {await quiet(); t = performance.now();} renew(P[u.k], null, null, u); if (core.qn > 1e6) {await put(); t = -1e9;}} if (core.q.length) await put(); hair();
+        let t = -1e9; for (const u of d.lot) {if (performance.now() - t > 4) {await quiet(); t = performance.now();} renew(P[u.k], null, null, u); if (core.qn > 1e6) {await put(); t = -1e9;}} if (core.q.length) await put(); hair(); unveil();
         shown += d.size; w?.postMessage({done:d.size}); vaihe.elossa(); if (d.last) vaihe('siirretty ' + m.chunks[d.g].f.replace(/data\/|\.bin/g, '')); if (d.last || shown > 16e6 || F?.playing) {shown = 0; dirty = Math.max(dirty, 1); shadowDirty = true;}
       };
-      w.onmessage = ({data:d}) => {
-        deaf = 0; if (d.tick) return; if (d.up) {up = true; const J = i => P.filter(p => p.g === i && p.full).sort((a, b) => a.o - b.o).map(p => core.job(p)); w.postMessage({marks:globalThis.LEIMAT, room:2e6, sc:core.sc, lo:[...core.lo], code:['muoto.js', 'avaus.js', 'meshopt-varalla.js'].map(url), files:order.map(i => ({g:i, f:m.chunks[i].f, url:new URL(m.chunks[i].f, document.baseURI).href, n:m.chunks[i].n, jobs:J(i)}))});}
+      w.onmessage = async ({data:d}) => {
+        deaf = 0; if (d.tick) return; if (d.came) {come(d.came); return;} if (d.up) {up = true; const text = await Promise.race([skin, nap(20000)]), J = i => P.filter(p => p.g === i && p.full).sort((a, b) => a.o - b.o).map(p => core.job(p)); w?.postMessage({marks:globalThis.LEIMAT, room:2e6, sc:core.sc, lo:[...core.lo], code:['muoto.js', 'avaus.js', 'meshopt-varalla.js'].map(url), files:order.map(i => ({g:i, f:m.chunks[i].f, url:new URL(m.chunks[i].f, document.baseURI).href, n:m.chunks[i].n, jobs:J(i), ...i === 5 && text && {text}}))}, text ? [text] : []);}
         else if (d.error) stop(Error(d.error)); else if (d.ready) chain.then(() => stop()); else chain = chain.then(() => lot(d)).catch(e => stop(e));
       };
     });
-    if (!light) await load(m.chunks[0], 0); $('load').classList.add('mini'); setView('koko', 1); cam.position.copy(ctl.target).add(new T.Vector3(-14, 3, 34)); fly.p0.copy(cam.position); fly.r0 = 37;
+    if (!light) await load(m.chunks[0], 0); setView('koko', 1); cam.position.copy(ctl.target).add(new T.Vector3(-14, 3, 34)); fly.p0.copy(cam.position); fly.r0 = 37;
     const hair = () => { // hair needs the true skin and nothing else of the body: it starts to grow as soon as that is there
-      if (!nainen.on && !lite && core.skin && !hair.on) {hair.on = true; import('./karvat.js').then(h => h.grow(core, {small:small || power < 2})).then(() => {U.uKal.value.w = 1; wake(1);}).catch(e => console.warn('hiukset', e));}};
+      if (!nainen.on && !lite && core.skin && !hair.on) {hair.on = true; import('./karvat.js').then(h => h.grow(core, {small:small || power < 2})).then(() => {U.uKal.value.w = 1; wake(1);}).catch(e => console.warn('hiukset', e)).then(() => {hair.done = true; unveil();});}};
+    const unveil = () => { // the first picture: what is seen from outside comes all at once, never half light and half true (the layers of the eye would cut through each other)
+      if (!veiled || !ready || face.some(p => p.full || p.next || !p.m) || !lite && !nainen.on && !hair.done) return; veiled = false; moveAt = performance.now(); if (fly) fly.s = moveAt; /* the camera comes in now, in sight; its first pictures also tell how fast the device is */ vaihe('iho, silmät ja karvat valmiit'); dirty = Math.max(dirty, 2); shadowDirty = true; const l = $('load'); l.className = 'mini'; $('retry').hidden = true; document.body.classList.remove('odottaa'); if (allIn) gone(); come(0);
+    }, gone = () => {const l = $('load'); if (!l || veiled) return; $('loadb').style.transform = 'none'; l.classList.add('valmis'); setTimeout(() => l.remove(), 900);};
     if (!light) {if (thrift) for (const [i, c] of m.chunks.entries()) {if (i) await load(c, i);} else await Promise.all(m.chunks.slice(1).map((c, i) => load(c, i + 1))); hair(); allIn = true; told1();}
     for (const p of P) if (p.ham !== undefined) CUTTEETH.add(p.ham); const ids = new Set(buried); for (const p of P) if (ids.has(p.id)) core.buried.add(p.k); sights?.then(o => {core.sights(o); wake(1);});
     const ac = {}; for (const p of P) if (p.s === 'bone') {const l = ['kasi','kasivarsi','jalka','jalkatera'].includes(p.r), s = p.c.x > .25 ? 1 : p.c.x < -.25 ? -1 : 0, k = p.r + (l ? s : ''); (ac[k] ||= []).push(p.rc);}
@@ -860,10 +873,10 @@ function still() {
     routing = false; if (!d.view && location.hash.length > 1) route();
     else if (!store.get('atlas-ohje')) {hint(matchMedia('(pointer:coarse)').matches ? 'Pyöritä vetämällä, zoomaa nipistämällä, napauta osaa' : 'Pyöritä vetämällä, zoomaa rullalla, napsauta osaa'); nudge();}
     const after = f => light ? allDone.then(f) : f(); // the skin and the big surfaces first, one file at a time
-    if (light) (async () => {const order = [5, 1, 0, 3, 4, 2, 6]; /* the skin is small, and the hair waits for it */ try {await renewAll(order);} catch (e) {console.warn('purkaja', e); for (const i of order) for (let n = 0; P.some(p => p.g === i && p.full); n++) try {await load(m.chunks[i], i);} catch (e) {console.warn('muodot', e); if (gl.getContext().isContextLost()) throw e; if (n === 2) {allDone.stuck = true; hint('Tarkkoja muotoja ei saatu ladattua. Keho näkyy karkeampana, ja latausta yritetään uudelleen.');} await again(n);}} /* without the worker the page does it itself */ if (ex) layout(); allIn = true; vaihe('koko keho tarkkana'); hair(); wake(1); told1();})().catch(e => {console.error(e); hint('Tarkkoja muotoja ei saatu ladattua. Keho näkyy karkeampana.');});
-    after(() => setTimeout(() => {steady = performance.now(); fall.ok(); vaihe.ok(); if (fall.n && !store.get('atlas-kevyt-kerrottu')) {store.set('atlas-kevyt-kerrottu', 1); hint('Kevyt kuva käytössä, koska edellinen lataus katkesi');}}, light ? 2000 : 6000));
+    if (light) (async () => {const order = [5, 2, 1, 0, 3, 4, 6]; /* the skin and the eyes are small, and the first picture waits for them */ try {await renewAll(order);} catch (e) {console.warn('purkaja', e); for (const i of order) for (let n = 0; P.some(p => p.g === i && p.full); n++) try {await load(m.chunks[i], i, true); hair(); unveil();} catch (e) {console.warn('muodot', e); if (gl.getContext().isContextLost()) throw e; if (n === 2) {allDone.stuck = true; if (veiled) {$('loadt').textContent = 'Lataus takkuaa. Tarkista verkkoyhteys. Latausta yritetään uudelleen.'; $('retry').hidden = false;} else hint('Tarkkoja muotoja ei saatu ladattua. Keho näkyy karkeampana, ja latausta yritetään uudelleen.');} await again(n);}} /* without the worker the page does it itself */ if (ex) layout(); allIn = true; vaihe('koko keho tarkkana'); hair(); unveil(); gone(); wake(1); told1();})().catch(e => {console.error(e); if (veiled) loadFail('Mallin lataus epäonnistui. Tarkista verkkoyhteys.'); else hint('Tarkkoja muotoja ei saatu ladattua. Keho näkyy karkeampana.');});
+    after(() => setTimeout(() => {steady = performance.now(); fall.ok(); vaihe.ok(); if (fall.n) hint('Kevyt kuva ilman karvoja, koska edellinen lataus katkesi. Tarkan kuvan saa takaisin: Kerrokset, Kuvan sujuvuus.');}, light ? 2000 : 6000));
     after(() => setTimeout(async () => {if (thrift) return; if (!core.sl) {core.slices(); await gl.compileAsync(scene, cam); dirty = Math.max(dirty, 1);} core.rest(cam);}, 2500));
-    poster.test(); vaihe('käynnissä'); $('loadb').style.transform = 'none'; $('load').classList.add('valmis'); setTimeout(() => $('load').remove(), 900);
+    poster.test(); vaihe('käynnissä'); if (nainen.on) {hair.done = true; face.length = 0;} unveil();
     if (!thrift && !nainen.on) after(() => setTimeout(() => keep([...light ? ['data/alku.bin'] : [], ...m.chunks.map(c => c.f)]).catch(() => {}), 12000));
   } catch (e) {console.error(e); loadFail('Mallin lataus epäonnistui. Tarkista verkkoyhteys.');}
 })();

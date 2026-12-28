@@ -18,7 +18,7 @@ export function lapse() {let at = null; return (now, on, dt) => {const s = !on ?
 
 export function pacer({mode = 'auto', power = 3, max = 2, phone = false, saved = null, light = false} = {}) { // light: a processor so slow that the lightest picture comes first
   light ||= !power;
-  let T = 1000/60, q, fps, base, pending, hold, good, wait, tryUp, skip, win, sum, late, slots = 0, prev = 0, drawn = 0, calm = 0, moving = false, bank = 0, quick = 0, lapse = false, stuck = 0, load = 0, cost = 0, done = 0, was = false;
+  let T = 1000/60, q, fps, base, pending, hold, good, wait, tryUp, skip, win, sum, late, slots = 0, prev = 0, drawn = 0, calm = 0, moving = false, bank = 0, quick = 0, lapse = false, stuck = 0, load = 0, cost = 0, done = 0, was = false, full = 0, eased = -1;
   const rest = power ? power === 1 ? Math.min(max, 1.5) : max : Math.min(max, 1), idle = [];
   const clear = (n = 3) => {win = []; sum = late = 0; skip = n;};
   const floor = () => mode === 'tarkka' ? base : Math.min(base, fps === 60 && mode === 'auto' ? max > 1.5 ? 1 : .8*Math.min(1, max) : phone ? .7 : .5);
@@ -29,11 +29,16 @@ export function pacer({mode = 'auto', power = 3, max = 2, phone = false, saved =
     if (saved && saved.mode === mode && mode !== 'tarkka') {q = Math.max(q, Math.min(SCALE.length - 1, saved.q | 0)); if (mode === 'auto' && saved.fps === 30) {fps = 30; hold = true;}} clear();
   }
   reset(mode);
+  const EASY = SOFT + 2, guess = n => full*(.36*(ratioAt(n)/rest)**2 + .64*(n > SOFT ? .5 : 1)); // ms: about a third of the time goes by the sharpness and most of the rest to the hairs (measured on a MacBook Air M1, 28.12.2026)
   const every = () => Math.max(1, Math.round(1000/fps/T));
   function start() { // a movement or a turn begins: the only time when the sharpness may change unseen
     if (pending) {q = Math.min(SCALE.length - 1, q + pending); pending = 0;} const cheap = cost > 0 && cost < 8, due = good > (cheap ? Math.min(wait, 4000) : wait) && !(cost > 13);
     if (fps === 30 && mode !== 'sujuva' && !hold) {fps = 60; good = 0;} else if (fps === 30 && mode !== 'sujuva' && due) {fps = 60; hold = false; good = 0; tryUp = 1;}
-    else if (due && q > low()) {q--; good = 0; tryUp = 1;} clear();
+    else if (due && q > low()) {q--; good = 0; tryUp = 1;}
+    if (full && mode === 'auto' && fps === 60) { // the picture at rest told how heavy this view is: light from the first picture, not after two seconds of 30
+      if (eased >= 0 && full < 17) {q = Math.min(q, eased); eased = -1;} // back in a light view
+      else if (eased < 0 && full > 19 && q < EASY && guess(EASY) < 21) {eased = q; q = EASY; tryUp = 0;} /* one step and only once: the rest is learned from the motion itself, as a picture timed at rest takes a little longer each time. Views weighed at 37 ms still ran at 57–60 pictures a second with this step; far above that it is not enough, and sharpness is not given away for nothing */
+    } clear();
   }
   const low = () => mode === 'sujuva' || phone || power < 2 ? SOFT : 0;
   function worse(s, clip) { // s: how many times too long the pictures take
@@ -67,6 +72,7 @@ export function pacer({mode = 'auto', power = 3, max = 2, phone = false, saved =
     /* A picture was drawn: how long after the previous one, and what it cost if that is known (longer of the script and the graphics card). */
     drew(clip, ms = 0, end = 0, js = 0) {was = true; cost = ms; load = js; done = end; if (lapse) {lapse = false; return;} if (moving) judge(this.iv, clip);},
     late(ms, end) {cost = ms; done = end;}, // the graphics card needed this long for the last picture
+    weigh(ms) {full = ms;}, // the same view in full quality took this long at rest
     busy() {was = true;}, // drawn at rest: the beat of the screen is not read from it
     get heavy() {return Math.max(cost, load);}, // ms the last picture took
     dt:0, iv:0, off:-1e9, rest, reset, power,

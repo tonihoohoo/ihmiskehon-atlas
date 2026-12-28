@@ -51,6 +51,7 @@ npx serve site
 | `site/karvaryhmat.js` | karvojen ryhmittely paikan mukaan: vain kuvassa olevat piirretään |
 | `site/housut.js` | treenishortsit liikkeiden ajaksi, itse mallinnettu, ei osa anatomiaa |
 | `site/muoto.js` | muototiedostojen avaus (`data/*.muoto.json`, tehty skriptillä `tyokalut/muotoile.py` `.bin`-tiedostoista) |
+| `site/kevyt.js` | päättää kaatumisen jälkeen, kuinka kevyenä sivu avataan ja milloin tarkkaa kokeillaan taas |
 | `site/haku.js` | haun arkisanat |
 | `site/laskuri.js` | ratkaisun ajo taustasäikeessä |
 | `site/ihopala.js` | ihon leikkausmalli |
