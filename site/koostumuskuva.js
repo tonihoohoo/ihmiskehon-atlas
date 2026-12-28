@@ -19,6 +19,22 @@ export const show = ({fat, lean}) => {const at = L => {let i = 0; while (i < L.l
 let made = null;
 export const load = core => made ||= open(core).catch(e => {made = null; throw e;}); // fetched once, when the view is first opened
 
+const weak = core => Math.min(innerWidth, innerHeight) < 600 || !core.gl.getContextAttributes()?.antialias; // a phone or a slow machine: a quarter of the texture and no fibre bundles
+let drawn = null; // the pictures of the relief, fetched once; false when they could not be had, and then asked again
+export const charts = core => drawn ||= whole('data/pinta.bin').then(b => { // relief of the muscles and veins, 2 mm between points: brought to 1 mm with a smooth curve, so that the light does not show the steps
+  const light = weak(core), n = new Uint32Array(b, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), G = 2, Q = h.k.reduce((s, c) => s + c.w + 2*G, 0), Hh = Math.max(...h.k.map(c => c.h)), W = Q*2, H = Hh*2, sh = light ? 1 : 0, dw = W >> sh, dh = H >> sh, F = new Float32Array(dw*dh*2), f = new Uint8Array(Q/2*Math.ceil(Hh/2)*2).fill(128); let at = 4 + n, x0 = G;
+  const plane = (w, r) => {const s = new Uint8Array(b, at, w*r), o = new Uint8Array(w*r); at += w*r; for (let y = 0, i = 0; y < r; y++) for (let x = 0, v = 0; x < w; x++, i++) {v = v + s[i] - 128 & 255; o[i] = (y ? o[i - w] : 0) + v & 255;} return o;}, w4 = [[.0026042, .3151042, .6119792, .0703125], [.0703125, .6119792, .3151042, .0026042]], half = T.DataUtils.toHalfFloat;
+  h.k.forEach((c, n) => {
+    const {w, h:r} = c; [plane(w, r), plane(w, r)].forEach((A, ch) => {const m = w + 2*G, t = new Float32Array(m*2*r), [o, k] = ch ? [0, 1/255] : h.r;
+      for (let y = 0; y < r; y++) for (let x = 0; x < m*2; x++) {const q = w4[x & 1], i = (x >> 1) - G - 1 - (x & 1 ? 0 : 1); let v = 0; for (let j = 0; j < 4; j++) v += q[j]*A[y*w + ((i + j) % w + w) % w]; t[y*m*2 + x] = o + k*v;}
+      for (let y = 0; y < r*2; y++) {const q = w4[y & 1], i = (y >> 1) - 1 - (y & 1 ? 0 : 1); for (let x = 0; x < m*2; x++) {let v = 0; for (let j = 0; j < 4; j++) v += q[j]*t[Math.max(0, Math.min(r - 1, i + j))*m*2 + x]; F[((y >> sh)*dw + ((x0 - G)*2 + x >> sh))*2 + ch] += v/(1 << 2*sh);}}});
+    const w2 = w >> 1, r2 = r >> 1; for (const ch of [0, 1]) {const A = plane(w2, r2); for (let y = 0; y < r2; y++) for (let x = -1; x <= w2; x++) f[(y*Q/2 + x0/2 + x)*2 + ch] = A[y*w2 + (x + w2) % w2];}
+    U.uRc.value[n*3].set(...c.cx, c.z0); U.uRc.value[n*3 + 1].set(...c.cy, c.z1 - c.z0); U.uRc.value[n*3 + 2].set(x0/Q, 0, w/Q, r/Hh); x0 += w + 2*G;});
+  const tx = (a, w, r, type) => {const t = new T.DataTexture(a, w, r, T.RGFormat, type); t.minFilter = t.magFilter = T.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; t.onUpdate = () => {t.image.data = null;}; return t;}; U.tR.value = tx(Uint16Array.from(F, half), dw, dh, T.HalfFloatType); U.tF.value = tx(f, Q/2, Math.ceil(Hh/2), T.UnsignedByteType); return true;
+}).catch(e => {console.warn('pinta', e); drawn = null; return false;});
+// the relief alone, on the body in its usual shape (a movement): s as in show(), null takes it away
+export const lean = (core, s) => {U.uRel.value.set(...(s ? show(s) : [0, 0, 0, 0])); if (weak(core)) U.uRel.value.z = 0;};
+
 async function open(core) {
   const b = await whole('data/koostumus.bin'), hl = new Uint32Array(b, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, hl))), [X, Y, Z] = h.n, N = X*Y*Z; let at = 4 + hl;
   const bits = new Uint8Array(b, at, Math.ceil(N/8)), ix = new Int32Array(h.m); at += bits.length; for (let i = 0, k = 0; i < N; i++) if (bits[i >> 3] >> (i & 7) & 1) ix[k++] = i;
@@ -78,18 +94,7 @@ async function open(core) {
   const sub = face(128, 255, '.80,.60,.30', '.90,.74,.46', 7), vis = face(64, 127, '.72,.33,.05', '.86,.48,.10', 8), all = [back, front, coat, cap, hole, sub, vis];
   core.fatCut = {clear(cut) {back._multiDrawCount = coat._multiDrawCount = 0; const on = cut && U.uKeh.value.x > 0 && solid; for (const o of all) o.visible = on;}, hollows(u) {tH.value = u && u.tH.value || none; open.tF.value = u ? u.tF.value : null; open.uF0.value = u ? u.uF0.value : zero; open.uF1.value = u ? u.uF1.value : zero;}, add(p, light, cutThrough) {if (!solid || p.glass || p.kind === 4) return; if (p.en === 'skin') coat.add(p, light); else if (cutThrough) back.add(p, light);}};
 
-  const light = Math.min(innerWidth, innerHeight) < 600 || !core.gl.getContextAttributes()?.antialias; // a phone or a slow machine: a quarter of the texture and no fibre bundles
-  const charts = whole('data/pinta.bin').then(b => { // relief of the muscles and veins, 2 mm between points: brought to 1 mm with a smooth curve, so that the light does not show the steps
-    const n = new Uint32Array(b, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), G = 2, Q = h.k.reduce((s, c) => s + c.w + 2*G, 0), Hh = Math.max(...h.k.map(c => c.h)), W = Q*2, H = Hh*2, sh = light ? 1 : 0, dw = W >> sh, dh = H >> sh, F = new Float32Array(dw*dh*2), f = new Uint8Array(Q/2*Math.ceil(Hh/2)*2).fill(128); let at = 4 + n, x0 = G;
-    const plane = (w, r) => {const s = new Uint8Array(b, at, w*r), o = new Uint8Array(w*r); at += w*r; for (let y = 0, i = 0; y < r; y++) for (let x = 0, v = 0; x < w; x++, i++) {v = v + s[i] - 128 & 255; o[i] = (y ? o[i - w] : 0) + v & 255;} return o;}, w4 = [[.0026042, .3151042, .6119792, .0703125], [.0703125, .6119792, .3151042, .0026042]], half = T.DataUtils.toHalfFloat;
-    h.k.forEach((c, n) => {
-      const {w, h:r} = c; [plane(w, r), plane(w, r)].forEach((A, ch) => {const m = w + 2*G, t = new Float32Array(m*2*r), [o, k] = ch ? [0, 1/255] : h.r;
-        for (let y = 0; y < r; y++) for (let x = 0; x < m*2; x++) {const q = w4[x & 1], i = (x >> 1) - G - 1 - (x & 1 ? 0 : 1); let v = 0; for (let j = 0; j < 4; j++) v += q[j]*A[y*w + ((i + j) % w + w) % w]; t[y*m*2 + x] = o + k*v;}
-        for (let y = 0; y < r*2; y++) {const q = w4[y & 1], i = (y >> 1) - 1 - (y & 1 ? 0 : 1); for (let x = 0; x < m*2; x++) {let v = 0; for (let j = 0; j < 4; j++) v += q[j]*t[Math.max(0, Math.min(r - 1, i + j))*m*2 + x]; F[((y >> sh)*dw + ((x0 - G)*2 + x >> sh))*2 + ch] += v/(1 << 2*sh);}}});
-      const w2 = w >> 1, r2 = r >> 1; for (const ch of [0, 1]) {const A = plane(w2, r2); for (let y = 0; y < r2; y++) for (let x = -1; x <= w2; x++) f[(y*Q/2 + x0/2 + x)*2 + ch] = A[y*w2 + (x + w2) % w2];}
-      U.uRc.value[n*3].set(...c.cx, c.z0); U.uRc.value[n*3 + 1].set(...c.cy, c.z1 - c.z0); U.uRc.value[n*3 + 2].set(x0/Q, 0, w/Q, r/Hh); x0 += w + 2*G;});
-    const tx = (a, w, r, type) => {const t = new T.DataTexture(a, w, r, T.RGFormat, type); t.minFilter = t.magFilter = T.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; t.onUpdate = () => {t.image.data = null;}; return t;}; U.tR.value = tx(Uint16Array.from(F, half), dw, dh, T.HalfFloatType); U.tF.value = tx(f, Q/2, Math.ceil(Hh/2), T.UnsignedByteType); return true;
-  }).catch(e => {console.warn('pinta', e); return false;}), bare = await charts;
+  const light = weak(core), bare = await charts(core);
   const flag = p => p.s === 'bone' || p.s === 'tooth' ? /rib$|sternum|manubri|xiph/.test(p.en || '') ? 0 : -1 : ['digest', 'uro', 'endo', 'heart', 'resp'].includes(p.s) || p.en === 'spleen' ? 1 : /^(artery|vein|nerve|lymf)/.test(p.s) ? .25 : 0; // bones stay, organs move whole and keep their size, the rest follows from place to place
   return {
     numbers, at3,
