@@ -55,6 +55,7 @@ Mittaustulos ilman kuvaa ei riitä, eikä kuva ilman mittausta, kun kyse on liik
 
 ## Sukupuolielinten muokkaus
 
+- Sääntö koskee kuvakaappauksia, joita otetaan työn tekemistä tai tarkistamista varten. Se ei muuta sivun sisältöä eikä sivun omaa kuvan tallennusta.
 - Kuvakaappausta ei oteta näkymästä, jossa sukupuolielimet näkyvät kokonaisuutena. Tämä koskee myös leikkauksia, liikkeitä, vakiokuvia, vertailuarkkeja ja PR:n tai issuen liitteitä.
 - Työstä mahdollisimman pieni osa kerrallaan. Kuvaan otetaan vain se osa yksinään, muut osat ja iho piilotettuina.
 - Tarkista sopivuus ympäristöön mittaamalla, ei kuvasta: osan etäisyys ihosta ja naapuriosista, osien leikkautuminen, saumojen raot, mitat lähteeseen verrattuna ja pisteiden liikkuminen yhdessä eri asennoissa. Aja `testit/suku.mjs`, `lapi.mjs`, `iho.mjs` ja `leikkaus.mjs`, ja lisää mittaus, jos niistä puuttuu muutokselle olennainen kohta.
