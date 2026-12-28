@@ -19,3 +19,5 @@ Lähtömuodot otetaan edelleen versiosta 0.43.1 tai 0.44.1 (commit `db74ff6`), m
 3. `node asenna.mjs site $ATLAS_TYO/siirto $ATLAS_TYO/ulos` kahdesti ja lopuksi `tyokalut/laskenta/laske.sh`.
 
 Esinahan suu (`SUU` tiedostossa `siitin.py`), poimut, kivespussin muoto ja ihon väri perustuvat yleiseen anatomiseen tietoon, eivät mittauksiin. `testit/suku.mjs` valvoo, että osat pysyvät ihon alla kaikilla tarkkuuksilla ja että aukko on auki.
+
+Ihon läpi näkyvät suonet ovat `site/ydin.js`:n taulukossa `SUONET`. Reitit on otettu osasta `v_dorsalis_superficialis_penis`, ja `testit/suku.mjs` valvoo, että ne pysyvät sen kohdalla. Jos suonen muoto muuttuu, päivitä taulukko. Haarojen päät ja kivespussin ohuet suonet perustuvat yleiseen anatomiseen tietoon.
