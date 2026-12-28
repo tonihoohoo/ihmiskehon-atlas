@@ -12,12 +12,12 @@ def siisti(F): # corners where the rim touches itself lose their triangles, so t
 def ompele(V, A, B, suunta, vara=.15):
     d = np.array(suunta, float); d /= np.linalg.norm(d); u = np.cross(d, [1, 0, 0.]); u /= np.linalg.norm(u); w = np.cross(d, u); T = lambda p: np.stack([p@u, p@w], -1) # both rims seen along one direction
     X = T(V)
-    for _ in range(20): # where the rim crosses itself, seen along the direction, its triangles leave
+    for _ in range(80): # where the rim crosses itself, seen along the direction, its triangles leave
         A = siisti(A); r = reunat(A); rp = np.unique(r); pal = so.unary_union(list(so.polygonize(so.unary_union([sg.LineString([X[a], X[b]]) for a, b in r])))); pal = max(pal.geoms, key=lambda q: q.area) if pal.geom_type != 'Polygon' else pal
         e = np.array(pal.exterior.coords)[:-1]; pal = sg.Polygon(e[cKDTree(X[rp]).query(e)[0] < 1e-6]); pois = rp[cKDTree(e).query(X[rp])[0] > 1e-6]
         if not len(pois): break
         A = A[~np.isin(A, pois).any(1)]
-    assert pal.is_valid and not len(pois); z0, z1 = (V[rp]@d).min() - 14, (V[rp]@d).max() + 14
+    assert pal.is_valid and not len(pois), (pal.is_valid, len(pois), len(r)); z0, z1 = (V[rp]@d).min() - 14, (V[rp]@d).max() + 14
     t = V[B]; n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])@d; m = (t@d).mean(1); tr = X[B]; lo, hi = np.array(pal.bounds[:2]) - 3, np.array(pal.bounds[2:]) + 3; eh = np.flatnonzero((n > 0) & (m > z0) & (m < z1) & (tr.max(1) > lo).all(1) & (tr.min(1) < hi).all(1)); pois = np.array([i for i in eh if sg.Polygon(tr[i]).intersects(pal.buffer(vara))])
     g = so.unary_union([sg.Polygon(tr[i]).buffer(1e-6) for i in pois]).buffer(-1e-6); assert g.geom_type == 'Polygon', g.geom_type; jaa = np.delete(B, pois, 0)
     key = np.unique(V.round(3), axis=0, return_inverse=True)[1].ravel(); er = reunat(key[B[pois]]); rep = {}; 
