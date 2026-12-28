@@ -18,7 +18,7 @@ for (const [n, f] of [['ei tukea', () => {delete window.WebGL2RenderingContext;}
 
 /* after a real crash the light page has no strands, but the skin is the true one: the light lids covered an eye */
 {const p = await page(() => {if (!localStorage['atlas-kevyt4']) localStorage['atlas-kevyt4'] = JSON.stringify({n:0, c:0, t:Date.now(), open:1});}); await p.goto(url); await p.waitForFunction(() => window.atlas?.F && !document.body.classList.contains('odottaa'), null, {timeout:60000}).catch(() => bad.push('kevyt tila: kuva ei tullut näkyviin'));
-  const r = await p.evaluate(() => {const s = atlas.P.find(p => p.en === 'skin'); return {tarkka:s.f === s.fine, karvat:!!atlas.core.strands, muu:atlas.P[0].f === atlas.P[0].fine};}); ok(r.tarkka && !r.karvat && !r.muu, 'kevyt tila: ' + JSON.stringify(r)); await p.context().close();}
+  const r = await p.evaluate(() => {const s = atlas.P.find(p => p.en === 'skin'); return {tarkka:s.f === s.fine, karvat:!!atlas.core.strands, muu:atlas.P[0].f === atlas.P[0].fine, alku:/kevyt keho näkyy/.test(localStorage['atlas-loki3'])};}); ok(r.tarkka && !r.karvat && !r.muu && r.alku, 'kevyt tila: ' + JSON.stringify(r)); await p.context().close();}
 
 /* the network fails: first a text file once, then the shapes in the worker and in the page */
 const files = JSON.parse(fs.readFileSync(path.join(S, 'data/osat.json'))).chunks.map(c => path.basename(c.f).replace('.bin', '.muoto.json')); fail.set('lihastiedot.json', 1); for (const f of files) fail.set(f, 1); fail.set(files[1], 3);
