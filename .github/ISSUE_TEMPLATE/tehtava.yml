@@ -1,0 +1,25 @@
+name: Tehtävä
+description: Yksi rajattu parannus tai vika
+body:
+  - type: textarea
+    id: mita
+    attributes:
+      label: Mitä pitää tehdä
+      description: Mitä nyt näkyy ja mitä pitäisi näkyä. Linkki näkymään auttaa. Repo on julkinen, joten ei henkilötietoja eikä terveystietoja.
+    validations:
+      required: true
+  - type: dropdown
+    id: muodot
+    attributes:
+      label: Muuttuuko muototiedostoja tai osat.json?
+      options:
+        - Ei
+        - Kyllä, tarvitaan muotovaraus
+        - En tiedä vielä
+    validations:
+      required: true
+  - type: textarea
+    id: valmis
+    attributes:
+      label: Milloin tehtävä on valmis
+      description: Testi, mittaus tai kuva, josta sen näkee
