@@ -348,7 +348,10 @@ const VEIN = `float vein(vec3 q,vec3 n,float on,out vec3 g){g=vec3(0.);float px=
  if(l>best){best=l;g=-v.yzw*k*d/.055*2.*l;g-=n*dot(g,n);}g*=on;return best*on;}`;
 // The red of the lips on the skin (right and left alike, shape measured from the lips of the model): how much of it lies here; dy: mm above the line where the lips meet, dc: mm inside the border
 const LIPS = `float lipv(vec3 p,float n,out float dy,out float dc){float x=abs(p.x),u=1.-min(x*x/600.,1.);dy=p.y-(1467.65+.62*exp(-x*x/22.)-.5*smoothstep(20.,25.,x));
- float o=1.-.20*uAge.x,t=(9.1*u-2.7*exp(-x*x/10.5))*o,b=9.9*pow(u,.8)*o;dc=(dy>0.?t-dy:b+dy)+(n-.5)*.7;return smoothstep(-.35,.45,dc)*smoothstep(25.2,22.8,x)*step(165.,p.z);}`;
+ float o=1.-.20*uAge.x,t=(9.1*u-2.7*exp(-x*x/10.5))*o,b=9.9*pow(u,.8)*o;dc=(dy>0.?t-dy:b+dy)+(n-.5)*.7;return smoothstep(-.35,.45,dc)*smoothstep(25.2,22.8,x)*step(165.,p.z);}
+/* the way into the nose: 0 on the skin, 1 deep in the nostril, where hardly any light reaches (tyokalut/nena) */
+float nosv(vec3 p){vec2 e=vec2(abs(p.x+.5)-6.1,-p.z+200.3);if(p.y<1484.||p.y>1500.||dot(e,e)>50.)return 0.;vec2 r=vec2(dot(e,vec2(.407,.914)),dot(e,vec2(.914,-.407)))/vec2(6.2,3.9);
+ float d=p.y-(1487.2+.35*e.x-.25*e.y);return smoothstep(.3,4.5,d)*smoothstep(1.,.86,length(r-vec2(.2,-.1)*smoothstep(1.,9.,d))/mix(1.12,.92,smoothstep(0.,3.,d)));}`;
 const DETAIL = `const vec3 NC[10]=${v3([[325.1,736.7,160.2],[307.5,672.9,175.2],[276.9,665,183.9],[249.2,674.9,183.9],[221.1,688.6,172.6],[84.1,11.5,222.6],[106.9,9,228.1],[120.7,6.7,221],[132.8,5.1,206.8],[143,3.4,188.5]])},
 NA[10]=${v3([[.34,-.82,.46],[.2,-.6,.78],[.11,-.62,.78],[.04,-.49,.87],[-.09,-.71,.7],[.26,-.18,.95],[.25,-.19,.95],[.3,-.15,.94],[.26,-.16,.95],[.27,-.04,.96]])},
 NN[10]=${v3([[.79,-.02,-.61],[.09,-.78,-.62],[.08,-.78,-.62],[-.03,-.87,-.49],[-.08,-.69,-.71],[.05,.98,.17],[.18,.97,.14],[.07,.99,.13],[.08,.99,.15],[.1,1,.02]])},
@@ -491,6 +494,7 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
         AO.y=mix(AO.y,1.,lost); /* a bald scalp is no longer in the shade of hair */ float occ=AO.x*mix(1.,AO.y,uGrp*.75);float mkw=0.,matt=0.,gen=0.;vec3 uB=t2.rgb;vec3 gh=vec3(0.);float rgh=0.;vec3 cA=t1.rgb;float big=vn(vRest*.045);
         #if KIND==9 && defined(IHO) && !defined(NAIS)
           if(abs(vRest.x)<26.&&vRest.y>1450.&&vRest.y<1480.&&vRest.z>165.){float dy,dc,v=lipv(vRest,.5,dy,dc);vec3 red=dy>0.?vec3(.405,.158,.130):vec3(.500,.205,.165),ln=mix(vec3(1.),vec3(.40,.25,.23),exp(-dy*dy/.3)*(1.-smoothstep(21.,25.,abs(vRest.x))));cA=mix(cA,red,v*.88)*ln;uB=mix(uB,red*.92,v*.88)*ln;}
+          {float k=nosv(vRest);vec3 c=mix(vec3(1.),vec3(.13,.05,.045),k);cA*=c;uB*=c;rgh+=.3*k;matt=max(matt,k);}
         #endif
         #if KIND==1
           vec4 t3=PF(3),t4=PF(4);vec3 rel=vRest-t4.xyz;float al=dot(rel,t3.xyz);float ff=dot(vFib,vFib);float fb1,kk1,f2,k2;
@@ -544,7 +548,7 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
             cA=mix(cA,mix(vec3(.050,.030,.021),vec3(.26,.235,.205),gy)*(.8+.4*g2.x),ed*(uKal.w>0.?.92*ha*ha:.16+.62*ha)*(.80+.4*(n1-.5)*kf));rgh+=.12*ha*ed-.13*(1.-ha);cA=mix(cA,cA*vec3(1.05,.95,.92),lost*.5);}
           #ifndef NAIS
           {vec3 nr=vFib*vec3(sign(vRest.x),1.,1.);anatomy(a,sign(vRest.x),nr,n1,g2.x,cA,gh,rgh);if(a.x>205.&&a.y<740.)occ=mix(occ,1.,.7);
-          if(a.x>205.&&a.y<880.&&a.y>640.)hands(a,sign(vRest.x),nr,n1,g2.x,cA,gh,rgh);else if(a.y>385.&&a.y<475.)knees(a,sign(vRest.x),nr,n1,cA,gh,rgh);else if(hd>0.&&vEx>-.35){float dy=0.,dc=-9.,v=0.;bool li=a.x<38.&&a.y>1440.&&a.y<1500.&&a.z>165.;if(li)v=lipv(vRest,n1,dy,dc);face(a,vRest,nr,hd*(1.-v),n1,blo,cA,gh,rgh,matt);if(li){lips(a,vRest,nr,v,dy,dc,n1,g2.x,blo,cA,gh,rgh,matt);occ=max(occ,.75*smoothstep(-2.6,-1.4,dy)*smoothstep(1.4,.7,dy)*smoothstep(20.,14.,a.x));}}
+          if(a.x>205.&&a.y<880.&&a.y>640.)hands(a,sign(vRest.x),nr,n1,g2.x,cA,gh,rgh);else if(a.y>385.&&a.y<475.)knees(a,sign(vRest.x),nr,n1,cA,gh,rgh);else if(hd>0.&&vEx>-.35){float dy=0.,dc=-9.,v=0.;bool li=a.x<38.&&a.y>1440.&&a.y<1500.&&a.z>165.;if(li)v=lipv(vRest,n1,dy,dc);face(a,vRest,nr,hd*(1.-v),n1,blo,cA,gh,rgh,matt);if(li){lips(a,vRest,nr,v,dy,dc,n1,g2.x,blo,cA,gh,rgh,matt);occ=max(occ,.75*smoothstep(-2.6,-1.4,dy)*smoothstep(1.4,.7,dy)*smoothstep(20.,14.,a.x));}{float k=nosv(vRest);vec3 c=mix(vec3(1.),vec3(.13,.05,.045),k);cA*=c;uB*=c;rgh+=.3*k;matt=max(matt,k);}}
           {float su;gen=geni(vRest,su);if(gen>0.){cA=mix(cA,cA*vec3(.74,.645,.62)*(.92+.16*blo),gen);vec3 gv;float ve=vein(vRest,vFib,gen*(1.-su),gv);cA*=mix(vec3(1.),vec3(.62,.80,.95),ve*.95);gh+=gv*.14;cA=mix(cA,vec3(.19,.055,.045),su*.9);rgh+=.10*gen;matt=max(matt,.8*gen);}}
           {float bz=smoothstep(.05,-.45,nr.z)*smoothstep(900.,960.,a.y)*(1.-hd);rgh+=.10*bz;matt=max(matt,.75*bz);} // the back has less grease on it than the face
           if(uRel.x+uRel.y>0.){float ve;gh+=lean(vRest,vAF.w,ve)*1.25;cA=mix(cA,cA*vec3(.68,.84,1.02),min(ve*uRel.w,1.));} // muscles and veins under a thin skin
