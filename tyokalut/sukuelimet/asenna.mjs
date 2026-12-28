@@ -6,7 +6,7 @@ const VB = (b, n, k) => M.encodeVertexBufferLevel(b, n, k, 2, 0); // the page fa
 const [,, SITE, ...IN] = process.argv, DD = path.join(SITE, 'data'), file = f => path.join(DD, f), read = f => JSON.parse(fs.readFileSync(file(f), 'utf8')), open = f => gunzipSync(Buffer.from(read(f).data, 'base64'));
 const shut = (f, b) => {const o = read(f), g = gzipSync(b, {level:9}); g.fill(0, 4, 8); fs.writeFileSync(file(f), JSON.stringify({...o, tavut:b.length, data:g.toString('base64')}));};
 const src = fs.readFileSync(file('osat.json'), 'utf8'), m = JSON.parse(src), P = m.parts, N0 = P.length, num = new Map(P.map((p, i) => [p.id, i])), CH = m.chunks.map(c => path.basename(c.f, '.bin') + '.muoto.json'), data = CH.map(open), segs = P.map(p => {let a = p.o; return p.b.map(n => data[p.g].subarray(a, a += n));});
-const files = IN.flatMap(f => fs.statSync(f).isDirectory() ? fs.readdirSync(f).filter(x => x.endsWith('.json')).sort().map(x => path.join(f, x)) : [f]), list = files.map(f => JSON.parse(fs.readFileSync(f))), fresh = new Set(), wait = [];
+const files = IN.filter(f => !f.startsWith('--')).flatMap(f => fs.statSync(f).isDirectory() ? fs.readdirSync(f).filter(x => x.endsWith('.json')).sort().map(x => path.join(f, x)) : [f]), list = files.map(f => JSON.parse(fs.readFileSync(f))), fresh = new Set(), wait = [];
 for (const z of list) {
   const n = z.V.length/3, X = Float32Array.from(z.V), raw = Uint8Array.from(z.raw), W = Uint8Array.from(z.W), F0 = Uint32Array.from(z.F); let f, l, re, nv, light;
   if (z.jarj) {f = F0; l = Uint32Array.from(z.F1); re = Uint32Array.from({length:n}, (_, i) => i); nv = n;} // the skin: other files point at its vertices, the order stays

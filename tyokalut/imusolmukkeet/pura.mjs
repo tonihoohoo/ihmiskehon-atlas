@@ -1,0 +1,5 @@
+// node pura.mjs <work folder> --sivusto <site> : every part as plain numbers for the Python scripts.
+import path from 'node:path';import fs from 'node:fs';import {parts,json} from '../../testit/apu.mjs';
+const W=process.argv[2],{P}=await parts();const J=json('osat');fs.writeFileSync(path.join(W,'kehys.json'),JSON.stringify({lo:J.lo,sc:J.sc,mi:Object.fromEntries(J.parts.filter(p=>p.id.startsWith('imu_')).map(p=>[p.id,p.mi]))}));const M=[],B=[];let o=0;const add=a=>{const b=Buffer.from(a.buffer,a.byteOffset,a.byteLength);B.push(b);const r=[o,a.length];o+=b.length;return r};
+for(const p of P){if(!p.tri){M.push({k:p.k,id:p.id,n:p.n,s:p.s});continue}M.push({k:p.k,id:p.id,n:p.n,e:p.e,en:p.en,s:p.s,x:add(Float32Array.from(p.x)),t:add(new Int32Array(p.tri)),w:add(new Int32Array(p.w)),ao:p.id.startsWith('imu_')?add(Int32Array.from({length:p.v*2},(_,i)=>new Uint8Array(p.u.buffer)[(i>>1)*16+6+i%2])):0,t0:p.v})}
+fs.writeFileSync(path.join(W,'p.bin'),Buffer.concat(B));fs.writeFileSync(path.join(W,'p.json'),JSON.stringify(M));
