@@ -23,3 +23,4 @@ Muodot perustuvat yleiseen anatomiseen tietoon, eivät mittauksiin. Sierainten t
 - Ihosta poistuvat sierainten umpinaiset päät. Leukavaltimon haara ja yläleuan hammashermot kulkivat ontelon läpi. Valtimon haaran pää on katkaistu sivuseinään ja hermot on siirretty ontelon ulkopuolelle, enintään 4 mm.
 - `../laskenta/leikkaus/nena.npz` on avoin tila leikkauspintoja varten. `nielu.py` lukee sen.
 - Yhteistilavuus on noin 18 ml. Mitattu: 21,5 ± 4,4 ml (Borojeni ym. 2020, avattu). Alemman nenäkuorikon limakalvo on mitattua ohuempi (El-Anwar ym. 2017, avattu).
+- Kun koko iho on päällä, limakalvosta piirretään vain se, mikä näkyy sierainten läpi (`NOSTRIL` tiedostossa `site/ydin.js`). Muuten se kuultaisi ihon hiuksenohuista saumoista.
