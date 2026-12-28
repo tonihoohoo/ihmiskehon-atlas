@@ -13,7 +13,7 @@ for (const [n, f] of [['ei tukea', () => {delete window.WebGL2RenderingContext;}
 
 /* the browser takes the graphics memory from a tab in the background and the page opens again: that is no crash, and the whole picture with its hair comes back (issue 83) */
 {const p = await page(), hair = () => p.waitForFunction(() => window.atlas?.F && atlas.core.strands && !document.body.classList.contains('odottaa'), null, {timeout:60000}).then(() => 1, () => 0); await p.goto(url); ok(await hair(), 'karvat: eivät tulleet ensimmäisellä avauksella');
-  await p.evaluate(() => {window.vanha = 1; Object.defineProperty(document, 'hidden', {get:() => true, configurable:true}); document.dispatchEvent(new Event('visibilitychange')); const x = atlas.gl.getContext().getExtension('WEBGL_lose_context'); x.loseContext(); setTimeout(() => x.restoreContext(), 300);}); await p.waitForFunction(() => !window.vanha, null, {timeout:20000}).catch(() => bad.push('taustalla vapautettu grafiikka: sivu ei avautunut uudelleen')); ok(await hair(), 'karvat: puuttuvat, kun grafiikkamuisti oli vapautettu taustalla'); await p.context().close();}
+  p.removeAllListeners('pageerror'); /* work that was going on may fail when the memory goes */ await p.evaluate(() => {window.vanha = 1; Object.defineProperty(document, 'hidden', {get:() => true, configurable:true}); document.dispatchEvent(new Event('visibilitychange')); const x = atlas.gl.getContext().getExtension('WEBGL_lose_context'); x.loseContext(); setTimeout(() => x.restoreContext(), 300);}); await p.waitForFunction(() => !window.vanha, null, {timeout:20000}).catch(() => bad.push('taustalla vapautettu grafiikka: sivu ei avautunut uudelleen')); ok(await hair(), 'karvat: puuttuvat, kun grafiikkamuisti oli vapautettu taustalla'); await p.context().close();}
 
 /* after a real crash the light page has no strands, but the skin is the true one: the light lids covered an eye */
 {const p = await page(() => {if (!localStorage['atlas-kevyt4']) localStorage['atlas-kevyt4'] = JSON.stringify({n:0, c:0, t:Date.now(), open:1});}); await p.goto(url); await p.waitForFunction(() => window.atlas?.F && !document.body.classList.contains('odottaa'), null, {timeout:60000}).catch(() => bad.push('kevyt tila: kuva ei tullut näkyviin'));
@@ -39,6 +39,8 @@ const r = await p.evaluate(async () => {
   atlas.hidden.clear(); const [x, y] = link.split('-'); s.unpack(x + '-' + '001' + y.slice(3)); o.other = !atlas.hidden.size && /eri versiolla/.test(hint()); return o;
 });
 ok(r.all, `linkki: ${r.n} piilotetusta osasta kaikki eivät palautuneet`); ok(r.none, 'linkki: piilotti osia turhaan'); ok(r.old, 'linkki: vanha linkki ei toimi'); ok(r.other, 'linkki: mallin eri versio ei tunnistu'); for (const [k, v] of Object.entries(r.broken)) ok(v, `linkki: viallinen (${k}) hyväksyttiin`);
+
+await p.context().close(); // its pictures would slow down the next page
 
 /* the questions of the quiz are missing altogether: a message instead of a crash */
 fail.set('lihastiedot.json', 9); const v = await page(); await v.goto(url); await v.waitForFunction(() => window.atlas?.F, null, {timeout:120000}); await v.evaluate(() => atlas.F.go('visa')); await v.waitForTimeout(500); await v.evaluate(() => [...document.querySelectorAll('#t-visa .chips button')].find(b => b.textContent === 'Lihakset').click()); await v.waitForTimeout(500);
