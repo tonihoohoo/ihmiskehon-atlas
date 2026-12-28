@@ -312,6 +312,20 @@ const v3 = a => 'vec3[' + a.length + '](' + a.map(v => 'vec3(' + v.map(x => x.to
 // The skin of the outer genitals: 1 on the penis and the scrotum, fades out towards the belly and the thighs. suu: the opening of the foreskin
 const GENI = `float geni(vec3 q,out float suu){suu=0.;if(abs(q.x)>50.||q.y<664.||q.y>818.||q.z<104.)return 0.;vec2 A[5]=vec2[5](vec2(774.,124.),vec2(783.,158.),vec2(765.,176.),vec2(740.,187.),vec2(700.,187.));float d=1e3;for(int i=0;i<4;i++){vec2 a=q.yz-A[i],b=A[i+1]-A[i];d=min(d,length(vec3(q.x+.7,a-b*clamp(dot(a,b)/dot(b,b),0.,1.))));}
  vec2 e=q.xz-vec2(-.6,186.9);suu=smoothstep(3.6,1.9,length(e))*smoothstep(708.,705.,q.y);vec3 s=(q-vec3(0.,712.,148.))/vec3(40.,38.,30.);return max(smoothstep(30.,19.,d),smoothstep(1.35,1.,length(s)))*smoothstep(818.,788.,q.y);}`;
+// Veins that show through the thin skin of the penis, where there is no fat: x, y, z and width in mm. The ways are those of the part v_dorsalis_superficialis_penis (suku.mjs holds them to it);
+// the last points of each, with a width under .5, go on along the skin where the part ends (general knowledge, not measured).
+const SUONET = [
+  [[.1,800,152.7,1], [-.6,791.5,160.2,1], [-1.1,786.3,165.2,1], [-.3,782.2,172.7,1], [.3,777.1,178.3,1], [.8,768.4,185.3,.95], [.6,761.4,189.3,.9], [-.6,752.2,193,.8], [-.7,747.9,194.5,.75], [-.2,740,198,.45], [.8,731,199.8,.2]],
+  [[.1,780.5,174.7,.75], [3.5,777.4,177.6,.7], [7.2,771.5,181,.65], [9.5,766.2,183.1,.55], [11.8,757,183.2,.4], [12.4,747,184.5,.2]],
+  [[-.1,773.3,181.5,.75], [-4.3,770,183.5,.7], [-8.4,763.8,186,.6], [-10.4,758.4,187,.5], [-13.4,749,186,.25]],
+  [[.7,760.7,189.4,.7], [4.1,756.2,190.9,.65], [7.7,748.8,191.7,.55], [8.9,744.9,191.4,.5], [12.2,736.5,190.2,.25]]];
+const SEG = SUONET.flatMap(L => L.slice(1).map((b, i) => [L[i], b])), v4 = a => 'vec4[' + a.length + '](' + a.map(v => 'vec4(' + v.map(x => x.toFixed(2)).join() + ')').join() + ')';
+// n: normal at rest; on: share of the skin of the genitals here; g: slope of the skin over a vein (mm per mm for a height of one); returns how much of a vein lies here
+const VEIN = `float vein(vec3 q,vec3 n,float on,out vec3 g){g=vec3(0.);float px=length(fwidth(q)),best=0.;vec4 A[${SEG.length}]=${v4(SEG.map(s => s[0]))},B[${SEG.length}]=${v4(SEG.map(s => s[1]))};
+ if(q.y>726.&&q.z>150.)for(int i=0;i<${SEG.length};i++){vec4 b=B[i]-A[i];vec3 e=q-A[i].xyz;float h=clamp(dot(e,b.xyz)/dot(b.xyz,b.xyz),0.,1.),w=A[i].w+b.w*h;e-=b.xyz*h;if(dot(e,e)>49.)continue;float dp=abs(dot(e,n));e-=n*dot(e,n);
+  float s0=.55+.6*w,s=max(s0,.6*px),l=w*s0/s*exp(-dot(e,e)/(2.*s*s))*smoothstep(728.,738.,q.y)*smoothstep(6.,3.5,dp);/* at the root it dives into the fat */if(l>best){best=l;g=-e/(s*s)*l;}}
+ vec3 k=vec3(.105,.045,.06);vec4 v=vd(q*k+17.);float d=(v.x-.5)/.055,l=exp(-d*d)*.5*smoothstep(712.,728.,q.y+smoothstep(174.,164.,q.z)*30.)*smoothstep(1.6,.5,px); // fine ones on the sides and on the scrotum, like those on the back of the hand
+ if(l>best){best=l;g=-v.yzw*k*d/.055*2.*l;g-=n*dot(g,n);}g*=on;return best*on;}`;
 // The red of the lips on the skin (right and left alike, shape measured from the lips of the model): how much of it lies here; dy: mm above the line where the lips meet, dc: mm inside the border
 const LIPS = `float lipv(vec3 p,float n,out float dy,out float dc){float x=abs(p.x),u=1.-min(x*x/600.,1.);dy=p.y-(1467.65+.62*exp(-x*x/22.)-.5*smoothstep(20.,25.,x));
  float o=1.-.20*uAge.x,t=(9.1*u-2.7*exp(-x*x/10.5))*o,b=9.9*pow(u,.8)*o;dc=(dy>0.?t-dy:b+dy)+(n-.5)*.7;return smoothstep(-.35,.45,dc)*smoothstep(25.2,22.8,x)*step(165.,p.z);}`;
@@ -438,7 +452,7 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
   const m = new T.MeshPhysicalMaterial({clearcoat:kind === 4 || LOOKS.MATTA ? 0 : 1, /* hair has no wet film, and a weak device draws none */ clearcoatRoughness:kind === 3 ? .42 : .24, side:cuts ? T.DoubleSide : T.FrontSide}); m.defines = {...m.defines, KIND:LOOKS.PLAIN ? 9 : kind, ...LOOKS}; if (kind === 3) m.defines.IHO = 1; if (cuts) m.defines.CUTS = 1; if (deep) m.defines.DEEP = 1; if (calm) m.defines.RAUHA = 1;
   m.onBeforeCompile = s => {
     share(s); s.vertexShader = vert(s.vertexShader);
-    s.fragmentShader = FHEAD + '\n' + (kind === 3 && !LOOKS.NAIS ? LIPS + '\n' + (LOOKS.PLAIN ? '' : DETAIL + '\n' + GENI + '\n') : '') + s.fragmentShader.replace('#include <clipping_planes_fragment>', DISC)
+    s.fragmentShader = FHEAD + '\n' + (kind === 3 && !LOOKS.NAIS ? LIPS + '\n' + (LOOKS.PLAIN ? '' : DETAIL + '\n' + GENI + '\n' + VEIN + '\n') : '') + s.fragmentShader.replace('#include <clipping_planes_fragment>', DISC)
       .replace('#include <color_fragment>', `
         #if defined(CUTS) && !defined(IHO)
         if(abs(vPid-uHuu)<.5){ // the lips in a cut under a whole skin: only their cut face and the side towards the mouth, for their front goes through the skin
@@ -510,7 +524,7 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
           #ifndef NAIS
           {vec3 nr=vFib*vec3(sign(vRest.x),1.,1.);anatomy(a,sign(vRest.x),nr,n1,g2.x,cA,gh,rgh);if(a.x>205.&&a.y<740.)occ=mix(occ,1.,.7);
           if(a.x>205.&&a.y<880.&&a.y>640.)hands(a,sign(vRest.x),nr,n1,g2.x,cA,gh,rgh);else if(a.y>385.&&a.y<475.)knees(a,sign(vRest.x),nr,n1,cA,gh,rgh);else if(hd>0.&&vEx>-.35){float dy=0.,dc=-9.,v=0.;bool li=a.x<38.&&a.y>1440.&&a.y<1500.&&a.z>165.;if(li)v=lipv(vRest,n1,dy,dc);face(a,vRest,nr,hd*(1.-v),n1,blo,cA,gh,rgh,matt);if(li){lips(a,vRest,nr,v,dy,dc,n1,g2.x,blo,cA,gh,rgh,matt);occ=max(occ,.75*smoothstep(-2.6,-1.4,dy)*smoothstep(1.4,.7,dy)*smoothstep(20.,14.,a.x));}}
-          {float su;gen=geni(vRest,su);if(gen>0.){cA=mix(cA,cA*vec3(.74,.645,.62)*(.92+.16*blo),gen);cA=mix(cA,vec3(.19,.055,.045),su*.9);rgh+=.10*gen;matt=max(matt,.8*gen);}}
+          {float su;gen=geni(vRest,su);if(gen>0.){cA=mix(cA,cA*vec3(.74,.645,.62)*(.92+.16*blo),gen);vec3 gv;float ve=vein(vRest,vFib,gen*(1.-su),gv);cA*=mix(vec3(1.),vec3(.62,.80,.95),ve*.95);gh+=gv*.14;cA=mix(cA,vec3(.19,.055,.045),su*.9);rgh+=.10*gen;matt=max(matt,.8*gen);}}
           {float bz=smoothstep(.05,-.45,nr.z)*smoothstep(900.,960.,a.y)*(1.-hd);rgh+=.10*bz;matt=max(matt,.75*bz);} // the back has less grease on it than the face
           #ifndef RAUHA
           if(uRel.x+uRel.y>0.){float ve;gh+=lean(vRest,vAF.w,ve)*1.25;cA=mix(cA,cA*vec3(.68,.84,1.02),min(ve*uRel.w,1.));} // muscles and veins under a thin skin
