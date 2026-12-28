@@ -186,7 +186,7 @@ function dress(p) {
 let P = [], ready = false, dirty = 2, shadowDirty = true;
 const mode = {}, dis = {};           // per system: 2 solid, 1 ghost, 0 off
 SYS.forEach(y => {mode[y.k] = y.off ? 0 : 2; dis[y.k] = {value:0};}); // off: a layer that is shown only when asked for (the fat of the female body)
-let F = null, scope = null, hidden = new Set(), faint = new Set(), sel = null, hov = null, joint = false, ex = 0, exNow = 0, plane = null, view = 'koko', names = true;
+let F = null, scope = null, hidden = new Set(), faint = new Set(), sel = null, hov = null, joint = false, ex = 0, exNow = 0, plane = null, uncut = false, view = 'koko', names = true;
 let anew = true; /* what is on show may have changed */ const wake = (sh) => {dirty = 3; if (sh) {anew = shadowDirty = true; settled = 0;}};
 
 /* ---------- loading ---------- */
@@ -249,7 +249,10 @@ const show = () => {hidden.clear(); faint.clear();};
 // the layers of a tooth stand in for the whole tooth when it is cut open or looked at in its own view
 let toothK = [], toothS = null; const toothed = () => {if (toothK[0] !== scope || toothK[1] !== scope.size || toothK[2] !== P) {toothK = [scope, scope.size, P]; toothS = new Set(); for (const q of P) if (q.ham !== undefined && scope.has(q.k)) toothS.add(q.ham);} return toothS;}; // the teeth whose layers are in the present selection: looked up once for each selection
 const layered = p => view === 'hammas' || !!plane || !!scope && toothed().has(p.ham ?? p.k) && !scope.has(p.ham ?? p.k), CUTTEETH = new Set();
-const st = p => hidden.has(p.k) || p.s === 'fat' && !nainen.on && scope && !((scope.size < 12 || F?.rasva) && scope.has(p.k)) /* the fat shows when it is asked for, not in every view of the body */ || (p.taso === 103 || p.taso === 104 || p.kuori) && !plane && !(scope?.size < 12 && scope.has(p.k)) /* a covering sheet would hide what it covers: it shows in a cut or when chosen */ || p.ham !== undefined && !layered(p) || CUTTEETH.has(p.k) && layered(p) || !scope && auricle(p) ? 0 : scope ? (scope.has(p.k) ? (faint.has(p.k) ? 1 : 2) : F?.ghosts.has(p.k) ? 1 : 0) : exNow > .05 && p.s === 'skin' && mode.iho === 1 ? 0 : mode[sysOf(p.s).k]; // the outline of the skin does not stay round an exploded body
+/* The whole body seen from outside (body composition, ageing, pain) is a selection of the skin and the eyes. A cut through it shows what is inside, not an empty shell. The skin chosen alone as a part stays a shell. */
+let shellOf = null, shell = false; const shelled = () => {if (shellOf !== scope) {shellOf = scope; const L = F?.outer ? P.filter(F.outer) : []; shell = L.length > 1 && scope.size === L.length && L.every(p => scope.has(p.k));} return shell;}; // looked up once for each selection
+const filled = () => !!plane && !uncut && !!scope && !nainen.on && shelled(), inside = p => p.s !== 'lymf' && p.kind !== 4;
+const st = p => hidden.has(p.k) || p.s === 'fat' && !nainen.on && scope && !((scope.size < 12 || F?.rasva) && scope.has(p.k)) /* the fat shows when it is asked for, not in every view of the body */ || (p.taso === 103 || p.taso === 104 || p.kuori) && !plane && !(scope?.size < 12 && scope.has(p.k)) /* a covering sheet would hide what it covers: it shows in a cut or when chosen */ || p.ham !== undefined && !layered(p) || CUTTEETH.has(p.k) && layered(p) || !scope && auricle(p) ? 0 : scope ? (scope.has(p.k) ? (faint.has(p.k) ? 1 : 2) : F?.ghosts.has(p.k) ? 1 : inside(p) && filled() ? 2 : 0) : exNow > .05 && p.s === 'skin' && mode.iho === 1 ? 0 : mode[sysOf(p.s).k]; // the outline of the skin does not stay round an exploded body
 const live = () => P.filter(p => p.m && st(p) === 2);
 let frameNo = 0, onAt = -1; const onL = [], onShow = () => {if (onAt !== frameNo) {onAt = frameNo; let n = 0; for (let i = 0; i < P.length; i++) if (P[i].m && st(P[i]) === 2) onL[n++] = P[i]; onL.length = n;} return onL;}; // the same for one picture, without a new list
 
@@ -535,10 +538,10 @@ function setPlane(k, fix) {
 function through(at) { // moves the cut to a point
   const a = {pysty:'x', etu:'z', poikki:'y'}[plane], b = new T.Box3(); for (const p of live()) b.union(p.box); let v = (at[a] - b.min[a])/(b.max[a] - b.min[a] || 1); if (plane !== 'pysty') v = 1 - v; $('cutpos').value = Math.max(0, Math.min(1, v)); cutAt();
 }
-let cutter = null, uncut = false; const sliced = () => plane && !uncut; // leikkaus.js: paints what the plane cuts through. Fetched at the first cut, on a computer also beforehand when all is quiet
+let cutter = null; const sliced = () => plane && !uncut; // leikkaus.js: paints what the plane cuts through. Fetched at the first cut, on a computer also beforehand when all is quiet
 function cutFace(now) {
   if (!cutter && allIn && ready && (sliced() || F?.cutSoon || !thrift && !lite && now - moveAt > 6000 && now > 25000)) {cutter = {}; import('./leikkaus.js').then(async m => {const c = new m.Cutface(core, {small:thrift || lite, later:true, wake:() => wake(1)}); await c.warm(cam); cutter = c; wake(1); if (c.ok && !nainen.on) return c.load('data/leikkaus.bin');}).catch(e => console.warn('leikkaus', e));}
-  if (plane && cutter?.setFat) {const s = P.find(p => p.en === 'skin'), on = !scope && !fixed && exNow < .01 && !!s; cutter.setFat(on && st(s) > 0, on && mode.lih === 2);} // fat under the skin belongs to the skin, the rest shows only while the muscles are there
+  if (plane && cutter?.setFat) {const s = P.find(p => p.en === 'skin'), full = filled(), on = (!scope || full) && !fixed && exNow < .01 && !!s; cutter.setFat(on && st(s) > 0, on && (full || mode.lih === 2));} // fat under the skin belongs to the skin, the rest shows only while the muscles are there
 }
 const brain = () => {const p = brain.p ??= P.find(p => p.id === 'FMA61822'); return !!p?.m && st(p) > 0;};
 function cutAt() {
@@ -833,7 +836,7 @@ function still() {
       let w, chain = Promise.resolve(), shown = 0, up = false, deaf = 0; const alive = setInterval(() => {if (document.hidden) deaf = 0; else if (++deaf > (up ? 6 : 3)) stop(Error('purkaja ei vastaa'));}, 5000), stop = e => {clearInterval(alive); w?.terminate(); w = null; e ? chain.then(() => fail(e)) : done();}, url = f => import.meta.resolve('./' + f);
       try {w = new Worker(url('purkaja.js'), {type:'module'});} catch (e) {stop(e); return;} w.onerror = e => stop(Error(e.message || 'purkaja'));
       const lot = async d => {
-        let t = -1e9; for (const u of d.lot) {if (performance.now() - t > 4) {await quiet(); t = performance.now();} renew(P[u.k], null, null, u); if (core.qn > 1e6) {await put(); t = -1e9;}} if (core.q.length) await put();
+        let t = -1e9; for (const u of d.lot) {if (performance.now() - t > 4) {await quiet(); t = performance.now();} renew(P[u.k], null, null, u); if (core.qn > 1e6) {await put(); t = -1e9;}} if (core.q.length) await put(); hair();
         shown += d.size; w?.postMessage({done:d.size}); vaihe.elossa(); if (d.last) vaihe('siirretty ' + m.chunks[d.g].f.replace(/data\/|\.bin/g, '')); if (d.last || shown > 16e6 || F?.playing) {shown = 0; dirty = Math.max(dirty, 1); shadowDirty = true;}
       };
       w.onmessage = ({data:d}) => {
@@ -842,7 +845,8 @@ function still() {
       };
     });
     if (!light) await load(m.chunks[0], 0); $('load').classList.add('mini'); setView('koko', 1); cam.position.copy(ctl.target).add(new T.Vector3(-14, 3, 34)); fly.p0.copy(cam.position); fly.r0 = 37;
-    const hair = () => {if (!nainen.on && !lite) import('./karvat.js').then(h => h.grow(core, {small:small || power < 2})).then(() => {U.uKal.value.w = 1; wake(1);}).catch(e => console.warn('hiukset', e));};
+    const hair = () => { // hair needs the true skin and nothing else of the body: it starts to grow as soon as that is there
+      if (!nainen.on && !lite && core.skin && !hair.on) {hair.on = true; import('./karvat.js').then(h => h.grow(core, {small:small || power < 2})).then(() => {U.uKal.value.w = 1; wake(1);}).catch(e => console.warn('hiukset', e));}};
     if (!light) {if (thrift) for (const [i, c] of m.chunks.entries()) {if (i) await load(c, i);} else await Promise.all(m.chunks.slice(1).map((c, i) => load(c, i + 1))); hair(); allIn = true; told1();}
     for (const p of P) if (p.ham !== undefined) CUTTEETH.add(p.ham); const ids = new Set(buried); for (const p of P) if (ids.has(p.id)) core.buried.add(p.k); sights?.then(o => {core.sights(o); wake(1);});
     const ac = {}; for (const p of P) if (p.s === 'bone') {const l = ['kasi','kasivarsi','jalka','jalkatera'].includes(p.r), s = p.c.x > .25 ? 1 : p.c.x < -.25 ? -1 : 0, k = p.r + (l ? s : ''); (ac[k] ||= []).push(p.rc);}
@@ -853,8 +857,8 @@ function still() {
     if (scope && view || d.view) setView(d.view || view, 1); else if (view === 'koko' && !touched) setView('koko', 1); else apply(); if (d.ex) setEx(d.ex); // a view chosen while loading stays
     routing = false; if (!d.view && location.hash.length > 1) route();
     else if (!store.get('atlas-ohje')) {hint(matchMedia('(pointer:coarse)').matches ? 'Pyöritä vetämällä, zoomaa nipistämällä, napauta osaa' : 'Pyöritä vetämällä, zoomaa rullalla, napsauta osaa'); nudge();}
-    const after = f => light ? allDone.then(f) : f(); // the big surfaces first, one file at a time
-    if (light) (async () => {const order = [1, 0, 5, 3, 4, 2, 6]; try {await renewAll(order);} catch (e) {console.warn('purkaja', e); for (const i of order) for (let n = 0; P.some(p => p.g === i && p.full); n++) try {await load(m.chunks[i], i);} catch (e) {console.warn('muodot', e); if (gl.getContext().isContextLost()) throw e; if (n === 2) {allDone.stuck = true; hint('Tarkkoja muotoja ei saatu ladattua. Keho näkyy karkeampana, ja latausta yritetään uudelleen.');} await again(n);}} /* without the worker the page does it itself */ if (ex) layout(); allIn = true; vaihe('koko keho tarkkana'); hair(); wake(1); told1();})().catch(e => {console.error(e); hint('Tarkkoja muotoja ei saatu ladattua. Keho näkyy karkeampana.');});
+    const after = f => light ? allDone.then(f) : f(); // the skin and the big surfaces first, one file at a time
+    if (light) (async () => {const order = [5, 1, 0, 3, 4, 2, 6]; /* the skin is small, and the hair waits for it */ try {await renewAll(order);} catch (e) {console.warn('purkaja', e); for (const i of order) for (let n = 0; P.some(p => p.g === i && p.full); n++) try {await load(m.chunks[i], i);} catch (e) {console.warn('muodot', e); if (gl.getContext().isContextLost()) throw e; if (n === 2) {allDone.stuck = true; hint('Tarkkoja muotoja ei saatu ladattua. Keho näkyy karkeampana, ja latausta yritetään uudelleen.');} await again(n);}} /* without the worker the page does it itself */ if (ex) layout(); allIn = true; vaihe('koko keho tarkkana'); hair(); wake(1); told1();})().catch(e => {console.error(e); hint('Tarkkoja muotoja ei saatu ladattua. Keho näkyy karkeampana.');});
     after(() => setTimeout(() => {steady = performance.now(); fall.ok(); vaihe.ok(); if (fall.n && !store.get('atlas-kevyt-kerrottu')) {store.set('atlas-kevyt-kerrottu', 1); hint('Kevyt kuva käytössä, koska edellinen lataus katkesi');}}, light ? 2000 : 6000));
     after(() => setTimeout(async () => {if (thrift) return; if (!core.sl) {core.slices(); await gl.compileAsync(scene, cam); dirty = Math.max(dirty, 1);} core.rest(cam);}, 2500));
     poster.test(); vaihe('käynnissä'); $('loadb').style.transform = 'none'; $('load').classList.add('valmis'); setTimeout(() => $('load').remove(), 900);
