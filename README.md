@@ -42,6 +42,7 @@ npx serve site
 | `site/ydin.js` | piirto: varjostimet, luurangon taivutus, aineiston purku |
 | `site/toiminnot.js` | liike, elintoiminnot, vammat, kipu, ikääntyminen, visa |
 | `site/liike.js` | tuki- ja liikuntaelinmalli ja lihasvoimien ratkaisu |
+| `site/osuma.js`, `site/vartalo.js` | vapaan asennon käsi pysähtyy vartalon ihoon; mitat ihosta tekee `tyokalut/vartalo.mjs` |
 | `site/ote.js` | käsien ote ja tangon paikka |
 | `site/nainen.js` | naisen malli, sen lähteet ja vertailu mittauksiin |
 | `site/tekniikka.js` | väärät suoritustekniikat ja vertailu oikeaan |
