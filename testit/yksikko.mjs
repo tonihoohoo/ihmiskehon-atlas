@@ -356,6 +356,27 @@ await test('Lattian luku paloina', () => { // the page draws and answers presses
   ok(whole, 'kehon asento ei ole ennallaan palojen välissä'); ok(k >= c.f, `paloja on ${k}, pitäisi olla vähintään ${c.f}`); ok(JSON.stringify(r.value) === JSON.stringify(b.tour(...a)), 'paloina laskettu tulos poikkeaa yhdellä kertaa lasketusta');
 });
 
+/* ---------- dumbbell-to-dumbbell collision across all dumbbell clips ---------- */
+await test('Käsipainojen törmäys', async () => {
+  const O = await load('ote.js'), b = body(), ix = b.ix, dir = (a, c) => {const l = Math.hypot(a[0]-c[0], a[1]-c[1], a[2]-c[2]); return [(a[0]-c[0])/l, (a[1]-c[1])/l, (a[2]-c[2])/l];}, along = (p, u, s) => [p[0]+u[0]*s, p[1]+u[1]*s, p[2]+u[2]*s];
+  const grip = (G, s) => {const h = O.handle('muscle', s, false), g = G[ix['hand' + s]], p = M.pt(g, h.p); return [p, dir(M.pt(g, h.p.map((v, i) => v + 100*h.ax[i])), p)];};
+  const overlap = (a0, a1, ra, b0, b1, rb) => {
+    const da = [a1[0]-a0[0], a1[1]-a0[1], a1[2]-a0[2]], la = Math.hypot(...da), ua = da.map(v => v/la), db = [b1[0]-b0[0], b1[1]-b0[1], b1[2]-b0[2]], lb = Math.hypot(...db), ub = db.map(v => v/lb);
+    const up = Math.abs(ua[2]) < .9 ? [0,0,1] : [1,0,0], ex = [ua[1]*up[2]-ua[2]*up[1], ua[2]*up[0]-ua[0]*up[2], ua[0]*up[1]-ua[1]*up[0]], el = Math.hypot(...ex), e1 = ex.map(v => v/el), e2 = [ua[1]*e1[2]-ua[2]*e1[1], ua[2]*e1[0]-ua[0]*e1[2], ua[0]*e1[1]-ua[1]*e1[0]];
+    let maxD = 0; for (let i = 0; i <= 6; i++) {const s = i/6*la; for (let j = 0; j < 12; j++) {const th = j/12*Math.PI*2, c = Math.cos(th)*ra, sn = Math.sin(th)*ra, x = a0[0]+ua[0]*s+e1[0]*c+e2[0]*sn, y = a0[1]+ua[1]*s+e1[1]*c+e2[1]*sn, z = a0[2]+ua[2]*s+e1[2]*c+e2[2]*sn, t = (x-b0[0])*ub[0] + (y-b0[1])*ub[1] + (z-b0[2])*ub[2]; if (t < 0 || t > lb) continue; const d = Math.min(rb - Math.hypot(x-b0[0]-ub[0]*t, y-b0[1]-ub[1]*t, z-b0[2]-ub[2]*t), t, lb - t); if (d > maxD) maxD = d;}} return maxD;
+  };
+  for (const c of json('liikkeet').klipit) {
+    if (c.kuorma?.paikka !== 'hand' || c.id === 'maastaveto') continue;
+    const kg = c.kuorma.kg[0], k = clamp(Math.cbrt(kg/2/13), .6, 1.5), r = 62*k, n = c.k.length; let worst = 0, wf = -1;
+    for (let f = 0; f < c.f; f++) {
+      const q = {...b.rest}; for (let j = 0; j < n; j++) q[c.k[j]] = c.q[f*n + j]*D/10; O.hold(q, 'muscle', 'RL', false); b.root = M.id(); const G = b.fk(q), [pL, uL] = grip(G, 'L'), [pR, uR] = grip(G, 'R');
+      for (const eL of [-1, 1]) for (const eR of [-1, 1]) {const a0 = along(pL, uL, eL*105 - 37.5*k), a1 = along(pL, uL, eL*105 + 37.5*k), b0 = along(pR, uR, eR*105 - 37.5*k), b1 = along(pR, uR, eR*105 + 37.5*k), d = Math.max(overlap(a0, a1, r, b0, b1, r), overlap(b0, b1, r, a0, a1, r)); if (d > worst) {worst = d; wf = f;}}
+    }
+    ok(worst <= 1, `${c.id} (${kg} kg, kuva ${wf}): käsipainot toistensa sisällä ${worst.toFixed(1)} mm`);
+  }
+});
+
+
 const V = path.join(import.meta.dirname, 'viat.json'), known = (fs.existsSync(V) && JSON.parse(fs.readFileSync(V)).yksikko) || [], used = new Set(), left = bad.filter(m => {const i = known.findIndex(f => new RegExp(f.kohde).test(m)); if (i < 0) return true; used.add(i); return false;});
 if (!only) for (const [i, f] of known.entries()) if (!used.has(i)) console.log(`Vika on korjattu, poista se tiedostosta viat.json: ${f.kohde}`);
 finish(left, `${areas} aluetta, ${count} tarkistusta, tunnettuja vikoja ${used.size}`);
