@@ -94,7 +94,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 #load{position:fixed;inset:0 0 auto;z-index:8;pointer-events:none;text-align:center}
 #loadp{height:2px;overflow:hidden;transition:opacity .5s .3s}#loadp i{display:block;height:100%;transform-origin:0 0;transform:scaleX(.03);background:var(--hot);transition:transform .7s cubic-bezier(.2,.7,.3,1)}
 #load p{position:fixed;inset:auto 0 48%;margin:auto;width:min(440px,86vw);font:500 22px/1.25 var(--book);color:var(--dim)}#loadt{animation:esiin .6s .9s both;transition:opacity .4s}@keyframes esiin{from{opacity:0}}
-#load.mini:not(.vika) #loadt{opacity:0;animation:none}#load.valmis #loadp{opacity:0}#load #vaihe{display:none}
+#load.mini:not(.vika) #loadt{animation:none;inset:auto 0 calc(var(--ala,64px) + 10px);font:500 13px/1.3 var(--ui)}#load.valmis:not(.vika) :is(#loadt,#loadp){opacity:0}body.odottaa #hint{display:none}body:has(#hint:not([hidden])) #load.mini #loadt{opacity:0}#load #vaihe{display:none}
 #load:is(.vika,.hidas):not(.mini.hidas) #vaihe{display:block;top:54%;bottom:auto;font:13px/1.45 var(--ui);white-space:pre-line;overflow-wrap:anywhere}
 #retry{position:fixed;left:50%;top:68%;transform:translateX(-50%);pointer-events:auto;background:var(--hot);color:#2b1608;font-weight:600}
 @media(prefers-reduced-motion:reduce){#loadt{animation:none}#loadp i{transition:none}}

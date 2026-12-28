@@ -403,6 +403,14 @@ await test('Painon ote vapaassa asennossa', async () => {
   const own = pose(0, null, {pSL:1, pSR:1}); ok(Math.abs(own.pS - b.rest.pSL/D) < .1, 'itse säädetty kämmenen asento muuttui');
 });
 
+await test('Kevyt tila ja jumiutunut lataus', async () => {
+  const {level, crashed, fine} = await load('kevyt.js'), {next} = await load('muoto.js'), D = 864e5, t = 1e12, n = (v, log, at = t) => level(v, log, at).n;
+  ok(n(null, '') === 0 && n(null, '1.0 grafiikkamuisti vapautettu taustalla | 1.1 virhe: null is not an object') === 0, 'kevyt tila alkaa ilman kaatumista'); ok(n(null, '1.0 grafiikka katkesi') === 1 && n({n:0, c:0, t, open:1}) === 1, 'kaatuminen ei johda kevyeen tilaan');
+  const one = level({n:0, c:0, t, open:1}, '', t); ok(n(fine(one, t), '', t + 1000) === 0, 'yhden kaatumisen jälkeen kevyt tila jää päälle'); ok(n(one, '', t + 1000) === 1, 'kevyttä ei kokeilla kaatumisen jälkeen');
+  const two = level({...level(fine(one, t), '', t + 1000), open:1}, '', t + 2000); ok(n(fine(two, t), '', t + 60000) === 1 && n(fine(two, t), '', t + D + 3000) === 0, 'toistuva kaatuminen: tarkkaa kokeillaan heti tai ei koskaan'); ok(crashed({n:2, c:2}, 'x', t).n === 3 && n(crashed({n:0, c:0}, 'x', t), '', t + 1000) === 1, 'muistin loppuminen ei kevennä');
+  const hang = new ReadableStream({start(c) {c.enqueue(new Uint8Array(3));}}).getReader(); ok((await next(hang, 50)).value.length === 3, 'tavut eivät tule läpi'); ok(await next(hang, 50).then(() => false, () => true), 'jumiutunutta latausta odotetaan loputtomasti');
+});
+
 const V = path.join(import.meta.dirname, 'viat.json'), known = (fs.existsSync(V) && JSON.parse(fs.readFileSync(V)).yksikko) || [], used = new Set(), left = bad.filter(m => {const i = known.findIndex(f => new RegExp(f.kohde).test(m)); if (i < 0) return true; used.add(i); return false;});
 if (!only) for (const [i, f] of known.entries()) if (!used.has(i)) console.log(`Vika on korjattu, poista se tiedostosta viat.json: ${f.kohde}`);
 finish(left, `${areas} aluetta, ${count} tarkistusta, tunnettuja vikoja ${used.size}`);

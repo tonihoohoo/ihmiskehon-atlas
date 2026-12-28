@@ -18,9 +18,17 @@ export async function keep(urls) { // when the body is ready and nothing else is
   for (const u of want) if (!await c.match(u)) {const r = await fetch(u, {cache:'force-cache'}); if (r.ok) await c.put(u, r);}
   localStorage.setItem('atlas-tallessa', LEIMAT['alku.muoto.json']); // index.html: the first shapes need no early fetch any more
 }
-export async function shape(url) {
+/* The next bytes of a stream. A connection that has gone quiet is given up: the browser itself may wait for ever, for example when a phone wakes up. The clock runs only while something is waited for. */
+const late = (p, ms, stop) => {let t; return Promise.race([p, new Promise((_, no) => {t = setTimeout(() => {no(Error('lataus pysähtyi')); stop?.();}, ms);})]).finally(() => clearTimeout(t));};
+export const next = (rd, ms = 30000) => late(rd.read(), ms, () => rd.cancel().catch(() => {}));
+/* again: the file came broken or not at all, so it is taken from the network past every cache, and the kept copy is thrown away */
+export async function open(url, again) {
   const f = url.replace(/\.bin$/, '.muoto.json'), v = globalThis.LEIMAT?.[f.split('/').pop()], u = v ? f + '?v=' + v : f; // the mark changes only when the file does, so that a file already here is not fetched again
-  let r = v && globalThis.caches ? await caches.match(u, {cacheName:STORE}).catch(() => null) : null; r ||= await fetch(u).catch(e => {if (v) return fetch(f); throw e;}); if (!r.ok && v) r = await fetch(f); if (!r.ok) throw Error(url + ' ' + r.status);
+  if (again && globalThis.caches) await caches.open(STORE).then(c => c.delete(u)).catch(() => {}); const how = again ? {cache:'reload'} : undefined, get = a => late(fetch(a, how), 30000);
+  let r = !again && v && globalThis.caches ? await caches.match(u, {cacheName:STORE}).catch(() => null) : null; r ||= await get(u).catch(e => {if (v) return get(f); throw e;}); if (!r.ok && v) r = await get(f); if (!r.ok) throw Error(url + ' ' + r.status); return r;
+}
+export async function shape(url, again, text) { // text: the file itself, when it is already here
+  const r = text ? new Response(text) : await open(url, again);
   const s = r.body || new Response(await r.arrayBuffer()).body; return s.pipeThrough(base64()).pipeThrough(new DecompressionStream('gzip'));
 }
 export const whole = async url => new Response(await shape(url)).arrayBuffer();
