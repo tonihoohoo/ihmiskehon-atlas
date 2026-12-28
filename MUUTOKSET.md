@@ -1,6 +1,6 @@
 # Muutokset
 
-Numerointi: ensimmäinen numero on 1, kun [toivelista](TOIVEET.md) on vihreä. Keskimmäinen kasvaa uusista ominaisuuksista ja viimeinen korjauksista. Avoinna oleva versio näkyy sivun kohdassa Tietoa mallista.
+Numerointi: ensimmäinen numero on 1, kun [milestone 1.0](https://github.com/tonihoohoo/ihmiskehon-atlas/milestone/1) on valmis. Keskimmäinen kasvaa uusista ominaisuuksista ja viimeinen korjauksista. Avoinna oleva versio näkyy sivun kohdassa Tietoa mallista.
 
 ## 0.44.1, 28.12.2026
 
