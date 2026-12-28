@@ -66,6 +66,8 @@ vec3 rwt(float s){float a=smoothstep(.25,.75,s),l=smoothstep(.25,.75,-s);return 
 // the same relief in the vertex program: limb() tells the arm from the trunk by the bones that carry the point
 const LIMB = `${REL}float limb(){vec4 w=bw/255.;float s=0.;for(int i=0;i<4;i++){float g=bi[i];if(g>10.5&&g<29.5||g>36.5&&g<55.5)s+=w[i];else if(g>29.5&&g<34.5||g>55.5)s-=w[i];}return s;}
 float relief(vec3 q,float s){vec3 w=rwt(s),m=vec3(abs(q.x),q.yz);vec2 o=vec2(0.);if(w.x>0.)o+=w.x*rtx(0,ruv(0,q).xy);if(w.y>0.)o+=w.y*rtx(1,ruv(1,m).xy);if(w.z>0.)o+=w.z*rtx(2,ruv(2,m).xy);return dot(o,uRel.xy);} // mm along the normal, for whatever has to follow the skin
+vec3 sink(int c,vec3 q){float f=c>0&&q.x<0.?-1.:1.;vec3 m=vec3(q.x*f,q.yz);vec4 a=uRc[c*3],b=uRc[c*3+1];float t=q.y/700.-1.,h=min(dot(rtx(c,ruv(c,m).xy),uRel.xy),0.)*1.4;vec2 d=vec2(m.x-((a.x*t+a.y)*t+a.z),m.z+(b.x*t+b.y)*t+b.z);return vec3(d.x*f,0.,d.y)*h/max(length(d),1.);}
+vec3 sunk(vec3 q,float s){vec3 w=rwt(s),o=vec3(0.);if(w.x>0.)o+=w.x*sink(0,q);if(w.y>0.)o+=w.y*sink(1,q);if(w.z>0.)o+=w.z*sink(2,q);return o;} // the way in, a little more than the skin, towards the axis of the limb, where the skin of a lean man sinks between his muscles: for the vessels and nerves under it, whose own normals point every way
 `;
 /* Soft tissue pressed by what the body rests on: the same as Contact.press() in painauma.js. Bones stay. n: the normal turns with the surface */
 const YIELD = `uniform sampler2D tC;uniform vec4 uTo,uRo[4],uBx[3];
@@ -215,6 +217,7 @@ void body(out vec3 P,out vec3 N){
   bool sk=t6.x>9.5&&PT(8).y<13.5;
   if(sk&&uAn.y>0.&&uAge.x>0.){int i=gl_VertexID-int(uAn.x+.5);n=normalize(n+sg(texelFetch(tA,ivec2(i&511,i>>9),0).xyz*255.)*min(ageF(q).x,1.2));} // folds catch the light
   float mk;vec3 p=q;if(uKeh.x>.5&&t6.z>-.5){float s=KSLAB;vec4 e=keh(t6.z>.5?PT(4).xyz:q,s);vec3 d=e.xyz;if(t6.z>.1&&t6.z<.5&&e.w>.01)d=mix(d,keh(q,0.).xyz,min(e.w,1.));bool fat=t6.x>5.5&&t6.x<6.5;if(fat)d=mix(d,keh(q,0.).xyz,fb.w/255.);p+=d; // fat under the skin: its outer side goes with the skin, the inner side with the muscles, fb.w tells which
+    if(uRel.x>0.&&t6.z>.1&&t6.z<.5&&e.w>.03)p+=sunk(q,limb())*smoothstep(.03,.2,e.w);
     if(fat&&uRel.x+uRel.y>0.)p+=n*relief(q,limb())*fb.w/255.;
     if(s<.5){vec3 a=vec3(1.,0.,0.)+(keh(q+vec3(6.,0.,0.),s).xyz-d)/6.,b=vec3(0.,1.,0.)+(keh(q+vec3(0.,6.,0.),s).xyz-d)/6.,c=vec3(0.,0.,1.)+(keh(q+vec3(0.,0.,6.),s).xyz-d)/6.;n=normalize(n.x*cross(b,c)+n.y*cross(c,a)+n.z*cross(a,b));}
     }if(uRel.x+uRel.y>0.&&sk)p+=n*relief(q,limb()); // the skin leans as the field stretches it; a lean one follows the veins and muscles
