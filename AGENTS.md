@@ -125,8 +125,7 @@ Git ei osaa yhdistää näitä tiedostoja: `site/data/*.muoto.json`, `site/data/
 | Tiedosto | Milloin tehdään | Millä |
 |---|---|---|
 | `site/index.html`:n tiivisteet ja `laskuri.js`:n leima | CI tekee ne aina. Paikallisesti ennen testejä. Jos ne menevät ristiin, ota jompikumpi ja aja uudelleen. | `python3 tyokalut/leima.py site` |
-| `site/data/alku.muoto.json` | muotovarauksen haltija, kun muoto muuttui | `KIRJASTOT=<node_modules> node tyokalut/lataus/alku.mjs site site`, sitten leimat |
-| `site/data/leikkaus.muoto.json`, `nakyvat.json` | muotovarauksen haltija, kun muoto muuttui | laskenta on toistaiseksi vain tekijän työkansiossa. `testit/leikkaus.mjs` kertoo, jos aineisto on vanhentunut. Pyydä silloin issuessa apua. |
+| `site/data/alku.muoto.json`, `leikkaus.muoto.json`, `nakyvat.json` | muotovarauksen haltija, kun muoto muuttui | `KIRJASTOT=<node_modules> bash tyokalut/laskenta/laske.sh site`, katso [ohje](tyokalut/laskenta/README.md). Tekee myös leimat. |
 
 ### Versio ja muutosluettelo
 

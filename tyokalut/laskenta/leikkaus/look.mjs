@@ -1,0 +1,30 @@
+import fs from 'fs';const LOOK = {
+  bone:   {a:'#e6dac3', b:'#cfbc9c', r:.58, cc:.16, kind:0},
+  tooth:  {a:'#efe8d8', b:'#dfd2b6', r:.24, cc:.8,  kind:0},
+  cart:   {a:'#d9e0dc', b:'#bccac9', r:.34, cc:.5,  kind:0},
+  lig:    {a:'#e9e1cf', b:'#cfc2a6', r:.42, cc:.35, kind:1},
+  muscle: {a:'#8f392f', b:'#57201b', r:.48, cc:.34, kind:1},
+  heart:  {a:'#8c362c', b:'#642019', r:.38, cc:.6,  kind:2},
+  artery: {a:'#b83a30', b:'#93241f', r:.36, cc:.55, kind:0},
+  vein:   {a:'#4c6396', b:'#354773', r:.34, cc:.55, kind:0},
+  nerve:  {a:'#dcb9ab', b:'#c39a8d', r:.4,  cc:.5,  kind:2},
+  nervep: {a:'#e8d08a', b:'#cfae5c', r:.42, cc:.35, kind:0},
+  sense:  {a:'#e9c4ae', b:'#d6a38c', r:.4,  cc:.4,  kind:0},
+  resp:   {a:'#d49a92', b:'#b27672', r:.42, cc:.45, kind:2},
+  digest: {a:'#d58f78', b:'#b9685a', r:.34, cc:.6,  kind:2},
+  uro:    {a:'#c98a74', b:'#a9604f', r:.36, cc:.55, kind:2},
+  endo:   {a:'#d9a262', b:'#b97a3e', r:.4,  cc:.45, kind:2},
+  lymf:   {a:'#9fb86a', b:'#7c954c', r:.42, cc:.4,  kind:0},
+  fat:    {a:'#e3c07a', b:'#cfa55c', r:.5, cc:.3, kind:0},
+  skin:   {a:'#d0a187', b:'#b77f65', r:.52, cc:.12, kind:3},
+};
+// surface type for the shader: [test, type, bump strength, subsurface softness]; first match wins
+const OWN = [[/articular cartilage/,'#dfeaee','#c9d9e0'],[/auricle/,'#d9a184','#c98d72'],[/^enamel of/,'#f1f1ec','#e2e3dd'],[/^dentine of/,'#e8c987','#d6b06a'],[/^dental pulp/,'#c5423c','#9c2c2a'],[/^cementum of/,'#bf9f72','#a78558'],[/^periodontal lig/,'#d98a86','#bd6e6c'],[/auditory canal/,'#d9ab93','#c08a72'],[/tympanic membrane/,'#eadfd6','#cfbdb0'],[/malleus/,'#efe4cc','#d8c49c'],[/incus/,'#e2cfa8','#c6ac7c'],[/stapes/,'#f3ead9','#dcc9a5'],[/vestibule of inner/,'#8fb9ae','#6d9a90'],[/anterior semicirc/,'#6fa6c9','#4d84aa'],[/lateral semicirc/,'#87b7c4','#6296a5'],[/posterior semicirc/,'#6a8fc0','#4a6e9e'],[/scala vestibuli/,'#7aa7b8','#588798'],[/scala tympani/,'#c99a63','#a87842'],
+  [/liver/,'#74332a','#54211b'],[/gallbladder/,'#5f8a3a','#41652a'],[/kidney/,'#84453a','#643027'],[/spleen/,'#643341','#48202c'],
+  [/pancrea/,'#e0b27c','#c78f58'],[/stomach|esoph/,'#d99a88','#bf7366'],[/colon|appendix|rectum/,'#c9927a','#a96b58'],[/taenia/,'#ecd3bd','#d8b79d'],
+  [/bronchus|trachea/,'#dccfc0','#b9a690'],[/labial/,'#bb7a6d','#a5645a'],[/gingiva/,'#cf8a83','#b5706b'],[/bladder/,'#d8a58c','#be8069'],
+  [/^Sarveiskalvo/,'#dfeef2','#c9dfe6'],[/^Värikalvo/,'#4a6f86','#23414f'],[/^Mykiö/,'#e8f2f4','#cfe0e6'],[/^Kovakalvo \(silmä/,'#e8e2d8','#d9cfc2'],[/^Verkkokalvo/,'#c4573a','#9c3a26'],[/^Kieli$/,'#bd736a','#9c544e'],[/sylki|Kyynelrau/,'#dcae8e','#c08c6c'],[/kierukka|rustoreunus|^Kurkunkansi|^Rengasrusto|väliseinän/,'#d9e0dc','#bccac9'],[/kapseli|kalvo$/,'#ddd3c2','#bfae96'],
+  [/^Keuhkovaltimo/,'#566ea6','#3e5383'],[/^Keuhkolaskimo/,'#b84238','#962c26'],[/^Porttila/,'#6b5d94','#504474'],[/testis|epidid/,'#e2cdb8','#cbab90'],[/eyeball/,'#f4f1ea','#e3dcd0'],[/hairs|eyebrows/,'#4a3222','#1d120c'],[/white matter|corpus callosum|fornix|commissure|capsule|stria|optic/,'#efe3d2','#d9c6b0'],
+  [/^(?!.*papillary).*ventricle$|aqueduct|foramen|canal|fossa/,'#7fb6c9','#5c96ad'],[/caudate|putamen|pallidus|thalamus|amygdala|hippocamp|colliculus|geniculate/,'#b9777e','#96555f'],
+  [/cerebellum/,'#cf9f8e','#b07c6d'],[/valve/,'#eed9c4','#d8b8a0'],[/pulmonary artery/,'#566ea6','#3e5383'],[/pulmonary vein/,'#b84238','#962c26'],[/diaphragm/,'#94392f','#692420']];
+const P=JSON.parse(fs.readFileSync((process.env.SI||"../bins")+"/data/osat.json")).parts;fs.writeFileSync('look.json',JSON.stringify(P.map(p=>{const L=LOOK[p.s],q=OWN.find(o=>o[0].test(p.en||p.n));return q?[q[1],q[2],/diaphragm/.test(p.en)?2:L.kind]:[L.a,L.b,L.kind]})))
