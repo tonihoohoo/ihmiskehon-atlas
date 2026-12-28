@@ -2,6 +2,19 @@
 
 Numerointi: ensimmäinen numero on 1, kun [milestone 1.0](https://github.com/tonihoohoo/ihmiskehon-atlas/milestone/1) on valmis. Keskimmäinen kasvaa uusista ominaisuuksista ja viimeinen korjauksista. Avoinna oleva versio näkyy sivun kohdassa Tietoa mallista.
 
+## 0.45.0, 28.12.2026
+
+**Lisätty**
+- 36 uutta osaa sukuelimiin ja välilihaan. Esinahka ja sen jänne, ja kivespussin ihossa keskisauma ja poimut.
+- Kivespussin lihaskalvo ja väliseinä, siemennuoran kalvot, kohottajalihas ja laskimopunos.
+- Kiveksen kalvot, lohkot, kivesverkko ja vientitiehyet.
+- Välilihan ja siittimen valtimot, laskimot ja hermot, syvä kalvo ja ripustinside.
+- Muodot on mallinnettu yleisen anatomisen tiedon mukaan, ja osien tekstit kertovat sen.
+- Ohjeet uusille tekijöille ja ohjelmille (`AGENTS.md`, `CONTRIBUTING.md`). Avoin työ on issueissa.
+
+**Korjattu**
+- Kivekset eivät enää tule ihon läpi liikkeissä, ja lisäkivekset ovat samankokoiset.
+
 ## 0.44.1, 28.12.2026
 
 **Korjattu**
