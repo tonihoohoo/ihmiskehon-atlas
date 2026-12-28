@@ -14,6 +14,12 @@ const fi = make({}, cut(TS, 'const D = Math.PI/180, NF', '\n'), 'fi');
 const node = () => {const e = {children:[], value:'', textContent:'', className:'', hidden:false, style:{}, append(...c) {e.children.push(...c);}, prepend(...c) {e.children.unshift(...c);}, replaceChildren(...c) {e.children = c;}, setAttribute() {}, addEventListener() {}, querySelectorAll:() => [], querySelector:() => null, contains:() => false, focus() {}, classList:{contains:() => false, add() {}, remove() {}, toggle() {}}}; return e;};
 const page = () => {const m = {}; return k => m[k] ||= node();}, button = (t, f, c) => Object.assign(node(), {textContent:t, onclick:f, className:c || ''}), words = e => typeof e === 'string' ? e : [e.textContent, ...e.children.map(words)].filter(Boolean).join(' ');
 
+/* ---------- the point under the pointer ---------- */
+await test('valinnan keskipiste', () => {
+  const middle = make({}, cut(text('ydin.js'), 'function middle(px)', '\n}\n', 2), 'middle'), at = L => L[middle(Uint8Array.from(L.flatMap(k => [k >> 8, k & 255, 0, 255])))/4];
+  same(at([5,5,5, 5,900,5, 5,5,5]), 5, 'yksittäinen reikä pinnassa'); same(at([5,5,5, 7,7,7, 5,5,5]), 7, 'ohut suoni pinnan päällä'); same(at([0,0,0, 0,7,0, 0,0,0]), 7, 'pistettä ohuempi hermo tyhjän päällä'); same(at([5,5,5, 5,0,5, 5,5,5]), 5, 'tyhjä reikä pinnassa'); same(at([0,0,0, 0,0,0, 0,0,0]), 0, 'tyhjä');
+});
+
 /* ---------- digestion and urine ---------- */
 const food = json('ruoansulatus'), GL = {x:0, y:0, set(x, y) {this.x = x; this.y = y;}};
 await test('Ruoansulatus', () => {

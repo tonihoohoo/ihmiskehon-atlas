@@ -289,6 +289,9 @@ const DISC = `
 #ifndef RAUHA
  if(uSev>0.&&PF(5).w>0.)for(int i=0;i<${MARKS};i++)if(uMc[i].w>999.&&uMc[i].w<1099.&&torn(vRest-uMk[i].xyz,uMc[i].xyz,uMk[i].w,uMc[i].w-1000.)<0.)discard;
 #ifndef KIND
+ #ifdef VALINTA
+ if(PF(8).y<15.5) // layers of teeth and the erectile bodies have the numbers above, and can be chosen
+ #endif
  if(PF(8).y>13.5&&PF(6).y<30.&&abs(PF(8).y-15.)>.5)discard; // the thin sheet of eyebrow hairs throws no speckled shadow on the skin under it
 #endif
 #endif
@@ -300,10 +303,15 @@ const DISC = `
  float dis=uDis[int(PF(5).x+.5)];float dedge=0.;
  if(dis>0.){float dn=vn(vRest*.055)*.6+vn(vRest*.21)*.4;float dh=dis*1.5-.25+(dn-.5)*.5;float dv=vRest.y/1685.;if(dv>1.-dh)discard;dedge=smoothstep(.035,.0,1.-dh-dv);}
 #endif`;
+const LIPCUT = `if(abs(vPid-uHuu)<.5){ // the lips in a cut under a whole skin: only their cut face and the side towards the mouth, for their front goes through the skin
+          vec3 e=cameraPosition-vW,wn=cross(dFdx(vW),dFdy(vW)),rn=cross(dFdx(vRest),dFdy(vRest));if(gl_FrontFacing?rn.z*dot(wn,e)>0.:dot(cameraPosition,uPl.xyz)<uPl.w)discard;}`;
+const OFFSET = 'gl_Position.z+=(PT(6).x>9.5?0.:mod(vPid*7.,16.)+1.)*min(4e-7*gl_Position.w,3e-4*abs(projectionMatrix[3][2])/gl_Position.w);'; // surfaces that a cut goes through: parts that touch each other always lie in the same order
+const NEARER = 'if(uCut>.5&&uCut<1.5&&uRest<.5&&PT(6).x>9.5){vec3 vV=normalize(cameraPosition-gP);vec4 vQ=projectionMatrix*viewMatrix*vec4(gP+vV*.12*smoothstep(0.,.3,dot(normalize(gN),vV))*(uSat.z>0.&&gP.y<uSat.y+.8?smoothstep(.35,.6,abs(gP.x)):1.),1.);gl_Position.z=vQ.z/vQ.w*gl_Position.w;}'; // in a cut the skin of a bent body is drawn a little nearer, so that a bent muscle does not show through it
+const ONPLANE = 'if(t8.y>15.5&&t8.y<19.5){vec4 cq=projectionMatrix*viewMatrix*vec4(X,1.);gl_FragDepth=uCut>1.5?gl_FragCoord.z-4e-4:clamp(cq.z/cq.w*.5+.5+dp*1.6e-5,0.,1.);}';
 const share = s => Object.assign(s.uniforms, U);
 export const vert = src => (HEAD + '\n' + src).replace('#include <batching_pars_vertex>', '').replace('#include <batching_vertex>', 'vec3 gP,gN;body(gP,gN);')
   .replace('#include <beginnormal_vertex>', 'vec3 objectNormal=gN;').replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal=normalMatrix*gN;')
-  .replace('#include <begin_vertex>', 'vec3 transformed=gP;').replace('#include <project_vertex>', 'vec4 mvPosition=viewMatrix*vec4(gP,1.);gl_Position=projectionMatrix*mvPosition;\n#ifdef CUTS\ngl_Position.z+=(PT(6).x>9.5?0.:mod(vPid*7.,16.)+1.)*min(4e-7*gl_Position.w,3e-4*abs(projectionMatrix[3][2])/gl_Position.w);\n#endif\n#if defined(KIND)||defined(VAATE)\nif(uCut>.5&&uCut<1.5&&uRest<.5&&PT(6).x>9.5){vec3 vV=normalize(cameraPosition-gP);vec4 vQ=projectionMatrix*viewMatrix*vec4(gP+vV*.12*smoothstep(0.,.3,dot(normalize(gN),vV))*(uSat.z>0.&&gP.y<uSat.y+.8?smoothstep(.35,.6,abs(gP.x)):1.),1.);gl_Position.z=vQ.z/vQ.w*gl_Position.w;}\n#endif\n')
+  .replace('#include <begin_vertex>', 'vec3 transformed=gP;').replace('#include <project_vertex>', 'vec4 mvPosition=viewMatrix*vec4(gP,1.);gl_Position=projectionMatrix*mvPosition;\n#ifdef CUTS\n' + OFFSET + '\n#endif\n#if defined(KIND)||defined(VAATE)\n' + NEARER + '\n#endif\n')
   .replace('#include <worldpos_vertex>', 'vec4 worldPosition=vec4(gP,1.);');
 
 export const LOOKS = {}; // extra shader defines; NAIS: the female body, whose face and hands are not where the painted details of the male skin are
@@ -409,7 +417,7 @@ const CUTFACE = `
           vec3 rd=vW-cameraPosition;float dn=dot(rd,uPl.xyz),t=(uPl.w-dot(cameraPosition,uPl.xyz))/(abs(dn)<1e-5?-1e-5:dn);
           if(t>0.&&t<1.){vec3 X=cameraPosition+rd*t,R=vRest+(X-vW)*100.;float dp=length(X-vW)*100.;
             #ifdef DEEP
-            if(t8.y>15.5&&t8.y<19.5){vec4 cq=projectionMatrix*viewMatrix*vec4(X,1.);gl_FragDepth=uCut>1.5?gl_FragCoord.z-4e-4:clamp(cq.z/cq.w*.5+.5+dp*1.6e-5,0.,1.);} /* thin layers inside one another: the cut face lies on the plane itself */
+            ${ONPLANE} /* thin layers inside one another: the cut face lies on the plane itself */
             #endif
             vec3 uB=t2.rgb,q=R*1.15;if(t8.y>8.5&&t8.y<9.5)uB=sqrt(t1.rgb*.5);float ks=fade(q),c1=vn(q),c2=vn(R*.42+3.);vec3 cc=mix(t1.rgb,uB,.5); /* the colour comes from the plane alone: what the far wall looks like must not show through */
             #if KIND==1
@@ -438,8 +446,7 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
     s.fragmentShader = FHEAD + '\n' + (kind === 3 && !LOOKS.NAIS ? LIPS + '\n' + (LOOKS.PLAIN ? '' : DETAIL + '\n') : '') + s.fragmentShader.replace('#include <clipping_planes_fragment>', DISC)
       .replace('#include <color_fragment>', `
         #if defined(CUTS) && !defined(IHO)
-        if(abs(vPid-uHuu)<.5){ // the lips in a cut under a whole skin: only their cut face and the side towards the mouth, for their front goes through the skin
-          vec3 e=cameraPosition-vW,wn=cross(dFdx(vW),dFdy(vW)),rn=cross(dFdx(vRest),dFdy(vRest));if(gl_FrontFacing?rn.z*dot(wn,e)>0.:dot(cameraPosition,uPl.xyz)<uPl.w)discard;}
+        ${LIPCUT}
         #endif
         vec4 t0=PF(0),t1=PF(1),t2=PF(2),t8=PF(8);
         #ifndef RAUHA
@@ -666,7 +673,7 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
           vec3 rd=vW-cameraPosition;float dn=dot(rd,uPl.xyz),t=(uPl.w-dot(cameraPosition,uPl.xyz))/(abs(dn)<1e-5?-1e-5:dn);
           if(t>0.&&t<1.){vec3 X=cameraPosition+rd*t,R=vRest+(X-vW)*100.;float dp=length(X-vW)*100.;
             #ifdef DEEP
-            if(t8.y>15.5&&t8.y<19.5){vec4 cq=projectionMatrix*viewMatrix*vec4(X,1.);gl_FragDepth=uCut>1.5?gl_FragCoord.z-4e-4:clamp(cq.z/cq.w*.5+.5+dp*1.6e-5,0.,1.);} /* thin layers inside one another: the cut face lies on the plane itself */
+            ${ONPLANE} /* thin layers inside one another: the cut face lies on the plane itself */
             #endif
             vec3 q=R*1.15;if(t8.y>8.5&&t8.y<9.5)uB=sqrt(t1.rgb*.5);float ks=fade(q),c1=vn(q),c2=vn(R*.42+3.);vec3 cc=mix(uSev>0.?cA:t1.rgb,uB,.5); /* the colour comes from the plane alone: what the far wall looks like must not show through */
             #if KIND==1
@@ -724,10 +731,12 @@ function depthMaterial() {
   const m = new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking, side:T.DoubleSide}); m.defines = {CUTS:1};
   m.onBeforeCompile = s => {share(s); s.vertexShader = vert(s.vertexShader).replace('#include <common>', '#include <common>'); s.fragmentShader = FHEAD + '\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', DISC);}; m.customProgramCacheKey = () => 'depth'; return m;
 }
-function pickMaterial() {
-  return new T.ShaderMaterial({uniforms:{...U, uWhat:{value:0}}, side:T.DoubleSide, defines:{CUTS:1}, blending:T.NoBlending, vertexShader:HEAD + '\nvoid main(){vec3 p,n;body(p,n);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
-    fragmentShader:FHEAD + `\nuniform int uWhat;vec2 pk(float v){v=clamp(v,0.,1.)*65535.;float h=floor(v/256.);return vec2(h,floor(v-h*256.+.5))/255.;}
-      void main(){${DISC}\n vec3 r=(vRest+vec3(1000.,200.,1000.))/2200.;gl_FragColor=uWhat==0?vec4(pk((floor(vPid+.5)+1.)/65535.),0.,1.):uWhat==1?vec4(pk(r.x),pk(r.y)):vec4(pk(r.z),0.,1.);}`});
+function pickMaterial(uWhat, sliced) { // the choice under the pointer follows the surfaces of the picture. sliced: the parts that a cut goes through; uBack: the insides of their far walls are drawn too
+  return new T.ShaderMaterial({uniforms:{...U, uWhat, uBack:{value:1}}, side:sliced ? T.DoubleSide : T.FrontSide, defines:{CUTS:1, VALINTA:1}, blending:T.NoBlending, vertexShader:HEAD + `\nvoid main(){vec3 gP,gN;body(gP,gN);gl_Position=projectionMatrix*viewMatrix*vec4(gP,1.);${sliced ? OFFSET : ''}${NEARER}}`,
+    fragmentShader:FHEAD + `\nuniform int uWhat;uniform float uBack;vec2 pk(float v){v=clamp(v,0.,1.)*65535.;float h=floor(v/256.);return vec2(h,floor(v-h*256.+.5))/255.;}
+      void main(){${DISC}\n ${sliced ? `vec4 t8=PF(8);bool thin=t8.y>15.5&&t8.y<19.5;if(!gl_FrontFacing&&uBack<.5&&!thin)discard;${LIPCUT}
+       gl_FragDepth=gl_FragCoord.z;if(thin&&!gl_FrontFacing){vec3 rd=vW-cameraPosition;float dn=dot(rd,uPl.xyz),t=(uPl.w-dot(cameraPosition,uPl.xyz))/(abs(dn)<1e-5?-1e-5:dn);if(t>0.&&t<1.){vec3 X=cameraPosition+rd*t;float dp=length(X-vW)*100.;${ONPLANE}}}` : ''}
+       vec3 r=(vRest+vec3(1000.,200.,1000.))/2200.;gl_FragColor=uWhat==0?vec4(pk((floor(vPid+.5)+1.)/65535.),0.,1.):uWhat==1?vec4(pk(r.x),pk(r.y)):vec4(pk(r.z),0.,1.);}`});
 }
 const SUN = [-.75, .95, 1.1];
 export const hide = {suku:false}, bare = (p, light) => hide.suku && p.suku ? p.suku[light || p.i0 === p.i1 ? 1 : 0] : 0; // nerves and vessels of the external genitals lie last in the lists and go with their layer
@@ -736,6 +745,11 @@ export class Batch extends T.Mesh { // draws any subset of the shared index buff
   add(p, light) {const i = this._multiDrawCount++; this._multiDrawStarts[i] = (light ? p.i1 : p.i0)*4; this._multiDrawCounts[i] = (light ? p.f1 : p.f) - bare(p, light);}
   swap() {const s = this.sh, a = this._multiDrawStarts, b = this._multiDrawCounts, c = this._multiDrawCount; this._multiDrawStarts = s.s; this._multiDrawCounts = s.c; this._multiDrawCount = s.n; s.s = a; s.c = b; s.n = c;}
   onBeforeShadow() {this.swap();} onAfterShadow() {this.swap();}
+}
+
+export function middle(px) { // which of 3 x 3 points of four bytes tells what is under the middle one. Where two triangles meet, a single point can slip through a surface: a middle unlike all its neighbours gives way to the part they show. An empty neighbour never wins, or nerves thinner than a point could not be hit
+  const V = Array.from({length:9}, (_, i) => px[i*4]*256 + px[i*4+1]), n = V.map(v => v ? V.filter(w => w === v).length : 0); if (n[4] > 1) return 16;
+  let best = 4; for (const i of [1, 3, 5, 7, 0, 2, 6, 8]) if (n[i] > n[best] && (n[i] > 2 || !V[4])) best = i; return best*4;
 }
 
 export class Core {
@@ -790,7 +804,7 @@ export class Core {
     for (let k = 0; k < KINDS; k++) {const b = new Batch(g, tissue(k, false, false, true), N); b.calm = b.material; b.plain = tissue(k, false); b.dm = dm; b.dr = dr; b.customDepthMaterial = dm; b.castShadow = b.receiveShadow = true; b.visible = false; b.renderOrder = [0, -1, 0, -2, 0][k]; /* skin, then muscles: what they cover is never shaded */ this.solid.push(b); this.scene.add(b);}
     this.ghost = new Batch(g, ghostMaterial(), N); this.ghost.renderOrder = 5; this.ghost.visible = false; this.scene.add(this.ghost);
     const gh = this.ghost, fd = this.food = new Batch(g, foodDepth(), 0); fd._multiDrawStarts = gh._multiDrawStarts; fd._multiDrawCounts = gh._multiDrawCounts; Object.defineProperty(fd, '_multiDrawCount', {get:() => gh._multiDrawCount}); fd.renderOrder = 4; fd.visible = false; this.scene.add(fd);
-    this.pickB = new Batch(g, pickMaterial(), N); this.pickS = new T.Scene(); this.pickS.add(this.pickB); this.rt = new T.WebGLRenderTarget(1, 1); this.px = new Uint8Array(4);
+    const what = {value:0}; this.pickB = new Batch(g, pickMaterial(what), N); this.pickC = new Batch(g, pickMaterial(what, true), N); this.pickS = new T.Scene(); this.pickS.add(this.pickB, this.pickC); this.unseen = new Set(); /* parts that are on but were left out of the last picture */ this.rt = new T.WebGLRenderTarget(3, 3); this.px = new Uint8Array(36);
   }
   async warm(cam, say) { // the surfaces are compiled one at a time before the first picture; all at once was too much for a phone
     for (const [n, b] of [...this.solid.map((b, k) => ['pinta ' + (k + 1), b]), ['läpikuultava', this.ghost]]) {say(n); await this.gl.compileAsync(b, cam, this.scene); for (const p of this.gl.info.programs) p.getUniforms(); /* waits until it is truly ready */ b.visible = true; (this.okay ||= new WeakMap()).set(b.material, b.material.version); await new Promise(r => setTimeout(r));}
@@ -858,15 +872,16 @@ export class Core {
     if (!still) {const m = this.bd, o = p.dom*12, X = m[o]*x + m[o+4]*y + m[o+8]*z, Y = m[o+1]*x + m[o+5]*y + m[o+9]*z; z = m[o+2]*x + m[o+6]*y + m[o+10]*z; x = X; y = Y;} // seen from the bone that carries it
     const lim = Math.cos(a)*D, d = S.dir, b = still ? S.a : this.quick ? S.c : S.b, w = S.w; for (let j = 0, o = p.k*w; j < w; j++) {let v = b[o + j]; for (let i = j*24; v; v >>= 1, i += 3) if (v & 1 && d[i]*x + d[i+1]*y + d[i+2]*z > lim) return true;} return false;
   }
+  lens(p, b, cut) {return !!p.glass && !!cut && /^Mykiö/.test(p.n) && this.side(p, b) === 0;} // a lens that the cut goes through is solid
   // choose what to draw: st(p) -> 0 hidden, 1 see-through, 2 solid. Off-screen parts are skipped, small ones use the light mesh.
   gather(cam, st, fading) {
     U.uRest.value = this.posed ? 0 : 1; U.uElo.value = this.elo || this.posed || U.uBr.value || U.uLev.value.z || U.uHb.value.x || U.uHb.value.y || U.uTau.value.w || U.uFx.value.y || U.uAir.value.x || U.uAir.value.y || U.uAir.value.z ? 1 : 0; const f = this.fr ||= new T.Frustum(), m = this.mm ||= new T.Matrix4(), b = new T.Box3(), k = innerHeight*this.gl.getPixelRatio()/(2*Math.tan(cam.fov*Math.PI/360)); f.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const lit = !!this.seen && this.packed && !U.uCut.value && !this.bulge, see = lit && this.open(cam, f), tol = this.lodPx/50, sun = this.sun || SUN, fresh = !(lit && this.quick && this.was === this.quick), turn = this.turn = (this.turn + 1 | 0) & 7; this.was = lit && this.quick; /* while a movement plays, a fourth of the parts (an eighth for the light) is looked at in each picture */
     const cut = U.uCut.value > .5 && !this.solid[0].fade ? this.slices() : null; this.solid.forEach((b, k) => this.look(b, k)); if (cut) cut.forEach((b, k) => this.look(b, k%5)); for (const s of this.solid) s._multiDrawCount = s.sh.n = 0; for (const s of this.sl || []) {s._multiDrawCount = s.sh.n = 0; s.visible = !!cut;} this.ghost._multiDrawCount = 0; this.ghost.material.side = cut || U.uFx.value.y > 0 ? T.DoubleSide : T.FrontSide; /* a cut skin keeps its whole outline */ this.fatCut?.clear(!!cut); this.food.visible = U.uFx.value.y > 0 && !this.fasting; let tri = 0, n = 0; const L = this.L ||= [], E = this.E ||= []; const skip = this.whole && this.buried.size && !this.P.some(p => p.m && p.s !== 'skin' && p.box.containsPoint(cam.position)) ? this.buried : null;
     const kv = this.strands; if (kv) {kv.un.uKv.value.set(0, 0, 0); this.kp = [];}
-    const Sk = this.P.find(p => p.en === 'skin'), skinned = !!Sk?.m && st(Sk) === 2, pl = U.uPl.value, kept = skinned && !!cut && U.uCut.value < 1.5 && pl.x*cam.position.x + pl.y*cam.position.y + pl.z*cam.position.z < pl.w + .02 /* the camera is on the side that is left: the cut face is not seen */, whole = skinned && (!cut || kept); U.uHuu.value = -9;
+    const unseen = this.unseen; unseen.clear(); const Sk = this.P.find(p => p.en === 'skin'), skinned = !!Sk?.m && st(Sk) === 2, pl = U.uPl.value, kept = skinned && !!cut && U.uCut.value < 1.5 && pl.x*cam.position.x + pl.y*cam.position.y + pl.z*cam.position.z < pl.w + .02 /* the camera is on the side that is left: the cut face is not seen */, whole = skinned && (!cut || kept); U.uHuu.value = -9;
     const Z = this.Z ||= new Float64Array(this.P.length); for (let pi = 0; pi < this.P.length; pi++) {const p = this.P[pi];
-      if (!p.m || skip?.has(p.k)) continue; if (kept && p.id.startsWith('hammas_') && p.hot < .45 && p.off.distanceToSquared(Sk.off) < 1e-4) continue; /* teeth would show in the slit of the mouth */ if (skinned && p.en === 'labial part of mouth' && p.hot < .45 && p.off.distanceToSquared(Sk.off) < 1e-4) {if (whole) continue; if (U.uCut.value < 1.5) U.uHuu.value = p.k;} /* the skin has the shape of the lips and is painted as them; the part itself shows when it is chosen, taken apart, cut or without skin */ if ((p.en === 'cerebrospinal fluid' || p.en === 'cranial dura mater') && this.P.some(q => q.m && q.taso === 105 && st(q))) continue; /* the fluid fills the skull as one body: it shows in the cut face only, or it would hide the brain */ const s = st(p) || (fading(p) ? 2 : 0); if (!s) continue; b.copy(p.box).translate(p.off); if (this.bulge) b.expandByScalar(this.bulge); const lens = p.glass && cut && s === 2 && /^Mykiö/.test(p.n) && this.side(p, b) === 0, solid = s === 2 && (!p.glass || lens); /* a lens the plane cuts through shows its cut face */ if (kv && s === 2 && (p.kind === 4 || p.en === 'skin')) {const u = this.strands.un, i = p.en === 'skin' ? 2 : /brow/.test(p.en) ? 1 : 0; u.uKv.value.setComponent(i, 1); if (i < 2) {this.kp[i] = p; continue;} this.kp[2] = p;}
-      let to = solid ? this.solid[p.kind] : this.ghost; if (cut) {const w = this.side(p, b); if (w === 2 || !w && p.en === 'falx cerebri' && Math.abs(U.uPl.value.x) > .9) continue; /* a cut along the midline goes beside the falx, or it would hide the brain */ if (solid && !w) {const l = this.pd[(p.k*COLS + 8)*4 + 1]; to = cut[l > 15.5 && l < 19.5 ? 5 : p.kind];}}
+      if (!p.m || skip?.has(p.k)) continue; if (kept && p.id.startsWith('hammas_') && p.hot < .45 && p.off.distanceToSquared(Sk.off) < 1e-4) {unseen.add(p); continue;} /* teeth would show in the slit of the mouth */ if (skinned && p.en === 'labial part of mouth' && p.hot < .45 && p.off.distanceToSquared(Sk.off) < 1e-4) {if (whole) {unseen.add(p); continue;} if (U.uCut.value < 1.5) U.uHuu.value = p.k;} /* the skin has the shape of the lips and is painted as them; the part itself shows when it is chosen, taken apart, cut or without skin */ if ((p.en === 'cerebrospinal fluid' || p.en === 'cranial dura mater') && this.P.some(q => q.m && q.taso === 105 && st(q))) {unseen.add(p); continue;} /* the fluid fills the skull as one body: it shows in the cut face only, or it would hide the brain */ const s = st(p) || (fading(p) ? 2 : 0); if (!s) continue; b.copy(p.box).translate(p.off); if (this.bulge) b.expandByScalar(this.bulge); const lens = s === 2 && this.lens(p, b, cut), solid = s === 2 && (!p.glass || lens); /* a lens the plane cuts through shows its cut face */ if (kv && s === 2 && (p.kind === 4 || p.en === 'skin')) {const u = this.strands.un, i = p.en === 'skin' ? 2 : /brow/.test(p.en) ? 1 : 0; u.uKv.value.setComponent(i, 1); if (i < 2) {this.kp[i] = p; continue;} this.kp[2] = p;}
+      let to = solid ? this.solid[p.kind] : this.ghost; if (cut) {const w = this.side(p, b); if (w === 2 || !w && p.en === 'falx cerebri' && Math.abs(U.uPl.value.x) > .9) {unseen.add(p); continue;} /* a cut along the midline goes beside the falx, or it would hide the brain */ if (solid && !w) {const l = this.pd[(p.k*COLS + 8)*4 + 1]; to = cut[l > 15.5 && l < 19.5 ? 5 : p.kind];}}
       if (solid && (!lit || (fresh || (p.k + turn & 7) === 0 ? p.lit = this.faces(p, sun[0], sun[1], sun[2], 0) : p.lit))) {const h = to.sh; h.s[h.n] = p.i1*4; h.c[h.n++] = p.f1 - bare(p, true);}
       if (!f.intersectsBox(b)) continue; const c = b.getCenter(m.v ||= new T.Vector3()), r = b.min.distanceTo(b.max)*.5; if (see && !p.hot && !(fresh || (p.k + turn & 3) === 0 || p.vis === undefined ? p.vis = this.faces(p, cam.position.x - c.x, cam.position.y - c.y, cam.position.z - c.z, r) : p.vis)) continue; if (!see) p.vis = undefined;
       const d = Math.max(.05, c.distanceTo(cam.position) - r*.6); if (this.tiny && r*k/d < this.tiny && !p.hot) continue; /* smaller than a dot while the view moves */ const e = E[n] ||= {}, err = this.seen?.err[p.k]; Z[n] = Math.round(d*65536)*8192 + n; e.p = p; e.to = to; // err: how far the light mesh is from the fine one, mm
@@ -884,13 +899,14 @@ export class Core {
     mesh.forEach((m, i) => {const on = i === 1 ? un.uKv.value.z + un.uKv.value.y : un.uKv.value.x, h = this.kp[0], q = i === 1 ? S : h; /* 2: the short hair of the sideburns and round the ears */ if (q) {b.copy(q.box); b.expandByScalar(.4 + (this.bulge || 0)).translate(q.off);} m.visible = !!on && !!q && f.intersectsBox(b); if (!m.visible) return; const d = Math.max(.2, b.distanceToPoint(cam.position)), hq = un.uHq.value = this.calmHair || 1, k = Math.min(hq, i ? Math.max(.25, m.wide*4/(d*px)) : m.wide*1.6/(d*px*.45)); m.geometry.instanceCount = Math.ceil(m.N*k); tri += m.N*k*m.geometry.index.count/3;});
     return tri;
   }
-  pick(cam, x, y, ok, rest) { // what is under the pointer: exact also for bent, cut or exploded bodies
-    const ray = this.ray ||= new T.Raycaster(), b = new T.Box3(), B = this.pickB; ray.setFromCamera({x:x/innerWidth*2-1, y:1-y/innerHeight*2}, cam); B._multiDrawCount = 0;
-    for (const p of this.P) if (p.m && ok(p) && ray.ray.intersectsBox(b.copy(p.box).translate(p.off).expandByScalar(.06 + (this.bulge || 0)))) B.add(p, false); if (!B._multiDrawCount) return null;
-    const c = this.pc ||= new T.PerspectiveCamera(); c.copy(cam); const v = cam.view, ox = v?.enabled ? v.offsetX : 0, oy = v?.enabled ? v.offsetY : 0; c.setViewOffset(innerWidth, innerHeight, ox + x, oy + y, 1, 1);
-    const g = this.gl, au = g.shadowMap.autoUpdate, rd = w => {B.material.uniforms.uWhat.value = w; g.setRenderTarget(this.rt); g.setClearColor(0, 0); g.clear(); g.render(this.pickS, c); g.readRenderTargetPixels(this.rt, 0, 0, 1, 1, this.px); g.setRenderTarget(null); return [...this.px];};
-    const id = rd(0), k = id[0]*256 + id[1] - 1; g.shadowMap.autoUpdate = au; if (!this.P[k]) return null; const o = {p:this.P[k], ray:ray.ray.clone()};
-    if (rest) {const a = rd(1), d = rd(2), u = (h, l) => (h*256 + l)/65535*2200; const X = u(a[0], a[1]) - 1000, Y = u(a[2], a[3]) - 200, Z = u(d[0], d[1]) - 1000; o.rest = [X, -Z, Y];} // back to z-up millimetres
+  pick(cam, x, y, ok, rest) {return this.under(cam, x, y, ok, rest, false) || this.under(cam, x, y, ok, rest, true);} // the clear parts of the eye are found only where nothing is seen through them
+  under(cam, x, y, ok, rest, clear) { // what the picture shows under the pointer: the same parts, sides, meshes and depths as in gather(), also for bent, cut or exploded bodies
+    const ray = this.ray ||= new T.Raycaster(), b = new T.Box3(), B = this.pickB, C = this.pickC, cut = U.uCut.value > .5; ray.setFromCamera({x:x/innerWidth*2-1, y:1-y/innerHeight*2}, cam); B._multiDrawCount = C._multiDrawCount = 0;
+    for (const p of this.P) if (p.m && !this.unseen.has(p) && (clear ? p.glass : true) && ok(p) && ray.ray.intersectsBox(b.copy(p.box).translate(p.off).expandByScalar(.06 + (this.bulge || 0)))) {b.copy(p.box).translate(p.off); if (this.bulge) b.expandByScalar(this.bulge); if (!clear && p.glass && !this.lens(p, b, cut)) continue; (cut && !this.side(p, b) ? C : B).add(p, p.lt);} if (!B._multiDrawCount && !C._multiDrawCount) return null;
+    const c = this.pc ||= new T.PerspectiveCamera(); c.copy(cam); const v = cam.view, ox = v?.enabled ? v.offsetX : 0, oy = v?.enabled ? v.offsetY : 0; c.setViewOffset(innerWidth, innerHeight, ox + x - 1, oy + y - 1, 3, 3);
+    const g = this.gl, au = g.shadowMap.autoUpdate, rd = w => {B.material.uniforms.uWhat.value = w; g.setRenderTarget(this.rt); g.setClearColor(0, 0); g.clear(); g.render(this.pickS, c); g.readRenderTargetPixels(this.rt, 0, 0, 3, 3, this.px); g.setRenderTarget(null); return this.px;};
+    rd(0); const at = middle(this.px), k = this.px[at]*256 + this.px[at+1] - 1; g.shadowMap.autoUpdate = au; if (!this.P[k]) return null; const o = {p:this.P[k], ray:ray.ray.clone()};
+    if (rest) {const a = rd(1).slice(at, at + 4), d = rd(2).slice(at, at + 4), u = (h, l) => (h*256 + l)/65535*2200; const X = u(a[0], a[1]) - 1000, Y = u(a[2], a[3]) - 200, Z = u(d[0], d[1]) - 1000; o.rest = [X, -Z, Y];} // back to z-up millimetres
     return o;
   }
 }
