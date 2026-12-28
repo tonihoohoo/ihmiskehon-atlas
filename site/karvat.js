@@ -17,12 +17,12 @@ export function norwood(x, y, z) {
 }
 
 /* where hair grows on the body: hairs per square centimetre, length mm, width mm, direction, share that is lost in old age (0 none) */
-const SHAFT = [[783, 158], [765, 176], [740, 187], [704, 186]]; // height and depth of the middle of the penis
+const SHAFT = [[774, 124], [779, 153], [765, 175], [740, 187], [700, 187]]; // height and depth of the middle of the penis, from the root
 function site(x, y, z, nx, ny, nz) {
-  const a = abs(x), s = x < 0 ? -1 : 1; let d = 0, L = 10, w = .13, D = [0, -1, 0], old = 0, curl = 0;
-  if (y < 800 && y > 675 && a < 46 && z > 124) { // none on the penis, a few on the scrotum
-    let q = 1e9; for (let i = 0; i < 3; i++) {const [y0, z0] = SHAFT[i], [y1, z1] = SHAFT[i+1], v = y1 - y0, u = z1 - z0, t = min(1, max(0, ((y - y0)*v + (z - z0)*u)/(v*v + u*u))); q = min(q, hypot(x, y - y0 - v*t, z - z0 - u*t));}
-    if (q < 21) return null; if (y < 772 && a < 42 && z > 128) return {d:.9, L:13, w:.12, D:[s*.4, -1, .1], old:.3, curl:.8};
+  const a = abs(x), s = x < 0 ? -1 : 1; let d = 0, L = 10, w = .13, D = [0, -1, 0], old = 0, curl = 0, lift = .75;
+  if (y < 812 && y > 675 && a < 46 && z > 104) { // none on the penis, a few on the scrotum; round the root the hair of the pubis thins out little by little
+    let q = 1e9; for (let i = 0; i < 4; i++) {const [y0, z0] = SHAFT[i], [y1, z1] = SHAFT[i+1], v = y1 - y0, u = z1 - z0, t = min(1, max(0, ((y - y0)*v + (z - z0)*u)/(v*v + u*u))); q = min(q, hypot(x, y - y0 - v*t, z - z0 - u*t));}
+    if (q < 19.5) return null; const rt = ss(752, 800, y)*ss(19.5, 27, q); if (y < 772 && a < 42 && z > 120) return {d:.9 + 9*rt, L:11 + 5*rt, w:.12, D:[s*.4, -1, .1], old:.3, curl:.6, lift:.5}; if (nz > -.2) return {d:3 + 25*rt*ss(46, 26, a), L:17, w:.14, D:[s*.35, -1, 0], old:.2, curl:.75, lift:.45};
   }
   const arm = a > 178 + ss(1000, 1100, y)*-8 && y < 1290;
   if (arm) {
@@ -34,10 +34,10 @@ function site(x, y, z, nx, ny, nz) {
   } else if (nz > -.05 && y < 1360) {
     const up = ss(1190, 1240, y); d = 6*g2(x, 34)*ss(1160, 1215, y)*ss(1345, 1290, y) + 3.2*g2(a - 66, 34)*ss(1185, 1215, y)*ss(1320, 1270, y) + 3.6*g2(hypot(a - 105, y - 1235) - 17, 9); L = 14; w = .13; {const m = x + (soft(y/17, 3, 1) - .5)*26; D = [-(m < 0 ? -1 : 1)*.8*ss(0, 42, abs(m)), up*.5 - .35, 0];} curl = .22;
     if (y < 1200) {const lo = ss(960, 860, y), q = 6*g2(x + (soft(y/21, 7, 2) - .5)*9, 13 + 28*lo*lo)*ss(1190, 1120, y)*(.55 + .45*ss(1010, 960, y))*ss(850, 872, y)*(1 - .8*g2(hypot(x, y - 987), 9)); if (q > d) {d = q; L = 13; D = [-s*.45*ss(0, 26, a), -1, 0];}}
-    const pub = ss(798, 812, y)*ss(902, 868, y)*ss(30 + (y - 800)*.62, 14 + (y - 800)*.42, a)*ss(-.05, .25, nz); if (pub*30 > d) {d = pub*30; L = 21; w = .16; curl = 1; D = [-s*.3, -1, 0];}
+    const pub = ss(798, 812, y)*ss(902, 868, y)*ss(30 + (y - 800)*.62, 14 + (y - 800)*.42, a)*ss(-.05, .25, nz); if (pub*30 > d) {d = pub*30; L = 18; w = .15; curl = .75; lift = .45; D = [-s*.3, -1, 0];}
   }
   const ax = g2(hypot(a - 158, (y - 1262)*.62, (z - 62)*.8), 24)*ss(.45, 0, nz)*ss(-.2, .2, .35 - ny); if (ax*30 > d) {d = ax*30; L = 26; w = .15; curl = .6; D = [0, -1, .15]; old = .6;}
-  return d > .15 ? {d, L, w, D, old, curl} : null;
+  return d > .15 ? {d, L, w, D, old, curl, lift} : null;
 }
 
 /* where the lashes grow: front edge of the upper and the lower lid from the inner corner outwards, mm in the frame of the eye (EYEG in ydin.js) */
@@ -78,7 +78,7 @@ export async function grow(core, {small}) {
     const thin = R() < ss(18, 11, L)*ss(1580, 1555, y); put(thin ? 2 : 0, i3, B.slice(), 0, L, (thin ? .115*(small ? 1.25 : 1) : (.17 + .06*ss(13, 26, L))*WI)*(.75 + .5*R())*(.6 + .4*edge), norwood(P[0], y, z) + (soft(P[0]/9, y/9, z/9 + 7) - .5)*.16, pts, lay, 0, ss(1590, 1540, y)*ss(35, 65, abs(P[0])));
   }
   function short(i3, kind, L, w, D, lift, curl, spare, ord = 9) { // a short hair that leaves the skin at an angle and bends flat
-    const an = kind === 1 ? (R() - .5)*.42 + (soft(P[0]/12, P[1]/12, P[2]/12) - .5)*.5 : (R() - .5)*.7 + (soft(P[0]/30, P[1]/30, P[2]/30) - .5)*1.2, q = D[0]*n[0] + D[1]*n[1] + D[2]*n[2]; let t = [D[0]-q*n[0], D[1]-q*n[1], D[2]-q*n[2]], m = hypot(...t) || 1; t = t.map(v => v/m); const s = [n[1]*t[2] - n[2]*t[1], n[2]*t[0] - n[0]*t[2], n[0]*t[1] - n[1]*t[0]], ca = cos(an), sa = sin(an), f = R()*6.28, a = curl*L*.20, pts = [];
+    const an = lift < .6 && kind === 2 ? (R() - .5)*.55 + (soft(P[0]/16, P[1]/16, P[2]/16) - .5)*1.3 /* neighbours lean the same way */ : kind === 1 ? (R() - .5)*.42 + (soft(P[0]/12, P[1]/12, P[2]/12) - .5)*.5 : (R() - .5)*.7 + (soft(P[0]/30, P[1]/30, P[2]/30) - .5)*1.2, q = D[0]*n[0] + D[1]*n[1] + D[2]*n[2]; let t = [D[0]-q*n[0], D[1]-q*n[1], D[2]-q*n[2]], m = hypot(...t) || 1; t = t.map(v => v/m); const s = [n[1]*t[2] - n[2]*t[1], n[2]*t[0] - n[0]*t[2], n[0]*t[1] - n[1]*t[0]], ca = cos(an), sa = sin(an), f = R()*6.28, a = curl*L*.20, pts = [];
     for (const u of [1/3, 2/3, 1]) {const x = L*u*(1 - curl*.30), hgt = L*lift*(u - .52*u*u) + curl*L*.10*(1 - cos(u*5 + f)), o = a*(sin(u*6 + f) - sin(f)) + L*.05*sin(f*7)*u*u; pts.push([0,1,2].map(j => (t[j]*ca + s[j]*sa)*x + (s[j]*ca - t[j]*sa)*o + n[j]*max(.3*u, hgt)));}
     put(1, i3, B.slice(), kind, L, w, ord, pts, R(), spare, 0);
   }
@@ -90,7 +90,7 @@ export async function grow(core, {small}) {
       else if (P[1] > 1538 && P[1] < 1558 && P[2] > 140 && ax > 6 && ax < 58) {let m = area(a, b, c)*1.9*(small ? .8 : 1); m = (m|0) + (R() < m%1 ? 1 : 0); while (m--) {bary(); at(a, b, c); const x = abs(P[0]), s = P[0] < 0 ? -1 : 1, bx = x - 31, by = P[1] - (1549.5 - bx*bx*.006), tp = 1 - .55*ss(0, 22, bx), e = abs(by)/(4.9*tp); if (R() > ss(1.05, .35, e)*ss(-23, -14, bx)*ss(25, 14, bx)) continue; const g = .95 - (bx + 20)*.031 - by*.10; short(i3, 1, (5.2 + 3.2*ss(-20, -4, bx))*(.75 + .5*R()), .085*(small ? 1.25 : 1), [s, g, 0], .34, .16, 0);}}
       continue;
     }
-    const q = site(P[0], P[1], P[2], n[0], n[1], n[2]); if (!q) continue; let m = area(a, b, c)*.01*q.d*QB*1.25; m = (m|0) + (R() < m%1 ? 1 : 0); while (m--) {bary(); at(a, b, c); short(i3, 2, q.L*(.55 + .75*R()), q.w*(small ? .75 : .62)*(.55 + .8*R()), q.D, .75, q.curl, q.old);}
+    const q = site(P[0], P[1], P[2], n[0], n[1], n[2]); if (!q) continue; let m = area(a, b, c)*.01*q.d*QB*1.25; m = (m|0) + (R() < m%1 ? 1 : 0); while (m--) {bary(); at(a, b, c); short(i3, 2, q.L*(.55 + .75*R()), q.w*(small ? .75 : .62)*(.55 + .8*R()), q.D, q.lift, q.curl, q.old);}
   }
   for (const side of [-1, 1]) for (const low of [0, 1]) { // eyelashes on the edges of the lids
     const edge = [], c = EYE(side); for (const q of LASH[low]) {let m = -1, near = .5; for (const i of hvEye) {const d = hypot((X[i*3] - c[0])*side - q[0], X[i*3+1] - c[1] - q[1], X[i*3+2] - c[2] - q[2]); if (d < near) {near = d; m = i;}} if (m >= 0 && m !== edge[edge.length-1]) edge.push(m);} // front edge of the lid, from the nose outwards
@@ -138,7 +138,7 @@ export async function grow(core, {small}) {
   }; m.customProgramCacheKey = () => 'karva'; return m;};
   const mesh = []; for (const g of [0, 1, 2]) {
     const A = out[g], I = A.length; for (let i = I - 1; i > 0; i--) {const j = R()*(i+1)|0; [A[i], A[j]] = [A[j], A[i]];}
-    const seg = g === 1 ? 7 : g ? 3 : small ? 4 : 5, geo = new T.InstancedBufferGeometry(), ps = [], id = []; for (let i = 0; i <= seg; i++) ps.push(-1, i/seg, 0, 1, i/seg, 0); for (let i = 0; i < seg; i++) id.push(i*2, i*2+1, i*2+2, i*2+1, i*2+3, i*2+2);
+    const seg = g === 1 ? small ? 7 : 10 : g ? 3 : small ? 4 : 5, geo = new T.InstancedBufferGeometry(), ps = [], id = []; for (let i = 0; i <= seg; i++) ps.push(-1, i/seg, 0, 1, i/seg, 0); for (let i = 0; i < seg; i++) id.push(i*2, i*2+1, i*2+2, i*2+1, i*2+3, i*2+2);
     geo.setAttribute('position', new T.Float32BufferAttribute(ps, 3)); geo.setIndex(id); const pa = new Uint16Array(I*4), b = {nt:new Uint8Array(I*4), fb:new Uint8Array(I*4), bi:new Uint8Array(I*4), bw:new Uint8Array(I*4)}, c = [0,1,2].map(() => new Int8Array(I*4)), kd = new Uint8Array(I*4), ke = new Uint8Array(I*4), pid = new Uint16Array(I).fill(S.k), u8 = v => max(0, min(255, Math.round(v*255)));
     for (let i = 0; i < I; i++) {if (!(i & 63) && performance.now() - t0 > slice) {await yieldNow(); t0 = performance.now();} const h = A[i], at = i*4; for (let j = 0; j < 4; j++) pa[at+j] = j < 3 ? h.i3.reduce((s, v, m) => s + h16[v*8+j]*h.c[m], 0) : h16[h.i3[0]*8+3]; for (const [nm, o] of [['nt', 8], ['fb', 12]]) for (let j = 0; j < 4; j++) {const v = h.i3.reduce((s, v, m) => {const x = raw[v*16+o+j]; return s + (j < 3 && x > 127 ? x - 256 : x)*h.c[m];}, 0); b[nm][at+j] = Math.round(v) & 255;}
       const w = new Map(); h.i3.forEach((v, m) => {for (let j = 0; j < 4; j++) if (sk[v*8+4+j]) w.set(sk[v*8+j], (w.get(sk[v*8+j]) || 0) + sk[v*8+4+j]*h.c[m]);}); const W = [...w].sort((x, y) => y[1] - x[1]).slice(0, 4), t = W.reduce((s, x) => s + x[1], 0); let left = 255; W.forEach((x, j) => {const v = j === W.length - 1 ? left : Math.round(x[1]/t*255); left -= v; b.bi[at+j] = x[0]; b.bw[at+j] = max(0, v);});

@@ -309,6 +309,9 @@ export const vert = src => (HEAD + '\n' + src).replace('#include <batching_pars_
 export const LOOKS = {}; // extra shader defines; NAIS: the female body, whose face and hands are not where the painted details of the male skin are
 // Nails (left side, mirrored): middle of the plate, direction to the tip, outward normal, half width and half length in mm; from the last bones of fingers and toes and the skin over them. Toe axes: first to last bone.
 const v3 = a => 'vec3[' + a.length + '](' + a.map(v => 'vec3(' + v.map(x => x.toFixed(2)).join() + ')').join() + ')';
+// The skin of the outer genitals: 1 on the penis and the scrotum, fades out towards the belly and the thighs. suu: the opening of the foreskin
+const GENI = `float geni(vec3 q,out float suu){suu=0.;if(abs(q.x)>50.||q.y<664.||q.y>818.||q.z<104.)return 0.;vec2 A[5]=vec2[5](vec2(774.,124.),vec2(783.,158.),vec2(765.,176.),vec2(740.,187.),vec2(700.,187.));float d=1e3;for(int i=0;i<4;i++){vec2 a=q.yz-A[i],b=A[i+1]-A[i];d=min(d,length(vec3(q.x+.7,a-b*clamp(dot(a,b)/dot(b,b),0.,1.))));}
+ vec2 e=q.xz-vec2(-.6,186.9);suu=smoothstep(3.6,1.9,length(e))*smoothstep(708.,705.,q.y);vec3 s=(q-vec3(0.,712.,148.))/vec3(40.,38.,30.);return max(smoothstep(30.,19.,d),smoothstep(1.35,1.,length(s)))*smoothstep(818.,788.,q.y);}`;
 // The red of the lips on the skin (right and left alike, shape measured from the lips of the model): how much of it lies here; dy: mm above the line where the lips meet, dc: mm inside the border
 const LIPS = `float lipv(vec3 p,float n,out float dy,out float dc){float x=abs(p.x),u=1.-min(x*x/600.,1.);dy=p.y-(1467.65+.62*exp(-x*x/22.)-.5*smoothstep(20.,25.,x));
  float o=1.-.20*uAge.x,t=(9.1*u-2.7*exp(-x*x/10.5))*o,b=9.9*pow(u,.8)*o;dc=(dy>0.?t-dy:b+dy)+(n-.5)*.7;return smoothstep(-.35,.45,dc)*smoothstep(25.2,22.8,x)*step(165.,p.z);}`;
@@ -435,7 +438,7 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
   const m = new T.MeshPhysicalMaterial({clearcoat:kind === 4 || LOOKS.MATTA ? 0 : 1, /* hair has no wet film, and a weak device draws none */ clearcoatRoughness:kind === 3 ? .42 : .24, side:cuts ? T.DoubleSide : T.FrontSide}); m.defines = {...m.defines, KIND:LOOKS.PLAIN ? 9 : kind, ...LOOKS}; if (kind === 3) m.defines.IHO = 1; if (cuts) m.defines.CUTS = 1; if (deep) m.defines.DEEP = 1; if (calm) m.defines.RAUHA = 1;
   m.onBeforeCompile = s => {
     share(s); s.vertexShader = vert(s.vertexShader);
-    s.fragmentShader = FHEAD + '\n' + (kind === 3 && !LOOKS.NAIS ? LIPS + '\n' + (LOOKS.PLAIN ? '' : DETAIL + '\n') : '') + s.fragmentShader.replace('#include <clipping_planes_fragment>', DISC)
+    s.fragmentShader = FHEAD + '\n' + (kind === 3 && !LOOKS.NAIS ? LIPS + '\n' + (LOOKS.PLAIN ? '' : DETAIL + '\n' + GENI + '\n') : '') + s.fragmentShader.replace('#include <clipping_planes_fragment>', DISC)
       .replace('#include <color_fragment>', `
         #if defined(CUTS) && !defined(IHO)
         if(abs(vPid-uHuu)<.5){ // the lips in a cut under a whole skin: only their cut face and the side towards the mouth, for their front goes through the skin
@@ -450,7 +453,7 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
         #if KIND==3&&!defined(RAUHA)
         if(vEx<-.004&&vRest.y>1400.){float g=max(uAge.w,kalju());if(g>0.)lost=smoothstep(-.16,.17,g-norw(vRest)+(vn(vRest*.11)-.5)*.10)*smoothstep(0.,.06,g);}
         #endif
-        AO.y=mix(AO.y,1.,lost); /* a bald scalp is no longer in the shade of hair */ float occ=AO.x*mix(1.,AO.y,uGrp*.75);float mkw=0.,matt=0.;vec3 uB=t2.rgb;vec3 gh=vec3(0.);float rgh=0.;vec3 cA=t1.rgb;float big=vn(vRest*.045);
+        AO.y=mix(AO.y,1.,lost); /* a bald scalp is no longer in the shade of hair */ float occ=AO.x*mix(1.,AO.y,uGrp*.75);float mkw=0.,matt=0.,gen=0.;vec3 uB=t2.rgb;vec3 gh=vec3(0.);float rgh=0.;vec3 cA=t1.rgb;float big=vn(vRest*.045);
         #if KIND==9 && defined(IHO) && !defined(NAIS)
           if(abs(vRest.x)<26.&&vRest.y>1450.&&vRest.y<1480.&&vRest.z>165.){float dy,dc,v=lipv(vRest,.5,dy,dc);vec3 red=dy>0.?vec3(.405,.158,.130):vec3(.500,.205,.165),ln=mix(vec3(1.),vec3(.40,.25,.23),exp(-dy*dy/.3)*(1.-smoothstep(21.,25.,abs(vRest.x))));cA=mix(cA,red,v*.88)*ln;uB=mix(uB,red*.92,v*.88)*ln;}
         #endif
@@ -507,6 +510,7 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
           #ifndef NAIS
           {vec3 nr=vFib*vec3(sign(vRest.x),1.,1.);anatomy(a,sign(vRest.x),nr,n1,g2.x,cA,gh,rgh);if(a.x>205.&&a.y<740.)occ=mix(occ,1.,.7);
           if(a.x>205.&&a.y<880.&&a.y>640.)hands(a,sign(vRest.x),nr,n1,g2.x,cA,gh,rgh);else if(a.y>385.&&a.y<475.)knees(a,sign(vRest.x),nr,n1,cA,gh,rgh);else if(hd>0.&&vEx>-.35){float dy=0.,dc=-9.,v=0.;bool li=a.x<38.&&a.y>1440.&&a.y<1500.&&a.z>165.;if(li)v=lipv(vRest,n1,dy,dc);face(a,vRest,nr,hd*(1.-v),n1,blo,cA,gh,rgh,matt);if(li){lips(a,vRest,nr,v,dy,dc,n1,g2.x,blo,cA,gh,rgh,matt);occ=max(occ,.75*smoothstep(-2.6,-1.4,dy)*smoothstep(1.4,.7,dy)*smoothstep(20.,14.,a.x));}}
+          {float su;gen=geni(vRest,su);if(gen>0.){cA=mix(cA,cA*vec3(.66,.50,.45)*(.92+.16*blo),gen);cA=mix(cA,vec3(.19,.055,.045),su*.9);rgh+=.10*gen;matt=max(matt,.8*gen);}}
           {float bz=smoothstep(.05,-.45,nr.z)*smoothstep(900.,960.,a.y)*(1.-hd);rgh+=.10*bz;matt=max(matt,.75*bz);} // the back has less grease on it than the face
           #ifndef RAUHA
           if(uRel.x+uRel.y>0.){float ve;gh+=lean(vRest,vAF.w,ve)*1.25;cA=mix(cA,cA*vec3(.68,.84,1.02),min(ve*uRel.w,1.));} // muscles and veins under a thin skin
@@ -633,7 +637,7 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
          #endif
         }
         #endif
-        reflectedLight.indirectDiffuse*=occ;reflectedLight.indirectSpecular*=occ*occ;reflectedLight.directDiffuse*=mix(.45,1.,occ);reflectedLight.directSpecular*=occ;
+        reflectedLight.indirectDiffuse*=occ;reflectedLight.indirectSpecular*=occ*occ*(1.-.8*gen);reflectedLight.directDiffuse*=mix(.45,1.,occ);reflectedLight.directSpecular*=occ;
         #ifdef USE_CLEARCOAT
         clearcoatSpecularIndirect*=occ;clearcoatSpecularDirect*=occ;
         #endif
@@ -651,7 +655,7 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
         #endif`)
       .replace('#include <opaque_fragment>', `
         float fr=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);
-        outgoingLight+=diffuseColor.rgb*fr*(KIND==3?.14:.22)*occ;
+        outgoingLight+=diffuseColor.rgb*fr*(KIND==3?.14:.22)*occ*(1.-gen); // on a narrow round part the bright edge would look like a white halo
         outgoingLight=mix(outgoingLight,outgoingLight*1.18+vec3(1.,.78,.5)*(.05+fr*1.1),t0.w>1.?0.:t0.w);if(t0.w>1.)outgoingLight=mix(outgoingLight,dot(outgoingLight,vec3(.3,.59,.11))*vec3(1.75,.8,.18),t0.w-1.); // over 1: a part a guided tour points at
         if(uFx.x>0.||uFx.z>0.)outgoingLight+=flowGlow(t6.x,t6.x>4.3&&t6.x<4.5?1488.-vRest.y:vAF.z,t5.w)*(1.-mkw); // the signal comes down through the brain and goes on in the cord, whose distances begin at 1488 mm
         #ifdef CUTS
@@ -730,6 +734,7 @@ function pickMaterial() {
       void main(){${DISC}\n vec3 r=(vRest+vec3(1000.,200.,1000.))/2200.;gl_FragColor=uWhat==0?vec4(pk((floor(vPid+.5)+1.)/65535.),0.,1.):uWhat==1?vec4(pk(r.x),pk(r.y)):vec4(pk(r.z),0.,1.);}`});
 }
 const SUN = [-.75, .95, 1.1];
+const UNDER = /^(FMA18247|esinah\w+|dartos|kivespussin_valiseina|siittimen_syva_kalvo|v_dorsalis_superficialis_penis)$/;
 export const hide = {suku:false}, bare = (p, light) => hide.suku && p.suku ? p.suku[light || p.i0 === p.i1 ? 1 : 0] : 0; // nerves and vessels of the external genitals lie last in the lists and go with their layer
 export class Batch extends T.Mesh { // draws any subset of the shared index buffer in one call
   constructor(g, m, n) {super(g, m); n += n && 4096; /* room for parts drawn in pieces */ this.isBatchedMesh = true; this._multiDrawStarts = new Int32Array(n); this._multiDrawCounts = new Int32Array(n); this._multiDrawCount = 0; this._multiDrawInstances = null; this._colorsTexture = null; this.colorTexture = null; this.frustumCulled = false; this.matrixAutoUpdate = false; this.sh = {s:new Int32Array(n), c:new Int32Array(n), n:0};}
@@ -865,7 +870,7 @@ export class Core {
     const kv = this.strands; if (kv) {kv.un.uKv.value.set(0, 0, 0); this.kp = [];}
     const Sk = this.P.find(p => p.en === 'skin'), skinned = !!Sk?.m && st(Sk) === 2, pl = U.uPl.value, kept = skinned && !!cut && U.uCut.value < 1.5 && pl.x*cam.position.x + pl.y*cam.position.y + pl.z*cam.position.z < pl.w + .02 /* the camera is on the side that is left: the cut face is not seen */, whole = skinned && (!cut || kept); U.uHuu.value = -9;
     const Z = this.Z ||= new Float64Array(this.P.length); for (let pi = 0; pi < this.P.length; pi++) {const p = this.P[pi];
-      if (!p.m || skip?.has(p.k)) continue; if (kept && p.id.startsWith('hammas_') && p.hot < .45 && p.off.distanceToSquared(Sk.off) < 1e-4) continue; /* teeth would show in the slit of the mouth */ if (skinned && p.en === 'labial part of mouth' && p.hot < .45 && p.off.distanceToSquared(Sk.off) < 1e-4) {if (whole) continue; if (U.uCut.value < 1.5) U.uHuu.value = p.k;} /* the skin has the shape of the lips and is painted as them; the part itself shows when it is chosen, taken apart, cut or without skin */ if ((p.en === 'cerebrospinal fluid' || p.en === 'cranial dura mater') && this.P.some(q => q.m && q.taso === 105 && st(q))) continue; /* the fluid fills the skull as one body: it shows in the cut face only, or it would hide the brain */ const s = st(p) || (fading(p) ? 2 : 0); if (!s) continue; b.copy(p.box).translate(p.off); if (this.bulge) b.expandByScalar(this.bulge); const lens = p.glass && cut && s === 2 && /^Mykiö/.test(p.n) && this.side(p, b) === 0, solid = s === 2 && (!p.glass || lens); /* a lens the plane cuts through shows its cut face */ if (kv && s === 2 && (p.kind === 4 || p.en === 'skin')) {const u = this.strands.un, i = p.en === 'skin' ? 2 : /brow/.test(p.en) ? 1 : 0; u.uKv.value.setComponent(i, 1); if (i < 2) {this.kp[i] = p; continue;} this.kp[2] = p;}
+      if (!p.m || skip?.has(p.k)) continue; if (kept && p.id.startsWith('hammas_') && p.hot < .45 && p.off.distanceToSquared(Sk.off) < 1e-4) continue; /* teeth would show in the slit of the mouth */ if (skinned && p.en === 'labial part of mouth' && p.hot < .45 && p.off.distanceToSquared(Sk.off) < 1e-4) {if (whole) continue; if (U.uCut.value < 1.5) U.uHuu.value = p.k;} if (whole && UNDER.test(p.id) && p.hot < .45 && p.off.distanceToSquared(Sk.off) < 1e-4) continue; /* thin layers less than two millimetres under the skin: the light meshes of the two would cross */ /* the skin has the shape of the lips and is painted as them; the part itself shows when it is chosen, taken apart, cut or without skin */ if ((p.en === 'cerebrospinal fluid' || p.en === 'cranial dura mater') && this.P.some(q => q.m && q.taso === 105 && st(q))) continue; /* the fluid fills the skull as one body: it shows in the cut face only, or it would hide the brain */ const s = st(p) || (fading(p) ? 2 : 0); if (!s) continue; b.copy(p.box).translate(p.off); if (this.bulge) b.expandByScalar(this.bulge); const lens = p.glass && cut && s === 2 && /^Mykiö/.test(p.n) && this.side(p, b) === 0, solid = s === 2 && (!p.glass || lens); /* a lens the plane cuts through shows its cut face */ if (kv && s === 2 && (p.kind === 4 || p.en === 'skin')) {const u = this.strands.un, i = p.en === 'skin' ? 2 : /brow/.test(p.en) ? 1 : 0; u.uKv.value.setComponent(i, 1); if (i < 2) {this.kp[i] = p; continue;} this.kp[2] = p;}
       let to = solid ? this.solid[p.kind] : this.ghost; if (cut) {const w = this.side(p, b); if (w === 2 || !w && p.en === 'falx cerebri' && Math.abs(U.uPl.value.x) > .9) continue; /* a cut along the midline goes beside the falx, or it would hide the brain */ if (solid && !w) {const l = this.pd[(p.k*COLS + 8)*4 + 1]; to = cut[l > 15.5 && l < 19.5 ? 5 : p.kind];}}
       if (solid && (!lit || (fresh || (p.k + turn & 7) === 0 ? p.lit = this.faces(p, sun[0], sun[1], sun[2], 0) : p.lit))) {const h = to.sh; h.s[h.n] = p.i1*4; h.c[h.n++] = p.f1 - bare(p, true);}
       if (!f.intersectsBox(b)) continue; const c = b.getCenter(m.v ||= new T.Vector3()), r = b.min.distanceTo(b.max)*.5; if (see && !p.hot && !(fresh || (p.k + turn & 3) === 0 || p.vis === undefined ? p.vis = this.faces(p, cam.position.x - c.x, cam.position.y - c.y, cam.position.z - c.z, r) : p.vis)) continue; if (!see) p.vis = undefined;
