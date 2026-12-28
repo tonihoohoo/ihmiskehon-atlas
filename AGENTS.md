@@ -38,7 +38,7 @@ Oikeudet: omistajan ohjelmat vievät haaran suoraan tähän repoon. Muut tekevä
 6. **Vain mies** on nyt näkyvissä. Naisen malli on tallessa, eikä siihen kosketa.
 7. **Repo on julkinen.** Ei henkilötietoja, potilastietoja eikä kenenkään omia vaivoja. Potilaskuvat vain avoimista artikkeleista lisenssin mukaan.
 8. **Kielletyt aineet:** vaikutukset ja haitat kerrotaan, annoksia, hankintaa tai testien kiertämistä ei.
-9. **Sukupuolielimistä ei oteta kuvakaappauksia kokonaisuutena.** Kuvan saa ottaa vain yksittäisestä osasta, kun muut alueen osat on piilotettu. Katso [Sukupuolielinten muokkaus](#sukupuolielinten-muokkaus).
+9. **Sukupuolielimet sumennetaan kuvakaappauksissa.** Jos alue näkyisi kuvassa kokonaisuutena, se sumennetaan, peitetään tai rajataan pois ennen kuvan ottoa. Yksittäisestä osasta saa ottaa kuvan, kun muut alueen osat on piilotettu. Katso [Sukupuolielinten muokkaus](#sukupuolielinten-muokkaus).
 
 ## Muutoksen vaiheet
 
@@ -56,10 +56,10 @@ Mittaustulos ilman kuvaa ei riitä, eikä kuva ilman mittausta, kun kyse on liik
 ## Sukupuolielinten muokkaus
 
 - Sääntö koskee kuvakaappauksia, joita otetaan työn tekemistä tai tarkistamista varten. Se ei muuta sivun sisältöä eikä sivun omaa kuvan tallennusta.
-- Kuvakaappausta ei oteta näkymästä, jossa sukupuolielimet näkyvät kokonaisuutena. Tämä koskee myös leikkauksia, liikkeitä, vakiokuvia, vertailuarkkeja ja PR:n tai issuen liitteitä.
+- Sumenna, peitä tai rajaa alue pois aina, kun se näkyisi kuvassa kokonaisuutena. Tämä koskee myös leikkauksia, liikkeitä, vakiokuvia, vertailuarkkeja ja PR:n tai issuen liitteitä.
 - Työstä mahdollisimman pieni osa kerrallaan. Kuvaan otetaan vain se osa yksinään, muut osat ja iho piilotettuina.
 - Tarkista sopivuus ympäristöön mittaamalla, ei kuvasta: osan etäisyys ihosta ja naapuriosista, osien leikkautuminen, saumojen raot, mitat lähteeseen verrattuna ja pisteiden liikkuminen yhdessä eri asennoissa. Aja `testit/suku.mjs`, `lapi.mjs`, `iho.mjs` ja `leikkaus.mjs`, ja lisää mittaus, jos niistä puuttuu muutokselle olennainen kohta.
-- Jätä vakiokuvista pois ne, joissa alue näkyy: aja `testit/kuvat.mjs` valitsimella `--vain` muille kuville. Kerro PR:ssä, mitkä kuvat jäivät pois ja millä mittauksilla sopivuus tarkistettiin.
+- `testit/kuvat.mjs` peittää alueen itse ennen kuvan ottoa. Kerro PR:ssä, millä mittauksilla sopivuus tarkistettiin, koska peitetystä kuvasta sitä ei näe.
 
 ## Versiot
 
