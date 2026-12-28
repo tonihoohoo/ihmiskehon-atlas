@@ -37,7 +37,7 @@ export function pacer({mode = 'auto', power = 3, max = 2, phone = false, saved =
     else if (due && q > low()) {q--; good = 0; tryUp = 1;}
     if (full && mode === 'auto' && fps === 60) { // the picture at rest told how heavy this view is: light from the first picture, not after two seconds of 30
       if (eased >= 0 && full < 17) {q = Math.min(q, eased); eased = -1;} // back in a light view
-      else if (eased < 0 && full > 19 && q < EASY && guess(EASY) < 16) {eased = q; q = EASY; tryUp = 0;} /* one step and only once: the rest is learned from the motion itself, as a picture timed at rest takes a little longer each time. If this step is not enough, sharpness is not given away for nothing */
+      else if (eased < 0 && full > 19 && q < EASY && guess(EASY) < 21) {eased = q; q = EASY; tryUp = 0;} /* one step and only once: the rest is learned from the motion itself, as a picture timed at rest takes a little longer each time. Views weighed at 37 ms still ran at 57–60 pictures a second with this step; far above that it is not enough, and sharpness is not given away for nothing */
     } clear();
   }
   const low = () => mode === 'sujuva' || phone || power < 2 ? SOFT : 0;
