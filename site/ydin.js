@@ -802,9 +802,9 @@ export class Gap {
 }
 
 export class Core {
-  constructor(gl, scene, man, groups, lite) { // lite: only the light meshes, for a phone that ran out of memory
+  constructor(gl, scene, man, groups, lite) { // lite: only the light meshes, for a phone that ran out of memory. 1: the skin and the eyes stay true, because the light lids would cover the eye
     this.gl = gl; this.scene = scene; this.P = man.parts; const P = this.P; let V = 0, I = 0;
-    for (const p of P) {p.v0 = V; V += p.v; p.fine = p.f; if (lite) {p.i0 = p.i1 = I; p.f = p.f1;} else {p.i0 = I; I += p.f; p.i1 = I;} I += p.f1;} this.q = []; this.qn = 0;
+    for (const p of P) {p.v0 = V; V += p.v; p.fine = p.f; if (lite && !(lite < 2 && (p.s === 'skin' || /^(Värikalvo|Sarveiskalvo|Mykiö|Kovakalvo \(s)/.test(p.n)))) {p.i0 = p.i1 = I; p.f = p.f1;} else {p.i0 = I; I += p.f; p.i1 = I;} I += p.f1;} this.q = []; this.qn = 0;
     this.lo = man.lo; this.sc = man.sc; U.uLo.value.set(...man.lo); U.uSc.value = man.sc;
     // The mesh goes straight into GPU buffers, part by part, in the layout of the files: no second copy in memory and no single huge upload.
     const c = this.c = gl.getContext(), was = c.getParameter(c.VERTEX_ARRAY_BINDING), buf = (n, t = c.ARRAY_BUFFER) => {const b = c.createBuffer(); c.bindBuffer(t, b); c.bufferData(t, n, c.STATIC_DRAW); return b;};
