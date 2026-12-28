@@ -29,13 +29,16 @@ export function pacer({mode = 'auto', power = 3, max = 2, phone = false, saved =
     if (saved && saved.mode === mode && mode !== 'tarkka') {q = Math.max(q, Math.min(SCALE.length - 1, saved.q | 0)); if (mode === 'auto' && saved.fps === 30) {fps = 30; hold = true;}} clear();
   }
   reset(mode);
-  const guess = n => full*(.36*(ratioAt(n)/rest)**2 + .64*(n > SOFT ? .5 : 1)); // ms: about a third of the time goes by the sharpness and most of the rest to the hairs (measured on a MacBook Air M1, 28.12.2026)
+  const EASY = SOFT + 2, guess = n => full*(.36*(ratioAt(n)/rest)**2 + .64*(n > SOFT ? .5 : 1)); // ms: about a third of the time goes by the sharpness and most of the rest to the hairs (measured on a MacBook Air M1, 28.12.2026)
   const every = () => Math.max(1, Math.round(1000/fps/T));
   function start() { // a movement or a turn begins: the only time when the sharpness may change unseen
     if (pending) {q = Math.min(SCALE.length - 1, q + pending); pending = 0;} const cheap = cost > 0 && cost < 8, due = good > (cheap ? Math.min(wait, 4000) : wait) && !(cost > 13);
     if (fps === 30 && mode !== 'sujuva' && !hold) {fps = 60; good = 0;} else if (fps === 30 && mode !== 'sujuva' && due) {fps = 60; hold = false; good = 0; tryUp = 1;}
     else if (due && q > low()) {q--; good = 0; tryUp = 1;}
-    if (full && mode === 'auto' && fps === 60) {if (eased >= 0 && eased < q && guess(eased) < 14.5) {q = eased; eased = -1;} /* back in a light view */ let n = q; while (n < SCALE.length - 1 && guess(n) > 14.5) n++; if (n > q && guess(n) < 16) {if (eased < 0) eased = q; q = n; tryUp = 0;}} /* the picture at rest told that this view is heavy: lighter from the first picture, not after two seconds of 30 */ clear();
+    if (full && mode === 'auto' && fps === 60) { // the picture at rest told how heavy this view is: light from the first picture, not after two seconds of 30
+      if (eased >= 0 && full < 17) {q = Math.min(q, eased); eased = -1;} // back in a light view
+      else if (eased < 0 && full > 19 && q < EASY && guess(EASY) < 16) {eased = q; q = EASY; tryUp = 0;} /* one step and only once: the rest is learned from the motion itself, as a picture timed at rest takes a little longer each time. If this step is not enough, sharpness is not given away for nothing */
+    } clear();
   }
   const low = () => mode === 'sujuva' || phone || power < 2 ? SOFT : 0;
   function worse(s, clip) { // s: how many times too long the pictures take
