@@ -59,6 +59,7 @@ async function open(core) {
     far = 0; const c = chest(g[8]); for (let i = 0; i < h.m; i++) {let w = 0; for (let k = 0; k < 8; k++) w += f.R[i*8 + k]*g[k]; if (w > 0) w *= lerp(1, c.fat, fats[i]); const a = i*3; const o = ix[i]*4, p = o + N*4, m = g[8]*lerp(1, c.muscle, pecs[i]), v = g[9];
       const X_ = f.M[a]*m + f.V[a]*v, Y_ = f.M[a+1]*m + f.V[a+1]*v, Z_ = f.M[a+2]*m + f.V[a+2]*v; let x = f.F[a]*w + f.MS[a]*m + f.VS[a]*v, y = f.F[a+1]*w + f.MS[a+1]*m + f.VS[a+1]*v, z = f.F[a+2]*w + f.MS[a+2]*m + f.VS[a+2]*v;
       const l = Math.hypot(f.F[a], f.F[a+1], f.F[a+2]), u = l > 1e-3 ? Math.min(1, l/2)/l : 0, A = f.F[a]*u, B = f.F[a+1]*u, C = f.F[a+2]*u, e = -f.L[i] - ((x - X_)*A + (y - Y_)*B + (z - Z_)*C); if (e > 0) {x += A*e; y += B*e; z += C*e;} // the skin never sinks into a muscle
+      if (m > 0) {const r = Math.hypot(f.M[a], f.M[a+1], f.M[a+2]), q = r > 1e-3 ? Math.min(1, r/2)/r : 0, A = f.M[a]*q, B = f.M[a+1]*q, C = f.M[a+2]*q, e = -f.L[i] - ((x - X_)*A + (y - Y_)*B + (z - Z_)*C); if (e > 0) {x += A*e; y += B*e; z += C*e;}} // nor does a growing muscle pass it: on the limbs fat moves the skin mostly along itself, so the way the muscle swells is looked at too
       D[o] = x; D[o+1] = z; D[o+2] = -y; far = Math.max(far, Math.abs(x), Math.abs(y), Math.abs(z)); D[p+3] = f.S[i]; D[p] = X_; D[p+1] = Z_; D[p+2] = -Y_;}
     tex.needsUpdate = true;
   }
