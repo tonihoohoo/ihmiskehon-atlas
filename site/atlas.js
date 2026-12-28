@@ -207,6 +207,8 @@ function region(c, x) { // c in mm, x = side of the body
   if (y < 800 && a > 25) return 'jalka'; if (y < 965) return 'lantio'; if (y < 1165) return 'vatsa'; if (y < 1372) return 'rinta'; return y < 1462 ? 'kaula' : 'paa';
 }
 const LATIN = {musculus:'m.', nervus:'n.', arteria:'a.', vena:'v.', ligamentum:'lig.', dexter:'oikea', dextra:'oikea', sinister:'vasen', sinistra:'vasen'}, fold = s => s.toLowerCase().replace(/–/g, "-").normalize('NFD').replace(/[\u0300-\u036f]/g, ''); // sydan finds sydän
+/* While the true shapes are still coming: the files of what is on the screen go first, the largest share of it before the others */
+const wish = () => {if (allIn || !wish.go) return; clearTimeout(wish.t); wish.t = setTimeout(() => {const n = {}; for (const p of P) if (p.full && st(p)) n[p.g] = (n[p.g] || 0) + (st(p) === 2 ? 1 : .1)*p.b.reduce((a, b) => a + b, 0); wish.go(Object.keys(n).map(Number).sort((a, b) => n[b] - n[a]));}, 50);};
 let allIn = false, told1; const allDone = new Promise(r => {told1 = () => {allDone.done = true; allDone.stuck = false; r();};}); // allIn: every part has its true shape
 function renew(p, D, buf, open) { // the true shape in place of the sketch: colours, places and choices stay, only what is measured from the shape changes
   const {off, to, hot} = p; if (open) core.take(p, open); else core.fill(p, D, buf); Object.assign(p, {off, to, hot}); p.mid = p.rc.clone().multiplyScalar(100); const m = p.s === 'muscle' ? T.MathUtils.smoothstep(p.slim, 5, 22) : 0;
@@ -261,7 +263,7 @@ let frameNo = 0, onAt = -1; const onL = [], onShow = () => {if (onAt !== frameNo
 function apply() { // recompute the exploded layout after a visibility change
   for (const y of SYS) if (scope) dis[y.k].value = 0;
   for (const p of P) if (p.m && /^Mykiö/.test(p.n)) {const i = P.find(q => q.m && /^Värikalvo/.test(q.n) && q.rc.x*p.rc.x > 0); core.set1(p, 8, 1, i && st(i) === 2 ? 15 : 13);}
-  layout(); ui(); if (plane) cutAt(); if (ready) $('ex').disabled = live().length < 2; wake(1);
+  layout(); ui(); if (plane) cutAt(); if (ready) $('ex').disabled = live().length < 2; wish(); wake(1);
 }
 const surface = p => p.out ??= p.s === 'skin' || !nainen.on && (p.en === 'ear' || auricle(p) || /^(Värikalvo|Kovakalvo \(s|Sarveiskalvo|Mykiö|Kyynelnysty|Puolikuupoimu|Huulet)/.test(p.n) || p.s === 'uro' && p.rbox.max.y < 8.2);
 const fading = p => !scope && mode[sysOf(p.s).k] === 0 && dis[sysOf(p.s).k].value > 0 && dis[sysOf(p.s).k].value < 1 && !hidden.has(p.k) && !calm;
@@ -852,7 +854,7 @@ function still() {
         shown += d.size; w?.postMessage({done:d.size}); vaihe.elossa(); if (d.last) vaihe('siirretty ' + m.chunks[d.g].f.replace(/data\/|\.bin/g, '')); if (d.last || shown > 16e6 || F?.playing) {shown = 0; dirty = Math.max(dirty, 1); shadowDirty = true;}
       };
       w.onmessage = async ({data:d}) => {
-        deaf = 0; if (d.tick) return; if (d.came) {come(d.came); return;} if (d.up) {up = true; const text = await Promise.race([skin, nap(20000)]), J = i => P.filter(p => p.g === i && p.full).sort((a, b) => a.o - b.o).map(p => core.job(p)); w?.postMessage({marks:globalThis.LEIMAT, room:2e6, sc:core.sc, lo:[...core.lo], code:['muoto.js', 'avaus.js', 'meshopt-varalla.js'].map(url), files:order.map(i => ({g:i, f:m.chunks[i].f, url:new URL(m.chunks[i].f, document.baseURI).href, n:m.chunks[i].n, jobs:J(i), ...i === 5 && text && {text}}))}, text ? [text] : []);}
+        deaf = 0; if (d.tick) return; if (d.came) {come(d.came); return;} if (d.up) {up = true; const text = await Promise.race([skin, nap(20000)]), J = i => P.filter(p => p.g === i && p.full).sort((a, b) => a.o - b.o).map(p => core.job(p)); w?.postMessage({marks:globalThis.LEIMAT, room:2e6, sc:core.sc, lo:[...core.lo], code:['muoto.js', 'avaus.js', 'meshopt-varalla.js'].map(url), files:order.map(i => ({g:i, f:m.chunks[i].f, url:new URL(m.chunks[i].f, document.baseURI).href, n:m.chunks[i].n, jobs:J(i), now:i === 5 || i === 2, ...i === 5 && text && {text}}))}, text ? [text] : []); wish.go = L => w?.postMessage({first:L}); wish();}
         else if (d.error) stop(Error(d.error)); else if (d.ready) chain.then(() => stop()); else chain = chain.then(() => lot(d)).catch(e => stop(e));
       };
     });
@@ -877,7 +879,7 @@ function still() {
     after(() => setTimeout(() => {steady = performance.now(); fall.ok(); vaihe.ok(); if (fall.n) hint('Kevyt kuva ilman karvoja, koska edellinen lataus katkesi. Tarkan kuvan saa takaisin: Kerrokset, Kuvan sujuvuus.');}, light ? 2000 : 6000));
     after(() => setTimeout(async () => {if (thrift) return; if (!core.sl) {core.slices(); await gl.compileAsync(scene, cam); dirty = Math.max(dirty, 1);} core.rest(cam);}, 2500));
     poster.test(); vaihe('käynnissä'); if (nainen.on) {hair.done = true; face.length = 0;} unveil();
-    if (!thrift && !nainen.on) after(() => setTimeout(() => keep([...light ? ['data/alku.bin'] : [], ...m.chunks.map(c => c.f)]).catch(() => {}), 12000));
+    if (!nainen.on) after(() => setTimeout(() => keep(['data/alku.bin', ...m.chunks.map(c => c.f), ...['housut', 'kiinnitykset', 'koostumus', 'leikkaus', 'pinta', 'vanha'].map(f => `data/${f}.bin`)]).catch(() => {}), thrift ? 4000 : 12000)); // also what the other tabs need, so that they open at once
   } catch (e) {console.error(e); loadFail('Mallin lataus epäonnistui. Tarkista verkkoyhteys.');}
 })();
 size(); poster.begin(); requestAnimationFrame(tick);
