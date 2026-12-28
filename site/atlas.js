@@ -265,7 +265,7 @@ function apply() { // recompute the exploded layout after a visibility change
   for (const p of P) if (p.m && /^Mykiö/.test(p.n)) {const i = P.find(q => q.m && /^Värikalvo/.test(q.n) && q.rc.x*p.rc.x > 0); core.set1(p, 8, 1, i && st(i) === 2 ? 15 : 13);}
   layout(); ui(); if (plane) cutAt(); if (ready) $('ex').disabled = live().length < 2; wish(); wake(1);
 }
-const surface = p => p.out ??= p.s === 'skin' || !nainen.on && (p.en === 'ear' || auricle(p) || /^(Värikalvo|Kovakalvo \(s|Sarveiskalvo|Mykiö|Kyynelnysty|Puolikuupoimu|Huulet)/.test(p.n) || p.s === 'uro' && p.rbox.max.y < 8.2);
+const surface = p => p.out ??= p.s === 'skin' || !nainen.on && (p.en === 'ear' || auricle(p) || /^(Värikalvo|Kovakalvo \(s|Sarveiskalvo|Mykiö|Kyynelnysty|Puolikuupoimu|Huulet|Nenäontelon)/.test(p.n) || p.s === 'uro' && p.rbox.max.y < 8.2);
 const fading = p => !scope && mode[sysOf(p.s).k] === 0 && dis[sysOf(p.s).k].value > 0 && dis[sysOf(p.s).k].value < 1 && !hidden.has(p.k) && !calm;
 const isolated = () => !!scope;
 function centre(L) {const b = new T.Box3(); L.forEach(p => b.union(p.rbox)); return b;}

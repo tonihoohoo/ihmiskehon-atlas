@@ -18,7 +18,7 @@ export async function start(A) {
   const get = f => A.nainen && f !== 'sairaudet' ? null : read(f).then(d => A.nainen && d ? A.nainen(d, P) : A.keho.without(d)).catch(() => null); // she has conditions of her own, nothing else
   const [clips, dis, inj, phys, pain, mt, food, ageD, skinD, compD, emgD, faults] = await Promise.all(['liikkeet', 'sairaudet', 'vammat', 'fysiologia', 'kipu', 'lihastiedot', 'ruoansulatus', 'ika', 'iho', 'koostumus', 'emg', 'virheet'].map(get));
   const el = (t, c, x) => {const e = html(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e;};
-  const outer = p => p.s === 'skin' || p.s === 'sense' && /^(Kovakalvo|Sarveiskalvo|Värikalvo|Mykiö|Kyynelnysty|Puolikuupoimu)/.test(p.n); // skin, hair and the eyes between the lids
+  const outer = p => p.s === 'skin' || /^nenaontelo/.test(p.id) || p.s === 'sense' && /^(Kovakalvo|Sarveiskalvo|Värikalvo|Mykiö|Kyynelnysty|Puolikuupoimu)/.test(p.n); // skin, hair and the eyes between the lids, and what shows through the nostrils
   const F = {outer, realId:s => s && [...(clips?.klipit || []), ...(inj?.vammat || []), ...(dis?.sairaudet || []), ...(skinD?.taudit || [])].map(c => c.id).find(i => i.replace(/_/g, '-') === s) || s, setAge:a => {agePlay = 0; ageFn(a);}, playing:false, noFloor:false, tick, click, busy:() => !!drag, card, ghosts:new Set(), see:null, tab:'rakenne', go};
 
   /* ---------- body and muscle worker ---------- */
