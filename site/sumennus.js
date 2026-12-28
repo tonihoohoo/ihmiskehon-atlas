@@ -6,7 +6,7 @@ export function oval(L) { // the smallest oval on the middle of the points, whic
   const x = (l + r)/2, y = (t + d)/2, a = (r - l)/2 + 1/48, b = (d - t)/2 + 1/48, k = Math.max(1, ...L.map(p => Math.hypot((p[0] - x)/a, (p[1] - y)/b)))*1.06; return {x, y, a:a*k, b:b*k};
 }
 export function blurring(A) {
-  const {T, $, canvas, cam, store, wake} = A, e = document.createElement('div'), b = $('sum'), q = new T.Vector3(), v = new T.Vector3(); e.id = 'sumennus'; e.hidden = true; canvas.after(e); let there = false, now = null, was = '', on = store.get('atlas-sumennus') !== '0', last = null, asking = false, again = false;
+  const {T, $, canvas, cam, store, wake} = A, e = document.createElement('div'), b = $('sum'), q = new T.Vector3(), v = new T.Vector3(); e.id = 'sumennus'; e.hidden = true; canvas.after(e); let there = false, now = null, was = '', on = store.get('atlas-sumennus') !== '0', last = null, asking = false, again = false, answers = 0;
   const paint = () => {const s = there + '' + on; if (s === was) return; was = s; b.hidden = !there; b.setAttribute('aria-pressed', on);};
   b.onclick = () => {on = !on; store.set('atlas-sumennus', on ? '1' : '0'); draw(); wake();};
   function area() { // the rectangle of the screen they could be in, or null
@@ -20,10 +20,10 @@ export function blurring(A) {
   const FULL = {x:.5, y:.5, a:.55, b:.55}; // until the first answer, and on a computed X-ray or MR image, which has no front and back
   function draw() { // after every picture. The oval of the last answer goes along with the body at once, and a new answer corrects it
     const r = area(); if (!r) {last = null; return show();} if (A.flat()) {last = null; return show(r, FULL);} show(r, last ? last.o : FULL); if (asking) {again = true; return;} asking = true; again = false;
-    A.within(r, r.own).then(L => {last = {o:oval(L)};}, () => {last = {o:FULL};}).then(() => {asking = false; if (again) return draw(); const r = area(); show(r, r && last.o);});
+    A.within(r, r.own).then(L => {last = {o:oval(L)};}, () => {last = {o:FULL};}).then(() => {asking = false; answers++; if (again) return draw(); const r = area(); show(r, r && last.o);});
   }
   return {draw,
-    get at() {return now;}, get there() {return there;}, get busy() {return asking;},
+    get at() {return now;}, get there() {return there;}, get busy() {return asking;}, get answers() {return answers;},
     picture(g, k) { // the same on a saved picture, k points of it to a pixel of the screen. Small and large again: Safari has no blur filter on a canvas
       if (!now) return; const {x, y, a, b} = now, X = Math.max(0, (x - a)*k), Y = Math.max(0, (y - b)*k), W = Math.min(g.canvas.width, (x + a)*k) - X, H = Math.min(g.canvas.height, (y + b)*k) - Y; if (W < 1 || H < 1) return; let c = g.canvas, box = [X, Y, W, H]; const n = 7/Math.min(2*a*k, 2*b*k);
       for (let w = W, h = H, last = false; !last;) {last = w*.5 <= W*n; w = last ? Math.max(1, W*n) : w*.5; h = last ? Math.max(1, H*n) : h*.5; const s = document.createElement('canvas'); s.width = Math.ceil(w); s.height = Math.ceil(h); const z = s.getContext('2d'); z.imageSmoothingQuality = 'high'; z.drawImage(c, ...box, 0, 0, s.width, s.height); c = s; box = [0, 0, s.width, s.height];}
