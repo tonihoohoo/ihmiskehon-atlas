@@ -310,6 +310,7 @@ body.sheet #korva,body:has(:is(#info,#note):not([hidden])) #korva{display:none}
 /* the layers and the colour key of the movement tab */
 #kerrok{position:absolute;left:0;right:0;bottom:calc(100% + 8px);max-height:min(56vh,520px);overflow:auto;background:var(--solid,#0b2b2d);border:1px solid var(--line);border-radius:22px;padding:10px 12px;z-index:6;scrollbar-width:thin}#kerrok[hidden]{display:none}
 #kerrok #sys{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:0 18px;margin-top:6px}
+#suonetp{border-bottom:1px solid var(--line)}#suonetp p{margin:0 0 10px}
 #lampo{display:flex;align-items:center;gap:8px;justify-content:center;margin:2px 0 4px;font:14px/1.3 var(--ui);color:var(--dim)}#lampo[hidden]{display:none}
 #run.lapat #now:not([hidden]){display:block!important}.koos .kasvu{display:flex;align-items:center;gap:8px;margin:4px 0 8px;font:14px/1.3 var(--ui);color:var(--dim)}.kasvu i{width:min(120px,24vw);height:7px;border-radius:4px;background:linear-gradient(90deg,#6a4aa6,#b48cff)}#lampo i{width:120px;height:7px;border-radius:4px;background:linear-gradient(90deg,#8e2f28,#e0561a 45%,#ffd95a)}
 @media(min-width:1001px){#kerrok{left:auto;right:0;width:330px;max-height:min(50vh,440px)}#kerrok #sys{grid-template-columns:1fr}}
