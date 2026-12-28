@@ -9,6 +9,7 @@ import * as nainen from './nainen.js';
 import * as about from './tietoa.js';
 import {around} from './ymparisto.js';
 import {sharing} from './jaa.js';
+import {blurring} from './sumennus.js';
 import {mobile} from './mobiili.js';
 import {presses} from './paina.js';
 import {MODES, meter, pacer, probe, strength} from './tahti.js';
@@ -685,7 +686,8 @@ canvas.addEventListener('pointerleave', () => {hov = null; $('tip').hidden = tru
 ctl.addEventListener('change', () => {dirty = Math.max(dirty, 2); moveAt = performance.now();});
 
 /* ---------- sharing a view ---------- */
-const share = sharing({parts:() => P.length, lost:() => hint('Linkki on viallinen, joten näkymää ei voitu palauttaa kokonaan.'), old:() => hint('Linkki on tehty mallin eri versiolla. Piilotettuja osia ei voitu palauttaa.'), T, $, button, html, cam, ctl, gl, SYS, mode, hint, get hidden() {return hidden;}, ex:() => ex, plane:() => fixed ? null : plane,
+const blur = blurring({T, $, canvas, cam, store, wake:() => wake(), parts:() => P, shown:p => st(p) === 2 && !(hide.suku && p.suku && p.s !== 'uro'), dressed:() => F?.tab === 'liike' || !!core?.shorts?.on});
+const share = sharing({blur:(g, k) => blur.picture(g, k), parts:() => P.length, lost:() => hint('Linkki on viallinen, joten näkymää ei voitu palauttaa kokonaan.'), old:() => hint('Linkki on tehty mallin eri versiolla. Piilotettuja osia ei voitu palauttaa.'), T, $, button, html, cam, ctl, gl, SYS, mode, hint, get hidden() {return hidden;}, ex:() => ex, plane:() => fixed ? null : plane,
   restore(o) {
     fly = null; for (const k of o.hide) if (P[k]) hidden.add(k); if (!scope && o.modes.length === SYS.length) SYS.forEach((y, i) => {if (o.modes[i] <= 2) mode[y.k] = o.modes[i]; dis[y.k].value = 0;});
     if (!fixed && (o.plane || plane && F?.tab === 'rakenne')) setPlane(o.plane || null); if (o.plane) {$('cutpos').value = o.cut; cutAt();} setEx(o.ex); if (o.sev !== null && !$('sevl').hidden) {$('sev').value = o.sev; $('sev').oninput();} apply(); fly = null; ctl.target.copy(o.t); cam.position.copy(o.p); ctl.update(); moveAt = performance.now(); wake(1);
@@ -743,14 +745,14 @@ function step(now) {
   if (core) {const q = calmly ? 1 : beat.hair, z = plane ? 110 : calmly ? 70 : beat.mesh; if (core.calmHair !== q || core.lodPx !== z) {core.calmHair = q; core.lodPx = z; core.tiny = calmly ? 0 : beat.tiny; dirty = Math.max(dirty, 1);}} // moving: fewer, wider hairs and lighter meshes where the device needs it
   if (dirty <= 0) {const n = acc; still(); if (acc !== n) beat.busy(); return;} dirty--; acc = 0; frameNo++; const skim = clip && ready && ctl.state !== -1 && !anew && !plane && !scope && core.shown > 0 && turnN++ % 3 > 0; anew = false; // a hand turns the body in the middle of a movement: parts, light and names are chosen anew for every third picture
   if (!core?.solid) {gl.render(scene, cam); return;}
-  if (F?.kuva && F.kuvaus) {cam.updateMatrixWorld(); F.kuvaus.render(cam, F.kuva, hidden); drawLines(); labels(); return;}
+  if (F?.kuva && F.kuvaus) {cam.updateMatrixWorld(); F.kuvaus.render(cam, F.kuva, hidden); drawLines(); blur.draw(); labels(); return;}
   SYS.forEach((y, i) => {U.uDis.value[i] = dis[y.k].value < 1 ? dis[y.k].value : 0;}); core.cuts(SYS.some(y => dis[y.k].value > 0 && dis[y.k].value < 1)); cam.updateMatrixWorld(); if (ready && !core.ahead(cam)) {dirty = Math.max(1, dirty + 1); anew = true; return;} // a new kind of surface is still being made: the last picture stays and the buttons answer
   veil = !scope && mode.iho === 2 && !sliced() && !exNow && !dis.iho.value && !P.some(p => hidden.has(p.k) && p.en === 'skin'); coat = !nainen.on && !veil && !scope && mode.ira === 2 && !dis.ira.value && !sliced() && !exNow && !P.some(p => p.s === 'fat' && (!p.m || hidden.has(p.k))); // whole skin on: leave out what it covers (nothing pokes through, far less to draw)
   clothe();
   core.sun = F?.valo; core.quick = !!F?.playing; core.packed = ready && !nainen.on && !veil && !coat && !scope && !plane && !ex && !exNow && !hidden.size && !U.uAge2.value.x && ['lih', 'sid', 'luu', 'rus'].every(k => mode[k] === 2 && !dis[k].value); cutFace(now); core.whole = ready && !coat && !scope && !sliced() && !ex && !exNow && !hidden.size && !U.uAge2.value.x && SYS.every(y => y.off || y.k === 'iho' || y.k === 'vir' || mode[y.k] === 2 && !dis[y.k].value); hide.suku = !scope && !mode.vir; if (!skim) core.gather(cam, veil ? p => surface(p) || p.hot ? st(p) : 0 : coat ? p => bare(p) || p.hot ? st(p) : 0 : st, fading);
   if (shadowDirty) {if (!skim) lights(onShow()); gl.shadowMap.needsUpdate = true; shadowDirty = false;}
   const bk = T.MathUtils.smoothstep(ctl.target.z - cam.position.z, 0, cam.position.distanceTo(ctl.target)); rim.intensity = 1.5 + 1.3*bk; rim2.intensity = .8 + .5*bk + 1.8*under(); // seen from behind, the back lights take over as the main light
-  scene.environmentIntensity = ENV; drawLines(); if (firsts < 3 && core.shown) {vaihe(`piirto, ${core.shown} osaa`); gl.getContext().flush();} const q = timer.begin(); gl.render(scene, cam); timer.end(q); if (firsts < 3 && core.shown) {vaihe('piirretty'); if (!firsts) gl.getContext().finish(); /* only the first: waiting for the graphics card stops the page */ vaihe('kuva ' + ++firsts);} if (!skim) labels(); if (poster.drop) {poster.drop = false; poster.e.remove(); document.body.classList.remove('esikuva');}
+  scene.environmentIntensity = ENV; drawLines(); if (firsts < 3 && core.shown) {vaihe(`piirto, ${core.shown} osaa`); gl.getContext().flush();} const q = timer.begin(); gl.render(scene, cam); timer.end(q); if (firsts < 3 && core.shown) {vaihe('piirretty'); if (!firsts) gl.getContext().finish(); /* only the first: waiting for the graphics card stops the page */ vaihe('kuva ' + ++firsts);} blur.draw(); if (!skim) labels(); if (poster.drop) {poster.drop = false; poster.e.remove(); document.body.classList.remove('esikuva');}
   if (!ready) return; const t1 = performance.now(), js = t1 - t0; if (!calmly) {slow = slow*.9 + Math.min(gap, 3000)*.1; gauges.add(now, gap, js, () => ({gpu:timer.ms, w:canvas.width, h:canvas.height, parts:core.shown, tri:core.triangles, power, q:beat.q, fps:beat.fps, hz:Math.round(1000/beat.beat)}));}
   beat.drew(clip, timer.ms ? Math.max(js, timer.ms) : 0, t1, js); const s = beat.q + ' ' + beat.fps; if (slow > 60 || !power) {const c = gl.getContext(); fence = c.fenceSync(c.SYNC_GPU_COMMANDS_COMPLETE, 0); c.flush(); sentAt = t0;} if (s !== told) {if (told) keepPace(); told = s;}
 }
@@ -860,4 +862,4 @@ function still() {
   } catch (e) {console.error(e); loadFail('Mallin lataus epäonnistui. Tarkista verkkoyhteys.');}
 })();
 size(); poster.begin(); requestAnimationFrame(tick);
-if (location.hostname === 'localhost' || /[?&]testi\b/.test(location.search)) window.atlas = {info, st, share, get hidden() {return hidden;}, get P() {return P;}, setView, isolate, setEx, setPlane, setMode, select, frame, live, cam, ctl, gl, get F() {return F;}, get core() {return core;}, U, get slow() {return slow;}, beat, get acc() {return acc;}, get light() {return ready && !allIn;}, get busy() {return !!fly || !ready || !allIn || Math.abs(ex-exNow) > .001;}};
+if (location.hostname === 'localhost' || /[?&]testi\b/.test(location.search)) window.atlas = {info, st, share, blur, get hidden() {return hidden;}, get P() {return P;}, setView, isolate, setEx, setPlane, setMode, select, frame, live, cam, ctl, gl, get F() {return F;}, get core() {return core;}, U, get slow() {return slow;}, beat, get acc() {return acc;}, get light() {return ready && !allIn;}, get busy() {return !!fly || !ready || !allIn || Math.abs(ex-exNow) > .001;}};

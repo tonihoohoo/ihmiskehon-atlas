@@ -77,7 +77,7 @@ select{width:100%;height:44px;font:inherit;color:var(--ink);background:#0b2b2d;b
 .big input{width:min(300px,28vw)}
 .cut{display:flex;align-items:center;gap:8px;border-left:1px solid var(--line);padding-left:16px}
 #planes{display:flex}#planes button{padding:0 11px;color:var(--dim)}
-#planes [aria-pressed=true],#lab[aria-pressed=true]{color:var(--ink);background:rgba(246,239,226,.14)}
+#planes [aria-pressed=true],#lab[aria-pressed=true],#sum[aria-pressed=true]{color:var(--ink);background:rgba(246,239,226,.14)}
 #cutpos{width:130px}
 input[type=range]{-webkit-appearance:none;appearance:none;background:none;height:44px;margin:0;cursor:pointer}
 input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--hot) var(--p,0%),rgba(246,239,226,.25) var(--p,0%))}
@@ -86,6 +86,7 @@ input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:v
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.4)}
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:var(--ink)}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#sumennus{position:fixed;left:0;top:0;border-radius:50%;pointer-events:none;-webkit-backdrop-filter:blur(var(--sum));backdrop-filter:blur(var(--sum))}
 #labels span{position:absolute;left:0;top:0;font:500 14px/1.15 var(--book);color:var(--ink);text-shadow:0 0 4px #06191b,0 0 8px #06191b,0 1px 2px #06191b;white-space:nowrap;will-change:transform}
 #labels span::before{content:'';position:absolute;left:-9px;top:6px;width:4px;height:4px;border-radius:50%;background:currentColor;box-shadow:0 0 3px #06191b}
 #tip{position:fixed;left:0;top:0;pointer-events:none;background:#0b2b2d;border:1px solid var(--line);border-radius:12px;padding:6px 12px;font:500 16px/1.25 var(--book);z-index:6;max-width:260px}
@@ -121,7 +122,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
  #bar{flex-wrap:wrap;gap:0 8px;padding:4px 14px;border-radius:24px}#run{padding:6px 8px;border-radius:24px}
  .big{flex:1 1 100%}.big input{flex:1;width:auto}
  .cut{flex:1;border:0;padding:0}#planes button{padding:0 9px;font-size:15px}#cutpos{flex:1;width:60px}
- #lab{padding:0 12px;font-size:15px}
+ #lab,#sum{padding:0 12px;font-size:15px}
  #info,#note{top:auto;bottom:calc(var(--bar,96px) + 18px + env(safe-area-inset-bottom));left:10px;right:10px;width:auto;max-height:36%;padding:14px 16px 8px}
  #info h2,#note h2{font-size:23px}
  .r2{gap:0 12px;flex-wrap:wrap}.r2 label{gap:10px;flex:1 1 100%}.r2 label>span:first-child{min-width:58px}.r2 output{min-width:52px}#run:has(#ratel:not([hidden])) #now{display:none}#run .r1{flex-wrap:wrap}#scrub{order:9;flex:1 1 100%;margin:0 8px}#runn{flex:1}.r1{gap:8px}.r1 b{font-size:17px}
@@ -200,7 +201,7 @@ details.warn{color:inherit}.warn summary{list-style:none;padding:0;min-height:44
 @media(min-width:641px) and (max-width:1000px) and (min-height:501px){#bar{width:calc(100% - 32px);max-width:760px;gap:12px;padding-left:18px}.big{flex:1}.big input{flex:1;width:60px}.cut{padding-left:12px}#planes button{padding:0 8px}#cutpos{width:90px}}
 @media(min-width:641px){#now{white-space:normal;line-height:1.25}}
 @media(max-width:640px){
- .big{flex:1 1 0}#lab{order:1}.cut{order:2;flex:1 1 100%;flex-wrap:wrap;justify-content:space-between;gap:0 4px}#planes{flex:1;justify-content:space-between}#cutpos{flex:1 1 100%}
+ .big{flex:1 1 0}#lab,#sum{order:1}.cut{order:2;flex:1 1 100%;flex-wrap:wrap;justify-content:space-between;gap:0 4px}#planes{flex:1;justify-content:space-between}#cutpos{flex:1 1 100%}
  .hd{top:-14px;margin:-14px -16px 0;padding:14px 92px 4px 16px}#info .hd h2,#note .hd h2{margin-right:0}#info::after,#note::after{bottom:-9px;margin:0 -16px -8px}
  .grow{display:grid;place-items:center;position:absolute;right:50px;top:8px;width:44px;padding:0}.grow svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}.tall .grow svg{transform:rotate(180deg)}
  body:has(#run.bare:not([hidden])) #note{max-height:42%} #info.tall{max-height:calc(100% - var(--bar,108px) - 330px)}body:has(#run:not([hidden])) :is(#info,#note).tall{max-height:calc(100% - var(--run,116px) - 250px)}body[data-tab=kipu] #note.tall{max-height:calc(100% - 340px)}
@@ -237,6 +238,8 @@ body.nainen #views button:not([aria-pressed=true]){background:rgba(6,25,27,.62)}
 @media(max-width:1000px) and (min-height:501px){body[data-tab=rakenne] #hint{bottom:calc(var(--bar,96px) + 74px + env(safe-area-inset-bottom))}}
 body #run #agel output{min-width:96px;font-size:20px;font-weight:600;color:var(--ink);text-align:right;white-space:nowrap}
 body[data-tab=kipu] #bar{display:none}
+@media(min-width:1001px){body[data-tab=kipu]:not(.puh):has(#sum:not([hidden])) #bar{display:flex;padding:8px 12px}body[data-tab=kipu] #bar>:not(#sum){display:none}}
+@media(min-width:1001px) and (max-width:1200px){#bar{gap:10px;padding-left:16px}#bar .big{gap:8px}#bar .big input{width:7vw!important}#bar .cut{padding-left:8px}#bar :is(#lab,#sum){padding:0 9px}}
 .again.kapea{display:none}#moves{scroll-margin-top:12px}
 #piilot{position:fixed;right:16px;bottom:112px;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:min(340px,calc(100vw - 20px))}#piilot[hidden],#piilot [hidden]{display:none}#piilot .rivi{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}#piilot .rivi button{min-height:44px;border-radius:22px;background:var(--panel);border:1px solid var(--line);padding:0 16px}#piilot .rivi .eka{background:var(--ink);color:#0b2b2d;font-weight:600}#piilot .lista{width:min(340px,calc(100vw - 20px));background:rgba(8,32,34,.95);border:1px solid var(--line);border-radius:18px;padding:8px}#piilot ul{list-style:none;margin:0;padding:0;max-height:min(38vh,320px);overflow-y:auto}#piilot li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px 0 10px;min-height:44px}#piilot li button{min-height:44px;color:var(--hot);flex:none}#piilot li+li{border-top:1px solid var(--line)}#piilot .kaikki{width:100%;min-height:44px;margin-top:6px;border:1px solid var(--line);border-radius:22px}
 @media(max-width:1000px){.again.kapea{display:block;order:0;margin-bottom:8px}.again.leveä{display:none}#piilot{right:10px;bottom:calc(var(--bar,96px) + 70px + env(safe-area-inset-bottom))}}
