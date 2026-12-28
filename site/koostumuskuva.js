@@ -96,7 +96,7 @@ async function open(core) {
   core.fatCut = {clear(cut) {back._multiDrawCount = coat._multiDrawCount = 0; const on = cut && U.uKeh.value.x > 0 && solid; for (const o of all) o.visible = on;}, hollows(u) {tH.value = u && u.tH.value || none; open.tF.value = u ? u.tF.value : null; open.uF0.value = u ? u.uF0.value : zero; open.uF1.value = u ? u.uF1.value : zero;}, add(p, light, cutThrough) {if (!solid || p.glass || p.kind === 4) return; if (p.en === 'skin') coat.add(p, light); else if (cutThrough) back.add(p, light);}};
 
   const light = weak(core), bare = await charts(core);
-  const flag = p => p.s === 'bone' || p.s === 'tooth' ? /rib$|sternum|manubri|xiph/.test(p.en || '') ? 0 : -1 : ['digest', 'uro', 'endo', 'heart', 'resp'].includes(p.s) || p.en === 'spleen' ? 1 : /^(artery|vein|nerve|lymf)/.test(p.s) ? .25 : 0; // bones stay, organs move whole and keep their size, the rest follows from place to place
+  const flag = p => p.s === 'bone' || p.s === 'tooth' ? /rib$|sternum|manubri|xiph/.test(p.en || '') ? 0 : -1 : ['digest', 'uro', 'endo', 'heart', 'resp'].includes(p.s) || p.en === 'spleen' ? 1 : /^(artery|vein|nerve|lymf)/.test(p.s) || /iliotibial tract/.test(p.en || '') ? .25 : 0; // bones stay, organs move whole and keep their size, what runs between the muscles and the skin takes its share of the movement of both, the rest follows from place to place
   return {
     numbers, at3,
     off_by:s => [...gains(s).slice(10)], /* mm: waist and upper arm of the model less what men of that build have */ get on() {return U.uKeh.value.x > 0;},
