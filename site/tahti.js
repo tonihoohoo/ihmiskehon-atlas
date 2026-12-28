@@ -13,6 +13,9 @@ export function strength({cores = 0, mem = 0, gpu = '', ms = 0, cpu = 0, phone =
   return Math.max(0, Math.min(k, drop));
 }
 
+/* The real time between the pictures of a short change, in seconds, however slow the pictures are. The first one counts as an ordinary picture (dt): before it the screen may have stood still for minutes. */
+export function lapse() {let at = null; return (now, on, dt) => {const s = !on ? 0 : at === null ? dt : Math.max(0, now - at)/1000; at = on ? now : null; return s;};}
+
 export function pacer({mode = 'auto', power = 3, max = 2, phone = false, saved = null, light = false} = {}) { // light: a processor so slow that the lightest picture comes first
   light ||= !power;
   let T = 1000/60, q, fps, base, pending, hold, good, wait, tryUp, skip, win, sum, late, slots = 0, prev = 0, drawn = 0, calm = 0, moving = false, bank = 0, quick = 0, lapse = false, stuck = 0, load = 0, cost = 0, done = 0, was = false;
