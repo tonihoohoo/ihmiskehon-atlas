@@ -510,7 +510,7 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
           #ifndef NAIS
           {vec3 nr=vFib*vec3(sign(vRest.x),1.,1.);anatomy(a,sign(vRest.x),nr,n1,g2.x,cA,gh,rgh);if(a.x>205.&&a.y<740.)occ=mix(occ,1.,.7);
           if(a.x>205.&&a.y<880.&&a.y>640.)hands(a,sign(vRest.x),nr,n1,g2.x,cA,gh,rgh);else if(a.y>385.&&a.y<475.)knees(a,sign(vRest.x),nr,n1,cA,gh,rgh);else if(hd>0.&&vEx>-.35){float dy=0.,dc=-9.,v=0.;bool li=a.x<38.&&a.y>1440.&&a.y<1500.&&a.z>165.;if(li)v=lipv(vRest,n1,dy,dc);face(a,vRest,nr,hd*(1.-v),n1,blo,cA,gh,rgh,matt);if(li){lips(a,vRest,nr,v,dy,dc,n1,g2.x,blo,cA,gh,rgh,matt);occ=max(occ,.75*smoothstep(-2.6,-1.4,dy)*smoothstep(1.4,.7,dy)*smoothstep(20.,14.,a.x));}}
-          {float su;gen=geni(vRest,su);if(gen>0.){cA=mix(cA,cA*vec3(.66,.50,.45)*(.92+.16*blo),gen);cA=mix(cA,vec3(.19,.055,.045),su*.9);rgh+=.10*gen;matt=max(matt,.8*gen);}}
+          {float su;gen=geni(vRest,su);if(gen>0.){cA=mix(cA,cA*vec3(.74,.645,.62)*(.92+.16*blo),gen);cA=mix(cA,vec3(.19,.055,.045),su*.9);rgh+=.10*gen;matt=max(matt,.8*gen);}}
           {float bz=smoothstep(.05,-.45,nr.z)*smoothstep(900.,960.,a.y)*(1.-hd);rgh+=.10*bz;matt=max(matt,.75*bz);} // the back has less grease on it than the face
           #ifndef RAUHA
           if(uRel.x+uRel.y>0.){float ve;gh+=lean(vRest,vAF.w,ve)*1.25;cA=mix(cA,cA*vec3(.68,.84,1.02),min(ve*uRel.w,1.));} // muscles and veins under a thin skin
