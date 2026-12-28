@@ -10,7 +10,7 @@ export function mobile({$, button, html, nudge}) {
   let tool = '', on = false, tab = '', aged = false;
   const choose = k => {tool = tool === k ? '' : k; sync();};
   for (const [k, n] of [['nivel', 'Nivelet'], ['asento', 'Asennot'], ['notkeus', 'Liikkuvuus'], ['saadot', 'Säädöt'], ['osat', 'Lisää osia'], ['auki', 'Räjäytä'], ['halki', 'Leikkaa']]) {const b = chips[k] = button(n, () => choose(k)); b.dataset.k = k; row.append(b);}
-  const names = button('Nimet', () => $('lab').click(), 'vaihto'); row.append(names);
+  const names = button('Nimet', () => $('lab').click(), 'vaihto'), soft = button('Sumennus', () => $('sum').click(), 'vaihto'); row.append(names, soft);
   /* only the model on the screen, and one button back */
   const only = v => {body.classList.toggle('vain', v); full.setAttribute('aria-pressed', v); nudge();}, full = button('', () => only(!body.classList.contains('vain'))); full.id = 'vainm'; full.setAttribute('aria-pressed', false);
   full.innerHTML = svg('koko') + '<span class="nimi">Vain malli</span><span class="paluu">Näytä valikot</span>'; full.hidden = true; body.append(full);
@@ -32,11 +32,11 @@ export function mobile({$, button, html, nudge}) {
     const P = pose(), L = shows('run') ? ['spdl', 'ratel', 'agel', 'kgl', 'sevl'].filter(shows) : [], age = L.includes('agel'); if (age && !aged) tool = 'saadot'; aged = age;
     const there = {nivel:P, asento:P, notkeus:P, saadot:L.length, osat:shows('ymp') && !$('ymp').classList.contains('paljas'), auki:t !== 'kipu', halki:t !== 'kipu'}; if (tool && !there[tool]) tool = '';
     chips.saadot.textContent = L.length === 1 && !body.classList.contains('pyoraily') ? {spdl:'Nopeus', ratel:$('raten').textContent, agel:'Ikä', kgl:'Paino', sevl:'Vaikeus'}[L[0]] : 'Säädöt';
-    for (const k in chips) {chips[k].hidden = !there[k]; chips[k].setAttribute('aria-pressed', tool === k);} names.hidden = t === 'kipu' || t === 'visa'; names.setAttribute('aria-pressed', $('lab').getAttribute('aria-pressed')); dock.dataset.tool = tool;
+    for (const k in chips) {chips[k].hidden = !there[k]; chips[k].setAttribute('aria-pressed', tool === k);} names.hidden = t === 'kipu' || t === 'visa'; names.setAttribute('aria-pressed', $('lab').getAttribute('aria-pressed')); soft.hidden = $('sum').hidden; soft.setAttribute('aria-pressed', $('sum').getAttribute('aria-pressed')); dock.dataset.tool = tool;
     for (const i of ['info', 'note']) if (!$(i).classList.contains('tall')) $(i).scrollTop = 0;
   }
   let was = 0; const size = new ResizeObserver(() => {const h = body.classList.contains('vain') ? 0 : dock.offsetHeight; if (!h || h === was) return; was = h; body.style.setProperty('--ala', h + 'px'); nudge();});
-  const eye = new MutationObserver(sync), see = {attributes:true, attributeFilter:['hidden', 'class', 'data-tab', 'aria-pressed']}; for (const i of ['info', 'note', 'run', 'ymp', 'lab', 'spdl', 'ratel', 'agel', 'kgl', 'sevl']) eye.observe($(i), see); eye.observe(body, see);
+  const eye = new MutationObserver(sync), see = {attributes:true, attributeFilter:['hidden', 'class', 'data-tab', 'aria-pressed']}; for (const i of ['info', 'note', 'run', 'ymp', 'lab', 'sum', 'spdl', 'ratel', 'agel', 'kgl', 'sevl']) eye.observe($(i), see); eye.observe(body, see);
   new MutationObserver(() => {if ($('hits').hidden && !$('q').value && document.activeElement !== $('q') && body.classList.contains('haku')) find(false);}).observe($('hits'), {attributes:true, attributeFilter:['hidden']}); // something was picked
   addEventListener('pointerdown', e => {if (body.classList.contains('haku') && !e.target.closest('header')) find(false);}, true);
   addEventListener('hashchange', () => {if (body.classList.contains('vain')) only(false);});
