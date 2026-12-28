@@ -1,0 +1,4 @@
+// Fewer triangles in two steps: node ohenna.mjs <folder> <error1 mm> <triangles2> <error2 mm>   (pu.v, pu.i -> pu.a, pu.b)
+import fs from 'node:fs'; import path from 'node:path'; import {createRequire} from 'node:module';
+const at = createRequire(path.join(process.env.ATLAS_NPM, 'x.js')).resolve('meshoptimizer'), {MeshoptSimplifier:S} = await import(path.join(path.dirname(at), 'index.js')); await S.ready;
+const [,, d, e1, n2, e2] = process.argv, rd = f => new Uint8Array(fs.readFileSync(path.join(d, f))).buffer, v = new Float32Array(rd('pu.v')), x = new Uint32Array(rd('pu.i')), a = S.simplify(x, v, 3, 3000, +e1, ['ErrorAbsolute'])[0], b = S.simplify(a, v, 3, n2*3, +e2, ['ErrorAbsolute'])[0]; fs.writeFileSync(path.join(d, 'pu.a'), a); fs.writeFileSync(path.join(d, 'pu.b'), b); console.log('kolmioita', x.length/3, a.length/3, b.length/3);
