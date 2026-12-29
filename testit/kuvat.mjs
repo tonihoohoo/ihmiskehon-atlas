@@ -13,7 +13,7 @@ add('hermosto-lantio-lahelta', 'runko', 'view', {v:'hermosto', at:[0,900,60], r:
 for (const v of ['koko','aivot','sydan','lantio','polvi']) for (const k in CUT) add(`leikkaus-${v}-${k}`, 'runko', 'view', {v, cut:k, d:CUT[k], ...v === 'polvi' ? {at:[80,470,70], r:1.7} : {}});
 add('rajaytys-koko', 'runko', 'view', {v:'koko', ex:.5}); add('rajaytys-kallo', 'runko', 'view', {v:'kallo', ex:.5}); add('rontgen', 'runko', 'image', {v:'rontgen'}, {hidas:1}); add('magneetti', 'runko', 'image', {v:'magneetti'}, {hidas:1});
 const clips = json('liikkeet').klipit, V = json('virheet'); for (const c of clips) add('liike-' + c.id, 'liike', 'clip', {id:c.id, x:c.loop ? .4 : .45});
-for (const s of ['tyopoyta', 'puhelin']) for (const t of ['rakenne', 'liike', 'keho', 'vaivat', 'kipu', 'visa']) add(`${s}-${t}`, s, 'tab', {t});
+for (const s of ['tyopoyta', 'puhelin']) for (const t of ['rakenne', 'liike', 'keho', 'vaivat']) add(`${s}-${t}`, s, 'tab', {t});
 const SIZE = {runko:[600,640], liike:[600,640], tyopoyta:[1280,760], puhelin:[402,780]}, COST = {runko:1, liike:.8, tyopoyta:1.6, puhelin:1};
 
 const glob = s => new RegExp('^(' + s.split(',').map(x => x.trim().replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')).join('|') + ')$'), take = has('--hyvaksy'), names = take ? opt('--hyvaksy') : null; let todo = L;
