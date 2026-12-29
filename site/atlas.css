@@ -35,6 +35,7 @@ body:not([data-tab=rakenne]) #views{display:none}
 .sy>button:first-child{display:flex;align-items:center;gap:10px;text-align:left;padding:0 6px;border-radius:8px;min-height:44px}
 .sy>button:first-child::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
 .st{display:flex}.st button{min-height:44px;width:34px;padding:0;display:grid;place-items:center;border-radius:8px}
+/* hair is on or off: no see-through in the middle */#karvat .st{width:102px;justify-content:space-between}
 .st svg{width:18px;height:18px;fill:none;stroke:var(--dim);stroke-width:1.6;opacity:.55}
 .st [aria-pressed=true] svg{stroke:var(--ink);opacity:1;stroke-width:2.1}
 #reset{margin:10px 0 4px;padding:0 6px;border-radius:8px;color:var(--hot)}
@@ -112,7 +113,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
  .sheeth{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-6px;margin:-6px -12px 4px;padding:6px 4px 2px 18px;background:#0b2b2d;z-index:1}.sheeth b{font:500 20px/1.2 var(--book)}#sheetx{width:44px;padding:0;font-size:22px}
  #topm:not([hidden]){display:block;width:100%;padding:0 8px;font-size:15px;text-align:left;line-height:1.2}
  #t-liike:not([hidden]){display:flex;flex-direction:column}#meters,#about{order:1;scroll-margin-top:64px} /* the list first, the strip already names the top muscle */
- .st button{width:44px}.mt{min-height:44px}.sl input{height:44px}
+ .st button{width:44px}#karvat .st{width:132px}.mt{min-height:44px}.sl input{height:44px}
 }
 /* Phones: one panel at a time, always at the thumb end, so that the body keeps the upper half */
 @media(max-width:640px){

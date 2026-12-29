@@ -158,6 +158,7 @@ Git ei osaa yhdistää näitä tiedostoja: `site/data/*.muoto.json`, `site/data/
 
 - `testit/data.mjs`, `liike.mjs`, `rakenne.mjs` ja `lapi.mjs` sekä `yksikko.mjs`, `iho.mjs`, `leikkaus.mjs`, `paa.mjs`, `suku.mjs`, `nena.mjs` ja `suonet.mjs` ajetaan CI:ssä jokaisesta PR:stä. `sivu.mjs` avaa sivun selaimessa, ja `virhetilat.mjs` kokeilee katkenneen latauksen, vialliset linkit ja selaimen ilman WebGL 2:ta.
 - `testit/kuvat.mjs --osa 1/4` … `4/4` vertaa kuvia hyväksyttyihin. Aja se ennen vientiä, kun malli tai piirto muuttuu, ja katso muuttuneet kuvat itse. Sääntö 9 rajaa, mitkä kuvat otetaan.
+- `testit/lepokuva.mjs` mittaa, että kuva ei väpätä, kun malli pysähtyy (noin puoli minuuttia, ei CI:ssä). Aja se, kun muutat `atlas.js`:n lepokuvaa, varjoja tai tarkkuuden vaihtoa.
 - Kun korjaat vian, joka voidaan mitata, lisää samalla testi, joka olisi löytänyt sen. Varmista, että testi epäonnistuu vanhalla versiolla. Älä testaa asioita, jotka vain toistavat koodin.
 - Laskenta ja logiikka testataan yksikkötesteillä tiedostossa `testit/yksikko.mjs`. Niiden pitää valmistua muutamassa sekunnissa.
 - Tunnetut viat ovat tiedostossa `testit/viat.json` ja mitat kansiossa `testit/taso/`. `--paivita` hyväksyy vain parannukset. `--pakota` hyväksyy myös huononnukset, joten käytä sitä vain, kun muutos on katsottu kuvista ja tarkoitettu.
