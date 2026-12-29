@@ -382,7 +382,7 @@ void lips(vec3 a,vec3 p,vec3 nr,float v,float dy,float dc,float n1,float n2,floa
  if(v>0.){float up=smoothstep(-.4,.4,dy),wet=exp(-dy*dy/7.),c=p.x*(1.-.018*abs(dy)),h=.11; // grooves fan out from the mouth line
   c+=(vn(vec3(p.x*.30,dy*.30,up*5.+1.))-.5)*.9;vec3 q=vec3(c*1.05,dy*.20,up*7.+3.);float g0=vn(q),g1=vn(q+vec3(h,0.,0.)),f0=vn(q*vec3(2.1,2.,1.)+5.),f1=vn((q+vec3(h,0.,0.))*vec3(2.1,2.,1.)+5.),gr=smoothstep(.62,.12,g0)*.8+smoothstep(.60,.12,f0)*.45,g2=smoothstep(.62,.12,g1)*.8+smoothstep(.60,.12,f1)*.45;
   float am=near*v*(.55+.45*smoothstep(1.,.5,x))*(1.+.5*old);
-  vec3 red=mix(vec3(.500,.205,.165),vec3(.405,.158,.130),up);red=mix(red,vec3(.47,.265,.215),old*.6);red*=.93+.14*blo+.06*(n2-.5);red=mix(red,red*vec3(.93,.76,.74),wet*.6);
+  vec3 red=mix(vec3(.490,.176,.148),vec3(.395,.132,.112),up);red=mix(red,vec3(.47,.265,.215),old*.6);red*=.93+.14*blo+.06*(n2-.5);red=mix(red,red*vec3(.93,.76,.74),wet*.6);
   cA=mix(cA,red,v*.88);cA*=1.-.13*gr*am;gh*=1.-.85*v;gh.x-=(g2-gr)/(h/1.05)*.13*am;
   {float d=p.x/3.4,e=exp(-d*d-pow((a.y-1470.3)/1.7,2.))*up*v;cA*=1.+.05*e;} // tubercle
   rgh+=v*mix(.02,-.13,wet)+v*.10*gr;matt=mix(matt,mix(.80,.35,wet),v);}
@@ -414,12 +414,22 @@ void knees(vec3 a,float sx,vec3 nr,float n1,inout vec3 cA,inout vec3 gh,inout fl
  if(w>.01){float ph=a.y*.95+(a.x-83.)*(a.x-83.)*.0045+9.*vn(a*vec3(.06,.07,.06))+(n1-.5)*1.2,c=.5+.5*cos(ph);c*=c;float k=w*(.12+.88*smoothstep(.38,.72,vn(a*vec3(.09,.17,.09)+7.)));g.y+=.30*c*sin(ph)*k;cA*=mix(vec3(1.),vec3(.88,.76,.70),k*(.12+.24*c));rgh+=.10*w;}
  float b=smoothstep(-.2,-.7,nr.z)*sf*smoothstep(38.,24.,abs(a.x-83.));if(b>0.){float q=(vn(a*.06)-.5)*7.+(a.x-83.)*.10;crease(a.y-432.+q,.75,.34*b,vec3(0.,1.,0.),px,cA,g);crease(a.y-421.+q*.7,.65,.22*b,vec3(0.,1.,0.),px,cA,g);}
  gh+=vec3(g.x*sx,g.yz);}
+// The tints of the face (general knowledge, not measured): a yellower forehead, a redder middle with a fine mottle of blood, thin bluish skin under the eyes, faint freckles, the stubs of a shaved beard
+void tone(vec3 a,vec3 p,float be,float hd,float n1,float blo,inout vec3 cA,inout float rgh){
+ float px=length(fwidth(p)),fr=hd*smoothstep(70.,125.,a.z),mid=smoothstep(1462.,1482.,a.y)*smoothstep(1524.,1504.,a.y),m0=vn(p*.052+21.),m1=vn(p*.31+13.),m2=vn(p*.83+3.);
+ cA*=mix(vec3(1.),vec3(1.,.995,.93),fr*smoothstep(1540.,1562.,a.y)*.8);
+ float bl=(m0-.42)*.9+(m1-.5)*.75+(m2-.5)*.55*smoothstep(1.4,.5,px);cA*=mix(vec3(1.),vec3(1.02,.84,.80),fr*clamp(bl*.60+.22*mid*smoothstep(66.,30.,a.x),-.25,.6));
+ {float c=a.y-(1514.5-.012*(a.x-28.)*(a.x-28.)),e=exp(-c*c/26.)*smoothstep(46.,34.,a.x)*smoothstep(11.,18.,a.x)*step(140.,a.z);cA*=mix(vec3(1.),vec3(.90,.84,.89),e*.6*hd);}
+ if(px<.9&&fr>0.){vec3 c=p/3.7,i=floor(c);float h=h3(i+41.),de=fr*smoothstep(1470.,1488.,a.y)*(.35+.65*mid);if(h>.62){vec3 o=.3+.4*vec3(fract(h*91.),fract(h*317.),fract(h*733.));float d=length((c-i-o)*3.7),R=.35+.55*fract(h*57.);cA*=mix(vec3(1.),vec3(.80,.66,.56),(1.-smoothstep(R*.4,R*1.3,d+(n1-.5)*.5))*de*(.12+.4*fract(h*23.))*smoothstep(.9,.35,px));}}
+ float nb=smoothstep(.30,.12,px)*smoothstep(.15,.6,be);if(nb>0.){float s=0.;for(int l=0;l<4;l++){float cs=1.02-.09*float(l);vec3 c=RO*p/cs+float(l)*5.7,i=floor(c);float h=h3(i+63.);if(h<.22)continue;vec3 e=(c-i-(.3+.4*vec3(fract(h*91.),fract(h*317.),fract(h*733.))))*cs;float R=.075+.035*fract(h*57.);s=max(s,(1.-smoothstep(R*.6,R*1.5+px*.6,length(e)))*(.55+.45*fract(h*23.)));}
+  cA=mix(cA,mix(cA*vec3(.36,.34,.36),vec3(.42,.40,.37),clamp(uAge.z*.8,0.,1.)),s*nb*be*.72);}
+}
 void face(vec3 a,vec3 p,vec3 nr,float hd,float n1,float blo,inout vec3 cA,inout vec3 gh,inout float rgh,inout float matt){
  float fz=hd*smoothstep(84.,120.,a.z)*smoothstep(1452.,1470.,a.y);if(fz<=0.)return;float px=length(fwidth(p)),fo=smoothstep(1551.,1560.,a.y);
  float tz=max(max(fo*smoothstep(62.,30.,a.x),smoothstep(18.,9.,a.x)*smoothstep(1484.,1492.,a.y)*(1.-fo)),smoothstep(44.,26.,a.x)*smoothstep(1482.,1492.,a.y)*smoothstep(1514.,1504.,a.y)*.9),v=vn(p*.085+9.); // forehead, nose and inner cheeks: larger pores
- rgh+=fz*(.06+.15*(v-.5)+.10*(blo-.5)+.05*fo);matt=max(matt,fz*mix(.55,.95,clamp(v*1.3-.1+.25*fo,0.,1.)));
+ {vec3 e=(a-vec3(13.,1512.,181.))/vec3(8.,20.,18.);rgh+=.34*fz*exp(-dot(e,e));} /* no white spot in the hollow between the eye and the nose */ rgh+=fz*(.06+.15*(v-.5)+.10*(blo-.5)+.05*fo);matt=max(matt,fz*mix(.55,.95,clamp(v*1.3-.1+.25*fo,0.,1.)));
  float near=smoothstep(.42,.16,px);if(near>0.){vec3 g=vec3(0.);float pc=0.;for(int l=0;l<2;l++){float cs=l==0?1.55:1.05;vec3 q=RO*p/cs+float(l)*7.3,i=floor(q);float h=h3(i+3.);if(h<.34)continue;vec3 e=((q-i-(.34+.32*vec3(fract(h*91.),fract(h*317.),fract(h*733.))))*RO)*cs;vec3 N=vec3(nr.x*sign(p.x),nr.yz);e-=N*dot(e,N);
-   float R=cs*(.11+.11*fract(h*57.)),d=dot(e,e)/(R*R),x=exp(-d)*(.30+.70*tz)*(.25+.75*fract(h*23.))*near;g+=e/R*x*.62;pc=max(pc,x);}
+   float R=cs*(.11+.11*fract(h*57.)),d=dot(e,e)/(R*R),x=exp(-d)*(.42+.58*tz)*(.25+.75*fract(h*23.))*near;g+=e/R*x*.62;pc=max(pc,x);}
   gh+=g*fz;cA*=mix(vec3(1.),vec3(.80,.66,.60),pc*fz*.42);}
  float w=fo*smoothstep(1604.,1590.,a.y)*smoothstep(56.,34.,a.x)*smoothstep(.40,.14,px)*(1.-.6*uAge.y); // the lines that raising the brows leaves: faint in the young, the deep ones of age lie on the same rows
  if(w>0.){float ph=p.y*.40+2.2*vn(p*vec3(.036,.02,.036))+.9*vn(p*vec3(.09,.05,.09)),s=sin(ph),e=exp(-s*s*22.)*w*smoothstep(.30,.62,vn(p*vec3(.05,.12,.05)+5.));gh.y+=.40*44.*s*cos(ph)*e*.05;cA*=mix(vec3(1.),vec3(.86,.74,.69),e*.6);}
@@ -500,7 +510,7 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
         #endif
         AO.y=mix(AO.y,1.,lost); /* a bald scalp is no longer in the shade of hair */ float occ=AO.x*mix(1.,AO.y,uGrp*.75);float mkw=0.,matt=0.,gen=0.;vec3 uB=t2.rgb;vec3 gh=vec3(0.);float rgh=0.;vec3 cA=t1.rgb;float big=vn(vRest*.045);
         #if KIND==9 && defined(IHO) && !defined(NAIS)
-          if(abs(vRest.x)<26.&&vRest.y>1450.&&vRest.y<1480.&&vRest.z>165.){float dy,dc,v=lipv(vRest,.5,dy,dc);vec3 red=dy>0.?vec3(.405,.158,.130):vec3(.500,.205,.165),ln=mix(vec3(1.),vec3(.40,.25,.23),exp(-dy*dy/.3)*(1.-smoothstep(21.,25.,abs(vRest.x))));cA=mix(cA,red,v*.88)*ln;uB=mix(uB,red*.92,v*.88)*ln;}
+          if(abs(vRest.x)<26.&&vRest.y>1450.&&vRest.y<1480.&&vRest.z>165.){float dy,dc,v=lipv(vRest,.5,dy,dc);vec3 red=dy>0.?vec3(.395,.132,.112):vec3(.490,.176,.148),ln=mix(vec3(1.),vec3(.40,.25,.23),exp(-dy*dy/.3)*(1.-smoothstep(21.,25.,abs(vRest.x))));cA=mix(cA,red,v*.88)*ln;uB=mix(uB,red*.92,v*.88)*ln;}
           {float k=nosv(vRest);vec3 c=mix(vec3(1.),vec3(.13,.05,.045),k);cA*=c;uB*=c;rgh+=.3*k;matt=max(matt,k);}
         #endif
         #if KIND==1
@@ -528,6 +538,9 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
           vec3 q=RO*(vRest*.9);vec4 g1=vd(q);float n1=g1.x,kf=fade(q);vec3 qq=RO*(vRest*2.7)+4.;float k2=fade(qq);vec4 g2=vec4(.5,0.,0.,0.);if(k2>.01)g2=vd(qq);
           gh+=((g1.yzw*RO)*.9*.05*kf+(g2.yzw*RO)*2.7*.048*k2)*t8.x*smoothstep(.12,.55,abs(dot(normalize(vNormal),normalize(vViewPosition))));
           vec3 a=vec3(abs(vRest.x),vRest.yz);float hd=smoothstep(1405.,1440.,a.y);
+          #ifndef NAIS
+          gh*=1.-.42*hd; // the grain of the face is finer than that of the body, its pores come in face()
+          #endif
           float mot=vn(vRest*.021+2.),blo=vn(vRest*.16+5.);
           cA=mix(cA,uB,clamp((1.-big)*.55+(blo-.5)*.35+(n1-.5)*.40*kf+(g2.x-.5)*.35*k2,0.,1.));
           #ifndef NAIS
@@ -537,7 +550,7 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
           cA*=mix(vec3(1.),vec3(1.02,.76,.72),clamp(red,0.,1.)*.62);
           if(hd>0.){ // shaved beard, lash line
             float top=1487.-15.*smoothstep(7.,26.,a.x)+clamp((168.-a.z)*.30,0.,30.),be=smoothstep(1408.,1432.,a.y)*smoothstep(top+5.,top-6.,a.y)*smoothstep(92.,118.,a.z);
-            cA*=mix(vec3(1.),vec3(.80,.82,.86)*(1.-.22*smoothstep(.55,.75,g2.x)*k2),be*.55*(1.-uKar));rgh+=.05*be-.08*exp(-a.x*a.x/900.)*smoothstep(1490.,1510.,a.y);
+            cA*=mix(vec3(1.),vec3(.74,.765,.80)*(1.-.22*smoothstep(.55,.75,g2.x)*k2),be*(.42+.36*blo)*(1.-uKar));tone(a,vRest,be*(1.-uKar),hd,n1,blo,cA,rgh);rgh+=.05*be-.08*exp(-a.x*a.x/900.)*smoothstep(1490.,1510.,a.y);
             {float bx=a.x-31.,by=a.y-(1549.5-bx*bx*.006),tp=1.-.55*smoothstep(0.,22.,bx),m=smoothstep(25.,17.,abs(bx))*step(140.,a.z)*step(abs(by),8.);if(m>0.){float s=brow(vRest,length(vViewPosition));m*=1.-smoothstep(1.6,5.2,abs(by)/tp+(1.-s)*1.6);cA=mix(cA,mix(vec3(.060,.034,.022),vec3(.30,.28,.25),clamp(uAge.z*.7,0.,1.)),m*(.42+.50*s)*(1.-uKar));}} // hair roots under the eyebrow
             if(abs(a.x-28.7)<17.&&abs(a.y-1527.5)<9.&&a.z>157.){vec3 e=eyeL(vRest);float t=eyeT(e.x),du=e.y-lidU(t),o=max(du,lidD(t)-e.y)+max(abs(e.x+.2)-13.4,0.)*.8,up=step(-1.,du),ins=length(e)-12.3,w=1.-smoothstep(.35,1.05,o+(n1-.5)*.12),q=e.x<-6.5?w:1.-smoothstep(.25,1.5,ins); // o: mm outside the opening, ins: how far from the globe
               float ro=smoothstep(1.2,1.9,ins)*(1.-smoothstep(1.0,2.2,o))*smoothstep(.10,.22,t)*smoothstep(1.02,.9,t);cA=mix(cA,cA*vec3(.42,.33,.30),ro*(uKal.w>0.?.12:.20+.42*up)*(1.-uKar)); // roots of the lashes
@@ -660,7 +673,11 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
         #endif
         #endif
         #if KIND==3
-          occ=mix(occ,1.,.3);cA=mix(cA*vec3(.80,.62,.55),cA,smoothstep(.1,.85,occ));
+          occ=mix(occ,1.,.3);{vec3 sh=vec3(.80,.62,.55);
+          #ifndef NAIS
+          sh=mix(sh,vec3(.88,.74,.68),hd); // the hollows of the face are not brick red
+          #endif
+          cA=mix(cA*sh,cA,smoothstep(.1,.85,occ));}
         #else
           cA=mix(cA*cA*vec3(.85,.62,.58)*1.1,cA,smoothstep(.05,.8,occ));
         #endif
@@ -689,6 +706,9 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
         #endif
         #if NUM_DIR_LIGHTS>0
         {float nl=dot(geometryNormal,directionalLights[0].direction);vec3 w=vec3(KIND==3?.17:.24,.10,.07)*t8.z;
+         #if defined(IHO) && !defined(NAIS)
+           w=mix(w,vec3(.50,.42,.38)*t8.z,smoothstep(1340.,1420.,vRest.y)); // on the face a red edge alone made an orange patch on the cheek, with grey beside it: a wide and nearly even passage instead
+         #endif
          #if defined(NAIS) && KIND==3
            w=vec3(.14,.11,.09)*t8.z; // on the uneven surface of a scan a strong red edge breaks into patches like bruises
          #endif
