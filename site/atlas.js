@@ -326,10 +326,10 @@ const arc = (a, b) => { // a long way round goes round the subject, not through 
   return k => {const e = e0 + (e1 - e0)*k, z = a0 + w*k; return k >= 1 ? b.clone() : new T.Vector3(Math.cos(e)*Math.sin(z), Math.sin(e), Math.cos(e)*Math.cos(z));};
 };
 function lookFrom(d, zoom = 1, fit) { // from another side, or closer, at the same target
-  if (!ready) return; const o = cam.position.clone().sub(ctl.target), q = pads(), t1 = fly?.t1 || ctl.target.clone(); if (fit && framed.length) {frame(framed, d); return;} touched = true; const r = o.length();
+  if (!ready) return; if (!fit) seat(true); const o = cam.position.clone().sub(ctl.target), q = pads(), t1 = fly?.t1 || ctl.target.clone(); if (fit && framed.length) {frame(framed, d); return;} touched = true; const r = o.length();
   fly = {p0:cam.position.clone(), t0:ctl.target.clone(), t1, d1:d ? new T.Vector3(...d).normalize() : fly?.d1 || o.clone().normalize(), r0:r, r1:T.MathUtils.clamp((fly?.r1 || r)*zoom, ctl.minDistance || .1, ctl.maxDistance), t:0, s:performance.now(), o0:{...shift}, o1:{x:(q.r-q.l)/2, y:(q.b-q.t)/2}}; wake();
 }
-function orbit(a) {if (fly) return; cam.position.sub(ctl.target).applyAxisAngle(new T.Vector3(0, 1, 0), a).add(ctl.target); wake();}
+let orbitAt = -1e9; function orbit(a) {if (fly) return; const t = performance.now(); if (t - orbitAt > 400) seat(true); orbitAt = t; cam.position.sub(ctl.target).applyAxisAngle(new T.Vector3(0, 1, 0), a).add(ctl.target); wake();}
 const DIR = {koko:[.32,.05,1], sydan:[.25,.12,1], aivot:[-1,.28,.55], korva:[.62,.18,1], hammas:[1,.12,.35], selkaranka:[-1,.05,.35], selkasiteet:[-1,.1,-.55], jalkatera:[1,.55,.75], polvi:[.75,.1,1], kasi:[.25,.1,1], kasisiteet:[.25,.1,1], jalkasiteet:[1,.55,.75], lantio:[.3,.3,1], kallo:[.55,.08,1], paa:[.6,.06,1]}; if (nainen.on) Object.assign(DIR, nainen.DIR);
 function pads() { // room taken by panels, so that the subject sits in the free area
   const w = innerWidth, h = innerHeight, box = i => {const e = $(i); return e && !e.hidden && e.offsetParent !== null || e && getComputedStyle(e).position === 'fixed' && getComputedStyle(e).display !== 'none' && !e.hidden ? e.getBoundingClientRect() : null;};
@@ -346,7 +346,7 @@ function pads() { // room taken by panels, so that the subject sits in the free 
 function frame(L, dir, keep) {
   if (!L.length) return; framed = L; touched = false; const b = new T.Box3(), t = new T.Vector3();
   for (const p of L) {const o = turned(p, Rd.copy(p.to)).multiplyScalar(ex); b.expandByPoint(t.copy(p.box.min).add(o)); b.expandByPoint(t.copy(p.box.max).add(o));}
-  const C = b.getCenter(new T.Vector3()), d = keep ? cam.position.clone().sub(ctl.target).normalize() : new T.Vector3(...dir).normalize();
+  const C = home = b.getCenter(new T.Vector3()), d = keep ? cam.position.clone().sub(ctl.target).normalize() : new T.Vector3(...dir).normalize();
   const right = new T.Vector3(0,1,0).cross(d).normalize(), up = d.clone().cross(right); let w = 0, h = 0, dp = 0;
   for (let i = 0; i < 8; i++) {t.set(i&1?b.max.x:b.min.x, i&2?b.max.y:b.min.y, i&4?b.max.z:b.min.z).sub(C); w = Math.max(w, Math.abs(t.dot(right))); h = Math.max(h, Math.abs(t.dot(up))); dp = Math.max(dp, t.dot(d));}
   const q = pads(), W = Math.max(120, innerWidth - q.l - q.r), H = Math.max(120, innerHeight - q.t - q.b), k = Math.tan(cam.fov*Math.PI/360);
@@ -361,6 +361,13 @@ function frame(L, dir, keep) {
   wake();
 }
 let shift = {x:0, y:0};
+/* What the controls hold on to. They turn, slide and zoom by the distance of ctl.target, which stayed at the depth of the middle of the body: close to a foot it was centimetres off the skin, and the picture slid as if it were steered from afar.
+   So when a gesture begins, the target is moved along the line of sight to the surface that is looked at. The picture does not change by it. at: the points of the screen asked first; turn: a turn goes round the middle of what was framed, as far as that is near the surface. A tenth of the distance under it, the surface follows the finger one to one */
+let home = null; const seat = (turn, ...at) => {
+  if (!ready || fly || F?.block || !ctl.enabled || turn && !touched) return; cam.updateMatrixWorld(); const x = innerWidth/2 - shift.x, y = innerHeight/2 - shift.y, s = Math.min(innerWidth, innerHeight)*.16, L = [[x, y], [x - s, y], [x + s, y], [x, y - s], [x, y + s]]; let d = 0;
+  for (const q of turn ? [...L, ...at] : [...at, ...L]) if (d = core.depth(cam, q[0], q[1], solidly)) break; if (!d) return; const f = cam.getWorldDirection(new T.Vector3());
+  if (turn) d = T.MathUtils.clamp(home ? home.clone().sub(cam.position).dot(f) : d, d + Math.min(d*.1, .4), d*1.1); ctl.target.copy(cam.position).addScaledVector(f, T.MathUtils.clamp(d, ctl.minDistance, ctl.maxDistance));
+};
 let framed = [], touched = false; // what was framed last, and whether the user has moved the picture since
 function nudge() { // a panel opened or closed: refit the subject to the free area, or only slide it if the user has chosen the zoom
   if (!ready) return; if (!touched) return frame(framed, fly?.d1.toArray(), !fly); const q = pads(), d = cam.position.clone().sub(ctl.target), r = d.length();
@@ -671,22 +678,24 @@ addEventListener('keydown', e => { // Esc closes the topmost thing, one step at 
 addEventListener('hashchange', () => {if (!about.left() && ready && location.hash !== here) route();});
 for (const i of ['tietoai', 'tietoab']) $(i).onclick = () => {sheet(false); about.open().catch(() => {hint('Tietoa mallista ei latautunut. Tarkista verkkoyhteys.');});};
 canvas.addEventListener('keydown', e => {
-  const m = {ArrowLeft:[-.15, 0, 1], ArrowRight:[.15, 0, 1], ArrowUp:[0, -.12, 1], ArrowDown:[0, .12, 1], '+':[0, 0, .87], '-':[0, 0, 1.15]}[e.key]; if (!m || !ready || e.ctrlKey || e.metaKey) return; e.preventDefault(); fly = null; touched = true;
+  const m = {ArrowLeft:[-.15, 0, 1], ArrowRight:[.15, 0, 1], ArrowUp:[0, -.12, 1], ArrowDown:[0, .12, 1], '+':[0, 0, .87], '-':[0, 0, 1.15]}[e.key]; if (!m || !ready || e.ctrlKey || e.metaKey) return; e.preventDefault(); fly = null; touched = true; if (!e.repeat) seat(true);
   const s = new T.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)); s.theta += m[0]; s.phi = T.MathUtils.clamp(s.phi + m[1], .05, 3.09); s.radius = T.MathUtils.clamp(s.radius*m[2], ctl.minDistance, ctl.maxDistance); cam.position.setFromSpherical(s).add(ctl.target); wake();
 });
 
 /* picking */
 let down = null, hoverAt = 0;
 let veil = false, coat = false; const bare = p => p.s === 'fat' || surface(p) || p.s === 'muscle' && /orbicularis/.test(p.en); // coat: whole fat on without the skin; bare: what it leaves in sight
-const hit = (e, ok, rest) => core.pick(cam, e.clientX, e.clientY, ok || (p => st(p) === 2 && !(nainen.on && veil && !surface(p)) && !(coat && !bare(p))), rest); // what the skin covers cannot be touched
-canvas.addEventListener('pointerdown', e => {down = [e.clientX, e.clientY]; fly = null; $('tip').hidden = true;});
+const solidly = p => st(p) === 2 && !(nainen.on && veil && !surface(p)) && !(coat && !bare(p)), hit = (e, ok, rest) => core.pick(cam, e.clientX, e.clientY, ok || solidly, rest); // what the skin covers cannot be touched
+canvas.addEventListener('pointerdown', e => {down = [e.clientX, e.clientY]; fly = null; $('tip').hidden = true;
+  if (fingers.size > 1) {const L = [...fingers.values()], n = L.length; seat(false, [L.reduce((a, q) => a + q[0], 0)/n, L.reduce((a, q) => a + q[1], 0)/n], ...L);} else seat(e.button < 1 && !e.ctrlKey && !e.metaKey && !e.shiftKey, down);});
+addEventListener('pointerup', e => {if (e.pointerType === 'touch' && e.target === canvas && fingers.size === 1) seat(true);}); // one of two fingers was lifted: the other goes on turning
 addEventListener('pointerdown', e => {if (e.target === canvas && ready && !$('hint').hidden) {hint(); store.set('atlas-ohje', 1);}}, true);
 canvas.addEventListener('pointerup', e => {if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) >= 6) touched = true;});
 // Picking waits for click: on a touch screen a panel opened at pointerup would receive the click that follows.
 canvas.addEventListener('click', e => {if (ready && down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 6) {const h = F?.click?.(e); if (!h) select(hit(e)?.p || null);} down = null;});
 canvas.addEventListener('dblclick', e => {const p = ready && !F?.busy?.() && F?.tab === 'rakenne' && hit(e)?.p; if (p) {select(p); frame([p], null, 1);}});
 // Trackpads and wheels. A pinch on a trackpad comes as a wheel event with ctrlKey (Chrome, Brave, Firefox) or as gesture events (Safari on a Mac); two fingers up or down and a mouse wheel come as plain wheel events. The point under the pointer stays in place.
-const glide = {s:0, x:0, y:0}, zoomBy = (s, e) => {if (!ready || !ctl.enabled) return; fly = null; touched = true; glide.s = T.MathUtils.clamp(glide.s + s, -1.6, 1.6); glide.x = e.clientX; glide.y = e.clientY; wake();}, onPage = e => e.target === canvas || e.target === document.body || e.target === document.documentElement || !!e.target?.closest?.('#labels');
+const glide = {s:0, x:0, y:0, at:[]}, zoomBy = (s, e) => {if (!ready || !ctl.enabled) return; fly = null; touched = true; if (!glide.s || Math.hypot(e.clientX - glide.at[0], e.clientY - glide.at[1]) > 24) {glide.at = [e.clientX, e.clientY]; seat(false, glide.at);} glide.s = T.MathUtils.clamp(glide.s + s, -1.6, 1.6); glide.x = e.clientX; glide.y = e.clientY; wake();}, onPage = e => e.target === canvas || e.target === document.body || e.target === document.documentElement || !!e.target?.closest?.('#labels');
 addEventListener('wheel', e => {const pinch = e.ctrlKey || e.metaKey; if (!pinch && !onPage(e)) return; e.preventDefault(); e.stopPropagation(); // a panel under the pointer scrolls as usual
   const d = e.deltaY*(e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? innerHeight : 1), notch = Math.abs(d) >= 100; zoomBy(T.MathUtils.clamp(d*(pinch && !notch ? .011 : .0022), -.3, .3), e);}, {passive:false, capture:true});
 let pinchAt = 1; if (!navigator.maxTouchPoints) {document.addEventListener('gesturestart', e => {pinchAt = e.scale || 1;}); document.addEventListener('gesturechange', e => {if (!(e.scale > 0)) return; zoomBy(-Math.log(e.scale/pinchAt), e); pinchAt = e.scale;});} // an iPhone sends these too, but there the fingers are followed as touches
