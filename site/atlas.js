@@ -267,7 +267,7 @@ let frameNo = 0, onAt = -1; const onL = [], onShow = () => {if (onAt !== frameNo
 function apply() { // recompute the exploded layout after a visibility change
   for (const y of SYS) if (scope) dis[y.k].value = 0;
   for (const p of P) if (p.m && /^Mykiö/.test(p.n)) {const i = P.find(q => q.m && /^Värikalvo/.test(q.n) && q.rc.x*p.rc.x > 0); core.set1(p, 8, 1, i && st(i) === 2 ? 15 : 13);}
-  layout(); ui(); if (plane) cutAt(); if (ready) $('ex').disabled = live().length < 2; wish(); wake(1);
+  layout(); ui(); if (plane) cutAt(); if (ready) {const L = live(); $('ex').disabled = L.length < 2 || !splits(L);} wish(); wake(1);
 }
 const surface = p => p.out ??= p.s === 'skin' || !nainen.on && (p.en === 'ear' || auricle(p) || /^(Värikalvo|Kovakalvo \(s|Sarveiskalvo|Mykiö|Kyynelnysty|Puolikuupoimu|Huulet|Nenäontelon)/.test(p.n) || p.s === 'uro' && p.rbox.max.y < 8.2);
 const fading = p => !scope && mode[rowOf(p).k] === 0 && dis[rowOf(p).k].value > 0 && dis[rowOf(p).k].value < 1 && !hidden.has(p.k) && !calm;
@@ -311,8 +311,13 @@ function layout() {
   }
   if (view === 'hammas' && scope && !joint) for (const p of L) p.to.fromArray({enamel:[0,.17,0], dentine:[0,0,0], dental:[0,.02,.17], cementum:[0,-.13,0], periodontal:[0,-.3,0]}[p.en.split(' ')[0]] || [0,0,0]); // one layer after another along the tooth
   else if (tight) for (const p of L) {if (joint) p.to.multiplyScalar(.6); else {p.to.x *= .5; p.to.z *= .6;}}
-  const iho = L.find(p => p.en === 'skin'); if (iho) for (const p of L) if (p.kind === 4) p.to.copy(iho.to); // hair stays rooted in the skin
+  const iho = L.find(p => p.en === 'skin'), own = iho && !nainen.on && !joint; if (own) {let l = 0; for (const p of L) if (!rides(p)) l = Math.min(l, p.rbox.min.x + p.to.x); iho.to.set(splits(L) ? l - iho.rbox.max.x - .4 : 0, 0, 0);} // the skin covers the whole body, so it steps aside in one piece, to the right of the body: that side is kept in a lengthwise cut
+  for (const p of P) p.coat = own && rides(p) ? iho : null; if (iho) for (const p of L) if (p.kind === 4 || p.coat) p.to.copy(iho.to); // hair, ears and lips stay on the skin
 }
+const rides = p => p.en === 'skin' || p.kind === 4 || coated(p) || !!scope && shelled(), splits = L => nainen.on || !L.some(p => p.en === 'skin') || L.some(p => !rides(p)); // what stays on the skin; with the skin there has to be something else to pull apart
+const drift = (p, k, v) => { // how far a part has gone when the slider is at k. The skin comes forwards first and then goes round, so that it does not pass through the muscles
+  if (!p.coat) return turned(p, v.copy(p.to)).multiplyScalar(k); const x = p.to.x; return turned(p.coat, v.set(x*(1 - (1 - k)**3), 0, x ? 4*Math.sin(Math.PI*Math.min(1, k/.35)) : 0));
+};
 // what the picture is fitted to: around an opened joint on a phone the long neighbours may run out of the picture, otherwise the part itself would be tiny
 function focus() {
   const L = live(), c = F?.tab === 'vaivat' && F.pins?.[0]?.at; if (c) {const N = L.filter(p => p.rbox.distanceToPoint(c) < 1.1 && p.rbox.getSize(new T.Vector3()).length() < 2); return N.length > 3 ? N : L;} // an injury stays in the middle
@@ -345,13 +350,13 @@ function pads() { // room taken by panels, so that the subject sits in the free 
 }
 function frame(L, dir, keep) {
   if (!L.length) return; framed = L; touched = false; const b = new T.Box3(), t = new T.Vector3();
-  for (const p of L) {const o = turned(p, Rd.copy(p.to)).multiplyScalar(ex); b.expandByPoint(t.copy(p.box.min).add(o)); b.expandByPoint(t.copy(p.box.max).add(o));}
+  for (const p of L) {const o = drift(p, ex, Rd); b.expandByPoint(t.copy(p.box.min).add(o)); b.expandByPoint(t.copy(p.box.max).add(o));}
   const C = home = b.getCenter(new T.Vector3()), d = keep ? cam.position.clone().sub(ctl.target).normalize() : new T.Vector3(...dir).normalize();
   const right = new T.Vector3(0,1,0).cross(d).normalize(), up = d.clone().cross(right); let w = 0, h = 0, dp = 0;
   for (let i = 0; i < 8; i++) {t.set(i&1?b.max.x:b.min.x, i&2?b.max.y:b.min.y, i&4?b.max.z:b.min.z).sub(C); w = Math.max(w, Math.abs(t.dot(right))); h = Math.max(h, Math.abs(t.dot(up))); dp = Math.max(dp, t.dot(d));}
   const q = pads(), W = Math.max(120, innerWidth - q.l - q.r), H = Math.max(120, innerHeight - q.t - q.b), k = Math.tan(cam.fov*Math.PI/360);
   let dist = Math.max(h*innerHeight/H, w*innerHeight/W)/k*1.04 + dp*.72;
-  const apart = ex > .02 && !L[0].pts ? {at:t.clone().set(0, 0, 0), pts:L.flatMap(p => {const o = turned(p, Rd.copy(p.to)).multiplyScalar(ex), {min:a, max:c} = p.box, r = []; for (let i = 0; i < 8; i++) r.push((i&1 ? c.x : a.x) + o.x, (i&2 ? c.y : a.y) + o.y, (i&4 ? c.z : a.z) + o.z); return r;})} : L[0];
+  const apart = ex > .02 && !L[0].pts ? {at:t.clone().set(0, 0, 0), pts:L.flatMap(p => {const o = drift(p, ex, Rd), {min:a, max:c} = p.box, r = []; for (let i = 0; i < 8; i++) r.push((i&1 ? c.x : a.x) + o.x, (i&2 ? c.y : a.y) + o.y, (i&4 ? c.z : a.z) + o.z); return r;})} : L[0];
   if (apart.pts) { // a whole movement, or parts pulled apart: fitted point by point, closer than its bounding box would allow
     const S = apart.pts, e = [1e9, -1e9, 1e9, -1e9], {x:ax, y:ay, z:az} = apart.at, n = S.length, {x:rx, y:ry, z:rz} = right, {x:ux, y:uy, z:uz} = up, {x:dx, y:dy, z:dz} = d; let cx = C.x, cy = C.y, cz = C.z; // over a hundred thousand points: plain numbers only
     for (let i = 0; i < n; i += 3) {const x = S[i] + ax - cx, y = S[i+1] + ay - cy, z = S[i+2] + az - cz, a = x*rx + y*ry + z*rz, b = x*ux + y*uy + z*uz; if (a < e[0]) e[0] = a; if (a > e[1]) e[1] = a; if (b < e[2]) e[2] = b; if (b > e[3]) e[3] = b;} C.addScaledVector(right, (e[0] + e[1])/2).addScaledVector(up, (e[2] + e[3])/2);
@@ -563,7 +568,7 @@ function cutAt() {
   if (fixed) {U.uPl.value.copy(fixed()); U.uCut.value = 2; wake(2); return;}
   const v = +$('cutpos').value, edge = F?.tab === 'liike' ? .4 : .001; /* hair and moving limbs reach past the boxes */ $('cutpos').style.setProperty('--p', v*100 + '%');
   const k = plane === 'pysty' ? v : 1 - v; uncut = !!plane && k >= 1; if (plane) U.uCut.value = uncut ? 0 : 1; // at the end of the slider the body is whole, also when it moves past the box it had when the plane was set
-  if (plane) {const b = new T.Box3(), t = new T.Vector3(); for (const p of live()) {b.expandByPoint(t.copy(p.box.min).add(p.off)); b.expandByPoint(t.copy(p.box.max).add(p.off));}
+  if (plane) {const b = new T.Box3(), t = new T.Vector3(); for (const p of live()) {if (ex && p.coat && p.to.x) continue; /* the skin beside the body does not move the cut */ b.expandByPoint(t.copy(p.box.min).add(p.off)); b.expandByPoint(t.copy(p.box.max).add(p.off));}
     const n = {pysty:[1,0,0,'x'], etu:[0,0,1,'z'], poikki:[0,1,0,'y']}[plane], a = n[3]; U.uPl.value.set(n[0], n[1], n[2], k <= 0 ? -1e3 : uncut ? 1e3 : T.MathUtils.lerp(b.min[a] - edge, b.max[a] + edge, k));
     const MID = -.0065; if (plane === 'pysty' && k > 0 && !uncut && !nainen.on && exNow < .02 && F?.tab === 'rakenne' && Math.abs(U.uPl.value.w - MID) < .03 && brain()) U.uPl.value.w = MID;} /* near the middle the plane stops exactly between the halves of the brain, or it would shave islands off their inner faces */ else U.uPl.value.w = 1e3;
   wake();
@@ -760,7 +765,7 @@ function step(now) {
     if (F) {const k = F.tick(dt, now); if (k) {dirty = Math.max(dirty, 2); if (k > 1) shadowDirty = true;}}
     if (exNow !== ex || settled < 3) {let any = false;
       for (const p of P) {
-        if (!p.m) continue; const o = p.off, w = turned(p, Rd.copy(p.to)).multiplyScalar(exNow), x = w.x - o.x, y = w.y - o.y, z = w.z - o.z;
+        if (!p.m) continue; const o = p.off, w = drift(p, exNow, Rd), x = w.x - o.x, y = w.y - o.y, z = w.z - o.z;
         if (Math.abs(x) + Math.abs(y) + Math.abs(z) > .0015) {const k = F?.playing ? 1 : g; o.x += x*k; o.y += y*k; o.z += z*k; core.put(p, 0, o.x, o.y, o.z); moved = any = true;}
       } settled = any || exNow !== ex ? 0 : settled + 1;}
     for (const p of [sel, hov, ...warm, ...F?.tour ? [...F.tour.hot].map(k => P[k]) : []]) if (p) {const want = p === sel ? (joint ? .55 : 1) : p === hov ? .4 : F?.tour?.hot.has(p.k) ? 1.75 : 0; if (Math.abs(want - p.hot) > .01) {p.hot += (want - p.hot)*Math.min(1, dt*12); if (Math.abs(want - p.hot) <= .01) p.hot = want; core.set1(p, 0, 3, p.hot); warm.add(p); dirty = Math.max(dirty, 1);} else if (!want) warm.delete(p);}
