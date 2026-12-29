@@ -26,15 +26,15 @@ export const U = { // shared uniforms
   uGl:{value:new T.Vector2(1185,0)}, /* the surface of what is in the stomach: height mm, and how much the squeezing lifts it towards the pylorus, 0..1 */ uBr:{value:0}, uLev:{value:new T.Vector4(1,1,0,0)}, /* uLev: share of the full swing of the ribs and of the belly, closing of the eyelids */ uHb:{value:new T.Vector4(0,0,0,0)}, uTau:{value:new T.Vector4(9,9,0,0)}, uFx:{value:new T.Vector4(0,0,0,0)}, uFlow:{value:new T.Vector4(0,0,0,0)}, uAir:{value:new T.Vector4(0,0,0,0)},
   uMk:{value:Array.from({length:MARKS}, () => new T.Vector4(0,0,0,1))}, uMc:{value:Array.from({length:MARKS}, () => new T.Vector4(0,0,0,0))}, uSev:{value:0}, uHeat:{value:0},
   uKeh:{value:new T.Vector4(0,0,0,0)}, uKel:{value:new T.Vector4(0,0,0,10)}, uKen:{value:new T.Vector3(1,1,1)}, tK:{value:(t => {t.needsUpdate = true; return t;})(new T.Data3DTexture(new Uint8Array(4), 1, 1, 1))},
-  uRel:{value:new T.Vector4(0,0,0,0)}, uRc:{value:Array.from({length:9}, () => new T.Vector4(0,0,0,1))}, tR:{value:null}, tF:{value:null},
-  uAge:{value:new T.Vector4(0,0,0,0)}, uAge2:{value:new T.Vector4(0,0,0,0)}, uAgeW:{value:new T.Vector2()}, tA:{value:null}, uAn:{value:new T.Vector2()}, uKal:{value:new T.Vector4(0,0,0,0)}, uSat:{value:new T.Vector4()}, tC:{value:null}, uTo:{value:new T.Vector4(-99,0,0,0)}, uRo:{value:Array.from({length:4}, () => new T.Vector4())}, uBx:{value:Array.from({length:3}, () => new T.Vector4())}, uHou:{value:0}, uHuu:{value:-9}, uNen:{value:new T.Vector2(-9,-9)}, uHam:{value:new T.Vector4()}, uHe:{value:new T.Vector4()}, uHa:{value:new T.Vector3()}, uHd:{value:new T.Vector3(0,-1,0)},
+  uRel:{value:new T.Vector4(0,0,0,0)}, uRc:{value:Array.from({length:12}, () => new T.Vector4(0,0,0,1))}, tR:{value:null}, tF:{value:null},
+  uAge:{value:new T.Vector4(0,0,0,0)}, uAge2:{value:new T.Vector4(0,0,0,0)}, uAgeW:{value:new T.Vector2()}, tA:{value:null}, uAn:{value:new T.Vector2()}, uKal:{value:new T.Vector4(0,0,0,0)}, uKar:{value:0}, uSat:{value:new T.Vector4()}, tC:{value:null}, uTo:{value:new T.Vector4(-99,0,0,0)}, uRo:{value:Array.from({length:4}, () => new T.Vector4())}, uBx:{value:Array.from({length:3}, () => new T.Vector4())}, uHou:{value:0}, uHuu:{value:-9}, uNen:{value:new T.Vector2(-9,-9)}, uHam:{value:new T.Vector4()}, uHe:{value:new T.Vector4()}, uHa:{value:new T.Vector3()}, uHd:{value:new T.Vector3(0,-1,0)},
 };
 /* uTo: contacts of the body (painauma.js): height under which something may touch, number of bars, 1 when there is a box or a ball, how deep these press in mm; tC: per bone the height of the surface, how deep it presses, and the middle of the contact times that depth */
 /* uHou: shorts of the movement tab (housut.js): 1 the skin under them is not drawn, 2 nor is anything else there */
-/* uKal: male-pattern hair loss shown as a condition, hair falls out inside the marks (alopecia areata), body hair is gone inside the marks (burn), 1 when hair is drawn as strands (karvat.js) and 0 before that, when it is painted on the skin */
+/* uKal: male-pattern hair loss shown as a condition, hair falls out inside the marks (alopecia areata), body hair is gone inside the marks (burn), 1 when hair is drawn as strands (karvat.js) and 0 before that, when it is painted on the skin. uKar: 1 when the layer of hair is off */
 /* uKeh: body composition (koostumuskuva.js): 1 when the fields of tK move the parts; uKel: corner of the grid and its step in mm; uKen: its size. tK: millimetres, the skin in the first half, all under it in the second */
 /* uRel: muscles and veins showing through a lean skin (koostumuskuva.js): share of the muscle relief, height of the veins in mm, fibre bundles, tint of the veins; all 0: nothing is read.
-   tR: relief of the muscles in mm and share of a vein, on three unrolled charts (trunk, left arm, left leg; the right limbs are mirrored); tF: way of the muscle fibres on them; uRc: three rows for each chart, its curved axis, heights and place in the picture */
+   tR: relief of the muscles in mm and share of a vein, on four charts (trunk with the head, left arm and left leg unrolled, left foot seen from above; the right limbs are mirrored); tF: way of the muscle fibres on them; uRc: three rows for each chart, its curved axis, heights and place in the picture */
 /* uAge: shape change of the skin, wrinkles, share of grey hair, hair loss front (Norwood order); uAge2: muscle thinning, mm per step of the skin displacement, age spots, sag of brightness
    uHb: atrial contraction, ventricular contraction (0..1); uTau: seconds since the last and the previous heartbeat, pulse wave speed mm/s, pulse strength
    tA: change of the skin normals from young to old, one texel per vertex of the skin; uAn: its first vertex, 1 when loaded
@@ -59,16 +59,16 @@ export const NOR = `float norw(vec3 p){p.x=abs(p.x);float k=.09;return -k*log(ex
 // where the shorts cover the body, by the place at rest: their edges are at 588 mm on the thighs and at the waist at 962 mm in front, 976 mm behind. The hands hang at the same height and are told apart by their bones (9-29, 35-55 in luusto.json).
 const HOU = `float hou(vec3 q){return min(q.y-588.,962.-q.y+14.*smoothstep(-60.,20.,-q.z));}
 `;
-const REL = `uniform highp sampler2D tR;uniform vec4 uRel,uRc[9];
-vec3 ruv(int c,vec3 q){vec4 a=uRc[c*3],b=uRc[c*3+1];float t=q.y/700.-1.;vec2 d=vec2(q.x-((a.x*t+a.y)*t+a.z),-q.z-((b.x*t+b.y)*t+b.z));return vec3(atan(d.x,-d.y)/6.2831853+.5,(q.y-a.w)/b.w,length(d));} // place on chart c and distance from its axis
+const REL = `uniform highp sampler2D tR;uniform vec4 uRel,uRc[12];
+vec3 ruv(int c,vec3 q){vec4 a=uRc[c*3],b=uRc[c*3+1];if(c==3)return vec3((q.x-a.x)/a.y,(-q.z-a.w)/b.w,a.y/6.2831853);float t=q.y/700.-1.;vec2 d=vec2(q.x-((a.x*t+a.y)*t+a.z),-q.z-((b.x*t+b.y)*t+b.z));return vec3(atan(d.x,-d.y)/6.2831853+.5,(q.y-a.w)/b.w,length(d));} // place on chart c and distance from its axis
 vec2 rtx(int c,vec2 u){vec4 r=uRc[c*3+2];return u.y<=0.||u.y>=1.?vec2(0.):textureLod(tR,r.xy+u*r.zw,0.).xy;}
-vec3 rwt(float s){float a=smoothstep(.25,.75,s),l=smoothstep(.25,.75,-s);return vec3(1.-a-l,a,l);} // s: share of the arm bones, that of the leg bones is negative
+vec4 rwt(float s,vec3 q){float a=smoothstep(.25,.75,s),l=smoothstep(.25,.75,-s),f=l*smoothstep(88.,108.,q.z)*smoothstep(125.,110.,q.y);return vec4(1.-a-l,a,l-f,f*smoothstep(4.,9.,q.y));} // s: share of the arm bones, that of the leg bones is negative; the foot has its chart ahead of the ankle, none on the sole
 `;
 // the same relief in the vertex program: limb() tells the arm from the trunk by the bones that carry the point
 const LIMB = `${REL}float limb(){vec4 w=bw/255.;float s=0.;for(int i=0;i<4;i++){float g=bi[i];if(g>10.5&&g<29.5||g>36.5&&g<55.5)s+=w[i];else if(g>29.5&&g<34.5||g>55.5)s-=w[i];}return s;}
-float relief(vec3 q,float s){vec3 w=rwt(s),m=vec3(abs(q.x),q.yz);vec2 o=vec2(0.);if(w.x>0.)o+=w.x*rtx(0,ruv(0,q).xy);if(w.y>0.)o+=w.y*rtx(1,ruv(1,m).xy);if(w.z>0.)o+=w.z*rtx(2,ruv(2,m).xy);return dot(o,uRel.xy);} // mm along the normal, for whatever has to follow the skin
+float relief(vec3 q,float s){vec4 w=rwt(s,q);vec3 m=vec3(abs(q.x),q.yz);vec2 o=vec2(0.);if(w.x>0.)o+=w.x*rtx(0,ruv(0,q).xy);if(w.y>0.)o+=w.y*rtx(1,ruv(1,m).xy);if(w.z>0.)o+=w.z*rtx(2,ruv(2,m).xy);if(w.w>0.)o+=w.w*rtx(3,ruv(3,m).xy);return dot(o,uRel.xy);} // mm along the normal, for whatever has to follow the skin
 vec3 sink(int c,vec3 q){float f=c>0&&q.x<0.?-1.:1.;vec3 m=vec3(q.x*f,q.yz);vec4 a=uRc[c*3],b=uRc[c*3+1];float t=q.y/700.-1.,h=min(dot(rtx(c,ruv(c,m).xy),uRel.xy),0.)*1.4;vec2 d=vec2(m.x-((a.x*t+a.y)*t+a.z),m.z+(b.x*t+b.y)*t+b.z);return vec3(d.x*f,0.,d.y)*h/max(length(d),1.);}
-vec3 sunk(vec3 q,float s){vec3 w=rwt(s),o=vec3(0.);if(w.x>0.)o+=w.x*sink(0,q);if(w.y>0.)o+=w.y*sink(1,q);if(w.z>0.)o+=w.z*sink(2,q);return o;} // the way in, a little more than the skin, towards the axis of the limb, where the skin of a lean man sinks between his muscles: for the vessels and nerves under it, whose own normals point every way
+vec3 sunk(vec3 q,float s){vec3 w=rwt(s,q).xyz,o=vec3(0.);if(w.x>0.)o+=w.x*sink(0,q);if(w.y>0.)o+=w.y*sink(1,q);if(w.z>0.)o+=w.z*sink(2,q);return o;} // the way in, a little more than the skin, towards the axis of the limb, where the skin of a lean man sinks between his muscles: for the vessels and nerves under it, whose own normals point every way
 `;
 /* Soft tissue pressed by what the body rests on: the same as Contact.press() in painauma.js. Bones stay. n: the normal turns with the surface */
 const YIELD = `uniform sampler2D tC;uniform vec4 uTo,uRo[4],uBx[3];
@@ -251,7 +251,7 @@ const FHEAD = HAM + `
 #ifdef CUTS
 uniform mat4 projectionMatrix;
 #endif
-uniform float uHou,uHuu;uniform vec2 uGl,uNen;${HOU}${EYEG}centroid varying vec3 vRest,vW,vFib;centroid varying vec4 vAF;centroid varying float vEx;varying float vPid;uniform highp sampler2D tP;uniform sampler2D tG;uniform highp sampler3D tN,tD;uniform float uCut,uGrp,uDis[16],uHeat;uniform vec4 uKal,uPl,uTau,uFx,uFlow;uniform vec4 uLev;
+uniform float uHou,uHuu,uKar;uniform vec2 uGl,uNen;${HOU}${EYEG}centroid varying vec3 vRest,vW,vFib;centroid varying vec4 vAF;centroid varying float vEx;varying float vPid;uniform highp sampler2D tP;uniform sampler2D tG;uniform highp sampler3D tN,tD;uniform float uCut,uGrp,uDis[16],uHeat;uniform vec4 uKal,uPl,uTau,uFx,uFlow;uniform vec4 uLev;
 #define uLid uLev.z
 #ifdef RAUHA
 #define t5 PF(5)
@@ -328,7 +328,7 @@ export const vert = src => (HEAD + '\n' + src).replace('#include <batching_pars_
   .replace('#include <worldpos_vertex>', 'vec4 worldPosition=vec4(gP,1.);');
 
 export const LOOKS = {}; // extra shader defines; NAIS: the female body, whose face and hands are not where the painted details of the male skin are
-// Nails (left side, mirrored): middle of the plate, direction to the tip, outward normal, half width and half length in mm; from the last bones of fingers and toes and the skin over them. Toe axes: first to last bone.
+// Nails (left side, mirrored): middle of the plate, direction to the tip, outward normal, half width and half length in mm; the plate and the folds round it are in the skin itself (tyokalut/jalkatera, which prints these numbers). Toe axes: first to last bone.
 const v3 = a => 'vec3[' + a.length + '](' + a.map(v => 'vec3(' + v.map(x => x.toFixed(2)).join() + ')').join() + ')';
 // The skin of the outer genitals: 1 on the penis and the scrotum, fades out towards the belly and the thighs. suu: the opening of the foreskin
 const GENI = `float geni(vec3 q,out float suu){suu=0.;if(abs(q.x)>50.||q.y<664.||q.y>818.||q.z<104.)return 0.;vec2 A[5]=vec2[5](vec2(774.,124.),vec2(783.,158.),vec2(765.,176.),vec2(740.,187.),vec2(700.,187.));float d=1e3;for(int i=0;i<4;i++){vec2 a=q.yz-A[i],b=A[i+1]-A[i];d=min(d,length(vec3(q.x+.7,a-b*clamp(dot(a,b)/dot(b,b),0.,1.))));}
@@ -353,10 +353,10 @@ const LIPS = `float lipv(vec3 p,float n,out float dy,out float dc){float x=abs(p
 /* the way into the nose: 0 on the skin, 1 deep in the nostril, where hardly any light reaches (tyokalut/nena) */
 float nosv(vec3 p){vec2 e=vec2(abs(p.x+.5)-6.1,-p.z+200.3);if(p.y<1484.||p.y>1500.||dot(e,e)>50.)return 0.;vec2 r=vec2(dot(e,vec2(.407,.914)),dot(e,vec2(.914,-.407)))/vec2(6.2,3.9);
  float d=p.y-(1487.2+.35*e.x-.25*e.y);return smoothstep(.3,4.5,d)*smoothstep(1.,.86,length(r-vec2(.2,-.1)*smoothstep(1.,9.,d))/mix(1.12,.92,smoothstep(0.,3.,d)));}`;
-const DETAIL = `const vec3 NC[10]=${v3([[325.1,736.7,160.2],[307.5,672.9,175.2],[276.9,665,183.9],[249.2,674.9,183.9],[221.1,688.6,172.6],[84.1,11.5,222.6],[106.9,9,228.1],[120.7,6.7,221],[132.8,5.1,206.8],[143,3.4,188.5]])},
-NA[10]=${v3([[.34,-.82,.46],[.2,-.6,.78],[.11,-.62,.78],[.04,-.49,.87],[-.09,-.71,.7],[.26,-.18,.95],[.25,-.19,.95],[.3,-.15,.94],[.26,-.16,.95],[.27,-.04,.96]])},
-NN[10]=${v3([[.79,-.02,-.61],[.09,-.78,-.62],[.08,-.78,-.62],[-.03,-.87,-.49],[-.08,-.69,-.71],[.05,.98,.17],[.18,.97,.14],[.07,.99,.13],[.08,.99,.15],[.1,1,.02]])},
-NS[10]=${v3([[6.8,7.6,0],[5.5,6.2,0],[5.4,6.3,0],[5.2,6,0],[4.4,5,0],[8.6,6.8,0],[4.7,3.8,0],[4.5,3.6,0],[4.2,3.3,0],[3.6,2.8,0]])};
+const DETAIL = `const vec3 NC[10]=${v3([[324.82,736.71,160.42],[307.44,673.44,175.63],[276.88,665.21,184.07],[249.23,675.64,184.32],[221.11,688.69,172.69],[83.26,9.21,229.89],[104.77,5.09,231.61],[119.12,3.34,225.04],[133.42,2.17,211.57],[144.07,1.04,194.53]])},
+NA[10]=${v3([[0.21,-0.81,0.55],[0.16,-0.38,0.91],[0.06,-0.46,0.88],[0.0,-0.23,0.97],[-0.06,-0.55,0.84],[0.16,-0.27,0.95],[0.1,-0.62,0.78],[0.05,-0.63,0.78],[0.02,-0.66,0.75],[-0.1,-0.64,0.76]])},
+NN[10]=${v3([[0.85,-0.13,-0.51],[0.18,-0.9,-0.41],[0.25,-0.85,-0.46],[0.09,-0.97,-0.23],[-0.14,-0.82,-0.55],[0.04,0.96,0.26],[0.12,0.79,0.61],[0.13,0.78,0.62],[0.2,0.74,0.65],[0.28,0.72,0.64]])},
+NS[10]=${v3([[6.4,7.4,0],[4.9,6,0],[4.9,5.9,0],[4.7,5.7,0],[4,4.8,0],[8.4,7,0],[4.9,4,0],[4.6,3.7,0],[4.4,3.4,0],[3.8,2.8,0]])};
 const vec4 TA[5]=vec4[5](vec4(75.3,190.5,81.9,214.7),vec4(96.3,190.2,104.2,223.8),vec4(110.2,184.2,119.2,217.),vec4(122.9,175.,131.5,202.9),vec4(134.9,163.2,141.9,186.2));const float TR[5]=float[5](11.5,7.6,7.4,7.2,7.6);
 float navel(vec3 a){if(abs(a.y-987.)>22.||a.x>14.||a.z<150.)return 0.;return smoothstep(.6,7.,211.6+.0045*(a.y-985.)*(a.y-985.)-a.z);} // 0 on the belly, 1 deep in the navel: the pit is in the mesh (tyokalut/napa), its thin skin is darker and duller
 void anatomy(vec3 a,float sx,vec3 nr,float n1,float n2,inout vec3 cA,inout vec3 gh,inout float rgh){
@@ -366,7 +366,7 @@ void anatomy(vec3 a,float sx,vec3 nr,float n1,float n2,inout vec3 cA,inout vec3 
  {float k=navel(a);cA*=mix(vec3(1.),vec3(.80,.64,.60),k)*(1.-.10*k*n2);rgh+=.26*k;}
  if(a.y<32.&&a.z>150.){float b1=99.,b2=99.,T=0.;vec2 D1=vec2(0.);for(int i=0;i<5;i++){vec2 A=TA[i].xy,B=TA[i].zw-A,p=a.xz-A;float t=dot(p,B)/dot(B,B);vec2 q=p-B*clamp(t,0.,1.6);float d=length(q)/TR[i];if(d<b1){b2=b1;b1=d;D1=q/max(length(q),.1);T=t;}else if(d<b2)b2=d;}
   float w=smoothstep(.45,.95,T)*step(b2,3.),c=(b2-b1)*3.4;cA*=1.-.62*w*smoothstep(1.5,.1,c);cA=mix(cA,cA*vec3(.92,.74,.68),w*smoothstep(3.5,.5,c)*.6);gh-=vec3(D1.x*sx,0.,D1.y)*w*smoothstep(4.2,.6,c)*.9;} // clefts between the toes
- if(a.y<24.&&a.z>170.||a.x>205.&&a.y<770.)for(int i=0;i<10;i++){vec3 e=a-NC[i]+(i>0&&i<5?NA[i]*1.6:vec3(0.));if(dot(e,e)>200.)continue;vec3 N=normalize(NN[i]-NA[i]*dot(NN[i],NA[i])),S=cross(NA[i],N);float U=dot(e,S),V=dot(e,NA[i]),H=dot(e,N);if(dot(nr,N)<-.15||H<-8.)continue;
+ if(a.y<24.&&a.z>170.||a.x>205.&&a.y<770.)for(int i=0;i<10;i++){vec3 e=a-NC[i];if(dot(e,e)>200.)continue;vec3 N=normalize(NN[i]-NA[i]*dot(NN[i],NA[i])),S=cross(NA[i],N);float U=dot(e,S),V=dot(e,NA[i]),H=dot(e,N);if(dot(nr,N)<-.15||H<-8.)continue;
   vec2 hs=NS[i].xy;float cr=(V>0.?.10:.34)*U*U/hs.x;vec2 q=abs(vec2(U,V+(V>0.?cr:-cr)))-hs+2.2;float sd=length(max(q,0.))+min(max(q.x,q.y),0.)-2.2,px=max(length(fwidth(a)),.12),in1=1.-smoothstep(-px,px,sd),fr=smoothstep(-1.3,-.8,V+cr-hs.y);
   float old=uAge.x,lu=(1.-smoothstep(hs.y*.42,hs.y*.52,length(vec2(U*.75,V+hs.y*1.05))))*(i<5?.75:.25);vec3 bed=mix(vec3(.76,.36,.29),vec3(.70,.47,.30),old*(i<5?.45:.8));bed=mix(bed,vec3(.84,.60,.53),lu);bed=mix(bed,vec3(.84,.72,.60),fr*.65);bed*=.95+.10*n2;
   cA=mix(cA,cA*vec3(.72,.50,.44),smoothstep(1.5,.2,abs(sd-.4))*.5);cA=mix(cA,bed,in1);rgh=mix(rgh+.10*smoothstep(2.4,.4,sd),-.10,in1);
@@ -394,6 +394,7 @@ JA[14]=${v3([[.36,-.84,.41],[.28,-.86,.42],[.14,-.85,.5],[.03,-.88,.47],[-.13,-.
 JN[14]=${v3([[.77,.02,-.63],[-.06,-.45,-.89],[-.02,-.51,-.86],[-.01,-.47,-.88],[.03,-.46,-.89],[.78,.02,-.63],[-.01,-.6,-.8],[-0,-.61,-.8],[0,-.64,-.77],[.01,-.55,-.84],[.05,-.76,-.65],[.03,-.79,-.61],[.02,-.84,-.54],[-.01,-.65,-.76]])},
 JS[14]=${v3([[.52,.54,.66],[.96,.22,-.18],[.99,.11,-.09],[1,.02,-.02],[.99,-.1,.08],[.52,.54,.66],[.95,.23,-.19],[.99,.1,-.08],[1,.04,-.03],[.99,-.13,.1],[.97,.19,-.15],[.99,.1,-.08],[1,.05,-.04],[.99,-.1,.08]])};
 void crease(float s,float w,float k,vec3 d,float px,inout vec3 cA,inout vec3 g){float W=max(w,px*.75);k*=w/W;float q=s/W,e=exp(-q*q);g+=d*(2.*q*e*k);cA*=mix(vec3(1.),vec3(.74,.58,.52),min(e*k,1.));} // s: mm from the furrow, w: its half width, d: direction in which s grows
+float oldVe=1.; // 0 when the veins come from the chart (lean)
 void hands(vec3 a,float sx,vec3 nr,float n1,float n2,inout vec3 cA,inout vec3 gh,inout float rgh){
  float px=length(fwidth(a));if(px>1.6)return;vec3 g=vec3(0.);float sf=1.-smoothstep(.7,1.6,px),bend=(vn(a*.23+4.)-.5)*1.8+(n1-.5)*.5;
  if(a.y<785.)for(int i=0;i<14;i++){vec3 e=a-JC[i];if(dot(e,e)>(i==0?330.:210.))continue;vec3 A=JA[i];float s=dot(e,A)+bend*.6;if(abs(s)>7.)continue;float u=dot(e,JS[i]),f=dot(nr,JN[i]);
@@ -406,7 +407,7 @@ void hands(vec3 a,float sx,vec3 nr,float n1,float n2,inout vec3 cA,inout vec3 gh
   t=(a.y-748.)/56.;s=a.x-(293.-62.*t+31.*t*t)+b;crease(s,.66,.66*pm*smoothstep(-.02,.1,t)*smoothstep(1.05,.7,t),vec3(.9,.42,0.),px,cA,g);
   float wr=smoothstep(236.,244.,a.x)*smoothstep(290.,282.,a.x);crease(a.y-813.+b,.55,.45*pm*wr,vec3(0.,1.,0.),px,cA,g);crease(a.y-820.5+b*1.3,.5,.34*pm*wr,vec3(0.,1.,0.),px,cA,g);
   cA*=mix(vec3(1.),vec3(1.03,.90,.86),pm*smoothstep(800.,770.,a.y)*(.35+.4*vn(a*.11+3.)));}
- float bk=smoothstep(.1,-.4,nr.z)*smoothstep(705.,730.,a.y)*smoothstep(880.,800.,a.y)*sf;if(bk>0.){vec4 v=vd(vec3(a.x*sx*.105,a.y*.036,a.z*.06)+3.);float l=exp(-pow((v.x-.5)/.055,2.))*bk*.30;cA*=mix(vec3(1.),vec3(.72,.86,.94),l);g-=v.yzw*vec3(.105*sx,.036,.06)*(v.x-.5)/.055*l*2.2;} // faint veins of the back of the hand
+ float bk=smoothstep(.1,-.4,nr.z)*smoothstep(705.,730.,a.y)*smoothstep(880.,800.,a.y)*sf*oldVe;if(bk>0.){vec4 v=vd(vec3(a.x*sx*.105,a.y*.036,a.z*.06)+3.);float l=exp(-pow((v.x-.5)/.055,2.))*bk*.30;cA*=mix(vec3(1.),vec3(.72,.86,.94),l);g-=v.yzw*vec3(.105*sx,.036,.06)*(v.x-.5)/.055*l*2.2;} // faint veins of the back of the hand, until their true ways are there (lean)
  gh+=vec3(g.x*sx,g.yz);}
 void knees(vec3 a,float sx,vec3 nr,float n1,inout vec3 cA,inout vec3 gh,inout float rgh){ // loose skin over the kneecap, two bend lines at the back
  float px=length(fwidth(a)),sf=1.-smoothstep(.8,2.2,px);if(sf<=0.)return;vec3 e=(a-vec3(83.,426.,112.))/vec3(30.,34.,60.);float w=exp(-dot(e.xy,e.xy)*1.4)*smoothstep(.1,.6,nr.z)*sf;vec3 g=vec3(0.);
@@ -426,9 +427,9 @@ void face(vec3 a,vec3 p,vec3 nr,float hd,float n1,float blo,inout vec3 cA,inout 
 #if !defined(RAUHA)||KIND==3
 ${REL}uniform sampler2D tF;
 vec3 lean(vec3 q,float s,out float ve){ // slope of the relief at rest (mm per mm), worked out from three readings; ve: how much of a vein lies here
- vec3 w=rwt(s),o=vec3(0.);float e=max(textureSize(tR,0).x>1500?1.3:2.,.7*length(fwidth(q)));ve=0.;
- for(int c=0;c<3;c++){float k=w[c];if(k<.02)continue;float sx=c>0&&q.x<0.?-1.:1.;vec3 p=vec3(q.x*sx,q.yz),u=ruv(c,p);vec2 d=vec2(e/(6.2831853*max(u.z,12.)),e/uRc[c*3+1].w),g=rtx(c,u.xy+vec2(0.,d.y)),a=rtx(c,u.xy+vec2(.866,-.5)*d),b=rtx(c,u.xy-vec2(.866,.5)*d);
-  float hu=dot(a-b,uRel.xy)*.577/e,hv=dot(g-(a+b)*.5,uRel.xy)*.667/e,th=(u.x-.5)*6.2831853,t=q.y/350.-2.;vec4 A=uRc[c*3],B=uRc[c*3+1];vec3 et=vec3(cos(th),0.,-sin(th)),z=vec3(0.,1.,0.),cs=vec3((A.x*t+A.y)/700.,0.,-(B.x*t+B.y)/700.);vec3 G=hu*(et-z*dot(cs,et))+hv*z;
+ vec4 w=rwt(s,q);vec3 o=vec3(0.);float e=max(textureSize(tR,0).x>1500?1.3:2.,.7*length(fwidth(q)));ve=0.;
+ for(int c=0;c<4;c++){float k=w[c];if(k<.02)continue;float sx=c>0&&q.x<0.?-1.:1.;vec3 p=vec3(q.x*sx,q.yz),u=ruv(c,p);vec2 d=vec2(e/(6.2831853*max(u.z,12.)),e/uRc[c*3+1].w),g=rtx(c,u.xy+vec2(0.,d.y)),a=rtx(c,u.xy+vec2(.866,-.5)*d),b=rtx(c,u.xy-vec2(.866,.5)*d);
+  float hu=dot(a-b,uRel.xy)*.577/e,hv=dot(g-(a+b)*.5,uRel.xy)*.667/e,th=(u.x-.5)*6.2831853,t=q.y/350.-2.;vec4 A=uRc[c*3],B=uRc[c*3+1];vec3 et=vec3(cos(th),0.,-sin(th)),z=vec3(0.,1.,0.),cs=vec3((A.x*t+A.y)/700.,0.,-(B.x*t+B.y)/700.);vec3 G=c==3?vec3(hu,0.,-hv):hu*(et-z*dot(cs,et))+hv*z;
   if(uRel.z>0.&&e<2.2){vec4 r=uRc[c*3+2];vec2 f=u.y<=0.||u.y>=1.?vec2(0.):textureLod(tF,r.xy+u.xy*r.zw,0.).xy*2.-1.;float m=length(f);if(m>.12){float an=.5*atan(f.y,f.x);vec3 bb=RO*(p*.27),fr=RO*(et*cos(an)+z*sin(an))*.62;vec4 v=kuitu5(bb,fr);G+=(v.yzw*RO)*.27*uRel.z*smoothstep(.12,.7,m)*smoothstep(2.2,1.4,e);}} // bundles of the muscle's own fibres
   G.x*=sx;o+=k*G;ve+=k*(a.y+b.y+g.y)*.333;}
  return o;}
@@ -493,6 +494,10 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
         #if KIND==3&&!defined(RAUHA)
         if(vEx<-.004&&vRest.y>1400.){float g=max(uAge.w,kalju());if(g>0.)lost=smoothstep(-.16,.17,g-norw(vRest)+(vn(vRest*.11)-.5)*.10)*smoothstep(0.,.06,g);}
         #endif
+        #if KIND==3
+        if(uKar>.5&&vEx<-.004&&vRest.y>1400.)lost=1.;
+        if(uKar>.5&&vRest.z>140.){float bx=abs(vRest.x)-31.,k=smoothstep(28.,19.,abs(bx))*smoothstep(12.,5.,abs(vRest.y-1549.5+bx*bx*.006));AO=mix(AO,max(AO,vec2(.85)),k);} // nor is the skin under the brows
+        #endif
         AO.y=mix(AO.y,1.,lost); /* a bald scalp is no longer in the shade of hair */ float occ=AO.x*mix(1.,AO.y,uGrp*.75);float mkw=0.,matt=0.,gen=0.;vec3 uB=t2.rgb;vec3 gh=vec3(0.);float rgh=0.;vec3 cA=t1.rgb;float big=vn(vRest*.045);
         #if KIND==9 && defined(IHO) && !defined(NAIS)
           if(abs(vRest.x)<26.&&vRest.y>1450.&&vRest.y<1480.&&vRest.z>165.){float dy,dc,v=lipv(vRest,.5,dy,dc);vec3 red=dy>0.?vec3(.405,.158,.130):vec3(.500,.205,.165),ln=mix(vec3(1.),vec3(.40,.25,.23),exp(-dy*dy/.3)*(1.-smoothstep(21.,25.,abs(vRest.x))));cA=mix(cA,red,v*.88)*ln;uB=mix(uB,red*.92,v*.88)*ln;}
@@ -532,10 +537,10 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
           cA*=mix(vec3(1.),vec3(1.02,.76,.72),clamp(red,0.,1.)*.62);
           if(hd>0.){ // shaved beard, lash line
             float top=1487.-15.*smoothstep(7.,26.,a.x)+clamp((168.-a.z)*.30,0.,30.),be=smoothstep(1408.,1432.,a.y)*smoothstep(top+5.,top-6.,a.y)*smoothstep(92.,118.,a.z);
-            cA*=mix(vec3(1.),vec3(.80,.82,.86)*(1.-.22*smoothstep(.55,.75,g2.x)*k2),be*.55);rgh+=.05*be-.08*exp(-a.x*a.x/900.)*smoothstep(1490.,1510.,a.y);
-            {float bx=a.x-31.,by=a.y-(1549.5-bx*bx*.006),tp=1.-.55*smoothstep(0.,22.,bx),m=smoothstep(25.,17.,abs(bx))*step(140.,a.z)*step(abs(by),8.);if(m>0.){float s=brow(vRest,length(vViewPosition));m*=1.-smoothstep(1.6,5.2,abs(by)/tp+(1.-s)*1.6);cA=mix(cA,mix(vec3(.060,.034,.022),vec3(.30,.28,.25),clamp(uAge.z*.7,0.,1.)),m*(.42+.50*s));}} // hair roots under the eyebrow
+            cA*=mix(vec3(1.),vec3(.80,.82,.86)*(1.-.22*smoothstep(.55,.75,g2.x)*k2),be*.55*(1.-uKar));rgh+=.05*be-.08*exp(-a.x*a.x/900.)*smoothstep(1490.,1510.,a.y);
+            {float bx=a.x-31.,by=a.y-(1549.5-bx*bx*.006),tp=1.-.55*smoothstep(0.,22.,bx),m=smoothstep(25.,17.,abs(bx))*step(140.,a.z)*step(abs(by),8.);if(m>0.){float s=brow(vRest,length(vViewPosition));m*=1.-smoothstep(1.6,5.2,abs(by)/tp+(1.-s)*1.6);cA=mix(cA,mix(vec3(.060,.034,.022),vec3(.30,.28,.25),clamp(uAge.z*.7,0.,1.)),m*(.42+.50*s)*(1.-uKar));}} // hair roots under the eyebrow
             if(abs(a.x-28.7)<17.&&abs(a.y-1527.5)<9.&&a.z>157.){vec3 e=eyeL(vRest);float t=eyeT(e.x),du=e.y-lidU(t),o=max(du,lidD(t)-e.y)+max(abs(e.x+.2)-13.4,0.)*.8,up=step(-1.,du),ins=length(e)-12.3,w=1.-smoothstep(.35,1.05,o+(n1-.5)*.12),q=e.x<-6.5?w:1.-smoothstep(.25,1.5,ins); // o: mm outside the opening, ins: how far from the globe
-              float ro=smoothstep(1.2,1.9,ins)*(1.-smoothstep(1.0,2.2,o))*smoothstep(.10,.22,t)*smoothstep(1.02,.9,t);cA=mix(cA,cA*vec3(.42,.33,.30),ro*(uKal.w>0.?.12:.20+.42*up)); // roots of the lashes
+              float ro=smoothstep(1.2,1.9,ins)*(1.-smoothstep(1.0,2.2,o))*smoothstep(.10,.22,t)*smoothstep(1.02,.9,t);cA=mix(cA,cA*vec3(.42,.33,.30),ro*(uKal.w>0.?.12:.20+.42*up)*(1.-uKar)); // roots of the lashes
               cA=mix(cA,cA*vec3(1.04,.74,.70),(1.-smoothstep(.6,2.6,o))*.55);cA=mix(cA,vec3(.60,.27,.215),w*.62);cA=mix(cA,vec3(.62,.215,.175),q*w*.75);rgh-=.20*w+.22*q*w;gh*=1.-.85*w;
               rgh-=.25*(1.-smoothstep(.0,.35,ins))*(1.-up);cA=mix(cA,vec3(.80,.62,.56),(1.-smoothstep(.05,.40,ins))*(1.-up)*w*.45);}} // the line of tears lies on the lower lid
           
@@ -547,10 +552,10 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
             #ifndef RAUHA
             if(uKal.y>0.&&uSev>0.)for(int i=0;i<${MARKS};i++){vec4 k=uMk[i];if(k.w>0.)ha*=smoothstep(.86,1.02,distance(vRest,k.xyz)/(k.w*(.5+.5*uSev)));}
             #endif
-            cA=mix(cA,mix(vec3(.050,.030,.021),vec3(.26,.235,.205),gy)*(.8+.4*g2.x),ed*(uKal.w>0.?.92*ha*ha:.16+.62*ha)*(.80+.4*(n1-.5)*kf));rgh+=.12*ha*ed-.13*(1.-ha);cA=mix(cA,cA*vec3(1.05,.95,.92),lost*.5);}
+            cA=mix(cA,mix(vec3(.050,.030,.021),vec3(.26,.235,.205),gy)*(.8+.4*g2.x),ed*(1.-uKar)*(uKal.w>0.?.92*ha*ha:.16+.62*ha)*(.80+.4*(n1-.5)*kf));rgh+=.12*ha*ed-.13*(1.-ha);cA=mix(cA,cA*vec3(1.05,.95,.92),lost*.5);}
           #ifndef NAIS
           {vec3 nr=vFib*vec3(sign(vRest.x),1.,1.);anatomy(a,sign(vRest.x),nr,n1,g2.x,cA,gh,rgh);matt=max(matt,min(navel(a)*3.,1.));if(a.x>205.&&a.y<740.)occ=mix(occ,1.,.7);
-          if(a.x>205.&&a.y<880.&&a.y>640.)hands(a,sign(vRest.x),nr,n1,g2.x,cA,gh,rgh);else if(a.y>385.&&a.y<475.)knees(a,sign(vRest.x),nr,n1,cA,gh,rgh);else if(hd>0.&&vEx>-.35){float dy=0.,dc=-9.,v=0.;bool li=a.x<38.&&a.y>1440.&&a.y<1500.&&a.z>165.;if(li)v=lipv(vRest,n1,dy,dc);face(a,vRest,nr,hd*(1.-v),n1,blo,cA,gh,rgh,matt);if(li){lips(a,vRest,nr,v,dy,dc,n1,g2.x,blo,cA,gh,rgh,matt);occ=max(occ,.75*smoothstep(-2.6,-1.4,dy)*smoothstep(1.4,.7,dy)*smoothstep(20.,14.,a.x));}{float k=nosv(vRest);vec3 c=mix(vec3(1.),vec3(.13,.05,.045),k);cA*=c;uB*=c;rgh+=.3*k;matt=max(matt,k);}}
+          oldVe=uRel.y>0.?0.:1.;if(a.x>205.&&a.y<880.&&a.y>640.)hands(a,sign(vRest.x),nr,n1,g2.x,cA,gh,rgh);else if(a.y>385.&&a.y<475.)knees(a,sign(vRest.x),nr,n1,cA,gh,rgh);else if(hd>0.&&vEx>-.35){float dy=0.,dc=-9.,v=0.;bool li=a.x<38.&&a.y>1440.&&a.y<1500.&&a.z>165.;if(li)v=lipv(vRest,n1,dy,dc);face(a,vRest,nr,hd*(1.-v),n1,blo,cA,gh,rgh,matt);if(li){lips(a,vRest,nr,v,dy,dc,n1,g2.x,blo,cA,gh,rgh,matt);occ=max(occ,.75*smoothstep(-2.6,-1.4,dy)*smoothstep(1.4,.7,dy)*smoothstep(20.,14.,a.x));}{float k=nosv(vRest);vec3 c=mix(vec3(1.),vec3(.13,.05,.045),k);cA*=c;uB*=c;rgh+=.3*k;matt=max(matt,k);}}
           {float su;gen=geni(vRest,su);if(gen>0.){cA=mix(cA,cA*vec3(.74,.645,.62)*(.92+.16*blo),gen);vec3 gv;float ve=vein(vRest,vFib,gen*(1.-su),gv);cA*=mix(vec3(1.),vec3(.62,.80,.95),ve*.95);gh+=gv*.14;cA=mix(cA,vec3(.19,.055,.045),su*.9);rgh+=.10*gen;matt=max(matt,.8*gen);}}
           {float bz=smoothstep(.05,-.45,nr.z)*smoothstep(900.,960.,a.y)*(1.-hd);rgh+=.10*bz;matt=max(matt,.75*bz);} // the back has less grease on it than the face
           if(uRel.x+uRel.y>0.){float ve;gh+=lean(vRest,vAF.w,ve)*1.25;cA=mix(cA,cA*vec3(.68,.84,1.02),min(ve*uRel.w,1.));} // muscles and veins under a thin skin
@@ -774,7 +779,7 @@ function pickMaterial(uWhat, sliced) { // the choice under the pointer follows t
     fragmentShader:FHEAD + `\nuniform int uWhat;uniform float uBack;vec2 pk(float v){v=clamp(v,0.,1.)*65535.;float h=floor(v/256.);return vec2(h,floor(v-h*256.+.5))/255.;}
       void main(){${DISC}\n ${sliced ? `vec4 t8=PF(8);bool thin=t8.y>15.5&&t8.y<19.5;if(!gl_FrontFacing&&uBack<.5&&!thin)discard;${LIPCUT}
        gl_FragDepth=gl_FragCoord.z;if(thin&&!gl_FrontFacing){vec3 rd=vW-cameraPosition;float dn=dot(rd,uPl.xyz),t=(uPl.w-dot(cameraPosition,uPl.xyz))/(abs(dn)<1e-5?-1e-5:dn);if(t>0.&&t<1.){vec3 X=cameraPosition+rd*t;float dp=length(X-vW)*100.;${ONPLANE}}}` : ''}
-       vec3 r=(vRest+vec3(1000.,200.,1000.))/2200.;gl_FragColor=uWhat==0?vec4(pk((floor(vPid+.5)+1.)/65535.),0.,1.):uWhat==1?vec4(pk(r.x),pk(r.y)):uWhat==2?vec4(pk(r.z),0.,1.):vec4(pk((floor(vPid+.5)+1.)/65535.),(abs(vRest.x)<38.&&vRest.y>676.&&vRest.y<792.&&vRest.z>(abs(vRest.x)<26.?112.:120.)?.6:0.)+(vRest.y<800.?.3:0.),1.);}`});
+       vec3 r=(vRest+vec3(1000.,200.,1000.))/2200.;gl_FragColor=uWhat==4?vec4(pk(log2(1./gl_FragCoord.w/.05)/13.),0.,1.):uWhat==0?vec4(pk((floor(vPid+.5)+1.)/65535.),0.,1.):uWhat==1?vec4(pk(r.x),pk(r.y)):uWhat==2?vec4(pk(r.z),0.,1.):vec4(pk((floor(vPid+.5)+1.)/65535.),(abs(vRest.x)<38.&&vRest.y>676.&&vRest.y<792.&&vRest.z>(abs(vRest.x)<26.?112.:120.)?.6:0.)+(vRest.y<800.?.3:0.),1.);}`});
 }
 const SUN = [-.75, .95, 1.1];
 const UNDER = /^(FMA18247|esinah\w+|dartos|kivespussin_valiseina|siittimen_syva_kalvo|v_dorsalis_superficialis_penis)$/;
@@ -943,7 +948,7 @@ export class Core {
     const kv = this.strands; if (kv) {kv.un.uKv.value.set(0, 0, 0); this.kp = [];}
     const unseen = this.unseen; unseen.clear(); const Sk = this.P.find(p => p.en === 'skin'), skinned = !!Sk?.m && st(Sk) === 2, pl = U.uPl.value, kept = skinned && !!cut && U.uCut.value < 1.5 && pl.x*cam.position.x + pl.y*cam.position.y + pl.z*cam.position.z < pl.w + .02 /* the camera is on the side that is left: the cut face is not seen */, whole = skinned && (!cut || kept); U.uHuu.value = -9; {const i = whole && !cut && !this.posed ? this.P.findIndex(p => p.id === 'nenaontelo_L') : -1; U.uNen.value.set(i < 0 ? -9 : i, i < 0 ? -9 : i + 1);} /* the two sides follow each other */
     const Z = this.Z ||= new Float64Array(this.P.length); for (let pi = 0; pi < this.P.length; pi++) {const p = this.P[pi];
-      if (!p.m || skip?.has(p.k)) continue; if (kept && p.id.startsWith('hammas_') && p.hot < .45 && p.off.distanceToSquared(Sk.off) < 1e-4) {unseen.add(p); continue;} /* teeth would show in the slit of the mouth */ if (skinned && p.en === 'labial part of mouth' && p.hot < .45 && p.off.distanceToSquared(Sk.off) < 1e-4) {if (whole) {unseen.add(p); continue;} if (U.uCut.value < 1.5) U.uHuu.value = p.k;} if (whole && UNDER.test(p.id) && p.hot < .45 && p.off.distanceToSquared(Sk.off) < 1e-4) {unseen.add(p); continue;} /* thin layers less than two millimetres under the skin: the light meshes of the two would cross */ /* the skin has the shape of the lips and is painted as them; the part itself shows when it is chosen, taken apart, cut or without skin */ if ((p.en === 'cerebrospinal fluid' || p.en === 'cranial dura mater') && this.P.some(q => q.m && q.taso === 105 && st(q))) {unseen.add(p); continue;} /* the fluid fills the skull as one body: it shows in the cut face only, or it would hide the brain */ const s = st(p) || (fading(p) ? 2 : 0); if (!s) continue; b.copy(p.box).translate(p.off); if (this.bulge) b.expandByScalar(this.bulge); const lens = s === 2 && this.lens(p, b, cut), solid = s === 2 && (!p.glass || lens); /* a lens the plane cuts through shows its cut face */ if (kv && s === 2 && (p.kind === 4 || p.en === 'skin')) {const u = this.strands.un, i = p.en === 'skin' ? 2 : /brow/.test(p.en) ? 1 : 0; u.uKv.value.setComponent(i, 1); if (i < 2) {this.kp[i] = p; continue;} this.kp[2] = p;}
+      if (!p.m || skip?.has(p.k)) continue; if (kept && p.id.startsWith('hammas_') && p.hot < .45 && p.off.distanceToSquared(Sk.off) < 1e-4) {unseen.add(p); continue;} /* teeth would show in the slit of the mouth */ if (skinned && p.en === 'labial part of mouth' && p.hot < .45 && p.off.distanceToSquared(Sk.off) < 1e-4) {if (whole) {unseen.add(p); continue;} if (U.uCut.value < 1.5) U.uHuu.value = p.k;} if (whole && UNDER.test(p.id) && p.hot < .45 && p.off.distanceToSquared(Sk.off) < 1e-4) {unseen.add(p); continue;} /* thin layers less than two millimetres under the skin: the light meshes of the two would cross */ /* the skin has the shape of the lips and is painted as them; the part itself shows when it is chosen, taken apart, cut or without skin */ if ((p.en === 'cerebrospinal fluid' || p.en === 'cranial dura mater') && this.P.some(q => q.m && q.taso === 105 && st(q))) {unseen.add(p); continue;} /* the fluid fills the skull as one body: it shows in the cut face only, or it would hide the brain */ const s = st(p) || (fading(p) ? 2 : 0); if (!s) continue; b.copy(p.box).translate(p.off); if (this.bulge) b.expandByScalar(this.bulge); const lens = s === 2 && this.lens(p, b, cut), solid = s === 2 && (!p.glass || lens); /* a lens the plane cuts through shows its cut face */ if (kv && s === 2 && (p.kind === 4 || p.en === 'skin' && !U.uKar.value)) {const u = this.strands.un, i = p.en === 'skin' ? 2 : /brow/.test(p.en) ? 1 : 0; u.uKv.value.setComponent(i, 1); if (i < 2) {this.kp[i] = p; continue;} this.kp[2] = p;}
       let to = solid ? this.solid[p.kind] : this.ghost; if (cut) {const w = this.side(p, b); if (w === 2 || !w && p.en === 'falx cerebri' && Math.abs(U.uPl.value.x) > .9) {unseen.add(p); continue;} /* a cut along the midline goes beside the falx, or it would hide the brain */ if (solid && !w) {const l = this.pd[(p.k*COLS + 8)*4 + 1]; to = cut[l > 15.5 && l < 19.5 ? 5 : p.kind];}}
       if (solid && (!lit || (fresh || (p.k + turn & 7) === 0 ? p.lit = this.faces(p, sun[0], sun[1], sun[2], 0) || this.gapL.bares(b) : p.lit))) {const h = to.sh; h.s[h.n] = p.i1*4; h.c[h.n++] = p.f1 - bare(p, true);}
       if (!f.intersectsBox(b)) continue; const c = b.getCenter(m.v ||= new T.Vector3()), r = b.min.distanceTo(b.max)*.5; if (see && !p.hot && !(fresh || (p.k + turn & 3) === 0 || p.vis === undefined ? p.vis = this.faces(p, cam.position.x - c.x, cam.position.y - c.y, cam.position.z - c.z, r) || this.gapE.bares(b) : p.vis)) continue; if (!see) p.vis = undefined;
@@ -969,6 +974,7 @@ export class Core {
     return tri;
   }
   pick(cam, x, y, ok, rest) {return this.under(cam, x, y, ok, rest, false) || this.under(cam, x, y, ok, rest, true);} // the clear parts of the eye are found only where nothing is seen through them
+  depth(cam, x, y, ok) {return this.under(cam, x, y, ok, 'far', false)?.far || 0;} // how far in front of the camera the surface under this point is, as it is now: also bent, cut or pulled apart
   async within(cam, r, ok, own) { // where in the rectangle r of the screen do the external genitals show, with what is in front of them taken into account? The light meshes on a small picture of their own; the answer comes a picture or two later, so that nothing waits. own: the numbers of the parts, and of the skin
     const n = 48, B = this.pickB, C = this.pickC, cut = U.uCut.value > .5, b = new T.Box3(), f = new T.Frustum(), c = this.wc ||= new T.PerspectiveCamera(); c.copy(cam); const v = cam.view, ox = v?.enabled ? v.offsetX : 0, oy = v?.enabled ? v.offsetY : 0; c.setViewOffset(innerWidth, innerHeight, ox + r.l, oy + r.t, r.w, r.h); c.updateMatrixWorld(); f.setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); B._multiDrawCount = C._multiDrawCount = 0;
     for (const p of this.P) if (p.m && !p.glass && !this.unseen.has(p) && ok(p)) {b.copy(p.box).translate(p.off); if (this.bulge) b.expandByScalar(this.bulge); if (f.intersectsBox(b)) (cut && !this.side(p, b) ? C : B).add(p, true);}
@@ -981,6 +987,7 @@ export class Core {
     const c = this.pc ||= new T.PerspectiveCamera(); c.copy(cam); const v = cam.view, ox = v?.enabled ? v.offsetX : 0, oy = v?.enabled ? v.offsetY : 0; c.setViewOffset(innerWidth, innerHeight, ox + x - 1, oy + y - 1, 3, 3);
     const g = this.gl, au = g.shadowMap.autoUpdate, rd = w => {B.material.uniforms.uWhat.value = w; g.setRenderTarget(this.rt); g.setClearColor(0, 0); g.clear(); g.render(this.pickS, c); g.readRenderTargetPixels(this.rt, 0, 0, 3, 3, this.px); g.setRenderTarget(null); return this.px;};
     rd(0); const at = middle(this.px), k = this.px[at]*256 + this.px[at+1] - 1; g.shadowMap.autoUpdate = au; if (!this.P[k]) return null; const o = {p:this.P[k], ray:ray.ray.clone()};
+    if (rest === 'far') {const a = rd(4); g.shadowMap.autoUpdate = au; o.far = .05*2**((a[at]*256 + a[at+1])/65535*13); return o;}
     if (rest) {const a = rd(1).slice(at, at + 4), d = rd(2).slice(at, at + 4), u = (h, l) => (h*256 + l)/65535*2200; const X = u(a[0], a[1]) - 1000, Y = u(a[2], a[3]) - 200, Z = u(d[0], d[1]) - 1000; o.rest = [X, -Z, Y];} // back to z-up millimetres
     return o;
   }

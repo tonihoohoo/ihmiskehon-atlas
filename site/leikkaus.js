@@ -127,7 +127,7 @@ export class Cutface {
     this.face = show(mat({toneMapped:true, vertexShader:V, fragmentShader:LOOKUP + PAINT}), core.scene, -10); // first of all: what lies behind the cut face is never shaded
     this.hit = show(mat({side:T.DoubleSide, blending:T.NoBlending, vertexShader:V, fragmentShader:LOOKUP + `uniform int uWhat;vec2 pk(float v){v=clamp(v,0.,1.)*65535.;float h=floor(v/256.);return vec2(h,floor(v-h*256.+.5))/255.;}
       void main(){vec2 t=((vec2(dot(vP,uU),dot(vP,uV))-uWin.xy)/uWin.zw*.5+.5)*uSize;vec4 c=texelFetch(tI,clamp(ivec2(t),ivec2(0),ivec2(uSize)-1),0);float k=num(c),fl=floor(c.z*255.+.5);vec3 R=rest(max(k,1.),fl);if(bare(k,fl,R))discard;vec3 r=(R+vec3(1000.,200.,1000.))/2200.;
-        gl_FragColor=fl>1.5?vec4(0.):uWhat==0?vec4(pk(k/65535.),0.,1.):uWhat==1?vec4(pk(r.x),pk(r.y)):vec4(pk(r.z),0.,1.);}`}), core.pickS, 0); this.hit.material.uniforms.uWhat = core.pickB.material.uniforms.uWhat;
+        gl_FragColor=fl>1.5?vec4(0.):uWhat==4?vec4(pk(log2(1./gl_FragCoord.w/.05)/13.),0.,1.):uWhat==0?vec4(pk(k/65535.),0.,1.):uWhat==1?vec4(pk(r.x),pk(r.y)):vec4(pk(r.z),0.,1.);}`}), core.pickS, 0); this.hit.material.uniforms.uWhat = core.pickB.material.uniforms.uWhat;
     P.forEach(p => {p.lr = 1 + ({muscle:0, bone:1, cart:2, lig:2, artery:3, vein:4, nervep:5}[p.s] ?? 6); /* round, until the file tells better */});
     this.win = null; this.sig = ''; this.L = []; if (!later) this.join();
   }
