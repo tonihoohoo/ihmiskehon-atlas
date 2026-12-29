@@ -61,7 +61,7 @@ const HOU = `float hou(vec3 q){return min(q.y-588.,962.-q.y+14.*smoothstep(-60.,
 `;
 const REL = `uniform highp sampler2D tR;uniform vec4 uRel,uRc[12];
 vec3 ruv(int c,vec3 q){vec4 a=uRc[c*3],b=uRc[c*3+1];if(c==3)return vec3((q.x-a.x)/a.y,(-q.z-a.w)/b.w,a.y/6.2831853);float t=q.y/700.-1.;vec2 d=vec2(q.x-((a.x*t+a.y)*t+a.z),-q.z-((b.x*t+b.y)*t+b.z));return vec3(atan(d.x,-d.y)/6.2831853+.5,(q.y-a.w)/b.w,length(d));} // place on chart c and distance from its axis
-vec2 rtx(int c,vec2 u){vec4 r=uRc[c*3+2];return u.y<=0.||u.y>=1.?vec2(0.):textureLod(tR,r.xy+u*r.zw,0.).xy;}
+vec2 rtx(int c,vec2 u){vec4 r=uRc[c*3+2];if(u.y<=0.||u.y>=1.)return vec2(0.);vec2 v=textureLod(tR,r.xy+u*r.zw,0.).xy;float t=.5*(1.-smoothstep(0.,.3,uRel.x));v.y=max(v.y-t,0.)/(1.-t);return v;} // the weaker half of the veins shows only on a lean man
 vec4 rwt(float s,vec3 q){float a=smoothstep(.25,.75,s),l=smoothstep(.25,.75,-s),f=l*smoothstep(88.,108.,q.z)*smoothstep(125.,110.,q.y);return vec4(1.-a-l,a,l-f,f*smoothstep(4.,9.,q.y));} // s: share of the arm bones, that of the leg bones is negative; the foot has its chart ahead of the ankle, none on the sole
 `;
 // the same relief in the vertex program: limb() tells the arm from the trunk by the bones that carry the point
