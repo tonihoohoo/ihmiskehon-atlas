@@ -45,7 +45,7 @@ npx serve site
 | `site/liike.js` | tuki- ja liikuntaelinmalli ja lihasvoimien ratkaisu |
 | `site/kierre.js` | kyynärvarren kierto: iho ja lihakset kiertyvät akselin ympäri eivätkä litisty, sama sääntö varjostimelle ja testeille |
 | `site/osuma.js`, `site/vartalo.js` | vapaan asennon käsi pysähtyy vartalon ihoon; mitat ihosta tekee `tyokalut/vartalo.mjs` |
-| `site/ote.js` | käsien ote ja tangon paikka |
+| `site/ote.js` | käsien ote, tangon paikka ja sormet pallon tai laatikon pinnassa; otteet sovittaa `tyokalut/liike/valineet.mjs` |
 | `site/nainen.js` | naisen malli, sen lähteet ja vertailu mittauksiin |
 | `site/tekniikka.js` | väärät suoritustekniikat ja vertailu oikeaan |
 | `site/karvat.js` | hiukset, kulmakarvat ja ihokarvat |
@@ -75,6 +75,7 @@ Muotojen käsittely kulkee järjestyksessä `add.py`, `parts.py`, `ihovaihto.py`
 - Naisen selkä on kuvattu makuulla. Oikaistu muoto on laskettu, ja alkuperäisen saa näkyviin kytkimestä.
 - Ruoansulatuksen ajat ja virtsan määrät ovat julkaistuista mittauksista. Lukujen välissä liike on piirretty tasaisena.
 - Rypyt, harmaantumisen eteneminen, ryhti ja vaivojen kuvat ovat havainnollistuksia.
+- Palloliikkeissä ja nostoissa kädet, sormet, pallon rata ja laatikko on sovitettu mitattuun liikkeeseen. Niitä ei ole mitattu.
 
 Lähteet ovat datatiedostoissa ja näkyvät jokaisen osion tiedoissa.
 
