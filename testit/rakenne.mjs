@@ -111,5 +111,17 @@ const lost = (w, x) => {put(`${w} → ${x}`, 'tyhja', 1);}, J = Object.fromEntri
 /* small faults that were repaired once: dark patches stored in the bowel (#89), a flap under the pulmonary trunk (#65) */
 for (const id of ['FMA7207', 'FMA7208']) {const p = P.find(q => q.id === id); let n = 0; for (let i = 0; i < p.tri.length; i += 3) {const a = p.u[p.tri[i]*8+3], b = p.u[p.tri[i+1]*8+3]; if (Math.abs((a & 255) - (b & 255)) > 60 || Math.abs((a >> 8) - (b >> 8)) > 60) n++;} const v = n/p.tri.length*300; if (v > 5) bad.push(`${id} ${p.n}: jyrkkiä varjon reunoja ${v.toFixed(1)} %, raja 5`);}
 {const p = P.find(q => q.id === 'Ze742a'); let z = 1e9; for (const i of p.tri) z = Math.min(z, p.x[i*3+2]); if (z < 1264) bad.push(`Ze742a ${p.n}: alareuna roikkuu ${(1267.5 - z).toFixed(1)} mm läppärenkaan alle, raja 3.5`);}
+/* a disease or an injury shows no gaps: a disc between two shown vertebrae, and the vessel that joins two shown ones (#132) */
+{
+  const V = new Map(), D = []; for (const p of P) {const v = /nikama \(([CTL]\d+)\)$/.exec(p.n), d = /^Välilevy ([CTL]\d+)–([CTL]\d+)$/.exec(p.n); if (v) V.set(v[1], p.id); if (d) D.push([d[1], d[2], p]);} const DISC = D.filter(d => V.has(d[0]) && V.has(d[1])).map(([a, b, p]) => [[V.get(a)], [V.get(b)], p.id]); if (DISC.length < 20) bad.push(`välilevyjä löytyi vain ${DISC.length}`);
+  const RENAL = ['Z5bfb8', 'Za82db'], ILIAC = ['Z7328a', 'Z80fe9'], AORTA = 'Z41700', LINK = [...DISC, [['Z8007e'], RENAL, AORTA], [['FMA7274'], RENAL, AORTA], [RENAL.slice(0, 1), RENAL.slice(1), AORTA], [['Z8007e'], ILIAC, AORTA], [['Zbd059'], ['Z6402c', 'Z41c7d'], 'Z0f172']];
+  for (const c of [...J.vammat.vammat, ...J.sairaudet.sairaudet]) {const s = new Set([...c.show || [], ...c.ghost || []]); for (const [a, b, x] of LINK) if (a.some(i => s.has(i)) && b.some(i => s.has(i)) && !s.has(x)) bad.push(`${c.id}: näkymästä puuttuu ${byId.get(x)?.n || x}, joka yhdistää näkyvät osat`);}
+}
+/* a clot drawn along its own line stays inside its vein, and a stretch that swells along a vessel or a nerve lies by its mark (#132, #138) */
+for (const c of [...J.vammat.vammat, ...J.sairaudet.sairaudet]) {
+  for (const m of c.marks || []) if (m.polku && m.kasvaa) {const p = byId.get(m.osa), d = Math.max(...m.polku.map(q => {let b = 1e9; for (let i = 0; i < p.v; i++) b = Math.min(b, Math.hypot(p.x[i*3] - q[0], p.x[i*3+1] - q[1], p.x[i*3+2] - q[2])); return b;})); if (d > 6) bad.push(`${c.id}: hyytymä on ${d.toFixed(1)} mm suonesta ${p.n}, raja 6`);}
+  for (const id in c.sav || {}) {const v = c.sav[id].vali, p = byId.get(id), M = (c.marks || []).filter(m => m.osa === id); if (!v || !M.length || !/^(vein|artery|nervep)$/.test(p.s)) continue; const a = [0, 0, 0]; let n = 0; for (let i = 0; i < p.v; i++) {const f = p.u[i*8+6]/10; if (f < v[0] || f > v[1]) continue; n++; for (let k = 0; k < 3; k++) a[k] += p.x[i*3+k];}
+    const d = Math.min(...M.map(m => Math.hypot(...a.map((s, k) => s/n - m.p[k])))); if (!(d < 35)) bad.push(`${c.id}: turvonnut kohta on ${Math.round(d)} mm merkinnästä, raja 35`);}
+}
 if (has('--taulu')) for (const t in got) console.log(t.padEnd(60), JSON.stringify(got[t]), Object.values(note[t] || {}).join(' / ').slice(0, 200));
 const r = judge('rakenne', got, RULE, bad, note); finish(bad, `${P.length} osaa, ${r.n} mittausta, ${r.faults}`);
