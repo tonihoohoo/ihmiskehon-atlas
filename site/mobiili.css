@@ -12,7 +12,6 @@ body.puh #ala :is(#run,#bar,#ymp){position:static;transform:none;width:auto;min-
 .puh #tyo>button{flex:none;font-size:15px;padding:0 6px;min-width:44px;border-radius:14px;position:static;background:none;border:0;display:block}
 .puh #tyo>button[aria-pressed=true]:not(.vaihto){background:var(--ink);color:#0b2b2d;font-weight:500}.puh #tyo>.vaihto{color:var(--dim)}.puh #tyo>.vaihto[aria-pressed=true]{color:var(--ink);background:rgba(246,239,226,.14)}
 body.puh #tyo #menu{display:block!important}.puh .chips button{min-width:44px}.puh .tehty{font-size:14px}
-body.puh #tyo #flip{position:static;transform:none;border:0;padding:0;background:none}
 .vaaka #tyo{justify-content:flex-start;gap:8px;min-height:46px;padding-block:1px}.vaaka #tyo>button{padding:0 12px}
 
 /* one tool at a time */
@@ -84,7 +83,7 @@ body.puh :is(#jaa,#vainm){position:fixed;z-index:3;width:44px;height:44px;min-he
 body.puh #vainm{top:calc(54px + env(safe-area-inset-top))}body.puh #jaa{top:calc(104px + env(safe-area-inset-top))}
 body.puh[data-tab=rakenne]:not(:has(#info:not([hidden]))) #vainm{top:calc(98px + env(safe-area-inset-top))}body.puh[data-tab=rakenne]:not(:has(#info:not([hidden]))) #jaa{top:calc(148px + env(safe-area-inset-top))}
 body.vaaka :is(#jaa,#vainm){left:calc(8px + env(safe-area-inset-left));right:auto}
-body.puh:not(.sheet,.vain,[data-tab=kipu],[data-tab=visa]) #jaa{display:grid!important}body.puh:is([data-tab=kipu],[data-tab=visa]) #jaa,body.puh.sheet :is(#jaa,#vainm){display:none}
+body.puh:not(.sheet,.vain) #jaa{display:grid!important}body.puh.sheet :is(#jaa,#vainm){display:none}
 body.puh #jaam:not([hidden]){display:flex;bottom:auto;right:58px;top:calc(104px + env(safe-area-inset-top))}body.vaaka #jaam:not([hidden]){right:auto;left:62px}
 body.puh.vain :is(header,#modes,#views,#ala,#jaa,#jaam,#hint,#piilot,#korva,#keho,#layers),body.puh.vain::before{display:none!important}
 body.puh.vain #vainm{top:auto;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;right:auto;transform:translateX(-50%);width:auto;border-radius:22px;padding:0 18px;font-weight:500;background:#0b2b2d}.vain #vainm svg{display:none}.vain #vainm .paluu{display:inline}
@@ -94,10 +93,6 @@ body.puh #hint{bottom:calc(var(--ala,48px) + 10px)!important;font-size:15px;padd
 body.puh :is(#piilot,#korva,#keho){bottom:calc(var(--ala,48px) + 8px)}body.pysty:has(#korva:not([hidden])) #piilot{bottom:calc(var(--ala,48px) + 66px)}
 
 /* a question takes only the room it needs */
-body.pysty[data-tab=visa] #layers .sheeth{padding-top:2px}
-.pysty #t-visa:has(.again):not(:has(.again~.again)){display:grid;grid-template-columns:1fr auto;gap:0 12px}
-.pysty #t-visa:has(.again):not(:has(.again~.again))>*{grid-column:1/-1;margin:0 0 4px;padding:0}.pysty #t-visa:has(.again):not(:has(.again~.again))>:is(.k,.ask,.la){grid-column:1}.pysty #t-visa:has(.again):not(:has(.again~.again))>.again{grid-area:2/2/span 3;align-self:center;width:auto;margin:0;padding:0 16px}.pysty #t-visa:has(.again):not(:has(.again~.again))>.k:last-child{grid-column:1/-1}
-.pysty #t-visa .ask{font-size:25px}.pysty #t-visa>.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 6px;padding:0 16px}.pysty #t-visa>.chips button{flex:none}
 @media(max-width:390px){.pysty #modes{left:2px;right:46px}.pysty #modes button{font-size:15px;padding:0 1px}.pysty header{padding-right:2px}.puh.pysty #tyo{padding:2px;gap:0}.puh.pysty #tyo>button{font-size:14px;padding:0 5px}}
 
 /* free pose: round handles on the body and the sliders of one joint in the dock */
@@ -124,7 +119,7 @@ body:not(.puh) #t-liike:has(>#free:not([hidden]))>:not(#free,#meters){display:no
 #sivuun{display:none}
 @media(min-width:1001px){
 #sivuun{display:grid;place-items:center;position:fixed;left:312px;top:140px;width:26px;min-height:44px;padding:0 0 3px;border:1px solid var(--line);border-left:0;border-radius:0 14px 14px 0;background:var(--panel);z-index:2;font-size:20px;color:var(--dim)}#sivuun:hover{color:var(--ink)}
-body.kapea #layers{display:none}body.kapea #sivuun{left:0}body.kapea :is(#bar,#run,#hint,#flip){left:50%!important}
+body.kapea #layers{display:none}body.kapea #sivuun{left:0}body.kapea :is(#bar,#run,#hint){left:50%!important}
 body.puh #sivuun,body:has(#t-liike>#free:not([hidden])) #run #now:empty{display:none}
 /* the pose stands still: its name, what is loaded and the weight fit on one line */
 body[data-tab=liike]:has(#free:not([hidden])) #run{display:flex;align-items:center;gap:14px;padding:2px 10px 2px 18px}body[data-tab=liike]:has(#free:not([hidden])) #run[hidden]{display:none}body[data-tab=liike]:has(#free:not([hidden])) #run .r1{display:contents}body[data-tab=liike]:has(#free:not([hidden])) #run #runn{flex:none;font-size:16px;order:0}body[data-tab=liike]:has(#free:not([hidden])) #run .r2{flex:1;order:1;margin:0;padding:0}body[data-tab=liike]:has(#free:not([hidden])) #run #now{order:2;flex:0 1 240px;font-size:14px}body[data-tab=liike]:has(#free:not([hidden])) #run :is(#ihona,#stop){order:3}
@@ -137,13 +132,13 @@ body[data-tab=liike]:has(#free:not([hidden])) #run{display:flex;align-items:cent
 #kam svg{display:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;pointer-events:none}#kam span{pointer-events:none}
 #kam{position:fixed;right:226px;top:14px;z-index:6;color:var(--dim);font-size:15px}#kam:hover,#kam[aria-expanded=true]{color:var(--ink)}
 #kamp{position:fixed;right:120px;top:58px;z-index:9;width:316px;max-height:calc(100% - 90px);overflow:auto;padding:10px;background:rgba(8,32,34,.97);border:1px solid var(--line);border-radius:20px}#kamp[hidden]{display:none}@media(min-width:1001px){body:has(#run:not([hidden])) #kamp{max-height:calc(100% - 190px)}}
-#kamp .suunnat{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#kamp .suunnat button{border:1px solid var(--line);border-radius:14px;padding:0 4px;min-height:44px;font-size:14px}#kamp [aria-pressed=true]{background:var(--ink);color:#0b2b2d}
+#kamp .suunnat{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}#kamp .suunnat button{grid-column:span 2}#kamp .suunnat button:nth-child(n+7){grid-column:span 3}#kamp .suunnat button{border:1px solid var(--line);border-radius:14px;padding:0 4px;min-height:44px;font-size:14px}
 #kamp h3{font:600 14px/1.3 var(--ui);color:var(--dim);margin:14px 6px 2px}#kamp .lista button{display:block;width:100%;text-align:left;padding:7px 8px;border-radius:12px;min-height:44px}#kamp .lista b{display:block;font-weight:500;font-size:16px}#kamp .lista span{font-size:14px;color:var(--dim)}#kamp .lista button:hover{background:rgba(246,239,226,.08)}
 #kierros{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));z-index:8;background:rgba(11,43,45,.95);border:1px solid var(--line);border-radius:22px;padding:14px 18px 10px;overflow:hidden}#kierros[hidden]{display:none}
 #kierros .palkki{position:absolute;left:0;right:0;top:0;height:3px;background:var(--line)}#kierros .palkki i{display:block;height:100%;background:var(--hot);transform:scaleX(0);transform-origin:0 0}
 #kierros .la{font-size:14px;color:var(--dim);margin:0;font-style:normal}#kierros h2{font:500 24px/1.15 var(--book);margin:2px 0 4px}#kierros p:not(.la){margin:0;font-size:16px;line-height:1.4;min-height:4.2em}
 #kierros .napit{display:flex;gap:4px;margin:6px -8px 0}#kierros .napit button{min-height:44px;padding:0 12px;border-radius:22px}#kierros .napit .p{background:var(--ink);color:#0b2b2d;font-weight:600}#kierros .napit button:last-child{margin-left:auto;color:var(--dim)}#kierros .napit button:disabled{opacity:.35}
-body.kierros :is(header,#modes,#views,#layers,#sivuun,#bar,#run,#ala,#info,#note,#hint,#jaa,#jaam,#vainm,#flip,#korva,#piilot,#keho,#ymp,#menu,#otteet,#tip,#kam,#kamp),body.kierros::before{display:none!important}
+body.kierros :is(header,#modes,#views,#layers,#sivuun,#bar,#run,#ala,#info,#note,#hint,#jaa,#jaam,#vainm,#korva,#piilot,#keho,#ymp,#menu,#otteet,#tip,#kam,#kamp),body.kierros::before{display:none!important}
 #views #esitn{border:1px solid var(--line);border-radius:22px;color:var(--hot)}
 @media(max-width:1000px){#kam{right:10px;top:164px;background:#0b2b2d;border:1px solid var(--line);border-radius:22px;padding:0 16px;min-height:44px;color:var(--ink)}#kamp{right:10px;top:214px;max-height:calc(100% - 240px)}body.sheet #kam{display:none}}
 body.puh #kam{position:fixed;z-index:3;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:rgba(11,43,45,.86);right:8px;top:calc(154px + env(safe-area-inset-top))}.puh #kam svg{display:block!important}.puh #kam .nimi{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -151,7 +146,7 @@ body.puh[data-tab=rakenne]:not(:has(#info:not([hidden]))) #kam{top:calc(198px + 
 body.vaaka #kam{left:calc(8px + env(safe-area-inset-left));right:auto}.pysty #kamp{left:8px;right:8px;width:auto;top:auto;bottom:calc(8px + env(safe-area-inset-bottom));max-height:62%}.vaaka #kamp{left:62px;right:auto;top:52px;max-height:calc(100% - 60px)}
 .pysty #kierros{left:0;right:0;bottom:0;transform:none;width:auto;border-width:1px 0 0;border-radius:18px 18px 0 0;padding:12px 16px calc(6px + env(safe-area-inset-bottom))}.pysty #kierros h2{font-size:21px}
 .vaaka #kierros{left:calc(8px + env(safe-area-inset-left));right:auto;bottom:8px;transform:none;width:290px}
-body.puh.kierros:not(.sheet,.vain,[data-tab=kipu],[data-tab=visa]) :is(#jaa,#kam,#vainm){display:none!important}
+body.puh.kierros:not(.sheet,.vain) :is(#jaa,#kam,#vainm){display:none!important}
 #kamp .avaa{display:none}@media(max-width:1000px){#kamp[data-osa=kamera] :is(h3,.lista),#kamp[data-osa=esittelyt] .suunnat{display:none}#kamp[data-osa=kamera] .avaa{display:block;width:100%;margin-top:4px;min-height:44px;color:var(--hot)}}
 @media(max-width:1000px){body:not(.puh) #kam{left:16px;right:auto;top:210px}body:not(.puh):not([data-tab=rakenne]) #kam{top:164px}body:not(.puh) #kamp{left:16px;right:auto;top:260px;max-height:calc(100% - 290px)}}
 
