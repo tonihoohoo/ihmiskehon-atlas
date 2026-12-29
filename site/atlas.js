@@ -55,7 +55,7 @@ const OWN = [[/articular cartilage/,'#dfeaee','#c9d9e0'],[/auricle/,'#d9a184','#
   [/cerebellum/,'#cf9f8e','#b07c6d'],[/valve/,'#eed9c4','#d8b8a0'],[/pulmonary artery/,'#566ea6','#3e5383'],[/pulmonary vein/,'#b84238','#962c26'],[/diaphragm/,'#94392f','#692420']];
 
 const SYS = [ // panel rows
-  {k:'iho',n:'Iho ja karvat',c:'#d9a58a',s:['skin']},
+  {k:'iho',n:'Iho',c:'#d9a58a',s:['skin']},
   {k:'lih',n:'Lihakset',c:'#b3282c',s:['muscle']},
   {k:'sid',n:'Jänteet ja siteet',c:'#e9e1cf',s:['lig']},
   {k:'luu',n:'Luut ja hampaat',c:'#e6d3a8',s:['bone','tooth']},
@@ -256,7 +256,9 @@ const layered = p => view === 'hammas' || !!plane || !!scope && toothed().has(p.
 /* The whole body seen from outside (body composition, ageing, pain) is a selection of the skin and the eyes. A cut through it shows what is inside, not an empty shell. The skin chosen alone as a part stays a shell. */
 let shellOf = null, shell = false; const shelled = () => {if (shellOf !== scope) {shellOf = scope; const L = F?.outer ? P.filter(F.outer) : []; shell = L.length > 1 && scope.size === L.length && L.every(p => scope.has(p.k));} return shell;}; // looked up once for each selection
 const filled = () => !!plane && !uncut && !!scope && !nainen.on && shelled(), inside = p => p.s !== 'lymf' && p.kind !== 4;
-const st = p => hidden.has(p.k) || p.s === 'fat' && !nainen.on && scope && !((scope.size < 12 || F?.rasva) && scope.has(p.k)) /* the fat shows when it is asked for, not in every view of the body */ || (p.taso === 103 || p.taso === 104 || p.kuori) && !plane && !(scope?.size < 12 && scope.has(p.k)) /* a covering sheet would hide what it covers: it shows in a cut or when chosen */ || p.ham !== undefined && !layered(p) || CUTTEETH.has(p.k) && layered(p) || !scope && auricle(p) ? 0 : scope ? (scope.has(p.k) ? (faint.has(p.k) ? 1 : 2) : F?.ghosts.has(p.k) ? 1 : inside(p) && filled() ? 2 : 0) : exNow > .05 && p.s === 'skin' && mode.iho === 1 ? 0 : mode[sysOf(p.s).k]; // the outline of the skin does not stay round an exploded body
+/* The layer of hair: on or off in every view, because hair grows out of the skin and has no place of its own. Hair loss is shown with hair in any case, and hair chosen as a part shows itself. */
+let fur = true; const bald = () => !fur && !nainen.on && !U.uKal.value.x && !U.uKal.value.y;
+const st = p => hidden.has(p.k) || p.kind === 4 && bald() && !(scope?.size < 12 && scope.has(p.k)) || p.s === 'fat' && !nainen.on && scope && !((scope.size < 12 || F?.rasva) && scope.has(p.k)) /* the fat shows when it is asked for, not in every view of the body */ || (p.taso === 103 || p.taso === 104 || p.kuori) && !plane && !(scope?.size < 12 && scope.has(p.k)) /* a covering sheet would hide what it covers: it shows in a cut or when chosen */ || p.ham !== undefined && !layered(p) || CUTTEETH.has(p.k) && layered(p) || !scope && auricle(p) ? 0 : scope ? (scope.has(p.k) ? (faint.has(p.k) ? 1 : 2) : F?.ghosts.has(p.k) ? 1 : inside(p) && filled() ? 2 : 0) : exNow > .05 && p.s === 'skin' && mode.iho === 1 ? 0 : mode[sysOf(p.s).k]; // the outline of the skin does not stay round an exploded body
 const live = () => P.filter(p => p.m && st(p) === 2);
 let frameNo = 0, onAt = -1; const onL = [], onShow = () => {if (onAt !== frameNo) {onAt = frameNo; let n = 0; for (let i = 0; i < P.length; i++) if (P[i].m && st(P[i]) === 2) onL[n++] = P[i]; onL.length = n;} return onL;}; // the same for one picture, without a new list
 
@@ -568,6 +570,15 @@ SYS.forEach(y => {
   const s = html('div'); s.className = 'st'; y.b = [2,1,0].map(v => {const b = button('', () => setMode(y.k, v)); b.innerHTML = `<svg viewBox="0 0 18 18" color="${y.c}">${EYE[v]}</svg>`; b.title = WORD[v]; b.setAttribute('aria-label', `${y.n}: ${WORD[v]}`); s.append(b); return b;});
   r.append(only, s); $('sys').append(r);
 });
+/* hair has a row of its own after the skin. It is on or off, never see-through, and turning it on brings the skin it grows from */
+const FUR = 'Hiukset ja karvat', skinOn = () => {const s = P.find(p => p.en === 'skin'); return !!s && st(s) === 2;}, furB = [];
+function setFur(v) {fur = v; if (v && !skinOn()) setMode('iho', 2); else apply();}
+if (!nainen.on) {
+  const r = html('div'), s = html('div'), c = '#7a5638'; r.className = 'sy'; r.id = 'karvat'; r.style.setProperty('--c', c); s.className = 'st';
+  const only = button(FUR, () => {fur = true; $('sys').querySelector('button').click();}); only.title = 'Näytä vain: iho ja karvat';
+  for (const v of [2, 0]) {const b = button('', () => setFur(!!v)); b.innerHTML = `<svg viewBox="0 0 18 18" color="${c}">${EYE[v]}</svg>`; b.title = WORD[v]; b.setAttribute('aria-label', `${FUR}: ${WORD[v]}`); furB.push(b); s.append(b);}
+  r.append(only, s); $('sys').firstChild.after(r);
+}
 Object.entries(VIEWS).forEach(([k, v]) => {const b = button(v[0], () => setView(k)); b.dataset.k = k; $('views').append(b);});
 [[2, 'Näkyy'], [1, 'Ääriviiva'], [0, 'Piilossa']].forEach(([v, n]) => {const b = button(n, () => {earMode = v; [...$('korva').querySelectorAll('button')].forEach(x => x.setAttribute('aria-pressed', x === b)); setView('korva');}); b.setAttribute('aria-pressed', v === earMode); $('korva').append(b);});
 [['', 'Ehjä'], ['pysty', 'Sivulta'], ['etu', 'Edestä'], ['poikki', 'Ylhäältä']].forEach(([k, n]) => {const b = button(n, () => {$('cutpos').value = .5; setPlane(k || null); if (k && F?.tab === 'vaivat') {if (F.pins?.[0]?.at) through(F.pins[0].at);} else if (k) frame(k === 'poikki' && view === 'rasva' ? P.filter(p => p.m && p.s === 'fatv') : live(), CUTDIR[k]);}); b.dataset.k = k; b.setAttribute('aria-pressed', !k); $('planes').append(b);});
@@ -575,7 +586,7 @@ let chip = null; // the view whose button was last brought into sight
 function ui() {
   nearSeat();
   [...$('views').children].forEach(b => {const on = b.dataset.k === view; b.setAttribute('aria-pressed', on); if (on && chip !== view && $('views').clientWidth) {chip = view; $('views').scrollLeft = b.offsetLeft - ($('views').clientWidth - b.offsetWidth)/2;}});
-  SYS.forEach(y => {const L = scope && P.filter(p => p.m && y.s.includes(p.s) && scope.has(p.k)), v = scope ? Math.max(0, ...L.map(st)) : mode[y.k]; y.b.forEach((b, i) => {b.setAttribute('aria-pressed', v === 2 - i); b.disabled = scope && !L.length;});});
+  SYS.forEach(y => {const L = scope && P.filter(p => p.m && y.s.includes(p.s) && scope.has(p.k)), v = scope ? Math.max(0, ...L.map(st)) : mode[y.k]; y.b.forEach((b, i) => {b.setAttribute('aria-pressed', v === 2 - i); b.disabled = scope && !L.length;});}); {const s = P.find(p => p.en === 'skin'), on = !bald() && skinOn(); furB.forEach((b, i) => {b.setAttribute('aria-pressed', on === !i); b.disabled = !!scope && !(s && scope.has(s.k));});}
   $('unhide').hidden = !hidden.size; $('unhide').textContent = `Näytä piilotetut (${hidden.size})`; putAway();
 }
 /* parts taken away one by one: the last one comes back with one press, any other from the list */
@@ -595,7 +606,7 @@ function info() {
   const h = html('h2'), la = html('p'), k = html('p'), x = button('×', () => select(null), 'x'); x.setAttribute('aria-label', 'Sulje');
   h.textContent = p.n; h.className = /[^\s-]{21}/.test(p.n) ? 'pit2' : /[^\s-]{16}/.test(p.n) ? 'pit' : ''; la.className = 'la'; la.textContent = p.l; k.className = 'k';
   const size = p.rbox.getSize(new T.Vector3()), cm = auricle(p) ? 7 /* measured along its own tilted axis */ : Math.max(size.x, size.y, size.z)*10;
-  k.textContent = [sysOf(p.s).n, p.lab === p.n ? '' : p.e === 'L' ? 'kehon vasen puoli' : p.e === 'R' ? 'kehon oikea puoli' : '', p.x ? 'kaavamainen' : nainen.on && /Pituus keskiviivaa/.test(p.d) ? '' : 'pituus noin ' + cm.toLocaleString('fi', {maximumFractionDigits:cm < 10 ? 1 : 0}) + ' cm'].filter(Boolean).join(' · ');
+  k.textContent = [p.kind === 4 && !nainen.on ? FUR : sysOf(p.s).n, p.lab === p.n ? '' : p.e === 'L' ? 'kehon vasen puoli' : p.e === 'R' ? 'kehon oikea puoli' : '', p.x ? 'kaavamainen' : nainen.on && /Pituus keskiviivaa/.test(p.d) ? '' : 'pituus noin ' + cm.toLocaleString('fi', {maximumFractionDigits:cm < 10 ? 1 : 0}) + ' cm'].filter(Boolean).join(' · ');
   const top = html('div'); top.className = 'hd'; top.append(h, grower(e), x); e.append(top, la); if (p.d) {const d = html('p'); d.textContent = p.d; e.append(d);} e.append(k); if (nainen.on || p.mi) nainen.source(p, e, html); if (p.silta && !p.mi) {const s = html('p'); s.className = 'k'; s.textContent = 'Katkenneiden haarojen välit on yhdistetty lyhyillä mallinnetuilla osilla.'; e.append(s);} nainen.compared(p, e, html); F?.card?.(p, e);
   const a = html('div'); a.className = 'act';
   if (F && F.tab !== 'rakenne') {a.append(button('Avaa rakenteissa', () => {hop(); isolate(p, p.c3.length && !small);}, 'p')); e.append(a); return;} // the other tabs own their scene
@@ -647,7 +658,7 @@ addEventListener('pointerdown', e => {if (!e.target.closest('.find')) $('hits').
   const b = button('', () => fold(!document.body.classList.contains('kapea'))), fold = v => {document.body.classList.toggle('kapea', v); b.textContent = v ? '›' : '‹'; b.title = v ? 'Näytä paneeli' : 'Piilota paneeli'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', !v); store.set('atlas-paneeli', v ? '1' : ''); nudge();}; b.id = 'sivuun'; b.setAttribute('aria-controls', 'layers'); document.body.append(b); fold(!!store.get('atlas-paneeli'));
 }
 $('menu').onclick = () => {select(null); sheet(true);}; $('sheetx').onclick = () => sheet(false); $('unhide').onclick = () => {show(); apply();};
-$('reset').onclick = () => {setPlane(null); setEx(0); setView('koko');};
+$('reset').onclick = () => {fur = true; setPlane(null); setEx(0); setView('koko');};
 $('lab').onclick = e => {names = !names; e.currentTarget.setAttribute('aria-pressed', names); wake();};
 let exT = 0; /* the picture backs off as the parts spread */ $('ex').oninput = e => {setEx(e.target.value); const t = performance.now(); if (!touched && t - exT > 140) {exT = t; frame(focus(), null, 1);}}; $('ex').onchange = () => {if (!touched) frame(focus(), null, 1);};
 $('cutpos').oninput = cutAt;
@@ -694,9 +705,9 @@ ctl.addEventListener('change', () => {dirty = Math.max(dirty, 2); moveAt = perfo
 
 /* ---------- sharing a view ---------- */
 const blur = blurring({T, $, canvas, cam, store, wake:() => wake(), parts:() => P, shown:p => st(p) === 2 && !(hide.suku && p.suku && p.s !== 'uro'), within:(r, own) => core.within(cam, r, p => st(p) === 2, own), flat:() => !!F?.kuva, dressed:() => F?.tab === 'liike' || !!core?.shorts?.on});
-const share = sharing({blur:(g, k) => blur.picture(g, k), parts:() => P.length, lost:() => hint('Linkki on viallinen, joten näkymää ei voitu palauttaa kokonaan.'), old:() => hint('Linkki on tehty mallin eri versiolla. Piilotettuja osia ei voitu palauttaa.'), T, $, button, html, cam, ctl, gl, SYS, mode, hint, get hidden() {return hidden;}, ex:() => ex, plane:() => fixed ? null : plane,
+const share = sharing({blur:(g, k) => blur.picture(g, k), parts:() => P.length, lost:() => hint('Linkki on viallinen, joten näkymää ei voitu palauttaa kokonaan.'), old:() => hint('Linkki on tehty mallin eri versiolla. Piilotettuja osia ei voitu palauttaa.'), T, $, button, html, cam, ctl, gl, SYS, mode, hint, get hidden() {return hidden;}, ex:() => ex, fur:() => fur, plane:() => fixed ? null : plane,
   restore(o) {
-    fly = null; for (const k of o.hide) if (P[k]) hidden.add(k); if (!scope && o.modes.length === SYS.length) SYS.forEach((y, i) => {if (o.modes[i] <= 2) mode[y.k] = o.modes[i]; dis[y.k].value = 0;});
+    fly = null; fur = o.fur; for (const k of o.hide) if (P[k]) hidden.add(k); if (!scope && o.modes.length === SYS.length) SYS.forEach((y, i) => {if (o.modes[i] <= 2) mode[y.k] = o.modes[i]; dis[y.k].value = 0;});
     if (!fixed && (o.plane || plane && F?.tab === 'rakenne')) setPlane(o.plane || null); if (o.plane) {$('cutpos').value = o.cut; cutAt();} setEx(o.ex); if (o.sev !== null && !$('sevl').hidden) {$('sev').value = o.sev; $('sev').oninput();} apply(); fly = null; ctl.target.copy(o.t); cam.position.copy(o.p); ctl.update(); moveAt = performance.now(); wake(1);
   },
   redraw() {cam.updateMatrixWorld(); if (F?.kuva && F.kuvaus) F.kuvaus.render(cam, F.kuva, hidden); else if (acc > 0 && quad) {const m = quad.m.uniforms; m.a.value = aRT.sum[0].texture; m.out1.value = 1; gl.render(quad.s, quad.c);} else gl.render(scene, cam);}});
@@ -758,7 +769,7 @@ function step(now) {
   SYS.forEach((y, i) => {U.uDis.value[i] = dis[y.k].value < 1 ? dis[y.k].value : 0;}); core.cuts(SYS.some(y => dis[y.k].value > 0 && dis[y.k].value < 1)); cam.updateMatrixWorld(); if (ready && !core.ahead(cam)) {dirty = Math.max(1, dirty + 1); anew = true; return;} // a new kind of surface is still being made: the last picture stays and the buttons answer
   veil = !scope && mode.iho === 2 && !sliced() && !exNow && !dis.iho.value && !P.some(p => hidden.has(p.k) && p.en === 'skin'); coat = !nainen.on && !veil && !scope && mode.ira === 2 && !dis.ira.value && !sliced() && !exNow && !P.some(p => p.s === 'fat' && (!p.m || hidden.has(p.k))); // whole skin on: leave out what it covers (nothing pokes through, far less to draw)
   clothe();
-  core.sun = F?.valo; core.quick = !!F?.playing; core.packed = ready && !nainen.on && !veil && !coat && !scope && !ex && !exNow && !U.uAge2.value.x && core.without(P.filter(p => hidden.has(p.k))) && ['lih', 'sid', 'luu', 'rus'].every(k => mode[k] === 2 && !dis[k].value); cutFace(now); core.whole = ready && !coat && !scope && !sliced() && !ex && !exNow && !hidden.size && !U.uAge2.value.x && SYS.every(y => y.off || y.k === 'iho' || y.k === 'vir' || mode[y.k] === 2 && !dis[y.k].value); hide.suku = !scope && !mode.vir; if (!skim) core.gather(cam, veil ? p => surface(p) || p.hot ? st(p) : 0 : coat ? p => bare(p) || p.hot ? st(p) : 0 : st, fading);
+  U.uKar.value = bald() ? 1 : 0; core.sun = F?.valo; core.quick = !!F?.playing; core.packed = ready && !nainen.on && !veil && !coat && !scope && !ex && !exNow && !U.uAge2.value.x && core.without(P.filter(p => hidden.has(p.k))) && ['lih', 'sid', 'luu', 'rus'].every(k => mode[k] === 2 && !dis[k].value); cutFace(now); core.whole = ready && !coat && !scope && !sliced() && !ex && !exNow && !hidden.size && !U.uAge2.value.x && SYS.every(y => y.off || y.k === 'iho' || y.k === 'vir' || mode[y.k] === 2 && !dis[y.k].value); hide.suku = !scope && !mode.vir; if (!skim) core.gather(cam, veil ? p => surface(p) || p.hot ? st(p) : 0 : coat ? p => bare(p) || p.hot ? st(p) : 0 : st, fading);
   if (shadowDirty) {if (!skim) lights(onShow()); gl.shadowMap.needsUpdate = true; shadowDirty = false;}
   const bk = T.MathUtils.smoothstep(ctl.target.z - cam.position.z, 0, cam.position.distanceTo(ctl.target)); rim.intensity = 1.5 + 1.3*bk; rim2.intensity = .8 + .5*bk + 1.8*under(); // seen from behind, the back lights take over as the main light
   scene.environmentIntensity = ENV; drawLines(); if (firsts < 3 && core.shown) {vaihe(`piirto, ${core.shown} osaa`); gl.getContext().flush();} blur.draw(); /* before the picture itself, so that its small picture need not wait for the large one */ const q = timer.begin(); gl.render(scene, cam); timer.end(q); if (firsts < 3 && core.shown) {vaihe('piirretty'); if (!firsts) gl.getContext().finish(); /* only the first: waiting for the graphics card stops the page */ vaihe('kuva ' + ++firsts);} if (!skim) labels(); if (poster.drop) {poster.drop = false; poster.e.remove(); document.body.classList.remove('esikuva');}
