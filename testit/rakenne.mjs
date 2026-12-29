@@ -117,5 +117,11 @@ for (const id of ['FMA7207', 'FMA7208']) {const p = P.find(q => q.id === id); le
   const RENAL = ['Z5bfb8', 'Za82db'], ILIAC = ['Z7328a', 'Z80fe9'], AORTA = 'Z41700', LINK = [...DISC, [['Z8007e'], RENAL, AORTA], [['FMA7274'], RENAL, AORTA], [RENAL.slice(0, 1), RENAL.slice(1), AORTA], [['Z8007e'], ILIAC, AORTA], [['Zbd059'], ['Z6402c', 'Z41c7d'], 'Z0f172']];
   for (const c of [...J.vammat.vammat, ...J.sairaudet.sairaudet]) {const s = new Set([...c.show || [], ...c.ghost || []]); for (const [a, b, x] of LINK) if (a.some(i => s.has(i)) && b.some(i => s.has(i)) && !s.has(x)) bad.push(`${c.id}: näkymästä puuttuu ${byId.get(x)?.n || x}, joka yhdistää näkyvät osat`);}
 }
+/* a clot drawn along its own line stays inside its vein, and a stretch that swells along a vessel or a nerve lies by its mark (#132, #138) */
+for (const c of [...J.vammat.vammat, ...J.sairaudet.sairaudet]) {
+  for (const m of c.marks || []) if (m.polku && m.kasvaa) {const p = byId.get(m.osa), d = Math.max(...m.polku.map(q => {let b = 1e9; for (let i = 0; i < p.v; i++) b = Math.min(b, Math.hypot(p.x[i*3] - q[0], p.x[i*3+1] - q[1], p.x[i*3+2] - q[2])); return b;})); if (d > 6) bad.push(`${c.id}: hyytymä on ${d.toFixed(1)} mm suonesta ${p.n}, raja 6`);}
+  for (const id in c.sav || {}) {const v = c.sav[id].vali, p = byId.get(id), M = (c.marks || []).filter(m => m.osa === id); if (!v || !M.length || !/^(vein|artery|nervep)$/.test(p.s)) continue; const a = [0, 0, 0]; let n = 0; for (let i = 0; i < p.v; i++) {const f = p.u[i*8+6]/10; if (f < v[0] || f > v[1]) continue; n++; for (let k = 0; k < 3; k++) a[k] += p.x[i*3+k];}
+    const d = Math.min(...M.map(m => Math.hypot(...a.map((s, k) => s/n - m.p[k])))); if (!(d < 35)) bad.push(`${c.id}: turvonnut kohta on ${Math.round(d)} mm merkinnästä, raja 35`);}
+}
 if (has('--taulu')) for (const t in got) console.log(t.padEnd(60), JSON.stringify(got[t]), Object.values(note[t] || {}).join(' / ').slice(0, 200));
 const r = judge('rakenne', got, RULE, bad, note); finish(bad, `${P.length} osaa, ${r.n} mittausta, ${r.faults}`);
