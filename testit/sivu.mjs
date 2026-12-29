@@ -1,5 +1,7 @@
 // Opens the site in a real browser on a phone-sized screen: it must load, list its content and raise no errors.
+// The checks are in two halves that CI runs side by side: node testit/sivu.mjs --osa 1/2 and 2/2. Without --osa both are run in one page.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import {createRequire} from 'node:module';
+const osa = process.argv.includes('--osa') ? process.argv[process.argv.indexOf('--osa') + 1] : ''; if (!['', '1/2', '2/2'].includes(osa)) {console.error('Osa on 1/2 tai 2/2, annettiin ' + osa); process.exit(1);}
 const {chromium} = createRequire(import.meta.url)('playwright'), S = path.join(import.meta.dirname, '..', 'site'), T = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json'};
 const srv = http.createServer((q, r) => {const f = path.join(S, path.normalize(decodeURIComponent(q.url.split(/[?#]/)[0]).replace(/\/$/, '/index.html'))); if (!f.startsWith(S) || !fs.existsSync(f)) {r.writeHead(404); return r.end();} r.writeHead(200, {'content-type':T[path.extname(f)] || 'application/octet-stream'}); fs.createReadStream(f).pipe(r);}); await new Promise(r => srv.listen(0, r));
 const b = await chromium.launch({args:['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']}), bad = [];
@@ -14,6 +16,7 @@ if (!asked.includes('karvat.js') || asked.indexOf('karvat.js') > asked.indexOf('
 const n = await p.evaluate(() => ({osia:atlas.P.length, luettelo:atlas.F.finds.length})); if (n.osia < 1346) bad.push('osia vain ' + n.osia); if (n.luettelo < 150) bad.push('vammat, sairaudet ja liikkeet puuttuvat, luettelossa ' + n.luettelo);
 /* the veins under the skin come by themselves once the whole body is there, not only on a lean man in a movement */
 await p.waitForFunction(() => atlas.F.tab === 'rakenne' && atlas.U.uRel.value.y > 0 && atlas.U.uRel.value.x === 0, null, {timeout:30000}).catch(() => bad.push('pintasuonet eivät tulleet näkyviin Rakenne-näkymän iholle'));
+if (osa !== '2/2') { // first half: the tabs, presses and the cuts
 for (const t of ['liike', 'keho', 'vaivat', 'kipu', 'visa', 'rakenne']) {await p.evaluate(t => atlas.F.go(t), t); await p.waitForTimeout(700);}
 /* a press is answered first: the button lights up and at least one frame passes before the work of the press; of quick presses on the tabs only the last one is carried out */
 await p.evaluate(() => {document.getElementById('sheetx').click(); const w = window.koe = {n:0, lit:{}, tab:[]}, f = () => {w.n++; requestAnimationFrame(f);}; requestAnimationFrame(f); new MutationObserver(L => {for (const m of L) if (m.target === document.body) {if (m.attributeName === 'data-tab') w.tab.push([document.body.dataset.tab, w.n]);} else if (m.target.classList.contains('valitaan')) w.lit[m.target.dataset.k] ??= w.n;}).observe(document.body, {subtree:true, attributes:true, attributeFilter:['class', 'data-tab']});}); await p.waitForTimeout(400);
@@ -31,6 +34,8 @@ await p.waitForFunction(() => atlas.core.leikkaus?.field, null, {timeout:60000})
   const r = await p.evaluate(() => {const n = () => {const L = atlas.live(); return L.some(p => p.s === 'skin') ? L.filter(p => p.s === 'muscle').length : -1;}, c = document.getElementById('cutpos'), o = {ehja:n()}; for (const k of ['pysty', 'etu', 'poikki']) {c.value = .5; atlas.setPlane(k); o[k] = n();} c.value = 0; c.dispatchEvent(new Event('input')); o.reuna = n(); atlas.setPlane(null); o.taas = n(); return o;});
   if (r.ehja !== 0 || r.reuna !== 0 || r.taas !== 0 || ['pysty', 'etu', 'poikki'].some(k => r[k] < 100)) bad.push('leikkaus: iho on leikattuna ontto tai ehjänä täynnä, lihaksia näkyvissä ' + JSON.stringify(r));}
 const drawn = await p.evaluate(() => {atlas.F.runDemo('sydan'); return atlas.core.gl.info.render.frame;}); await p.waitForFunction(f => atlas.core.gl.info.render.frame > f + 2, drawn, {timeout:30000}).catch(() => bad.push('koostumus: kuva pysähtyi, kun leikkauksesta siirryttiin sydämeen'));
+}
+if (osa !== '1/2') { // second half: movements, choosing, layers, blurring and touch
 /* veins and the borders of the muscles in a movement: off at first, on with one button together with the skin, drawn by the light program, gone in the other tabs and back with the next movement */
 {const see = async (what, f, on) => {await p.evaluate(f); const ok = await p.waitForFunction(on => atlas.U.uRel.value.x > 0 === on, on, {timeout:30000}).then(() => 1, () => 0); const r = await p.evaluate(() => ({iho:atlas.core.sick(3), kerros:atlas.F.kerros?.iho, nappi:document.getElementById('suonet').getAttribute('aria-pressed')})); if (!ok || on && (r.iho || r.kerros !== 2 || r.nappi !== 'true')) bad.push(`suonet liikkeessä, ${what}: pitäisi olla ${on ? 'päällä' : 'pois'}, ${JSON.stringify(r)}`);};
   await see('alussa', () => atlas.F.go('liike', 0, 'hauiskaanto'), false); await see('nappi', () => document.getElementById('suonet').click(), true); await see('toinen välilehti', () => atlas.F.go('keho', 0, 'sydan'), false); await see('toinen liike', () => atlas.F.go('liike', 0, 'kyykky'), true); await see('nappi pois', () => document.getElementById('suonet').click(), false); await p.evaluate(() => {atlas.F.kerros = null;});
@@ -93,4 +98,5 @@ const drawn = await p.evaluate(() => {atlas.F.runDemo('sydan'); return atlas.cor
 /* a disease or a skin condition shown on the whole body: the same skin, hair and eyes as in the structure tab, not the bare skin with empty eyes (mpox and lice listed the skin alone) */
 {const r = await p.evaluate(() => {const o = {}, want = atlas.P.filter(q => q.m && atlas.F.outer(q)); atlas.setView('koko'); for (const id of ['mpox', 'satiaiset', 'akne']) {atlas.F.go('vaivat', 0, id); const L = new Set(atlas.live()); o[id] = L.has(want.find(q => q.en === 'skin')) ? want.filter(q => !L.has(q)).map(q => q.n) : ['iho, tautia ei avattu'];} return o;});
   for (const id in r) if (r[id].length) bad.push(`${id}: kehosta puuttuu ${r[id].join(', ')}`);}
-await b.close(); srv.close(); if (bad.length) {console.error(bad.join('\n')); process.exit(1);} console.log('Kunnossa', n); process.exit(0);
+}
+await b.close(); srv.close(); if (bad.length) {console.error(bad.join('\n')); process.exit(1);} console.log('Kunnossa' + (osa && `, osa ${osa}`), n); process.exit(0);
