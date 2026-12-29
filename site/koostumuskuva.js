@@ -29,11 +29,14 @@ export const charts = core => drawn ||= whole('data/pinta.bin').then(b => { // r
       for (let y = 0; y < r; y++) for (let x = 0; x < m*2; x++) {const q = w4[x & 1], i = (x >> 1) - G - 1 - (x & 1 ? 0 : 1); let v = 0; for (let j = 0; j < 4; j++) v += q[j]*A[y*w + ((i + j) % w + w) % w]; t[y*m*2 + x] = o + k*v;}
       for (let y = 0; y < r*2; y++) {const q = w4[y & 1], i = (y >> 1) - 1 - (y & 1 ? 0 : 1); for (let x = 0; x < m*2; x++) {let v = 0; for (let j = 0; j < 4; j++) v += q[j]*t[Math.max(0, Math.min(r - 1, i + j))*m*2 + x]; F[((y >> sh)*dw + ((x0 - G)*2 + x >> sh))*2 + ch] += v/(1 << 2*sh);}}});
     const w2 = w >> 1, r2 = r >> 1; for (const ch of [0, 1]) {const A = plane(w2, r2); for (let y = 0; y < r2; y++) for (let x = -1; x <= w2; x++) f[(y*Q/2 + x0/2 + x)*2 + ch] = A[y*w2 + (x + w2) % w2];}
-    U.uRc.value[n*3].set(...c.cx, c.z0); U.uRc.value[n*3 + 1].set(...c.cy, c.z1 - c.z0); U.uRc.value[n*3 + 2].set(x0/Q, 0, w/Q, r/Hh); x0 += w + 2*G;});
+    U.uRc.value[n*3].set(...(c.cx || [c.x0, c.x1 - c.x0, 0]), c.z0); U.uRc.value[n*3 + 1].set(...(c.cy || [0, 0, 0]), c.z1 - c.z0); U.uRc.value[n*3 + 2].set(x0/Q, 0, w/Q, r/Hh); x0 += w + 2*G;});
   const tx = (a, w, r, type) => {const t = new T.DataTexture(a, w, r, T.RGFormat, type); t.minFilter = t.magFilter = T.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; t.onUpdate = () => {t.image.data = null;}; return t;}; U.tR.value = tx(Uint16Array.from(F, half), dw, dh, T.HalfFloatType); U.tF.value = tx(f, Q/2, Math.ceil(Hh/2), T.UnsignedByteType); return true;
 }).catch(e => {console.warn('pinta', e); drawn = null; return false;});
-// the relief alone, on the body in its usual shape (a movement): s as in show(), null takes it away
-export const lean = (core, s) => {U.uRel.value.set(...(s ? show(s) : [0, 0, 0, 0])); if (weak(core)) U.uRel.value.z = 0;};
+/* the veins seen on any man: low and faint, gone under a thick fat. An estimate, not measured */
+export const usual = (fat = 18) => {const k = clamp((34 - fat)/14, 0, 1); return [0, .95*k, 0, .8*k];};
+const both = s => show(s).map((v, i) => Math.max(v, usual(s.fat)[i]));
+// the relief alone, on the body in its usual shape: s as in show() for a lean man in a movement, 'usual' for the faint veins, null takes it away
+export const lean = (core, s) => {U.uRel.value.set(...(s === 'usual' ? usual() : s ? both(s) : [0, 0, 0, 0])); if (weak(core)) U.uRel.value.z = 0;};
 
 async function open(core) {
   const b = await whole('data/koostumus.bin'), hl = new Uint32Array(b, 0, 1)[0], h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, hl))), [X, Y, Z] = h.n, N = X*Y*Z; let at = 4 + hl;
@@ -100,7 +103,7 @@ async function open(core) {
   return {
     numbers, at3,
     off_by:s => [...gains(s).slice(10)], /* mm: waist and upper arm of the model less what men of that build have */ get on() {return U.uKeh.value.x > 0;},
-    set(s) {fill(gains(s)); if (!U.uKeh.value.x) {U.tK.value = tex; for (const p of core.P) core.set1(p, 6, 2, flag(p)); U.uKeh.value.set(1, 0, 0, 0);} U.uRel.value.set(...(bare ? show(s) : [0, 0, 0, 0])); if (light) U.uRel.value.z = 0; core.bulge = far*.01 + .02; this.show(this.fatOn);},
+    set(s) {fill(gains(s)); if (!U.uKeh.value.x) {U.tK.value = tex; for (const p of core.P) core.set1(p, 6, 2, flag(p)); U.uKeh.value.set(1, 0, 0, 0);} U.uRel.value.set(...(bare ? both(s) : [0, 0, 0, 0])); if (light) U.uRel.value.z = 0; core.bulge = far*.01 + .02; this.show(this.fatOn);},
     fatOn:0, show(v) {this.fatOn = v; mesh.visible = this.on && v === 1; solid = v === 2;}, // 0 hidden, 1 see-through, 2 the cut face
     off() {if (!this.on) return; U.uKeh.value.set(0, 0, 0, 0); U.uRel.value.set(0, 0, 0, 0); core.bulge = 0; mesh.visible = solid = false; for (const o of all) o.visible = false; for (const p of core.P) core.set1(p, 6, 2, 0);},
   };
