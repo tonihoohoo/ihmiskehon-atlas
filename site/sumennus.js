@@ -1,6 +1,6 @@
-// The external genitals out of focus on the screen, and the button for it. On at first, with the skin or without it; the button is there whenever they are drawn, and the choice is kept.
+// The external genitals and the anus out of focus on the screen, and the button for it. On at first, with the skin or without it; the button is there whenever they are drawn, and the choice is kept.
 // Nothing in the model changes: a soft oval lies on the picture of the body, only where they really show: an arm or a thigh in front stays sharp. A saved picture (jaa.js) gets the same oval.
-const OWN = /penis|testis|scrotum|foreskin|spermatic|epididymis|pampiniform|cremaster|cavernosus|spongiosus/, BOX = [-.4, 6.7, 1.1, .4, 7.95, 2.15]; // decimetres of the view
+const OWN = /penis|testis|scrotum|foreskin|spermatic|epididymis|pampiniform|cremaster|cavernosus|spongiosus|external anal sphincter/, BOX = [[-.4, 6.7, 1.1, .4, 7.95, 2.15], [-.2, 7.16, .22, .2, 7.56, .62]]; // decimetres of the view: the genitals, and the anus (the same places as in within() of ydin.js)
 export function oval(L) { // the smallest oval on the middle of the points, which are the middles of 48 x 48 squares: middle and half-axes as shares of the rectangle. A few single squares are nothing to cover
   if (L.length < 4) return null; let l = 1, t = 1, r = 0, d = 0; for (const [x, y] of L) {l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); d = Math.max(d, y);}
   const x = (l + r)/2, y = (t + d)/2, a = (r - l)/2 + 1/48, b = (d - t)/2 + 1/48, k = Math.max(1, ...L.map(p => Math.hypot((p[0] - x)/a, (p[1] - y)/b)))*1.06; return {x, y, a:a*k, b:b*k};
@@ -11,7 +11,7 @@ export function blurring(A) {
   b.onclick = () => {on = !on; store.set('atlas-sumennus', on ? '1' : '0'); draw(); wake();};
   function area() { // the rectangle of the screen they could be in, or null
     const P = A.parts(), skin = P.find(p => p.en === 'skin'), L = P.filter(p => p.m && OWN.test(p.en || '') && A.shown(p)), bare = !!skin?.m && A.shown(skin); there = !A.dressed() && (bare || L.length > 0); paint(); if (!there || !on) return null;
-    const boxes = [...(bare || A.flat() ? [[BOX, skin.off]] : []), ...(A.flat() ? [] : L).map(p => [[p.box.min.x, p.box.min.y, p.box.min.z, p.box.max.x, Math.min(p.box.max.y, 8), p.box.max.z], p.off])], own = {skin:bare ? skin.k : -9, parts:new Set(L.map(p => p.k))}; let l = 1e9, t = 1e9, r = -1e9, d = -1e9;
+    const boxes = [...(bare || A.flat() ? BOX.map(b => [b, skin.off]) : []), ...(A.flat() ? [] : L).map(p => [[p.box.min.x, p.box.min.y, p.box.min.z, p.box.max.x, Math.min(p.box.max.y, 8), p.box.max.z], p.off])], own = {skin:bare ? skin.k : -9, parts:new Set(L.map(p => p.k))}; let l = 1e9, t = 1e9, r = -1e9, d = -1e9;
     all: for (const [c, off] of boxes) {if (c[4] <= c[1]) continue;
       for (let i = 0; i < 8; i++) {q.set(c[i & 1 ? 3 : 0], c[i & 2 ? 4 : 1], c[i & 4 ? 5 : 2]).add(off); if (v.copy(q).applyMatrix4(cam.matrixWorldInverse).z > -.02) {l = t = 0; r = innerWidth; d = innerHeight; break all;} /* right at the camera: all of the picture */ q.project(cam); const x = (q.x + 1)/2*innerWidth, y = (1 - q.y)/2*innerHeight; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); d = Math.max(d, y);}}
     l = Math.max(0, l - 4); t = Math.max(0, t - 4); r = Math.min(innerWidth, r + 4); d = Math.min(innerHeight, d + 4); return r - l > 1 && d - t > 1 ? {l, t, w:r - l, h:d - t, own} : null;
