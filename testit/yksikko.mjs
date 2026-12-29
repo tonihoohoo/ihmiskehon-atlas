@@ -225,12 +225,12 @@ await test('Pyörä', async () => {
 });
 
 /* ---------- search and pain map ---------- */
-const H = await load('haku.js'), pain = json('kipu'), osat = json('osat').parts, fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), Fx = {go() {}, browse() {}};
+const {LOHKOT} = await load('lohkot.js'), H = await load('haku.js'), pain = json('kipu'), osat = json('osat').parts, fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), Fx = {go() {}, browse() {}};
 make({F:Fx, pain, PLACES:H.PLACES, painTo() {}}, cut(TS, 'F.painAsk = ', '\n'), '0');
 const VIEWS = Object.fromEntries([...cut(AT, 'const VIEWS = {', '\n};').matchAll(/(?:^|\s)(\w+):\['([^']+)'/g)].map(m => [m[1], [m[2]]]));
 const seek = () => {
   const $ = page(), DEMO = Object.fromEntries([...cut(TS, 'DEMO = {', '\n  };').matchAll(/^ {4}(\w+):\{n:'([^']+)'/gm)].map(m => [m[1], {n:m[2]}])); if (/^ {4}lepo:lepotila\(/m.test(TS)) DEMO.lepo = {n:/return \{n:'(Lepotila)'/.exec(text('lepotila.js'))?.[1]}; const nainen = {on:false}, head = cut(AT, 'const LATIN = {', '\nfunction build'), name = make({nainen}, head + '\nconst name = p => {' + cut(AT, 'p.lab = p.n', '\n}') + '\n};', 'name'), P = osat.map((p, k) => {const o = {...p, k, m:1, l:p.l || ''}; name(o); return o;});
-  make({F:Fx, inj:json('vammat'), dis:json('sairaudet'), skinD:json('iho'), compD:1, AC:[1], clips:json('liikkeet'), DEMO, SYN:H.SYN, go() {}}, cut(TS, 'F.finds = [', "F.finds.push({id:'visa'"), '0');
+  make({F:Fx, inj:json('vammat'), dis:json('sairaudet'), skinD:json('iho'), compD:1, AC:[1], clips:json('liikkeet'), DEMO, SYN:H.SYN, LOHKOT, go() {}}, cut(TS, 'F.finds = [', "F.finds.push({id:'visa'"), '0');
   return make({...H, VIEWS, P, F:Fx, nainen, $, html:node, button, pick() {}, hop() {}, setView() {}}, head + '\n' + cut(AT, 'let hits = [];', '\nfunction pick'), 'q => {$("q").value = q; search(); return {hits:hits.map(p => p.lab), text:$("hits").children.map(c => [c.textContent, ...c.children.map(b => b.textContent)].join(" ")).join(" | "), hidden:$("hits").hidden};}');
 };
 await test('Haku', () => {
@@ -333,6 +333,12 @@ await test('Tahti', async () => {
   const DEV = {'MacBook Air M1':[{cores:8, mem:8, gpu:'ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)', ms:3, cpu:4}, 3], 'iPhone 17 Pro':[{phone:true, cores:6, gpu:'Apple GPU', ms:3, cpu:3}, 2], 'Intel UHD 620':[{cores:4, mem:8, gpu:'ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0)', ms:22, cpu:8}, 1],
     'Intel Iris Xe':[{cores:8, mem:8, gpu:'ANGLE (Intel, Intel(R) Iris(R) Xe Graphics Direct3D11)', ms:5, cpu:5}, 2], 'pelikone':[{cores:16, mem:8, gpu:'NVIDIA GeForce RTX 3060', ms:2, cpu:4}, 3], 'tuntematon hidas':[{cores:4, ms:25, cpu:14}, 1], 'vähän muistia':[{cores:4, mem:2, ms:4, cpu:6}, 1], 'ei näytönohjainta':[{cores:4, mem:8, gpu:'Google SwiftShader', ms:300, cpu:8}, 0], 'vanha Android':[{phone:true, cores:8, mem:4, gpu:'Adreno (TM) 506', ms:30, cpu:20}, 1], 'jäänyt ennen jälkeen':[{cores:8, ms:3, cpu:4, drop:2}, 2]};
   for (const k in DEV) ok(strength(DEV[k][0]) === DEV[k][1], `${k}: teho ${strength(DEV[k][0])}, pitäisi olla ${DEV[k][1]}`);
+});
+
+/* ---------- cross-sections: every structure has its texts, and every source is there ---------- */
+await test('Leikkauskuvat', () => {
+  for (const L of LOHKOT) {const D = json(L.id), ids = new Set(D.rakenne.map(z => z.id)); ok(ids.size === D.rakenne.length && ids.size > 4, `${L.id}: rakenteita puuttuu tai sama kahdesti`); ok(D.huom, `${L.id}: huom puuttuu`);
+    for (const z of D.rakenne) {ok(z.n && z.la && z.t, `${L.id} ${z.id}: nimi tai teksti puuttuu`); for (const i of z.src || []) ok(D.lahteet[i]?.u && D.lahteet[i].t, `${L.id} ${z.id}: lähdettä ${i} ei ole`); ok(!z.paksuus_mm || z.src?.length, `${L.id} ${z.id}: mitalla ei ole lähdettä`);} for (const k in D.yhdessa || {}) for (const x of [k, ...D.yhdessa[k]]) ok(ids.has(x), `${L.id}: yhdessa ${x} puuttuu`);}
 });
 
 /* ---------- hair growth: times from the sources named in iho.json (scalp 2–8 years, 2 weeks, 2–3 months; man's thigh 54 days of a 151 day cycle; 0.35 mm a day) ---------- */
