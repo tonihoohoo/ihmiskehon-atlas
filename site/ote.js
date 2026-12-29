@@ -13,6 +13,11 @@ const table = {}; for (const v in OTE) for (const h in OTE[v]) {const o = OTE[v]
 export function hold(q, view, sides, back) { // closes the hands; with the bar on the back also draws the shoulder blades together and takes the arms to the bar
   const h = back ? 'back' : 'hang', o = OTE[view][h]; q.ote = Object.assign({}, ...[...sides].map(s => table[view + h][s])); for (const s of sides) {q['fF' + s] = .85; if (back) for (const k in o.arm) q[k + s] = o.arm[k]*D;}
 }
+/* the fingers round a ball or a box, solved beforehand against the skin (tyokalut/liike/valineet.mjs): clip.sormet has the angle of every finger bone for each frame, in degrees */
+export function fingers(c, x) {
+  const S = c?.sormet; if (!S) return null; const n = S.k.length, N = c.f; x = c.loop ? ((x%N) + N)%N : Math.max(0, Math.min(N - 1, x)); const i = Math.floor(x), j = c.loop ? (i + 1)%N : Math.min(N - 1, i + 1), w = x - i;
+  return Object.fromEntries(S.k.map((k, m) => [k, {a:(S.q[i*n+m] + (S.q[j*n+m] - S.q[i*n+m])*w)*D}]));
+}
 export const handle = (view, s, back) => {const o = OTE[view][back ? 'back' : 'hang'], e = s === 'L' ? 1 : -1; return {p:[o.p[0]*e, o.p[1], o.p[2]], ax:[o.ax[0]*e, o.ax[1], o.ax[2]]};}; // the bar in the coordinates of the hand bone
 // discs on one side of a 20 kg bar, heaviest first: [radius, width] in mm of rubber bumper plates; the small ones are iron
 export const DISC = {25:[225,63], 20:[225,54], 15:[225,42], 10:[225,34], 5:[115,27], 2.5:[95,20], 1.25:[80,15]};

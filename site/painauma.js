@@ -4,12 +4,12 @@
 export const FLOOR = -8, SKIN = 1.5; // mm: the soles of the scanned body reach 12 mm below its zero level and press 4 mm flat when it stands
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), KIN = {nel:['thigh', 'shin', 'pat'], niv:['neck', 'chest'], jat:['foot'], jbt:['foot']}; // knee, neck and ankle skin between bones: no bone of its own, the lowest of its neighbours decides
 
-/* what stands in the room at frame x of a clip, mm, z up */
+/* what stands in the room at frame x of a clip, mm, z up. A ball and a box run along the same curve as the body between the stored frames, except that a ball turns sharply where it bounces or is kicked (pallo.pomppu); its flight does not slow down at the last frame either */
 export function things(c, x) {
-  if (!c) return {}; if (c.loop) x = ((x%c.f) + c.f)%c.f; x = cl(x, 0, c.f - 1); const i = Math.floor(x), j = c.loop ? (i + 1)%c.f : Math.min(c.f - 1, i + 1), w = x - i, along = (q, n) => Array.from({length:n}, (_, k) => q[i*n+k] + (q[j*n+k] - q[i*n+k])*w), o = {};
+  if (!c) return {}; const N = c.f; if (c.loop) x = ((x%N) + N)%N; x = cl(x, 0, c.loop ? N - 1e-9 : N - 1); const at = k => c.loop ? (k + N)%N : cl(k, 0, N - 1), i = Math.floor(x), w = x - i, o = {};
+  const along = (q, n, kink) => Array.from({length:n}, (_, k) => {const v = f => q[at(f)*n+k], b = v(i), d = v(i + 1), end = !c.loop && !!kink, s = kink?.includes(i) || end && i === 0, e = kink?.includes(at(i + 1)) || end && i + 2 >= N, a = s ? e ? 2*b - d : 3*b - 3*d + v(i + 2) : v(i - 1), g = e ? s ? 2*d - b : 3*d - 3*b + v(i - 1) : v(i + 2); return b + .5*w*(d - a + w*(2*a - 5*b + 4*d - g + w*(3*(b - d) + g - a)));});
   if (c.askelmat) o.steps = c.askelmat; if (c.laatikko) {const p = along(c.laatikko.q, 4); o.box = {c:p.slice(0, 3), s:c.laatikko.s.map(v => v/2), yaw:p[3]*.001, r:0};}
-  if (c.pallo?.q && c.pallo.q[i*3+2] > -9000 && c.pallo.q[j*3+2] > -9000) o.box = {c:along(c.pallo.q, 3), s:[0, 0, 0], yaw:0, r:c.pallo.r};
-  if (c.pallo?.p) {const k = Math.max(0, x - c.pallo.f); if (k < 7) o.box = {c:c.pallo.p.map((v, i) => v + c.pallo.v[i]*k), s:[0, 0, 0], yaw:0, r:110};} if (c.vesi) o.none = true; return o;
+  if (c.pallo) o.box = {c:along(c.pallo.q, 3, c.pallo.pomppu), s:[0, 0, 0], yaw:0, r:c.pallo.r}; if (c.vesi) o.none = true; return o;
 }
 /* distance to a box with round edges or to a ball, and the direction out of it */
 export function away(b, p) {
