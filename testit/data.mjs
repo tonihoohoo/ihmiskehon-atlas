@@ -8,6 +8,9 @@ for (const p of m?.parts || []) {ok(p.n && p.l !== undefined, `${p.id}: nimi puu
 // a movement draws the light meshes, nearest first, up to a million triangles: too heavy ones drop the parts behind them, such as the bones
 {const n = (m?.parts || []).reduce((s, p) => s + (p.s === 'skin' ? 0 : p.f1/3), 0); ok(n < 1.4e6, `kevyissä muodoissa on ${(n/1e6).toFixed(2)} miljoonaa kolmiota, saa olla 1.4: osa kehosta katoaa liikkeessä. Pidä vanhat kolmiot (jarj ja F1 asennuksessa)`);}
 for (const [f, k] of [['liikkeet.json', 'klipit'], ['sairaudet.json', 'sairaudet'], ['vammat.json', 'vammat']]) {const L = J[f]?.[k] || []; ok(L.length > 20, `${f}: tyhjä`); ok(new Set(L.map(x => x.id)).size === L.length, `${f}: sama tunnus kahdesti`);}
+{ // the shading of aged skin has a value for every point of the skin; the page leaves it out if the counts differ (tyokalut/ikamuoto/siirra.py)
+  const n = J['vanha.muoto.json']?.tavut/4, v = m?.parts.find(p => p.id === 'FMA7163')?.v; ok(n === v, `vanha.muoto.json on ${n} pisteelle, mutta ihossa on ${v}: ikääntyneen ihon varjostus ei näy, aja tyokalut/ikamuoto/siirra.py`);
+}
 // bone weights: every point must hang on real bones with a sum of 255, or the part bursts into shards when the body moves
 { // the light body of the first picture must belong to the present shapes: run alku.mjs after every change of shapes
   const {gunzipSync} = await import('node:zlib'), f = path.join(S, 'data', 'alku.muoto.json'), P = JSON.parse(fs.readFileSync(path.join(S, 'data', 'osat.json'), 'utf8')).parts; if (!fs.existsSync(f)) bad.push('alku.muoto.json puuttuu, aja alku.mjs'); else {
