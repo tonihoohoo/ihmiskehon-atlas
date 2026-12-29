@@ -29,7 +29,7 @@ export class Contact {
       const step = (x, y, z) => {let s = FLOOR; if (o.steps && x > o.steps.x[0] && x < o.steps.x[1]) for (const [y0, y1, h] of o.steps.a) if (y < y0 && y > y1 && h + FLOOR < z + 45) s = h + FLOOR; return s;};
       if (B.length && bo > step(bx, by, bo) + 110) continue; // far from everything
       for (let j = 0; j < I.length; j++) {const q = I[j], X = q[0], Y = q[1], Z = q[2]; let t = 0, x = 0, y = 0, z = 0; for (let k = 3; k < q.length; k += 2) {const v = G[q[k]], u = q[k+1]; t += u; x += u*(v[0]*X + v[1]*Y + v[2]*Z + v[3]); y += u*(v[4]*X + v[5]*Y + v[6]*Z + v[7]); z += u*(v[8]*X + v[9]*Y + v[10]*Z + v[11]);} x /= t; y /= t; z /= t; S[j*3] = x; S[j*3+1] = y; S[j*3+2] = z; if (z < sk) {sk = z; lx = x; ly = y;}} const s = step(lx, ly, sk); if (sk > s + 60 && !this.kin[g]) {lv[g*4] = s; continue;} const L = Math.min(s, bo - SKIN), a = Math.max(0, .6*(L - sk) + 1); lv[g*4] = L; lv[g*4+1] = a; if (!a) continue;
-      let w = 0, x = 0, y = 0; for (let j = 0; j < I.length*3; j += 3) {const k = Math.max(0, L + 1.5*a - S[j+2]); w += k; x += k*S[j]; y += k*S[j+1];} lv[g*4+2] = x/w; lv[g*4+3] = y/w; top = Math.max(top, L + 9*a);
+      let w = 0, x = 0, y = 0; for (let j = 0; j < I.length*3; j += 3) {const k = Math.max(0, L + 1.5*a - S[j+2]); w += k; x += k*S[j]; y += k*S[j+1];} lv[g*4+2] = w ? x/w : lx; lv[g*4+3] = w ? y/w : ly; /* just above the surface nothing presses yet, and 0/0 would tear the skin */ top = Math.max(top, L + 9*a);
     }
     for (let g = 0; g < n; g++) if (this.kin[g]) for (const k of this.kin[g]) if (lv[k*4] < lv[g*4]) lv[g*4] = lv[k*4];
     this.top = top;

@@ -415,6 +415,11 @@ await test('Kevyt tila ja jumiutunut lataus', async () => {
   const two = level({...level(fine(one, t), '', t + 1000), open:1}, '', t + 2000); ok(n(fine(two, t), '', t + 60000) === 1 && n(fine(two, t), '', t + D + 3000) === 0, 'toistuva kaatuminen: tarkkaa kokeillaan heti tai ei koskaan'); ok(crashed({n:2, c:2}, 'x', t).n === 3 && n(crashed({n:0, c:0}, 'x', t), '', t + 1000) === 1, 'muistin loppuminen ei kevennä');
   const hang = new ReadableStream({start(c) {c.enqueue(new Uint8Array(3));}}).getReader(); ok((await next(hang, 50)).value.length === 3, 'tavut eivät tule läpi'); ok(await next(hang, 50).then(() => false, () => true), 'jumiutunutta latausta odotetaan loputtomasti');
 });
+await test('Kosketus lattiaan', async () => {
+  const {Contact} = await load('painauma.js'), b = body(), C = new Contact(b.g.map(g => g.n), json('painauma')), G = b.fk(b.q), nan = []; // a body barely off the floor: a point that is not a number tears the skin away
+  for (let up = -4; up <= 12; up += .25) {C.set(G.map(m => m.map((v, i) => i === 11 ? v + up : v))); const g = C.names.findIndex((n, i) => [0, 1, 2, 3].some(k => !Number.isFinite(C.lv[i*4 + k]))); if (g >= 0) nan.push(`${up} mm (${C.names[g]})`);}
+  ok(!nan.length, `kosketuksen paikka ei ole luku, kun keho on nostettu ${nan.slice(0, 5).join(', ')}`);
+});
 
 const V = path.join(import.meta.dirname, 'viat.json'), known = (fs.existsSync(V) && JSON.parse(fs.readFileSync(V)).yksikko) || [], used = new Set(), left = bad.filter(m => {const i = known.findIndex(f => new RegExp(f.kohde).test(m)); if (i < 0) return true; used.add(i); return false;});
 if (!only) for (const [i, f] of known.entries()) if (!used.has(i)) console.log(`Vika on korjattu, poista se tiedostosta viat.json: ${f.kohde}`);
