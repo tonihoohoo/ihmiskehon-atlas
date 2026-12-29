@@ -778,7 +778,7 @@ function pickMaterial(uWhat, sliced) { // the choice under the pointer follows t
     fragmentShader:FHEAD + `\nuniform int uWhat;uniform float uBack;vec2 pk(float v){v=clamp(v,0.,1.)*65535.;float h=floor(v/256.);return vec2(h,floor(v-h*256.+.5))/255.;}
       void main(){${DISC}\n ${sliced ? `vec4 t8=PF(8);bool thin=t8.y>15.5&&t8.y<19.5;if(!gl_FrontFacing&&uBack<.5&&!thin)discard;${LIPCUT}
        gl_FragDepth=gl_FragCoord.z;if(thin&&!gl_FrontFacing){vec3 rd=vW-cameraPosition;float dn=dot(rd,uPl.xyz),t=(uPl.w-dot(cameraPosition,uPl.xyz))/(abs(dn)<1e-5?-1e-5:dn);if(t>0.&&t<1.){vec3 X=cameraPosition+rd*t;float dp=length(X-vW)*100.;${ONPLANE}}}` : ''}
-       vec3 r=(vRest+vec3(1000.,200.,1000.))/2200.;gl_FragColor=uWhat==0?vec4(pk((floor(vPid+.5)+1.)/65535.),0.,1.):uWhat==1?vec4(pk(r.x),pk(r.y)):uWhat==2?vec4(pk(r.z),0.,1.):vec4(pk((floor(vPid+.5)+1.)/65535.),(abs(vRest.x)<38.&&vRest.y>676.&&vRest.y<792.&&vRest.z>(abs(vRest.x)<26.?112.:120.)?.6:0.)+(vRest.y<800.?.3:0.),1.);}`});
+       vec3 r=(vRest+vec3(1000.,200.,1000.))/2200.;gl_FragColor=uWhat==4?vec4(pk(log2(1./gl_FragCoord.w/.05)/13.),0.,1.):uWhat==0?vec4(pk((floor(vPid+.5)+1.)/65535.),0.,1.):uWhat==1?vec4(pk(r.x),pk(r.y)):uWhat==2?vec4(pk(r.z),0.,1.):vec4(pk((floor(vPid+.5)+1.)/65535.),(abs(vRest.x)<38.&&vRest.y>676.&&vRest.y<792.&&vRest.z>(abs(vRest.x)<26.?112.:120.)?.6:0.)+(vRest.y<800.?.3:0.),1.);}`});
 }
 const SUN = [-.75, .95, 1.1];
 const UNDER = /^(FMA18247|esinah\w+|dartos|kivespussin_valiseina|siittimen_syva_kalvo|v_dorsalis_superficialis_penis)$/;
@@ -973,6 +973,7 @@ export class Core {
     return tri;
   }
   pick(cam, x, y, ok, rest) {return this.under(cam, x, y, ok, rest, false) || this.under(cam, x, y, ok, rest, true);} // the clear parts of the eye are found only where nothing is seen through them
+  depth(cam, x, y, ok) {return this.under(cam, x, y, ok, 'far', false)?.far || 0;} // how far in front of the camera the surface under this point is, as it is now: also bent, cut or pulled apart
   async within(cam, r, ok, own) { // where in the rectangle r of the screen do the external genitals show, with what is in front of them taken into account? The light meshes on a small picture of their own; the answer comes a picture or two later, so that nothing waits. own: the numbers of the parts, and of the skin
     const n = 48, B = this.pickB, C = this.pickC, cut = U.uCut.value > .5, b = new T.Box3(), f = new T.Frustum(), c = this.wc ||= new T.PerspectiveCamera(); c.copy(cam); const v = cam.view, ox = v?.enabled ? v.offsetX : 0, oy = v?.enabled ? v.offsetY : 0; c.setViewOffset(innerWidth, innerHeight, ox + r.l, oy + r.t, r.w, r.h); c.updateMatrixWorld(); f.setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse)); B._multiDrawCount = C._multiDrawCount = 0;
     for (const p of this.P) if (p.m && !p.glass && !this.unseen.has(p) && ok(p)) {b.copy(p.box).translate(p.off); if (this.bulge) b.expandByScalar(this.bulge); if (f.intersectsBox(b)) (cut && !this.side(p, b) ? C : B).add(p, true);}
@@ -985,6 +986,7 @@ export class Core {
     const c = this.pc ||= new T.PerspectiveCamera(); c.copy(cam); const v = cam.view, ox = v?.enabled ? v.offsetX : 0, oy = v?.enabled ? v.offsetY : 0; c.setViewOffset(innerWidth, innerHeight, ox + x - 1, oy + y - 1, 3, 3);
     const g = this.gl, au = g.shadowMap.autoUpdate, rd = w => {B.material.uniforms.uWhat.value = w; g.setRenderTarget(this.rt); g.setClearColor(0, 0); g.clear(); g.render(this.pickS, c); g.readRenderTargetPixels(this.rt, 0, 0, 3, 3, this.px); g.setRenderTarget(null); return this.px;};
     rd(0); const at = middle(this.px), k = this.px[at]*256 + this.px[at+1] - 1; g.shadowMap.autoUpdate = au; if (!this.P[k]) return null; const o = {p:this.P[k], ray:ray.ray.clone()};
+    if (rest === 'far') {const a = rd(4); g.shadowMap.autoUpdate = au; o.far = .05*2**((a[at]*256 + a[at+1])/65535*13); return o;}
     if (rest) {const a = rd(1).slice(at, at + 4), d = rd(2).slice(at, at + 4), u = (h, l) => (h*256 + l)/65535*2200; const X = u(a[0], a[1]) - 1000, Y = u(a[2], a[3]) - 200, Z = u(d[0], d[1]) - 1000; o.rest = [X, -Z, Y];} // back to z-up millimetres
     return o;
   }
