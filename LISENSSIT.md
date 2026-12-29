@@ -11,7 +11,7 @@
 - **HuBMAP Human Reference Atlas**, naisen elimiä, CC BY 4.0, siirretty. https://humanatlas.io
 - **Neljän hampaan mikrotomografia** (ds-uct-002), Pereira, Tonelli, Antunes, Miranda ja Silveira 2020, alaetuhampaiden kerrokset, CC BY 4.0, rajattu kuvista, kevennetty ja muovattu. https://doi.org/10.5281/zenodo.3877625
 - **Viisaudenhampaan mikrotomografia**, Sender ja Strait, alaleuan 2. poskihampaan kerrokset, CC0. https://doi.org/10.5281/zenodo.8111165
-- **STS-Tooth**, Wang ym. 2025, 22 hampaan sisäkerrokset, CC BY 4.0, rajattu kuvista, kevennetty ja muovattu. https://doi.org/10.5281/zenodo.10597292
+- **STS-Tooth**, Wang ym. 2025, 22 hampaan sisäkerrokset, CC BY 4.0, rajattu kuvista, kevennetty ja muovattu. Samasta aineistosta on näkymän Hampaan rakenne hammas, joka on leikattu ja jaettu kerroksiin. https://doi.org/10.5281/zenodo.10597292
 - **Z-Anatomy**, kasvojen ja kaulan hermojen, valtimoiden, laskimoiden ja sylkirauhastiehyiden kulku sekä korvasylkirauhasen paikka, CC BY-SA 4.0, sovitettu tämän mallin luihin ja lihaksiin ja ohjattu niiden välistä. https://github.com/Z-Anatomy/Models-of-human-anatomy
 - **STS-Tooth**, Wang ym. 2025, neljä viisaudenhammasta kuvauksesta Integrity_L_006, CC BY 4.0, rajattu kuvamaskista, silotettu, kevennetty, mitoitettu tämän mallin poskihampaisiin ja siirretty. Vasen alahammas on oikean peilikuva. https://doi.org/10.5281/zenodo.10597292
 - **TotalSegmentator-aineisto**, Wasserthal ym. 2023, kilpirauhasen muoto, CC BY 4.0, siistitty ja sovitettu. https://doi.org/10.5281/zenodo.10047292
