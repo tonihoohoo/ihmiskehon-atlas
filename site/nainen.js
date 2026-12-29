@@ -90,12 +90,12 @@ export function conditions(d, P) {
   });
   return {...d, sairaudet:L, kansa:null};
 }
-const OPEN = ['rakenne', 'vaivat'], WHY = {liike:'Liikkeet ja lihasten kuormitus on laskettu miehen lihas- ja luumallilla.', keho:'Elintoimintojen animaatiot on rakennettu miehen malliin.', kipu:'Kipukartan kipualueet on merkitty miehen malliin.', visa:'Visa käyttää miehen mallia.'};
+const OPEN = ['rakenne', 'vaivat'], WHY = {liike:'Liikkeet ja lihasten kuormitus on laskettu miehen lihas- ja luumallilla.', keho:'Elintoimintojen animaatiot on rakennettu miehen malliin.'};
 export function tabs(F, {button, html, names, select}) { // the other tabs need parts that only the male body has
   const $ = i => document.getElementById(i);
   const ask = k => {
     select(null); const n = $('note'); n.hidden = false; n.replaceChildren(); const h = html('h2'), p = html('p'), a = html('div'), x = button('×', () => {n.hidden = true; mark(F.tab);}, 'x'); x.setAttribute('aria-label', 'Sulje');
-    h.textContent = names[k]; p.textContent = WHY[k] + (k === 'visa' ? '' : ' Niitä ei näytetä naisen mallissa, koska mittaukset puuttuvat.'); a.className = 'act'; a.append(button('Vaihda miehen malliin', () => change('mies', k), 'p'), button('Pysy naisen mallissa', () => {n.hidden = true; mark(F.tab);}, 'q')); n.append(x, h, p, a); mark(k);
+    h.textContent = names[k]; p.textContent = WHY[k] + ' Niitä ei näytetä naisen mallissa, koska mittaukset puuttuvat.'; a.className = 'act'; a.append(button('Vaihda miehen malliin', () => change('mies', k), 'p'), button('Pysy naisen mallissa', () => {n.hidden = true; mark(F.tab);}, 'q')); n.append(x, h, p, a); mark(k);
   };
   const mark = k => [...$('modes').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
   for (const b of $('modes').children) {const k = b.dataset.k, f = b.onclick; b.onclick = OPEN.includes(k) ? () => {$('note').hidden = true; mark(k); f();} : () => ask(k);}

@@ -20,7 +20,7 @@ export function mobile({$, button, html, nudge}) {
   const LEAD = ['info', 'note', 'run', 'bar', 'ymp'], home = new Map();
   function seat() { // to the dock on a phone, back to their own places elsewhere
     const v = upright.matches || side.matches; body.classList.toggle('pysty', upright.matches); body.classList.toggle('vaaka', side.matches); if (v === on) return sync(); on = v; body.classList.toggle('puh', v); full.hidden = !v; body.classList.remove('vain'); find(false);
-    if (v) {for (const i of [...LEAD, 'menu', 'flip']) {const m = document.createComment(i); home.set(i, m); $(i).before(m);} body.append(dock); for (const i of LEAD) dock.append($(i)); dock.append(row); row.prepend($('menu')); row.append($('flip')); size.observe(dock);}
+    if (v) {for (const i of [...LEAD, 'menu']) {const m = document.createComment(i); home.set(i, m); $(i).before(m);} body.append(dock); for (const i of LEAD) dock.append($(i)); dock.append(row); row.prepend($('menu')); size.observe(dock);}
     else {size.disconnect(); for (const [i, m] of home) m.replaceWith($(i)); home.clear(); dock.remove();} sync();
   }
   const shows = i => !$(i).hidden; let spot = null;
@@ -30,9 +30,9 @@ export function mobile({$, button, html, nudge}) {
   function sync() {
     if (!on) return; const t = body.dataset.tab; if (t !== tab) {tab = t; tool = '';}
     const P = pose(), L = shows('run') ? ['spdl', 'ratel', 'agel', 'kgl', 'sevl'].filter(shows) : [], age = L.includes('agel'); if (age && !aged) tool = 'saadot'; aged = age;
-    const there = {nivel:P, asento:P, notkeus:P, saadot:L.length, osat:shows('ymp') && !$('ymp').classList.contains('paljas'), auki:t !== 'kipu', halki:t !== 'kipu'}; if (tool && !there[tool]) tool = '';
+    const there = {nivel:P, asento:P, notkeus:P, saadot:L.length, osat:shows('ymp') && !$('ymp').classList.contains('paljas'), auki:true, halki:true}; if (tool && !there[tool]) tool = '';
     chips.saadot.textContent = L.length === 1 && !body.classList.contains('pyoraily') ? {spdl:'Nopeus', ratel:$('raten').textContent, agel:'Ikä', kgl:'Paino', sevl:'Vaikeus'}[L[0]] : 'Säädöt';
-    for (const k in chips) {chips[k].hidden = !there[k]; chips[k].setAttribute('aria-pressed', tool === k);} names.hidden = t === 'kipu' || t === 'visa'; names.setAttribute('aria-pressed', $('lab').getAttribute('aria-pressed')); soft.hidden = $('sum').hidden; soft.setAttribute('aria-pressed', $('sum').getAttribute('aria-pressed')); dock.dataset.tool = tool;
+    for (const k in chips) {chips[k].hidden = !there[k]; chips[k].setAttribute('aria-pressed', tool === k);} names.setAttribute('aria-pressed', $('lab').getAttribute('aria-pressed')); soft.hidden = $('sum').hidden; soft.setAttribute('aria-pressed', $('sum').getAttribute('aria-pressed')); dock.dataset.tool = tool;
     for (const i of ['info', 'note']) if (!$(i).classList.contains('tall')) $(i).scrollTop = 0;
   }
   let was = 0; const size = new ResizeObserver(() => {const h = body.classList.contains('vain') ? 0 : dock.offsetHeight; if (!h || h === was) return; was = h; body.style.setProperty('--ala', h + 'px'); nudge();});
