@@ -11,7 +11,7 @@ permissions:
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || 'pages' }}
   cancel-in-progress: true
-# A pull request runs the tests only. On main the jobs start at the same time, and the page goes out only when all of them pass. The marks of index.html are made anew in every job (tyokalut/leima.py), so that pull requests need not carry them. The picture comparison (testit/kuvat.mjs) is slow and is run by hand before a push.
+# A pull request runs the tests only. On main the jobs start at the same time, and the page goes out only when all of them pass. The marks of index.html are made anew in every job (tyokalut/leima.py), so that pull requests need not carry them. Changes of shapes in muutokset/ are put into the site before the tests of a pull request. The picture comparison (testit/kuvat.mjs) is slow and is run by hand before a push.
 jobs:
   data:
     name: Tiedot, liikkeet ja rakenne
@@ -24,6 +24,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Kokoa mallimuutokset osista
+        if: github.event_name == 'pull_request' && hashFiles('muutokset/*.json') != ''
+        run: npm install --no-save meshoptimizer@0.25 && node tyokalut/osamuutos.mjs kokoa
       - run: python3 tyokalut/leima.py site
       - name: Testit rinnakkain
         run: |
@@ -45,6 +48,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Kokoa mallimuutokset osista
+        if: github.event_name == 'pull_request' && hashFiles('muutokset/*.json') != ''
+        run: npm install --no-save meshoptimizer@0.25 && node tyokalut/osamuutos.mjs kokoa
       - run: python3 tyokalut/leima.py site
       - uses: actions/cache@v4
         with:

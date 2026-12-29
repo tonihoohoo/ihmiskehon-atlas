@@ -1,6 +1,6 @@
 # Osallistuminen
 
-Kiitos kiinnostuksesta! *English: issues and pull requests in English are welcome. The page itself is in Finnish. You can open a pull request without an approved issue. For a larger change, an issue first is recommended, and changes to 3D shapes must be agreed in an issue.*
+Kiitos kiinnostuksesta! *English: issues and pull requests in English are welcome. The page itself is in Finnish. You can open a pull request without an approved issue. For a larger change, an issue first is recommended. Changes to 3D shapes go into the folder `muutokset/`, one file per part.*
 
 ## Virhe tai ehdotus
 
@@ -16,7 +16,7 @@ Repo on julkinen. Älä kirjoita tänne omia tai muiden terveystietoja äläkä 
 4. Tee yksi PR yhdestä aiheesta ja täytä sen pohja. Omistaja saattaa joutua hyväksymään ensimmäisen PR:si testiajon.
 5. Omistaja katsoo PR:n ja päättää, yhdistetäänkö se. PR:n voi tehdä ilman lupaa, mutta se ei takaa yhdistämistä.
 
-3D-muotoja voi muuttaa vain yksi kerrallaan, joten niistä pitää aina sopia issuessa etukäteen (AGENTS.md, Muotovaraus).
+Myös 3D-muotoja saa muuttaa. Tee muutos osina kansioon `muutokset/`, niin se ei mene ristiin muiden työn kanssa: [ohje](muutokset/README.md).
 
 ## Lisenssi ja lähteet
 
