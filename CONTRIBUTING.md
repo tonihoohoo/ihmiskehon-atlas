@@ -1,6 +1,6 @@
 # Osallistuminen
 
-Kiitos kiinnostuksesta! *English: issues and pull requests in English are welcome. The page itself is in Finnish. Please open an issue before a larger change.*
+Kiitos kiinnostuksesta! *English: issues and pull requests in English are welcome. The page itself is in Finnish. You can open a pull request without an approved issue. For a larger change, an issue first is recommended, and changes to 3D shapes must be agreed in an issue.*
 
 ## Virhe tai ehdotus
 
@@ -10,11 +10,11 @@ Repo on julkinen. Älä kirjoita tänne omia tai muiden terveystietoja äläkä 
 
 ## Muutos
 
-1. Kerro issuessa, mitä haluat tehdä, ja odota tunnistetta `hyväksytty`. Pienen kirjoitusvirheen voi korjata suoraan PR:llä.
+1. Voit tehdä PR:n suoraan. Issueta tai tunnistetta `hyväksytty` ei tarvita. Isosta muutoksesta kannattaa silti kertoa ensin issuessa, jotta kukaan ei tee samaa työtä. Älä ota aihetta, jonka issuessa on tunniste `työn alla` tai `tauolla`.
 2. Tee fork ja siihen oma haara uusimmasta mainista.
 3. Seuraa [AGENTS.md:n](AGENTS.md) lukuja Aloita tästä ja Säännöt. Ne koskevat sekä ihmisiä että tekoälyohjelmia.
 4. Tee yksi PR yhdestä aiheesta ja täytä sen pohja. Omistaja saattaa joutua hyväksymään ensimmäisen PR:si testiajon.
-5. Omistaja katsoo PR:n ja yhdistää sen.
+5. Omistaja katsoo PR:n ja päättää, yhdistetäänkö se. PR:n voi tehdä ilman lupaa, mutta se ei takaa yhdistämistä.
 
 3D-muotoja voi muuttaa vain yksi kerrallaan, joten niistä pitää aina sopia issuessa etukäteen (AGENTS.md, Muotovaraus).
 

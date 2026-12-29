@@ -2,7 +2,7 @@
 
 <!-- Lyhyesti käyttäjän kannalta. Tästä kootaan MUUTOKSET.md. -->
 
-Liittyy issueen: #
+Liittyy issueen (jos sellainen on): #
 
 ## Tarkistettu
 
