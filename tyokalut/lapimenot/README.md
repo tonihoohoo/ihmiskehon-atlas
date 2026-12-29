@@ -15,6 +15,8 @@ Työkansio on `/tmp/ty`, ja muodot puretaan sinne: `node tyokalut/sukuelimet/pur
 | Yksittäiset paikat | `python3 hieno.py a.npz b.npz` | 20 s |
 | Siirron itse tekemät viat pois | `python3 uusi.py b.npz c.npz` | 5 min |
 | Lapa-kieliluulihas kaulalaskimon päälle | `python3 lihas.py c.npz loppu.npz` | 10 s |
+| Jäljelle jääneet syvät kohdat | `python3 uusi.py siirto.npz d.npz syvat` | 3 min |
+| Matala painauma lihakseen tai keuhkoon, kun suonelle ei ole tilaa (enintään 8 mm) | `python3 painauma.py d.npz e.npz` | 2 min |
 | Vienti ja asennus | `python3 vie.py loppu.npz ulos/`, sitten `node tyokalut/sukuelimet/asenna.mjs site ulos/` | 1 min |
 
-Asennuksen jälkeen aja `tyokalut/laskenta/laske.sh`. Tarkistukseen: `tila.py` (vikojen määrä), `uudet.py` (kohdat, jotka ovat alkuperäistä huonompia), `ero.py` (kahden siirron ero) ja `kuvat.py` (kuvaparit ennen ja jälkeen; sukupuolielimiä ei piirretä).
+Asennuksen jälkeen aja `tyokalut/laskenta/laske.sh`. Tarkistukseen: `lista.py` (viat asennetuista muodoista), `tila.py` (vikojen määrä siirron jälkeen), `uudet.py` (kohdat, jotka ovat alkuperäistä huonompia), `ero.py` (kahden siirron ero) ja `kuvat.py` (kuvaparit ennen ja jälkeen; sukupuolielimiä ei piirretä).
