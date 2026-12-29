@@ -87,7 +87,7 @@ const fall = (() => {
 })();
 const store = {get(k) {try {return localStorage.getItem(k);} catch {return null;}}, set(k, v) {try {localStorage.setItem(k, v);} catch {}}};
 /* How strong this device is, 3 to 0: measured at every start, never guessed from the size of the screen. The test pages always look the same (?teho=0…3 chooses). A phone is measured with the real canvas, because every extra one costs it memory. */
-const saved = (() => {try {const v = JSON.parse(store.get('atlas-tahti')) || {}; return Date.now() - (v.t || 0) < 36e5*24*14 ? v : {mode:v.mode};} catch {return {};}})();
+const saved = (() => {try {const w = store.get('atlas-tahti2'), v = JSON.parse(w || store.get('atlas-tahti')) || {}; if (!w) return {mode:v.mode}; /* levels saved under the old name were learned from a wrong beat */ return Date.now() - (v.t || 0) < 36e5*24*14 ? v : {mode:v.mode};} catch {return {};}})();
 let power = 3, seenBy = null, sluggish = false; const gauge = g => {
   const f = /[?&]teho=([0-3])(h?)/.exec(location.search); if (f || location.hostname === 'localhost' || /[?&]testi\b/.test(location.search)) {power = f ? +f[1] : small ? 2 : 3; sluggish = !!f?.[2]; return;}
   seenBy = probe(g); power = strength({...seenBy, phone:small, drop:saved.drop}); sluggish = power < 2 && seenBy.cpu > 20; if (saved.mode === 'tarkka' && power) power = Math.max(power, small ? 2 : 3); vaihe(`teho ${power}: ${seenBy.gpu.slice(0, 60)}, ${seenBy.ms.toFixed(0)} ja ${seenBy.cpu.toFixed(0)} ms`);
@@ -255,7 +255,7 @@ const show = () => {hidden.clear(); faint.clear();};
 // the layers of a tooth stand in for the whole tooth when it is cut open or looked at in its own view
 let toothK = [], toothS = null; const toothed = () => {if (toothK[0] !== scope || toothK[1] !== scope.size || toothK[2] !== P) {toothK = [scope, scope.size, P]; toothS = new Set(); for (const q of P) if (q.ham !== undefined && scope.has(q.k)) toothS.add(q.ham);} return toothS;}; // the teeth whose layers are in the present selection: looked up once for each selection
 const layered = p => view === 'hammas' || !!plane || !!scope && toothed().has(p.ham ?? p.k) && !scope.has(p.ham ?? p.k), CUTTEETH = new Set();
-/* The whole body seen from outside (body composition, ageing, pain) is a selection of the skin and the eyes. A cut through it shows what is inside, not an empty shell. The skin chosen alone as a part stays a shell. */
+/* The whole body seen from outside (body composition, ageing, skin diseases) is a selection of the skin and the eyes. A cut through it shows what is inside, not an empty shell. The skin chosen alone as a part stays a shell. */
 let shellOf = null, shell = false; const shelled = () => {if (shellOf !== scope) {shellOf = scope; const L = F?.outer ? P.filter(F.outer) : []; shell = L.length > 1 && scope.size === L.length && L.every(p => scope.has(p.k));} return shell;}; // looked up once for each selection
 const filled = () => !!plane && !uncut && !!scope && !nainen.on && shelled(), inside = p => p.s !== 'lymf' && p.kind !== 4;
 /* The layer of hair: on or off in every view, because hair grows out of the skin and has no place of its own. Hair loss is shown with hair in any case, and hair chosen as a part shows itself. */
@@ -343,12 +343,12 @@ function pads() { // room taken by panels, so that the subject sits in the free 
   const tour = box('kierros'); if (tour) return w > 1000 ? {l:40, r:40, t:40, b:h - tour.top + 20, ob:[]} : h > 500 ? {l:14, r:14, t:30, b:h - tour.top + 14, ob:[]} : {l:tour.right + 12, r:14, t:14, b:14, ob:[]};
   const run = box('run'), note = box('note') || box('info'), lay = box('layers'), bar = box('bar'); let l = 14, r = 14, t = Math.max($('ala') ? 40 : 64, box('views')?.bottom || 0, box('modes')?.bottom || 0, w <= 1000 && h > 500 && F?.tab === 'vaivat' && box('menu')?.top < h/2 ? box('menu').bottom : 0) + 8, b = h - Math.min(run?.top || h, bar?.top || h, box('hint')?.top || h, box('ala')?.top || h) + 10;
   if (w <= 640 && h > 500 && !near.box.hidden && !$('ala')) t = Math.max(t, near.box.getBoundingClientRect().bottom + 8);
-  if (w > 1000) {r = 40; t = Math.max(t, (box('flip')?.bottom || 0) + 6, (box('korva')?.bottom || 0) + 6);}
+  if (w > 1000) {r = 40; t = Math.max(t, (box('korva')?.bottom || 0) + 6);}
   const sw = w <= 640 && !lay && !note && box('keho'); if (sw) b = Math.max(b, h - sw.top + 4); // the feet stay clear of the Mies/Nainen switch
   if (h <= 500 && run && !lay && !$('ala')) {b = 12; l = Math.min(run.right + 12, w*.62);} // phone on its side: the strip stands beside the body, not under it
   if (lay) {if (lay.width > w*.6) b = Math.max(b, h - lay.top + 8); else l = lay.right + 16;}
   if (note?.width) {if (note.width > w*.6) b = Math.max(b, h - note.top + 8); else r = w - note.left + 16;}
-  return {l, r, t, b, ob:['menu', 'flip', 'keho', 'korva', 'piilot', 'jaa', 'vainm', 'kam'].map(box).filter(Boolean)};
+  return {l, r, t, b, ob:['menu', 'keho', 'korva', 'piilot', 'jaa', 'vainm', 'kam'].map(box).filter(Boolean)};
 }
 function frame(L, dir, keep) {
   if (!L.length) return; framed = L; touched = false; const b = new T.Box3(), t = new T.Vector3();
@@ -475,8 +475,8 @@ let pass = 0; function take(text) { // every name keeps its own element, so that
 const LAYERS = ['sarveiskerros', 'orvaskesi', 'verinahka', 'ihonalaiskudos', 'karvatuppi', 'talirauhanen', 'hikirauhanen', 'karvankohottajalihas', 'hiussuonet', 'hermopaate', 'karva', 'hikitiehyt', 'pintapunos', 'nystykerros', 'pacini', 'meissner', 'valtimo', 'laskimo', 'hermo', 'karvasipuli', 'hikihuokonen', 'karvanysty', 'pullistuma', 'matriksi', 'melanosyytit']; // names on the cross-section of the skin, the ones explained in the text first
 function layers(used) {
   const q = roomy(), g = F.block.group, D = F.block.parts, mz = Math.max(...D.map(d => d.anchor.z)), eye = g.worldToLocal(cam.position.clone()), v = new T.Vector3(); let n = 0; g.updateMatrixWorld();
-  const chosen = F.block.chosen; const order = F.block.order || LAYERS; for (const id of chosen ? [chosen, ...order.filter(k => k !== chosen)] : order) {const d = D.find(d => d.id === id); if (!d || d.hidden || n >= (small ? 9 : 14) || /^karva$|tuppi|kohottaja/.test(id) && F.block.want?.hair < .3) continue; const a = d.anchor, front = a.z > mz - .45; if ((front ? eye.z - a.z : (eye.x - a.x)*Math.sign(a.x)) < .3) continue; // this face of the block is turned away
-    v.copy(a); g.localToWorld(v).project(cam); const x = (v.x+1)/2*innerWidth, y = (1-v.y)/2*innerHeight; if (x < q.l || x > innerWidth - q.r || y < q.t || y > innerHeight - q.b) continue; if (put(n, d.n, x, y, used, q, false, /^(orvaskesi|tali|karvatuppi)/.test(id))) n++;} for (const e of pool) e.classList.toggle('osuma', !!chosen && e.pass === pass && e.textContent === D.find(d => d.id === chosen)?.n);
+  const chosen = F.block.chosen; const order = F.block.order || LAYERS; for (const id of chosen ? [chosen, ...order.filter(k => k !== chosen)] : order) {const d = D.find(d => d.id === id); if (!d || d.hidden || n >= (small ? 9 : 14) || /^karva$|tuppi|kohottaja/.test(id) && F.block.want?.hair < .3) continue; const a = d.anchor, front = a.z > mz - .45; if (F.block.tieto ? d.ulos && eye.clone().sub(a).dot(d.ulos) < .3 : (front ? eye.z - a.z : (eye.x - a.x)*Math.sign(a.x)) < .3) continue; // this face of the block is turned away
+    v.copy(a); g.localToWorld(v).project(cam); const x = (v.x+1)/2*innerWidth, y = (1-v.y)/2*innerHeight; if (x < q.l || x > innerWidth - q.r || y < q.t || y > innerHeight - q.b) continue; if (put(n, d.n, x, y, used, q, false, d.w || /^(orvaskesi|tali|karvatuppi)/.test(id))) n++;} for (const e of pool) e.classList.toggle('osuma', !!chosen && e.pass === pass && e.textContent === D.find(d => d.id === chosen)?.n);
   return n;
 }
 const v3 = new T.Vector3(), pinE = []; // rings on the affected spots of the open condition
@@ -640,7 +640,7 @@ function grower(e) {const on = e.classList.contains('tall'), b = button('', () =
 for (const i of ['info', 'note']) $(i).addEventListener('toggle', e => e.target.open && e.target.offsetParent && tall($(i), true), true);
 /* search */
 let hits = [];
-const TOK = new Map(), split = s => {let L = TOK.get(s); if (!L) TOK.set(s, L = s.split(/[^a-z0-9]+/).filter(x => x.length > 2)); return L;}, KIPU = {lab:'Osoita kipukohta kehosta', l:'Kipu', go:() => F.go('kipu')};
+const TOK = new Map(), split = s => {let L = TOK.get(s); if (!L) TOK.set(s, L = s.split(/[^a-z0-9]+/).filter(x => x.length > 2)); return L;};
 /* how well a text answers all the words: 0 the words themselves, 1 in another form, 2 as the beginning of a longer word, 3 with a slip; -1 not at all */
 const answer = (text, W) => {let s = 0, T = null; for (const [x, L] of W) {if (text.includes(x)) continue; T ||= split(text); const n = L.findIndex(l => T.some(t => l.has(t))); if (n < 0) return -1; s = Math.max(s, n + 1);} return s;};
 let kept_ = null; const known = () => {let n = 0; for (const p of P) n += p.m ? 1 : 0; const k = [n, F?.finds, F?.finds?.length, nainen.on && {}]; if (!kept_ || k.some((x, i) => x !== kept_.k[i])) {const L = topics(); kept_ = {k, L, vocab:new Set([...P.filter(p => p.m).map(p => p.q), ...L.map(o => o.f + ' ' + o.x)].flatMap(split))};} return kept_;}; // the topics and their words, made again only when there are new ones
@@ -659,10 +659,10 @@ function search(all) {
   const lay = LAY.find(o => o[0].test(typed)) || LAY.find(o => [...forms(typed)].some(f => o[0].test(f))); if (lay) {const f = p => {const s = fold(p.n); return lay[1].findIndex(x => s.startsWith(x));}, L = P.filter(p => p.m && p.n && f(p) >= 0).sort((a, b) => f(a) - f(b)); if (L.length) parts = [...L, ...parts.filter(p => !L.includes(p))];}
   const gap = nainen.on && !parts.length && nainen.lacking(typed); if (gap) {parts = []; say(`Puuttuu mallista vielä: ${gap}.`);}
   if (!parts.length && !more.length && w.length > 1) {const s = new Set(); for (const x of w.filter(x => x.length > 3 && !PAIN.test(x))) for (const o of others(L, W.filter(a => a[0] === x).map(a => [x, a[1].slice(0, 1)]))) if (!s.has(o.n)) {s.add(o.n); more.push(o);}} // no page has all the words
-  const m = lay ? 6 : 4, base = forms(typed), said = parts.length && starts(parts[0].q, w[0]), same = o => {const n = fold(o.n); return n === typed ? 0 : base.has(n) ? 1 : !said && o.go && split(o.x).some(x => base.has(x)) ? 2 : 3;}, ache = !PAIN.test(typed.replace(/kipunn/g, '')) ? [] : nainen.on ? [{lab:'Osoita kipukohta kehosta', l:'Kipu, miehen malli', mies:1, go:() => nainen.open('mies', 'kipu')}] : [F?.painAsk?.(typed) || KIPU]; hits = [...parts.slice(0, m), ...more.slice(0, 6), ...parts.slice(m), ...more.slice(6)].sort((a, b) => same(a) - same(b)); // an exact name comes first, then the name that was typed in another form
-  hits = nainen.on ? [...hits, ...ache] : [...ache, ...hits]; const near = hits.length ? null : NEAR.find(n => w.some(x => n[0].test(x))), lim = all ? Infinity : 12;
+  const m = lay ? 6 : 4, base = forms(typed), said = parts.length && starts(parts[0].q, w[0]), same = o => {const n = fold(o.n); return n === typed ? 0 : base.has(n) ? 1 : !said && o.go && split(o.x).some(x => base.has(x)) ? 2 : 3;}; hits = [...parts.slice(0, m), ...more.slice(0, 6), ...parts.slice(m), ...more.slice(6)].sort((a, b) => same(a) - same(b)); // an exact name comes first, then the name that was typed in another form
+  const near = hits.length ? null : NEAR.find(n => w.some(x => n[0].test(x))), lim = all ? Infinity : 12;
   if (!hits.length) {if (!gap) say(near ? `Atlaksessa ei ole sivua haulle ”${$('q').value.trim()}”. Lähimmät aiheet:` : `Ei osumia haulla ”${$('q').value.trim()}”. Kokeile toista sanaa tai jatka tästä:`);
-    const L = [...(near ? near[1].map(i => F?.finds.find(o => o.id === i)).filter(Boolean).map(o => ({...o, lab:o.n})) : []), ...(nainen.on ? [] : [KIPU]), {lab:'Selaa sairauksia', l:'Vammat ja sairaudet', go:() => F.browse('sairaudet')}, ...(nainen.on ? [] : [{lab:'Selaa vammoja', l:'Vammat ja sairaudet', go:() => F.browse('vammat')}]), ...(near || nainen.on ? [] : [{lab:'Selaa liikkeitä', l:'Liike', go:() => F.browse('liike')}])]; for (const o of L) add(o); return;}
+    const L = [...(near ? near[1].map(i => F?.finds.find(o => o.id === i)).filter(Boolean).map(o => ({...o, lab:o.n})) : []), {lab:'Selaa sairauksia', l:'Vammat ja sairaudet', go:() => F.browse('sairaudet')}, ...(nainen.on ? [] : [{lab:'Selaa vammoja', l:'Vammat ja sairaudet', go:() => F.browse('vammat')}]), ...(near || nainen.on ? [] : [{lab:'Selaa liikkeitä', l:'Liike', go:() => F.browse('liike')}])]; for (const o of L) add(o); return;}
   for (const p of hits.slice(0, lim)) add(p);
   if (hits.length > lim) {const l = html('li'); l.append(button(`Näytä kaikki ${hits.length}`, () => {search(1); u.querySelectorAll('button')[lim]?.focus();}, 'all')); u.append(l);}
 }
@@ -670,7 +670,7 @@ $('q').oninput = () => search();
 function pick(p) {$('hits').hidden = true; $('q').value = ''; $('q').blur(); sheet(false); if (p.go) return p.go(); if (F.tab !== 'rakenne') hop(); isolate(p, p.c3.length);}
 $('q').onkeydown = e => {if (e.key === 'Enter' && hits[0]) pick(hits[0]); if (e.key === 'Escape') {$('hits').hidden = true; e.target.blur();}};
 $('q').parentNode.addEventListener('keydown', e => {const s = {ArrowDown:1, ArrowUp:-1}[e.key], L = [$('q'), ...$('hits').querySelectorAll('button')], i = L.indexOf(document.activeElement); if (s && i >= 0) {e.preventDefault(); L[Math.max(0, Math.min(L.length - 1, i + s))].focus();} if (e.key === 'Escape') $('hits').hidden = true;});
-addEventListener('pointerdown', e => {if (!e.target.closest('.find')) $('hits').hidden = true; if (e.target === canvas && F?.tab !== 'visa') sheet(false);});
+addEventListener('pointerdown', e => {if (!e.target.closest('.find')) $('hits').hidden = true; if (e.target === canvas) sheet(false);});
 { // on a computer the left panel folds away to give the body more room
   const b = button('', () => fold(!document.body.classList.contains('kapea'))), fold = v => {document.body.classList.toggle('kapea', v); b.textContent = v ? '›' : '‹'; b.title = v ? 'Näytä paneeli' : 'Piilota paneeli'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', !v); store.set('atlas-paneeli', v ? '1' : ''); nudge();}; b.id = 'sivuun'; b.setAttribute('aria-controls', 'layers'); document.body.append(b); fold(!!store.get('atlas-paneeli'));
 }
@@ -716,7 +716,7 @@ function zoomStep(dt) {
 }
 canvas.addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse' || e.buttons || !ready || F?.playing && slow > 24 || performance.now() - hoverAt < (slow > 30 ? 160 : 60)) return; hoverAt = performance.now();
-  const p = hit(e)?.p || null; if (p !== hov) {hov = p; wake();} canvas.classList.toggle('on', !!p); const t = $('tip'); t.hidden = !p || F?.tab === 'visa';
+  const p = hit(e)?.p || null; if (p !== hov) {hov = p; wake();} canvas.classList.toggle('on', !!p); const t = $('tip'); t.hidden = !p;
   if (p) {t.textContent = p.lab; t.style.transform = `translate(${Math.min(e.clientX + 16, innerWidth - 270)}px,${e.clientY + 18}px)`;}
 });
 canvas.addEventListener('pointerleave', () => {hov = null; $('tip').hidden = true; wake();});
@@ -797,7 +797,7 @@ function step(now) {
 }
 
 /* ---------- the pace and the setting for it ---------- */
-const gauges = meter(), keepPace = () => {const v = beat.state; store.set('atlas-tahti', JSON.stringify({...v, drop:v.drop ?? saved.drop, t:Date.now()}));};
+const gauges = meter(), keepPace = () => {const v = beat.state; store.set('atlas-tahti2', JSON.stringify({...v, drop:v.drop ?? saved.drop, t:Date.now()}));};
 {
   const d = html('details'), h = html('summary'), l = html('label'), s = html('select'), n = html('label'), c = html('input'), p = html('p'); d.id = 'sujuvuus'; h.textContent = 'Kuvan sujuvuus'; l.append('Tahti ja tarkkuus', s); s.setAttribute('aria-describedby', 'sujuvuusp'); p.id = 'sujuvuusp';
   for (const [v, t] of MODES) s.append(new Option(t, v)); s.value = beat.mode; const TELL = {auto:'Kuva pysyy tasaisena, ja tarkkuus sovitetaan laitteeseen.', sujuva:'Kevyt kuva ja tasainen 30 kuvan tahti. Säästää myös akkua.', tasainen:'Tarkkuus laskee liikkeessä niin paljon kuin tahti vaatii.', tarkka:'Paras kuva myös liikkeessä. Voi olla hidas.' + (power < 3 && !small ? ' Tulee kokonaan käyttöön, kun avaat sivun uudelleen.' : '')};
@@ -856,7 +856,7 @@ function still() {
     /* The whole body as light meshes from one small file (alku.mjs), so that it can be turned and used long before the 35 megabytes of true shapes are here. The surfaces are compiled meanwhile. */
     const sketch = async () => {
       const b = early && await early; if (!b) return false; vaihe('kevyt keho luettu'); const h = new Uint32Array(b, 0, 2 + P.length*6), buf = new Uint8Array(b); let o = h.byteLength, t = performance.now(); if (h[0] !== P.length || h[1] !== P.reduce((a, p, k) => (a + (p.v*31 + p.fine*7 + p.f1 + p.o)*(k + 1)) % 4294967291, 0)) {console.warn('alku.muoto.json ei kuulu näihin muotoihin'); return false;}
-      if (!nainen.on) for (const f of ['liikkeet', 'sairaudet', 'vammat', 'fysiologia', 'kipu', 'lihastiedot', 'ruoansulatus', 'ika', 'iho', 'koostumus', 'emg', 'virheet']) soon[f] = fetch(`data/${f}.json`); // needed right after the body
+      if (!nainen.on) for (const f of ['liikkeet', 'sairaudet', 'vammat', 'fysiologia', 'lihastiedot', 'ruoansulatus', 'ika', 'iho', 'koostumus', 'emg', 'virheet']) soon[f] = fetch(`data/${f}.json`); // needed right after the body
       for (let j = 0; j < P.length; j++) {const [k, v, f, ...n] = h.subarray(2 + j*6, 8 + j*6), p = P[k]; core.sketch(p, D, buf, o, v, f, n); o += n[0] + n[1] + n[2]; outfit(p); if (performance.now() - t > 45) {$('loadb').style.transform = `scaleX(${.3 + .6*j/P.length})`; await new Promise(r => setTimeout(r)); t = performance.now();}}
       vaihe('kevyt keho purettu'); return true;
     }, soon = {}, drawn = sketch().catch(e => {console.warn('alku', e); return false;}); await core.warm(cam, vaihe); vaihe('pinnat valmiit'); $('loadb').style.transform = 'scaleX(.3)'; const light = await drawn; if (light) {core.flush(); dirty = Math.max(dirty, 1); shadowDirty = true; vaihe('kevyt keho näkyy');} const sights = nainen.on ? null : json('nakyvat').catch(() => null); const total = m.chunks.reduce((a, c) => a + c.n, 0); let done = 0, t = performance.now(), shade = 0;
