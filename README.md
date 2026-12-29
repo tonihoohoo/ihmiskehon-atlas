@@ -58,6 +58,7 @@ npx serve site
 | `site/lohkot.js` | muiden leikkausmallien luettelo ja ohje uuden tekemiseen |
 | `site/lohkoapu.js` | leikkausmallien yhteiset työkalut: maalattu pinta, putket, valinta ja räjäytys |
 | `site/luupala.js` | luun leikkausmalli |
+| `site/lihaspala.js` | lihaksen leikkausmalli, joka supistuu |
 | `site/kuvaaja.js` | mittauskäyrät |
 | `site/data/` | muodot, liikkeet ja tutkimustiedot lähteineen |
 | `tyokalut/` | aineiston käsittelyn skriptit |
