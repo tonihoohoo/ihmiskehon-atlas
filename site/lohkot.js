@@ -4,5 +4,6 @@
 //   box:[min, max], pull: how much the box grows when pulled apart, dir: from where it is looked at, order: names in order of weight, koko: scale, vaihe: optional (x 0..1) -> text, moves the block over time, kesto: seconds of it}
 export const LOHKOT = [
   {id:'luu', n:'Luun rakenne', sub:'Osteonit, hohkaluu, luuydin ja luukalvo', q:'luu osteoni haversin kanava tiivisluu puruluu hohkaluu luuydin luukalvo osteosyytti luusolu lamelli', tuo:() => import('./luupala.js')},
-  {id:'lihas', n:'Lihaksen rakenne', sub:'Lihassyystä säikeisiin ja supistukseen', q:'lihas lihassyy lihassolu lihaskudos sarkomeeri aktiini myosiini myofibrilli titiini supistus poikkijuovainen', tuo:() => import('./lihaspala.js')}
+  {id:'lihas', n:'Lihaksen rakenne', sub:'Lihassyystä säikeisiin ja supistukseen', q:'lihas lihassyy lihassolu lihaskudos sarkomeeri aktiini myosiini myofibrilli titiini supistus poikkijuovainen', tuo:() => import('./lihaspala.js')},
+  {id:'kynsi', n:'Kynnen rakenne', sub:'Sormenpää halkaistuna: kynsilevy, matriisi ja kynnenpohja', q:'kynsi kynnet sormenpää kynsimatriisi kynsinauha kynsivalli lunula kynsikuu sormi unguis', tuo:() => import('./kynsipala.js')},
 ];
