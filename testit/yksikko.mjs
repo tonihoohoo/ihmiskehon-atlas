@@ -425,6 +425,13 @@ await test('Kosketus lattiaan', async () => {
   ok(!nan.length, `kosketuksen paikka ei ole luku, kun keho on nostettu ${nan.slice(0, 5).join(', ')}`);
 });
 
+await test('Housut', () => { // the front of the shorts runs on evenly from the belly to the crotch, and nothing meant for a seat turns it while no bike is there
+  const b = bytes('housut'), n = b.readUInt32LE(0), {lo, sc} = json('osat'), at = (i, k) => b.readUInt16LE(8 + i*16 + k*2)/65535*sc + lo[k], P = Array.from({length:n}, (_, i) => [0, 1, 2].map(k => at(i, k)));
+  const front = (z, x0, x1) => Math.min(...P.filter(p => Math.abs(p[2] - z) < 9 && Math.abs(p[0]) >= x0 && Math.abs(p[0]) < x1).map(p => p[1])), Z = [860, 840, 820, 800, 780, 760, 740], y = Z.map(z => front(z, 0, 14)), step = y.slice(1).map((v, i) => v - y[i]);
+  ok(Math.max(...step) < 11, `kankaan etuosassa on porras: ${y.map(Math.round).join(', ')} mm`); ok(y.at(-1) < front(740, 70, 110) + 6, `kangas on lovella reisien välissä: ${y.at(-1).toFixed(0)} mm, reidet ${front(740, 70, 110).toFixed(0)} mm`); ok(Math.min(...y.slice(2)) > y[0], 'etuosa työntyy vatsaa edemmäs');
+  const T = {Vector4:class {constructor(x = 0, y = 0, z = 0, w = 1) {Object.assign(this, {x, y, z, w});}}}, u = make({T}, '', /uSat:\{value:(new T\.Vector4\([^)]*\))\}/.exec(text('ydin.js'))[1]); same([u.x, u.y, u.z, u.w], [0, 0, 0, 0], 'satulan säätö ennen kuin pyörää on käytetty');
+});
+
 const V = path.join(import.meta.dirname, 'viat.json'), known = (fs.existsSync(V) && JSON.parse(fs.readFileSync(V)).yksikko) || [], used = new Set(), left = bad.filter(m => {const i = known.findIndex(f => new RegExp(f.kohde).test(m)); if (i < 0) return true; used.add(i); return false;});
 if (!only) for (const [i, f] of known.entries()) if (!used.has(i)) console.log(`Vika on korjattu, poista se tiedostosta viat.json: ${f.kohde}`);
 finish(left, `${areas} aluetta, ${count} tarkistusta, tunnettuja vikoja ${used.size}`);

@@ -47,7 +47,7 @@ const FOLIA = `vec3 folia(vec3 R,float dp,vec3 cc){float X=min(abs(R.x),46.),y=-
   float w=max(.22,px*.6),s=r/Rl,edge=1.-smoothstep(.2,1.2,dp-dw);cc=mix(cc,cc*vec3(1.16,1.13,1.10),smoothstep(1.2,.3,dw)*.5);
   float a=(1.-smoothstep(w*.5,w*1.6,df))*smoothstep(.42,.60,s);float n=fract(t*r/2.3+.12*r),e=abs(n-.5)*2.3;a=max(a,(1.-smoothstep(w*.4,w*1.4,e))*edge*(1.-smoothstep(1.3,2.2,dp))*smoothstep(.5,.62,s));
   return mix(cc,cc*vec3(.36,.24,.24),a*.85*min(1.,.5/w));}`;
-const PAINT = `uniform vec4 uSat;uniform float uSev,uHeat,uDis[16];uniform vec4 uMk[${MARKS}],uMc[${MARKS}];uniform sampler2D tD;uniform highp sampler2D tM;uniform vec2 uHalf;
+const PAINT = `uniform vec4 uSat;uniform vec4 uHam,uHe;uniform float uSev,uHeat,uDis[16];uniform vec4 uMk[${MARKS}],uMc[${MARKS}];uniform sampler2D tD;uniform highp sampler2D tM;uniform vec2 uHalf;
 ${N3}${CELLS}
 ${FOLIA}
 vec3 paint(float k,vec2 fl,vec3 R,float dp){ // fl: 1 a part or 2 fat, kind of the part; dp: mm to the edge of the part
@@ -75,6 +75,7 @@ vec3 paint(float k,vec2 fl,vec3 R,float dp){ // fl: 1 a part or 2 fat, kind of t
   else{cc=mix(cc*.92,base*1.08,c2)*(.88+.24*c1);cc=mix(cc,cc*vec3(.5,.3,.3),line(c2,.02)*.4);
     if(hollow>.5){float w=hollow<1.5?clamp(t6.y*.18,.6,2.2):clamp(t6.y*.18,1.2,4.);vec3 in1=hollow<1.5?vec3(.040,.020,.016):hollow<2.5?mix(vec3(.23,.14,.055),vec3(.34,.24,.10),c2)*(.8+.4*c1):vec3(.62,.50,.16);cc=mix(cc,in1,smoothstep(w,w+.5,dp+(c2-.5)*w*.5));}}
   if(fold)cc=folia(R,dp,cc);
+  if(uHam.x>.5&&uHam.x<1.5&&uSev>0.&&t8.y>5.5&&t8.y<6.5){float g=smoothstep(.8,1.,mix(uHam.y,uHam.z,uSev))*uHe.w;if(g>.05){float d=length(R-uHe.xyz)+(vn(R*2.6)-.5)*.7;cc=mix(cc,vec3(.42,.07,.05)*(.75+.5*vn(R*1.7)),(1.-smoothstep(g-.25,g+.1,d))*.95);cc=mix(cc,vec3(.95,.86,.66),smoothstep(.45,.0,abs(d-g-.2))*.6);}} // the inflamed pocket in the jaw at the tip of the root, as in ydin.js
   if(uSev>0.&&PG(k,5).w>0.)for(int i=0;i<${MARKS};i++){vec4 m=uMk[i];float a=uMc[i].a;if(m.w<=0.||a<0.||a>799.&&a<2000.||a>2399.&&a<2500.)continue;float w=1.-smoothstep(.45,1.,distance(R,m.xyz)/m.w+(vn(R*.35)-.5)*.35);cc=mix(cc,uMc[i].rgb*(.7+.6*c1),w*.92*uSev);}
   return cc;
 }
