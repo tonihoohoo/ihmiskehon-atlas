@@ -79,4 +79,10 @@ const drawn = await p.evaluate(() => {atlas.F.runDemo('sydan'); return atlas.cor
     if (Math.hypot(go[0] - dx, go[1] - dy) > 10) bad.push(`ohjaus läheltä, ${what}: sormet liikkuivat ${dx}, ${dy} ja iho ${go.map(Math.round).join(', ')} pistettä (iho ${(at[2]*10).toFixed(0)} cm päässä)`);};
   await drag([[-25, 0], [25, 0]], 50, 30, 'siirto'); await drag([[0, 0]], 50, 0, 'kääntö');
 }
+/* the layer of hair: one button takes away the strands of the head, the brows and the body, the choice holds in the other views, hair loss is shown in any case, and turning hair on brings the skin with it. Only two pictures are waited for, in the view that is open: new surfaces are slow to make without a graphics card */
+{const look = (w, on) => p.waitForFunction(on => {const k = atlas.core.strands.un.uKv.value; return [k.x, k.y, k.z, 1 - atlas.U.uKar.value].every(v => v > 0 === on);}, on, {timeout:30000}).catch(() => bad.push(`karvat, ${w}: kuvassa pitäisi olla ${on ? 'kaikki karvat' : 'ei yhtään karvaa'}`));
+  await p.evaluate(() => atlas.F.go('kipu')); await look('alussa', true); await p.evaluate(() => document.querySelectorAll('#karvat .st button')[1].click()); await look('pois', false);
+  const r = await p.evaluate(() => {const B = [...document.querySelectorAll('#karvat .st button')], L = atlas.P.filter(q => q.kind === 4), on = () => L.filter(q => atlas.st(q)).length, lit = () => B.map(b => b.getAttribute('aria-pressed')).join(), skin = atlas.P.find(q => q.en === 'skin'), k = atlas.U.uKal.value, o = {n:L.length, pois:on()}; k.x = .5; o.lahto = on(); k.x = 0; atlas.F.go('rakenne'); atlas.setView('paa'); o.paa = on(); atlas.setView('koko'); o.koko = on() + lit(); B[0].click(); o.taas = on() + lit() + atlas.st(skin); return o;});
+  if (r.n !== 2 || r.pois || r.lahto !== 2 || r.paa || r.koko !== '0false,true' || r.taas !== '2true,false2') bad.push('karvat: ' + JSON.stringify(r));
+}
 await b.close(); srv.close(); if (bad.length) {console.error(bad.join('\n')); process.exit(1);} console.log('Kunnossa', n); process.exit(0);
