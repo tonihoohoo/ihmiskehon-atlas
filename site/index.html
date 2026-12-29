@@ -20,7 +20,7 @@ var LEIMAT = {"alku.muoto.json": "c38ac63a", "elimet.muoto.json": "9aae9f1f", "e
   (f ? ['nainen.json', 'nainen.muoto.json'] : ['osat.json', 'alku.muoto.json']).forEach(function (n) {try {if (LEIMAT[n] && localStorage.getItem('atlas-tallessa') === LEIMAT[n]) return;} catch (e) {} var l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = ''; l.href = 'data/' + n + (LEIMAT[n] ? '?v=' + LEIMAT[n] : ''); document.head.appendChild(l);});})();
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
-<link rel="stylesheet" href="atlas.css?v=a47f0f3f">
+<link rel="stylesheet" href="atlas.css?v=07af09ab">
 <link rel="stylesheet" href="mobiili.css?v=7d91d42f">
 <link rel="preload" href="data/luusto.json?v=83329df9" as="fetch" crossorigin>
 <link rel="preload" href="data/lihasmalli.json?v=c899d318" as="fetch" crossorigin>
@@ -116,6 +116,6 @@ var vaihe = (function () {
 function loadFail(t, f) {var p = document.getElementById('loadt'); if (!p) return; p.textContent = t; document.getElementById('load').className = 'vika'; document.getElementById('loadp').hidden = true; vaihe.all(); var r = document.getElementById('retry'); r.hidden = false; if (f) r.onclick = f;}
 addEventListener('error', function (e) {if (e.target.id === 'main') loadFail('Lataus epäonnistui. Tarkista verkkoyhteys.'); else if (/webgl/i.test(e.message || '')) loadFail('Selain ei pysty näyttämään kolmiulotteista kuvaa. Kokeile toista selainta tai laitetta.');}, true);
 </script>
-<script type="module" id="main" src="atlas.js?v=4c1f9279"></script>
+<script type="module" id="main" src="atlas.js?v=f4b75bbb"></script>
 </body>
 </html>

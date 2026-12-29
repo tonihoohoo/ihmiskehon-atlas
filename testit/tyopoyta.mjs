@@ -1,0 +1,38 @@
+// Start the local server as described in desktop.md, then run node testit/tyopoyta.mjs.
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import {chromium} from 'playwright';
+
+const browser = await chromium.launch({args:['--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
+try {
+  const page = await browser.newPage({viewport:{width:1280, height:760}});
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.setDefaultTimeout(180000);
+  if (process.env.KIRJASTOT) await page.route('https://cdn.jsdelivr.net/npm/**', r => r.fulfill({
+    path:path.join(process.env.KIRJASTOT, r.request().url().split('/npm/')[1].replace(/@[\d.]+\//, '/')),
+    contentType:'text/javascript', headers:{'access-control-allow-origin':'*'}
+  }));
+  await page.route('https://fonts.g**', r => r.abort());
+  await page.goto('http://127.0.0.1:8000/?testi');
+  const panel = page.locator('#selaus'), list = page.locator('#luettelo');
+  await panel.getByText('Näkymät').click();
+  await list.getByText('Polvi', {exact:true}).click();
+  await page.locator('#views [data-k=polvi][aria-pressed=true]').waitFor();
+  await panel.getByText('Osat').click();
+  await panel.locator('input').fill('patella');
+  for (const side of ['vasen', 'oikea']) {
+    const name = 'Polvilumpio, ' + side;
+    await list.getByText(name, {exact:true}).click();
+    await page.locator('#info .k').filter({hasText:'kehon ' + side + ' puoli'}).waitFor();
+    assert.equal(await page.locator('#info h2').textContent(), 'Polvilumpio');
+    assert.equal(await list.locator('[aria-pressed=true]').textContent(), name);
+  }
+  await page.setViewportSize({width:402, height:780});
+  await panel.waitFor({state:'detached'});
+  await page.setViewportSize({width:1024, height:690});
+  await panel.waitFor();
+  await page.locator('#sys').waitFor();
+  assert.deepEqual(errors, []);
+  console.log('Kunnossa: näkymä, osien suodatus ja valinta sekä ikkunan koon vaihto');
+} finally {await browser.close();}

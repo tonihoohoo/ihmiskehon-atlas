@@ -335,3 +335,25 @@ button.painuu:not(:disabled){background-color:rgba(246,239,226,.2)}#play.painuu,
 
 #tietoav{position:fixed;left:50%;top:calc(68% + 58px);transform:translateX(-50%);pointer-events:auto}
 header h1,#modes,#views,#bar,#run,#korva,#tyo,button,summary{-webkit-user-select:none;user-select:none}
+
+/* Desktop anatomy browser */
+@media(min-width:1001px){
+#selaus{position:sticky;top:-8px;z-index:1;background:#0d292b;padding:9px 0 6px}
+#selaus>div{display:flex;border-radius:20px;padding:3px;border:1px solid var(--line);background:#08191b66}
+#selaus button{flex:1;padding:0 4px;min-height:34px;font-size:14px;font-weight:600;color:var(--dim)}
+#selaus [aria-pressed=true],#luettelo [aria-pressed=true]{color:var(--g2);background:var(--ink)}
+#selaus small{display:block;color:var(--dim);margin:7px 5px 0;font-size:13px}
+#selaus input{width:100%;margin-top:8px;padding:7px 12px;border:1px solid var(--line);background:var(--g1);border-radius:10px}
+#t-rakenne.selaa>#sys{display:none}
+#luettelo{color:var(--dim);font-size:14px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+#luettelo details{border-top:1px solid var(--line)}
+#luettelo summary{color:var(--ink);font-size:15px}
+#luettelo summary::marker{color:var(--c)}
+#luettelo summary span{float:right;color:var(--dim);font-size:13px;line-height:22px}
+#luettelo button{width:100%;text-align:left;min-height:38px;border-radius:10px;padding:6px 10px;overflow-wrap:anywhere}
+#luettelo details button{padding-left:20px}
+#luettelo>button{font-size:15px}
+#luettelo [aria-pressed=true]::after{content:"✓";float:right}
+#layers:has(#selaus){scroll-padding-top:90px}
+#layers:has(#selaus input:not([hidden])){scroll-padding-top:150px}
+}

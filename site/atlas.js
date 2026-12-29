@@ -600,7 +600,67 @@ Object.entries(VIEWS).forEach(([k, v]) => {const b = button(v[0], () => setView(
 [[2, 'Näkyy'], [1, 'Ääriviiva'], [0, 'Piilossa']].forEach(([v, n]) => {const b = button(n, () => {earMode = v; [...$('korva').querySelectorAll('button')].forEach(x => x.setAttribute('aria-pressed', x === b)); setView('korva');}); b.setAttribute('aria-pressed', v === earMode); $('korva').append(b);});
 [['', 'Ehjä'], ['pysty', 'Sivulta'], ['etu', 'Edestä'], ['poikki', 'Ylhäältä']].forEach(([k, n]) => {const b = button(n, () => {$('cutpos').value = .5; setPlane(k || null); if (k && F?.tab === 'vaivat') {if (F.pins?.[0]?.at) through(F.pins[0].at);} else if (k) frame(k === 'poikki' && view === 'rasva' ? P.filter(p => p.m && p.s === 'fatv') : live(), CUTDIR[k]);}); b.dataset.k = k; b.setAttribute('aria-pressed', !k); $('planes').append(b);});
 let chip = null; // the view whose button was last brought into sight
+/* Desktop navigation shares the search results' action and the existing view state.
+   Keep the layer controls in place: mobile moves some of them to its own sheet. */
+function desktopBrowser() {
+  const wide = matchMedia('(min-width:1001px)'), root = $('t-rakenne'), strip = html('div'), list = html('div'), filter = html('input');
+  strip.id = 'selaus'; list.id = 'luettelo';
+  strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', 'Selaa rakennetta');
+  filter.type = 'search'; filter.placeholder = 'Suodata osia'; filter.setAttribute('aria-label', filter.placeholder);
+  const tabs = ['Kerrokset', 'Osat', 'Näkymät'].map((title, i) => button(title, () => change(i)));
+  const head = html('div'), help = html('small');
+  head.append(...tabs); strip.append(head, filter, help);
+  const views = Object.entries(VIEWS).map(([k, [title]]) => {
+    const b = button(title, () => setView(k)); b.dataset.k = k; return b;
+  });
+  const marked = new Map();
+  function mark() {
+    for (const b of views) b.setAttribute('aria-pressed', b.dataset.k === view);
+    for (const [b, p] of marked) b.setAttribute('aria-pressed', p === sel);
+  }
+  function parts() {
+    list.replaceChildren(); marked.clear();
+    const words = fold(filter.value).trim().split(/\s+/).filter(Boolean);
+    const groups = new Map(SYS.map(y => [y, []]));
+    for (const p of P) if (p.m && words.every(w => p.q.includes(w))) groups.get(rowOf(p))?.push(p);
+    for (const [y, items] of groups) {
+      if (!items.length) continue;
+      const group = html('details'), title = html('summary'), count = html('span');
+      title.textContent = y.n; count.textContent = items.length; title.append(count);
+      group.style.setProperty('--c', y.c); group.append(title); list.append(group);
+      function fill() {
+        if (group.childElementCount > 1) return;
+        for (const p of items.sort((a, b) => a.lab.localeCompare(b.lab, 'fi'))) {
+          const b = button(p.lab, () => pick(p));
+          b.setAttribute('aria-pressed', p === sel); marked.set(b, p); group.append(b);
+        }
+      }
+      group.ontoggle = () => {if (group.open) fill();};
+      if (words.length && items.length <= 30) {group.open = true; fill();}
+    }
+    if (!list.childElementCount) list.textContent = 'Ei osumia. Kokeile lyhyempää hakusanaa.';
+  }
+  function change(i) {
+    tabs.forEach((b, n) => b.setAttribute('aria-pressed', i === n));
+    root.classList.toggle('selaa', i !== 0);
+    filter.hidden = i !== 1; list.hidden = i === 0;
+    help.textContent = ['Nimi näyttää vain kyseisen kerroksen.', 'Valitse osa nähdäksesi sen ja sen tiedot.', 'Valitse alue tai elinjärjestelmä.'][i];
+    marked.clear(); list.replaceChildren();
+    if (i === 1) parts();
+    if (i === 2) {list.append(...views); mark();}
+    $('layers').scrollTop = 0;
+  }
+  filter.oninput = () => {parts(); $('layers').scrollTop = 0;};
+  filter.onkeydown = e => {if (e.key === 'Escape') e.stopPropagation();};
+  function mount() {
+    if (wide.matches) {root.prepend(strip, list); change(0); refreshBrowser = mark;}
+    else {strip.remove(); list.remove(); root.classList.remove('selaa'); marked.clear(); refreshBrowser = null;}
+  }
+  wide.addEventListener('change', mount); mount();
+}
+let refreshBrowser;
 function ui() {
+  refreshBrowser?.();
   nearSeat();
   [...$('views').children].forEach(b => {const on = b.dataset.k === view; b.setAttribute('aria-pressed', on); if (on && chip !== view && $('views').clientWidth) {chip = view; $('views').scrollLeft = b.offsetLeft - ($('views').clientWidth - b.offsetWidth)/2;}});
   SYS.forEach(y => {const L = scope && P.filter(p => p.m && rowOf(p) === y && scope.has(p.k)), v = scope ? Math.max(0, ...L.map(st)) : mode[y.k]; y.b.forEach((b, i) => {b.setAttribute('aria-pressed', v === 2 - i); b.disabled = scope && !L.length;});}); {const s = P.find(p => p.en === 'skin'), on = !bald() && skinOn(); furB.forEach((b, i) => {b.setAttribute('aria-pressed', on === !i); b.disabled = !!scope && !(s && scope.has(s.k));});}
@@ -901,7 +961,7 @@ function still() {
     for (const k in ac) axisC[k] = ac[k].reduce((a, c) => a.add(c), new T.Vector3()).divideScalar(ac[k].length);
     const ctx = {soon, whole:allDone, $, look:lookFrom, orbit, flying:() => !!fly, loading:() => !ready, pace:v => {pace = v;}, plane:() => plane, T, around:(L, o) => {spreadFrom = null; if (L) near.start(L, o); else near.clear(); nearSeat();}, core, comeBack, keep:() => {if (!routing && ready) kept = [(here || location.hash).slice(1).split('-nakyma-')[0], share.pack(), before];}, setMode, alone, ground, U, touches:() => fingers.size, twoFingers(a, b) {for (const id of fingers.keys()) if (id !== a && id !== b) fingers.delete(id); recount(); const L = [...fingers]; if (L.length < 2) return; const [id, q] = L.pop(); ctl._pointers.pop(); try {canvas.setPointerCapture(a);} catch {} ctl._onTouchStart({pointerId:L[0][0], pageX:L[0][1][0], pageY:L[0][1][1]});}, cam, ctl, gl, scene, rig, mus, small, calm, layout, flow:m.flow, html, button, get P() {return P;}, st, live, coated, auricle, wake, frame, setView, setEx, setPlane, through, cutAt, CUTDIR, select, sysOf, SYS, mode, dis, apply, ui, hit, get sel() {return sel;}, get ratio() {return ratio;}, setScope(s, v) {if (s) keepBefore(); scope = s; joint = false; show(); view = v || null;}, get scope() {return scope;}, info, link, sheet, nudge, hint, grower, slide(d) {if (fly) for (const k of ['p0', 't0', 't1']) fly[k].add(d);}, keho:{without:nainen.without, only:nainen.only, open:(b, h) => nainen.open(b, h, routing)}, nainen:nainen.on && nainen.conditions}; F = await features(ctx); Object.defineProperties(ctx, {exploded:{value:() => ex}, pick:{value:pick}}); if (!nainen.on) (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => import('./kiinnitys.js').then(k => k.start(ctx, F)).catch(() => {}), {timeout:4000}); if (!nainen.on) tours = import('./kamera.js').then(k => k.start(ctx, F)).catch(() => null);
     nainen.panel({button, html}); if (nainen.on) {nainen.about(m, html, hint); nainen.start({P, VIEWS, SYS, U, core, apply, button, html}); nainen.tabs(F, {button, html, names:F.names, select});}
-    ready = true; let d = hot?.data || {}; hot?.snapshot?.(() => ({view, ex})); hot?.ready?.(x => {d = x || d;});
+    ready = true; if (!nainen.on) desktopBrowser(); let d = hot?.data || {}; hot?.snapshot?.(() => ({view, ex})); hot?.ready?.(x => {d = x || d;});
     if (scope && view || d.view) setView(d.view || view, 1); else if (view === 'koko' && !touched) setView('koko', 1); else apply(); if (d.ex) setEx(d.ex); // a view chosen while loading stays
     routing = false; if (!d.view && location.hash.length > 1) route();
     else if (!store.get('atlas-ohje')) {hint(matchMedia('(pointer:coarse)').matches ? 'Pyöritä vetämällä, zoomaa nipistämällä, napauta osaa' : 'Pyöritä vetämällä, zoomaa rullalla, napsauta osaa'); nudge();}
