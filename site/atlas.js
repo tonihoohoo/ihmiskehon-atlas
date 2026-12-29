@@ -792,8 +792,8 @@ const gauges = meter(), keepPace = () => {const v = beat.state; store.set('atlas
 let sewn = 0; // the shorts: in the movement tab only, over the whole skin
 function clothe() {
   const want = ready && !nainen.on && F?.dressed && !sliced() && !ex && !exNow || ready && !nainen.on && F?.tab === 'liike' && !scope && !fixed && !ex && !exNow && (mode.iho === 2 || !mode.iho && dis.iho.value > 0 && dis.iho.value < 1) && !P.some(p => p.en === 'skin' && hidden.has(p.k));
-  if ((want || ready && !nainen.on && /^(keho|liike)$/.test(F?.tab)) && !sewn && allIn) {sewn = 1; import('./housut.js').then(h => h.wear(core)).then(() => wake(1)).catch(e => {console.warn('housut', e); setTimeout(() => {sewn = 0;}, 5000);});}
-  const s = core.shorts, on = !!(want && s); U.uHou.value = on ? veil ? 2 : 1 : 0; if (s && s.on !== on) {s.set(on); shadowDirty = true;}
+  const skin = clothe.skin ||= P.find(p => p.en === 'skin'); if ((want || ready && !nainen.on && (allIn || /^(keho|liike)$/.test(F?.tab))) && !sewn && skin?.m && !skin.full && !skin.next) {sewn = 1; import('./housut.js').then(h => h.wear(core)).then(() => wake(1)).catch(e => {console.warn('housut', e); clothe.torn = true; setTimeout(() => {sewn = 0;}, 5000);}).then(() => clothe.told?.());} // they are cut to the true skin, and are ready before somebody opens a tab that needs them
+  const s = core.shorts, on = !!(want && s); U.uHou.value = on ? veil ? 2 : 1 : 0; if (s && s.on !== on) {s.set(on); shadowDirty = true;} return want && !s && !clothe.torn; // still waiting for them
 }
 
 // How long the graphics card really works on a picture, where the browser tells it (Chrome). Elsewhere only the time between frames is known.
@@ -876,8 +876,8 @@ function still() {
     const hair = () => { // hair needs the true skin and nothing else of the body: it starts to grow as soon as that is there
       if (!nainen.on && !lite && core.skin && !hair.on) {hair.on = true; import('./karvat.js').then(h => h.grow(core, {small:small || power < 2})).then(() => {U.uKal.value.w = 1; wake(1);}).catch(e => console.warn('hiukset', e)).then(() => {hair.done = true; unveil();});}};
     const unveil = () => { // the first picture: what is seen from outside comes all at once, never half light and half true (the layers of the eye would cut through each other)
-      if (!veiled || !ready || face.some(p => p.full || p.next || !p.m) || !lite && !nainen.on && !hair.done) return; veiled = false; moveAt = performance.now(); if (fly) fly.s = moveAt; /* the camera comes in now, in sight; its first pictures also tell how fast the device is */ vaihe('iho, silmät ja karvat valmiit'); dirty = Math.max(dirty, 2); shadowDirty = true; const l = $('load'); l.className = 'mini'; $('retry').hidden = true; document.body.classList.remove('odottaa'); if (allIn) gone(); come(0);
-    }, gone = () => {const l = $('load'); if (!l || veiled) return; $('loadb').style.transform = 'none'; l.classList.add('valmis'); setTimeout(() => l.remove(), 900);};
+      if (!veiled || !ready || face.some(p => p.full || p.next || !p.m) || !lite && !nainen.on && !hair.done || clothe()) return; veiled = false; moveAt = performance.now(); if (fly) fly.s = moveAt; /* the camera comes in now, in sight; its first pictures also tell how fast the device is */ vaihe('iho, silmät ja karvat valmiit'); dirty = Math.max(dirty, 2); shadowDirty = true; const l = $('load'); l.className = 'mini'; $('retry').hidden = true; document.body.classList.remove('odottaa'); if (allIn) gone(); come(0);
+    }; clothe.told = unveil; const gone = () => {const l = $('load'); if (!l || veiled) return; $('loadb').style.transform = 'none'; l.classList.add('valmis'); setTimeout(() => l.remove(), 900);};
     if (!light) {if (thrift) for (const [i, c] of m.chunks.entries()) {if (i) await load(c, i);} else await Promise.all(m.chunks.slice(1).map((c, i) => load(c, i + 1))); hair(); allIn = true; told1();}
     for (const p of P) if (p.ham !== undefined) CUTTEETH.add(p.ham); const ids = new Set(buried); for (const p of P) if (ids.has(p.id)) core.buried.add(p.k); sights?.then(o => {core.sights(o); wake(1);});
     const ac = {}; for (const p of P) if (p.s === 'bone') {const l = ['kasi','kasivarsi','jalka','jalkatera'].includes(p.r), s = p.c.x > .25 ? 1 : p.c.x < -.25 ? -1 : 0, k = p.r + (l ? s : ''); (ac[k] ||= []).push(p.rc);}
