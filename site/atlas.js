@@ -41,7 +41,7 @@ const LOOK = {
   skin:   {a:'#d0a187', b:'#b77f65', r:.52, cc:.12, kind:3},
 };
 // surface type for the shader: [test, type, bump strength, subsurface softness]; first match wins
-const SURF = [[/articular cartilage/,8,.10,.9],[/^glans penis|corpus (spongiosum|cavernosum) of penis/,20,.45,.6],[/^dental pulp/,16,0,.6],[/^periodontal lig/,17,.5,.5],[/^cementum of/,18,.12,.55],[/^(enamel|dentine) of/,19,.05,.8],[/^Sarveiskalvo/,12,0,0],[/^Värikalvo/,10,0,0],[/^Kovakalvo \(silmä/,11,0,.6],[/liver|spleen|kidney|gallbladder|adrenal/,1,.16,.35],[/lung/,3,.35,.7],
+const SURF = [[/articular cartilage/,8,.10,.9],[/^glans penis|corpus (spongiosum|cavernosum) of penis/,20,.45,.6],[/^dental pulp/,16,0,.6],[/^periodontal lig/,17,.5,.5],[/^cementum of/,18,.12,.55],[/^(enamel|dentine) of/,19,.05,.8],[/^Sarveiskalvo/,12,0,0],[/^Värikalvo/,10,0,0],[/^Kovakalvo \(silmä/,11,0,.6],[/liver|spleen|kidney|gallbladder|adrenal/,1,.16,.35],[/lung/,3,.35,.7],[/papillary muscle/,5.5,.5,.45] /* between the kinds 5 and 6: as the heart, without the fat of its outer surface */,
   [/gyrus|gyri|lobule|cuneus|insula|pole of|cerebell|cortex|operculum/,2,.35,.9],[/stomach|colon|intestine|duoden|jejun|ileum|appendix|rectum|anal canal|esoph|pharynx|laryngeal mucosa|bladder|mesent/,4,.45,.8],[/labial|gingiva|^ear$|auricle/,13,.35,1]];
 const SURFS = {bone:[6,.8,.25], tooth:[7,.05,.7], cart:[8,.35,.8], artery:[9,.45,.4], vein:[9,.45,.4], nervep:[13,.5,.6], lymf:[9,.35,.6], heart:[5,.5,.45], muscle:[0,1,.35], lig:[0,1,.6], skin:[0,1,1], nerve:[0,.4,.8]};
 // organs that need their own colour, matched on the English source name
