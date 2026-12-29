@@ -35,7 +35,7 @@ jobs:
     name: Selain, ${{ matrix.testi }}
     strategy:
       matrix:
-        testi: [sivu, virhetilat]
+        testi: [sivu.mjs --osa 1/2, sivu.mjs --osa 2/2, virhetilat.mjs]
     runs-on: ubuntu-latest
     timeout-minutes: 12 # the runners differ twofold in speed: the same test has taken 209 and 421 s
     permissions:
@@ -52,7 +52,7 @@ jobs:
           key: playwright-1.63-chromium
       # The runner already has the system libraries of Chrome; --with-deps would run apt, which once took six minutes.
       - run: npm install --no-save playwright@1.63 && npx playwright install chromium
-      - run: node testit/${{ matrix.testi }}.mjs
+      - run: node testit/${{ matrix.testi }}
   testit:
     name: Testit
     needs: [data, selain]

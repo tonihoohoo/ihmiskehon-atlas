@@ -67,7 +67,7 @@ Versio on tiedoston `site/data/tietoa.json` kohdassa `versio`. Kun kokonaisuus v
 
 ## CI
 
-GitHub Actions ajaa testit jokaisesta PR:stä ja uudelleen mainissa. Sivu päivittyy vain mainista ja vasta, kun testit menevät läpi. Koko ajon tavoite on alle kolme minuuttia: nopeat tieto-, liike- ja rakennetestit ajetaan rinnakkain, ja selaintesti avaa sivun kerran. Hidas kuvavertailu ajetaan omalla koneella ennen vientiä, ei CI:ssä. Älä lisää CI:hin testiä, joka pidentää ajon tavoitteen yli.
+GitHub Actions ajaa testit jokaisesta PR:stä ja uudelleen mainissa. Sivu päivittyy vain mainista ja vasta, kun testit menevät läpi. Koko ajon tavoite on alle kolme minuuttia: nopeat tieto-, liike- ja rakennetestit ajetaan rinnakkain, ja selaintesti `sivu.mjs` kahdessa rinnakkaisessa osassa (`--osa 1/2` ja `--osa 2/2`). Hidas kuvavertailu ajetaan omalla koneella ennen vientiä, ei CI:ssä. Älä lisää CI:hin testiä, joka pidentää ajon tavoitteen yli.
 
 ## Tekniikka lyhyesti
 
@@ -156,7 +156,7 @@ Git ei osaa yhdistää näitä tiedostoja: `site/data/*.muoto.json`, `site/data/
 
 ## Testit
 
-- `testit/data.mjs`, `liike.mjs`, `rakenne.mjs` ja `lapi.mjs` sekä `yksikko.mjs`, `iho.mjs`, `leikkaus.mjs`, `paa.mjs`, `korva.mjs`, `suku.mjs`, `nena.mjs`, `napa.mjs`, `suonet.mjs` ja `jalka.mjs` ajetaan CI:ssä jokaisesta PR:stä. `sivu.mjs` avaa sivun selaimessa, ja `virhetilat.mjs` kokeilee katkenneen latauksen, vialliset linkit ja selaimen ilman WebGL 2:ta.
+- `testit/data.mjs`, `liike.mjs`, `rakenne.mjs` ja `lapi.mjs` sekä `yksikko.mjs`, `iho.mjs`, `leikkaus.mjs`, `paa.mjs`, `korva.mjs`, `suku.mjs`, `nena.mjs`, `napa.mjs`, `suonet.mjs` ja `jalka.mjs` ajetaan CI:ssä jokaisesta PR:stä. `sivu.mjs` avaa sivun selaimessa (ilman `--osa`-valintaa se ajaa molemmat osat; pidä osat suunnilleen yhtä pitkinä), ja `virhetilat.mjs` kokeilee katkenneen latauksen, vialliset linkit ja selaimen ilman WebGL 2:ta.
 - `testit/kuvat.mjs --osa 1/4` … `4/4` vertaa kuvia hyväksyttyihin. Aja se ennen vientiä, kun malli tai piirto muuttuu, ja katso muuttuneet kuvat itse. Sääntö 9 rajaa, mitkä kuvat otetaan.
 - `testit/lepokuva.mjs` mittaa, että kuva ei väpätä, kun malli pysähtyy (noin puoli minuuttia, ei CI:ssä). Aja se, kun muutat `atlas.js`:n lepokuvaa, varjoja tai tarkkuuden vaihtoa.
 - Kun korjaat vian, joka voidaan mitata, lisää samalla testi, joka olisi löytänyt sen. Varmista, että testi epäonnistuu vanhalla versiolla. Älä testaa asioita, jotka vain toistavat koodin.
