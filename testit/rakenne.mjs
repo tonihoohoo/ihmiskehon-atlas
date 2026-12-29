@@ -64,6 +64,15 @@ for (const [title, S] of [['hermot', ['nerve', 'nervep']], ['valtimot', ['artery
   }
 }
 
+/* ---------- the skin as a closed body for the X-ray: every ray that goes in must come out (an open hole made one eye socket dark, 29.12.2026) ---------- */
+{
+  const src = text('kuvaus.js'), i = src.indexOf('export function seal'), p = X.find(p => p.id === 'FMA7163'); if (i < 0 || !p) bad.push('röntgenin ihon sulkeva seal() tai iho puuttuu'); else {
+    const seal = new Function(src.slice(i + 7, src.indexOf('\n}', i) + 2) + '\nreturn seal;')(), open = ix => seal(p.u, ix).length/3, c = seal(p.u, p.tri), all = new Uint32Array(p.tri.length + c.length); all.set(p.tri); all.set(c, p.tri.length);
+    if (!c.length) bad.push('ihon suu ja sieraimet: aukkoja ei löytynyt'); if (open(all)) bad.push(`iho ei sulkeudu röntgenkuvaa varten: ${open(all)} avointa reunaa`);
+    let v = 0; for (let k = 0; k < c.length; k += 3) for (let j = 0; j < 3; j++) if (p.x[c[k+j]*3+2] < 1450 || p.x[c[k+j]*3+2] > 1500) v++; if (v) bad.push(`ihossa on aukko muualla kuin suussa ja sieraimissa: ${v} pistettä`);
+  }
+}
+
 /* ---------- left and right ---------- */
 {
   const T = new Map(); for (const p of P) if (p.e) {const k = p.s + '|' + p.n; (T.get(k) || T.set(k, {L:[], R:[]}).get(k))[p.e]?.push(p);}

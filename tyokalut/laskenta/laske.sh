@@ -11,7 +11,7 @@ node "$W/l/unbin.mjs" "$SITE" "$SI"; cp -n "$SITE"/data/luusto.json "$SI/data/"
 (cd "$W/n"; python3 nakyvat.py "$SI" "$W/ulos") > "$W/n.log" 2>&1 & n=$!
 (cd "$W/l"; gcc -O3 -shared -fPIC -w -o ras.so r.c -lm; node pura.mjs "$SI/" ./; node look.mjs
  for s in kannet ontelot parit kierrokset tila3d kentta; do echo "== $s"; python3 $s.py | tail -1; done
- python3 kokoa.py "$W/ulos/data"; python3 nielu.py "$W/ulos"; python3 hampaat.py "$W/ulos") > "$W/l.log" 2>&1 & l=$!
+ python3 kokoa.py "$W/ulos/data"; python3 nielu.py "$W/ulos"; python3 hampaat.py "$W/ulos"; python3 aivorako.py "$W/ulos") > "$W/l.log" 2>&1 & l=$!
 wait $l || { tail -20 "$W/l.log"; echo "Leikkausdatan laskenta epäonnistui, sivustoa ei muutettu"; kill $n 2>/dev/null || true; exit 1; }; cat "$W/l.log" | cut -c1-200
 wait $n || { tail -20 "$W/n.log"; echo "Näkyvyyden laskenta epäonnistui, sivustoa ei muutettu"; exit 1; }; tail -1 "$W/n.log"
 cp "$W/ulos/data/leikkaus.muoto.json" "$W/ulos/data/nakyvat.json" "$SITE/data/"; node "$H/../lataus/alku.mjs" "$SITE" "$SITE" | tail -1; python3 "$H/../leima.py" "$SITE"
