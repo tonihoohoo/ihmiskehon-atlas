@@ -309,6 +309,11 @@ await test('Tahti', async () => {
   const fixed = v => () => v, changes = (L, i) => L.filter((x, k) => k && x[i] !== L[k-1][i]).length, tail = (L, s) => L.filter(x => x[0] > L.end - s*1000), pace = L => {const a = L.map(x => x[1]).sort((x, y) => x - y); return [a[a.length*.05|0], a[a.length*.95|0]];}, rest = (p, at, s = 1.5, hz = 60) => run(p, fixed(0), s, {on:false, at, hz}).end;
   const fresh = (o = {}, hz = 60) => {const p = pacer({power:3, max:2, ...o}); return [p, rest(p, 0, 1, hz)];};
   {const [p, at] = fresh(), L = run(p, fixed(12), 20, {at}); same([p.q, p.fps, changes(L, 2)], [0, 60, 0], 'nopea laite: laatu ja tahti eivät muutu'); near(pace(L)[1], 16.7, .1, 'nopea laite, 95 % kuvista');}
+  /* the screen of a phone changes its beat: read at rest as rest Hz, but pictures come at 60 while something moves. Whole milliseconds, as an iPhone tells them */
+  for (const hz of [80, 90, 120]) for (const cad of [0, 5]) {
+    const p = pacer({power:2, max:3, phone:true}), L = []; let t = 1000, n = 0; for (let r = 0; r < 6; r++) {for (let i = 0; i < 80; i++) p.tick(Math.round(t += 1000/hz), false); for (let i = 0; i < 240; i++) {t += 1000/60; const now = Math.round(t + (++n % 20 === 5 ? cad : 0)); if (p.tick(now, true)) {L.push([now, p.iv, p.ratio, p.fps, p.dt]); p.drew(false, 0, now, 5);}}}
+    const e = L.slice(-200), k = `näyttö ${hz} Hz levossa, 60 liikkeessä${cad ? ', pieniä nykäyksiä' : ''}`; near(e.reduce((a, x) => a + x[1], 0)/e.length, 16.7, cad ? 1 : .3, k + ': kuvien väli'); same([p.fps, p.ratio], [60, 1.25], k + ': laatu putosi turhaan'); near(e.reduce((a, x) => a + x[4], 0)/e.at(-1)[0]*(e.at(-1)[0]/(e.at(-1)[0] - e[0][0] + 16.7)), 1, .02, k + ': liikkeen kello');
+  }
   {const [p, at] = fresh({}, 120), L = run(p, fixed(7), 10, {at, hz:120}); near(pace(L)[0], 16.7, .1, '120 Hz näyttö: lyhin väli'); near(pace(L)[1], 16.7, .1, '120 Hz näyttö: pisin väli');}
   for (const need of [22, 28, 40]) for (const clip of [false, true]) { // nothing helps: an even 30 within a second and a half, and it stays there
     const [p, at] = fresh({max:1}), L = run(p, (q, n) => need, 60, {at, clip}), e = tail(L, 50), k = L.find(x => x[2] !== L[0][2] || x[3] !== L[0][3]); ok(changes(e, 3) === 0, `${need} ms${clip ? ', liike' : ''}: tahti vaihtelee edestakaisin`);

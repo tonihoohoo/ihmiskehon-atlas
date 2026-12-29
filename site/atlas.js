@@ -87,7 +87,7 @@ const fall = (() => {
 })();
 const store = {get(k) {try {return localStorage.getItem(k);} catch {return null;}}, set(k, v) {try {localStorage.setItem(k, v);} catch {}}};
 /* How strong this device is, 3 to 0: measured at every start, never guessed from the size of the screen. The test pages always look the same (?teho=0…3 chooses). A phone is measured with the real canvas, because every extra one costs it memory. */
-const saved = (() => {try {const v = JSON.parse(store.get('atlas-tahti')) || {}; return Date.now() - (v.t || 0) < 36e5*24*14 ? v : {mode:v.mode};} catch {return {};}})();
+const saved = (() => {try {const w = store.get('atlas-tahti2'), v = JSON.parse(w || store.get('atlas-tahti')) || {}; if (!w) return {mode:v.mode}; /* levels saved under the old name were learned from a wrong beat */ return Date.now() - (v.t || 0) < 36e5*24*14 ? v : {mode:v.mode};} catch {return {};}})();
 let power = 3, seenBy = null, sluggish = false; const gauge = g => {
   const f = /[?&]teho=([0-3])(h?)/.exec(location.search); if (f || location.hostname === 'localhost' || /[?&]testi\b/.test(location.search)) {power = f ? +f[1] : small ? 2 : 3; sluggish = !!f?.[2]; return;}
   seenBy = probe(g); power = strength({...seenBy, phone:small, drop:saved.drop}); sluggish = power < 2 && seenBy.cpu > 20; if (saved.mode === 'tarkka' && power) power = Math.max(power, small ? 2 : 3); vaihe(`teho ${power}: ${seenBy.gpu.slice(0, 60)}, ${seenBy.ms.toFixed(0)} ja ${seenBy.cpu.toFixed(0)} ms`);
@@ -797,7 +797,7 @@ function step(now) {
 }
 
 /* ---------- the pace and the setting for it ---------- */
-const gauges = meter(), keepPace = () => {const v = beat.state; store.set('atlas-tahti', JSON.stringify({...v, drop:v.drop ?? saved.drop, t:Date.now()}));};
+const gauges = meter(), keepPace = () => {const v = beat.state; store.set('atlas-tahti2', JSON.stringify({...v, drop:v.drop ?? saved.drop, t:Date.now()}));};
 {
   const d = html('details'), h = html('summary'), l = html('label'), s = html('select'), n = html('label'), c = html('input'), p = html('p'); d.id = 'sujuvuus'; h.textContent = 'Kuvan sujuvuus'; l.append('Tahti ja tarkkuus', s); s.setAttribute('aria-describedby', 'sujuvuusp'); p.id = 'sujuvuusp';
   for (const [v, t] of MODES) s.append(new Option(t, v)); s.value = beat.mode; const TELL = {auto:'Kuva pysyy tasaisena, ja tarkkuus sovitetaan laitteeseen.', sujuva:'Kevyt kuva ja tasainen 30 kuvan tahti. Säästää myös akkua.', tasainen:'Tarkkuus laskee liikkeessä niin paljon kuin tahti vaatii.', tarkka:'Paras kuva myös liikkeessä. Voi olla hidas.' + (power < 3 && !small ? ' Tulee kokonaan käyttöön, kun avaat sivun uudelleen.' : '')};

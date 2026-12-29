@@ -18,7 +18,7 @@ export function lapse() {let at = null; return (now, on, dt) => {const s = !on ?
 
 export function pacer({mode = 'auto', power = 3, max = 2, phone = false, saved = null, light = false} = {}) { // light: a processor so slow that the lightest picture comes first
   light ||= !power;
-  let T = 1000/60, q, fps, base, pending, hold, good, wait, tryUp, skip, win, sum, late, slots = 0, prev = 0, drawn = 0, calm = 0, moving = false, bank = 0, quick = 0, lapse = false, stuck = 0, load = 0, cost = 0, done = 0, was = false, full = 0, eased = -1;
+  let T = 1000/60, q, fps, base, pending, hold, good, wait, tryUp, skip, win, sum, late, slots = 0, prev = 0, drawn = 0, calm = 0, moving = false, bank = 0, quick = 0, haste = 0, lapse = false, stuck = 0, load = 0, cost = 0, done = 0, was = false, full = 0, eased = -1;
   const rest = power ? power === 1 ? Math.min(max, 1.5) : max : Math.min(max, 1), idle = [];
   const clear = (n = 3) => {win = []; sum = late = 0; skip = n;};
   const floor = () => mode === 'tarkka' ? base : Math.min(base, fps === 60 && mode === 'auto' ? max > 1.5 ? 1 : .8*Math.min(1, max) : phone ? .7 : .5);
@@ -31,6 +31,7 @@ export function pacer({mode = 'auto', power = 3, max = 2, phone = false, saved =
   reset(mode);
   const EASY = SOFT + 2, guess = n => full*(.36*(ratioAt(n)/rest)**2 + .64*(n > SOFT ? .5 : 1)); // ms: about a third of the time goes by the sharpness and most of the rest to the hairs (measured on a MacBook Air M1, 28.12.2026)
   const every = () => Math.max(1, Math.round(1000/fps/T));
+  // The beat read at rest may be wrong in motion: a phone screen changes it by itself (83 Hz at rest, 60 when drawing, iPhone 17 Pro 29.12.2026). So a picture is also due when its time has passed, and none is late that keeps to the goal.
   function start() { // a movement or a turn begins: the only time when the sharpness may change unseen
     if (pending) {q = Math.min(SCALE.length - 1, q + pending); pending = 0;} const cheap = cost > 0 && cost < 8, due = good > (cheap ? Math.min(wait, 4000) : wait) && !(cost > 13);
     if (fps === 30 && mode !== 'sujuva' && !hold) {fps = 60; good = 0;} else if (fps === 30 && mode !== 'sujuva' && due) {fps = 60; hold = false; good = 0; tryUp = 1;}
@@ -53,7 +54,7 @@ export function pacer({mode = 'auto', power = 3, max = 2, phone = false, saved =
   }
   function judge(iv, clip) {
     if (iv > 250) {if (++stuck > 1) {stuck = 0; if (mode === 'auto') fps = 30; worse(iv/every()/T, clip); if (mode !== 'tarkka') q = Math.min(SCALE.length - 1, q + 2); clear();} return;} stuck = 0; // two such pictures in a row are no hitch: do not wait for more
-    if (skip > 0) {skip--; return;} const P = every()*T, l = iv > P + T*.4 ? 1 : 0, v = Math.min(iv, 4*P); win.push([v, l]); sum += v; if (l) late += v;
+    if (skip > 0) {skip--; return;} const P = Math.max(every()*T, 1000/fps), l = iv > P + T*.4 ? 1 : 0, v = Math.min(iv, 4*P); win.push([v, l]); sum += v; if (l) late += v;
     while (sum - win[0][0] >= 450 && win.length > 4) {const [a, b] = win.shift(); sum -= a; if (b) late -= a;}
     if (sum < 420 || win.length < 4) return; const n = win.reduce((a, w) => a + w[1], 0), mid = win.map(w => w[0]).sort((a, b) => a - b)[win.length >> 1], avg = sum/win.length;
     if (n >= 3 && late/sum > .3 || mid > P*1.17) {worse(avg/P, clip); clear();} else good += iv;
@@ -63,10 +64,10 @@ export function pacer({mode = 'auto', power = 3, max = 2, phone = false, saved =
     tick(now, on, clip = false) {
       const raw = prev ? now - prev : T; prev = now; const n = on ? 0 : ++calm; if (on) calm = 0;
       if (!on && !was && n > 2 && raw > 3 && raw < 60) {idle.push(raw); if (idle.length > 15) idle.shift(); if (idle.length > 8) {const m = [...idle].sort((a, b) => a - b)[idle.length >> 1]; T = m < 6 ? 6 : Math.min(34, m);}} // the beat of the screen itself, seen when nothing is drawn
-      if (raw > 3 && raw < T*.75) {if (++quick > 5) {T = Math.max(6, raw); quick = 0; clear();}} else if (raw < T*1.2) quick = 0; was = false;
+      if (raw > 3 && raw < T*.75) {haste += raw; if (++quick > 5) {T = Math.max(6, haste/quick); quick = haste = 0; clear();}} else quick = haste = 0; was = false; // six short ones in a row: single ones only catch up after a late picture
       if (on && !moving) {lapse = true; if (now - this.off > 700) start();} if (moving && !on) this.off = now; moving = on;
-      slots += Math.max(1, Math.round(raw/T)); if (slots < every() || Math.max(cost, load) > 60 && now - done < Math.max(cost, load)*.5) return false; // a very slow machine leaves time for the buttons
-      slots = 0; const iv = drawn ? now - drawn : T; drawn = now; let k = iv; const near = Math.max(1, Math.round(iv/T))*T; if (Math.abs(iv - near) < T*.3) {k = near; bank += iv - near; const b = Math.max(-1, Math.min(1, bank*.1)); k += b; bank -= b;} else bank = 0; this.dt = k; this.iv = iv;
+      slots += Math.max(1, Math.round(raw/T)); if (slots < every() && now - drawn < 1000/fps - 2.5 || Math.max(cost, load) > 60 && now - done < Math.max(cost, load)*.5) return false; // a very slow machine leaves time for the buttons
+      slots = 0; const iv = drawn ? now - drawn : T; drawn = now; let k = iv; const near = Math.max(1, Math.round(iv/T))*T; if (Math.abs(iv - near) < T*.3) {k = near; bank += iv - near; const b = Math.max(-T*.3, Math.min(T*.3, bank*.1)); k += b; bank -= b;} else bank = 0; this.dt = k; this.iv = iv;
       return true;
     },
     /* A picture was drawn: how long after the previous one, and what it cost if that is known (longer of the script and the graphics card). */
