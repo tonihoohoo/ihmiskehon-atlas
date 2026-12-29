@@ -33,7 +33,7 @@ export const charts = core => drawn ||= whole('data/pinta.bin').then(b => { // r
   const tx = (a, w, r, type) => {const t = new T.DataTexture(a, w, r, T.RGFormat, type); t.minFilter = t.magFilter = T.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; t.onUpdate = () => {t.image.data = null;}; return t;}; U.tR.value = tx(Uint16Array.from(F, half), dw, dh, T.HalfFloatType); U.tF.value = tx(f, Q/2, Math.ceil(Hh/2), T.UnsignedByteType); return true;
 }).catch(e => {console.warn('pinta', e); drawn = null; return false;});
 /* the veins seen on any man: low and faint, gone under a thick fat. An estimate, not measured */
-export const usual = (fat = 18) => {const k = clamp((34 - fat)/14, 0, 1); return [0, .95*k, 0, .8*k];};
+export const usual = (fat = 18) => {const k = clamp((34 - fat)/14, 0, 1); return [0, .3*k, 0, .85*k];};
 const both = s => show(s).map((v, i) => Math.max(v, usual(s.fat)[i]));
 // the relief alone, on the body in its usual shape: s as in show() for a lean man in a movement, 'usual' for the faint veins, null takes it away
 export const lean = (core, s) => {U.uRel.value.set(...(s === 'usual' ? usual() : s ? both(s) : [0, 0, 0, 0])); if (weak(core)) U.uRel.value.z = 0;};
