@@ -55,6 +55,7 @@ npx serve site
 | `site/haku.js` | haun arkisanat |
 | `site/laskuri.js` | ratkaisun ajo taustasäikeessä |
 | `site/ihopala.js` | ihon leikkausmalli |
+| `site/lohkot.js` | muiden leikkausmallien luettelo ja ohje uuden tekemiseen |
 | `site/kuvaaja.js` | mittauskäyrät |
 | `site/data/` | muodot, liikkeet ja tutkimustiedot lähteineen |
 | `tyokalut/` | aineiston käsittelyn skriptit |
