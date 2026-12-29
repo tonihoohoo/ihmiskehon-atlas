@@ -16,7 +16,7 @@ Opetuskäyttöön, ei diagnoosiin.
 - **Vammat ja sairaudet:** 41 vammaa, jotka voi rajata lajin mukaan, ja yli sata sairautta, lähteineen. Mukana ovat myös hammassairaudet: reikä etenee kiilteestä ytimeen vaihe vaiheelta.
 - **Tietoa mallista:** sivu, jolla kerrotaan, miten malli on tehty, miten liikkeet, kuormitus ja röntgenkuvat lasketaan, mitä puuttuu ja mistä tiedot ovat peräisin.
 - **Ikääntyminen ja kehonkoostumus:** vanheneminen, ylipaino, sisäelinrasva, lihaksikkuus ja kiellettyjen aineiden vaikutukset.
-- **Sumennus:** sukupuolielinten alue on oletuksena sumennettu aina, kun se näkyy, myös tallennetussa kuvassa. Yksi kytkin poistaa sumennuksen, ja valinta muistetaan.
+- **Sumennus:** sukupuolielinten ja peräaukon alue on oletuksena sumennettu aina, kun se näkyy, myös tallennetussa kuvassa. Yksi kytkin poistaa sumennuksen, ja valinta muistetaan.
 - **Jaa:** linkki juuri siihen näkymään, jota katsoo, ja kuvan tallennus. Piilotetut osat voi palauttaa yksitellen listasta.
 
 Naisen keho on toistaiseksi piilossa. Malli on tallessa kansiossa `site/data/`, ja sen saa takaisin vaihtamalla kaksi kytkintä: `SHOWN` tiedostossa `site/nainen.js` ja `NAINEN` tiedostossa `site/index.html`. Malli perustuu yhden 59-vuotiaan naisen kuviin (Visible Human Female), eikä siihen ole otettu mitään miehen mallista.
