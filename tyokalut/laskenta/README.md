@@ -12,3 +12,5 @@ Tarvitset lisäksi gcc:n ja noin 3 Gt muistia. Sivustoa muutetaan vasta, kun lei
 
 - `leikkaus/`: avoimien kuorien kannet, onttojen elinten sisäpinnat, osien piirtojärjestys sekä rasvan ja onteloiden kenttä. `nielu.py` ja `hampaat.py` korjaavat pään ontelot, jotka on mallinnettu tiedostoihin `ontelo.npz` ja `ontto.json`.
 - `nakyvat/`: näkyvyys 192 suunnasta ja karkean verkon virhe.
+
+Jos ihon (`FMA7163`) pisteiden määrä muuttui, siirrä myös ikääntyneen ihon varjostus uudelle iholle: `tyokalut/ikamuoto/siirra.py`. `testit/data.mjs` huomaa, jos se unohtuu.

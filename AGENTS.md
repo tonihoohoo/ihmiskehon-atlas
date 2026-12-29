@@ -12,7 +12,7 @@ Tämä tiedosto on ohje kaikille: Claude, Codex, Cursor, Gemini, Copilot, muut o
 
 ```bash
 python3 tyokalut/leima.py site
-for t in data yksikko iho liike rakenne leikkaus lapi paa suku nena suonet jalka; do node testit/$t.mjs || echo "VIKA: $t"; done
+for t in data yksikko iho liike rakenne leikkaus lapi paa suku nena napa suonet jalka; do node testit/$t.mjs || echo "VIKA: $t"; done
 ```
 
 4. Selaintestit tarvitsevat Playwrightin ja pääsyn osoitteeseen `cdn.jsdelivr.net`. Jos verkko estää sen, anna three.js:n ja meshoptimizerin kansio muuttujassa `KIRJASTOT`, tai jätä selaintestit CI:lle ja kerro siitä PR:ssä:
@@ -47,7 +47,7 @@ Sukupuolielinten alueella sääntö 9 menee näiden vaiheiden edelle.
 1. Tee muutos ja katso se itse kuvista: läheltä, kaukaa, puhelimen ja tietokoneen koossa.
 2. Jos muutit muotoja, katso osa myös leikattuna kolmesta suunnasta ja liikkeessä (kyykky, kädet ylhäällä).
 3. Jos muutit liikettä, tee **tiheä kuvasarja** peräkkäisistä hetkistä koko liikkeestä ja nopeista kohdista kuva kuvalta, ja mittaa nykäykset, jalkojen ja käsien liukuminen ja silmukan sauma. Yksi pysäytyskuva ei riitä.
-4. Aja leimat ja testit: `python3 tyokalut/leima.py site`, sitten `data`, `yksikko`, `iho`, `liike`, `rakenne`, `leikkaus`, `lapi`, `paa`, `suku`, `nena`, `suonet`, `jalka`, `sivu` ja `virhetilat` kansiosta `testit/`.
+4. Aja leimat ja testit: `python3 tyokalut/leima.py site`, sitten `data`, `yksikko`, `iho`, `liike`, `rakenne`, `leikkaus`, `lapi`, `paa`, `suku`, `nena`, `napa`, `suonet`, `jalka`, `sivu` ja `virhetilat` kansiosta `testit/`.
 5. **Kuvatarkistus on pakollinen ennen jokaista vientiä**, sääntöä 9 noudattaen. Vakiokuvat verrataan hyväksyttyihin. Muuttunut kuva hyväksytään vasta, kun joku on katsonut sen.
 6. Kirjoita issueen tai PR:ään, miten valmis työ tarkistettiin, ja päivitä tarvittaessa README, lisenssit ja puutelista (`site/data/tietoa.json`).
 
@@ -156,7 +156,7 @@ Git ei osaa yhdistää näitä tiedostoja: `site/data/*.muoto.json`, `site/data/
 
 ## Testit
 
-- `testit/data.mjs`, `liike.mjs`, `rakenne.mjs` ja `lapi.mjs` sekä `yksikko.mjs`, `iho.mjs`, `leikkaus.mjs`, `paa.mjs`, `suku.mjs`, `nena.mjs`, `suonet.mjs` ja `jalka.mjs` ajetaan CI:ssä jokaisesta PR:stä. `sivu.mjs` avaa sivun selaimessa, ja `virhetilat.mjs` kokeilee katkenneen latauksen, vialliset linkit ja selaimen ilman WebGL 2:ta.
+- `testit/data.mjs`, `liike.mjs`, `rakenne.mjs` ja `lapi.mjs` sekä `yksikko.mjs`, `iho.mjs`, `leikkaus.mjs`, `paa.mjs`, `suku.mjs`, `nena.mjs`, `napa.mjs`, `suonet.mjs` ja `jalka.mjs` ajetaan CI:ssä jokaisesta PR:stä. `sivu.mjs` avaa sivun selaimessa, ja `virhetilat.mjs` kokeilee katkenneen latauksen, vialliset linkit ja selaimen ilman WebGL 2:ta.
 - `testit/kuvat.mjs --osa 1/4` … `4/4` vertaa kuvia hyväksyttyihin. Aja se ennen vientiä, kun malli tai piirto muuttuu, ja katso muuttuneet kuvat itse. Sääntö 9 rajaa, mitkä kuvat otetaan.
 - `testit/lepokuva.mjs` mittaa, että kuva ei väpätä, kun malli pysähtyy (noin puoli minuuttia, ei CI:ssä). Aja se, kun muutat `atlas.js`:n lepokuvaa, varjoja tai tarkkuuden vaihtoa.
 - Kun korjaat vian, joka voidaan mitata, lisää samalla testi, joka olisi löytänyt sen. Varmista, että testi epäonnistuu vanhalla versiolla. Älä testaa asioita, jotka vain toistavat koodin.
