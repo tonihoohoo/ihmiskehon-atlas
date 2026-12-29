@@ -12,6 +12,7 @@ Opetuskäyttöön, ei diagnoosiin.
 - **Liikkuvuus:** vapaassa asennossa nivelet pysähtyvät miehiltä mitattuihin rajoihin. Säädin vie jäykästä notkeaan, ja yliliikkuvuutta voi kokeilla Beightonin testin liikkeillä.
 - **Liike:** 33 liikettä, joista osa on kuntosaliliikkeitä. Lihasten kuormitus lasketaan liikkeen aikana, ja vääriä suoritustekniikoita voi verrata oikeaan. Raajoja voi myös liikuttaa itse. Kerroksista saa näkyviin myös vähärasvaisen kehon suonet ja lihasten rajat ihon läpi.
 - **Elintoiminnot:** muun muassa sydän, hengitys, ruoansulatus ja virtsan kulku säädettävällä nopeudella.
+- **Kynnen rakenne:** halkaistu sormenpää, jossa on 26 valittavaa rakennetta kynsilevystä matriisiin ja kynnenpohjan suoniin.
 - **Vammat ja sairaudet:** 41 vammaa, jotka voi rajata lajin mukaan, ja yli sata sairautta, lähteineen. Mukana ovat myös hammassairaudet: reikä etenee kiilteestä ytimeen vaihe vaiheelta.
 - **Tietoa mallista:** sivu, jolla kerrotaan, miten malli on tehty, miten liikkeet, kuormitus ja röntgenkuvat lasketaan, mitä puuttuu ja mistä tiedot ovat peräisin.
 - **Ikääntyminen ja kehonkoostumus:** vanheneminen, ylipaino, sisäelinrasva, lihaksikkuus ja kiellettyjen aineiden vaikutukset.
@@ -55,6 +56,7 @@ npx serve site
 | `site/haku.js` | haun arkisanat |
 | `site/laskuri.js` | ratkaisun ajo taustasäikeessä |
 | `site/ihopala.js` | ihon leikkausmalli |
+| `site/kynsipala.js` | kynnen leikkausmalli |
 | `site/lohkot.js` | muiden leikkausmallien luettelo ja ohje uuden tekemiseen |
 | `site/kuvaaja.js` | mittauskäyrät |
 | `site/data/` | muodot, liikkeet ja tutkimustiedot lähteineen |

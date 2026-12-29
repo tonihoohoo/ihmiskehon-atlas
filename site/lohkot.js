@@ -3,4 +3,5 @@
 // The module: lohko(T, {small}) -> {group, parts:[{id, n, anchor, hidden, w: the name may take two lines, ulos: direction the cut face looks to, if it can turn away}], set({rajahdys}, dt) -> still moving, view({only, hidden, sel}), pick(o, d, tol) -> id, bounds(ids) -> [min, max] or null,
 //   box:[min, max], pull: how much the box grows when pulled apart, dir: from where it is looked at, order: names in order of weight, koko: scale, vaihe: optional (x 0..1) -> text, moves the block over time, kesto: seconds of it}
 export const LOHKOT = [
+  {id:'kynsi', n:'Kynnen rakenne', sub:'Sormenpää halkaistuna: kynsilevy, matriisi ja kynnenpohja', q:'kynsi kynnet sormenpää kynsimatriisi kynsinauha kynsivalli lunula kynsikuu sormi unguis', tuo:() => import('./kynsipala.js')},
 ];
