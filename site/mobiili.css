@@ -37,6 +37,7 @@ body.puh:not(.ends):has(#note:not([hidden])) #ala #runn+#now{align-self:center;w
 .puh #ala #scrub{grid-area:2/1/auto/-1;width:auto;margin:-4px 6px;height:44px}
 .pysty #ala :is(#runn,#topm){grid-column:2/5!important}.pysty #ala #ihona{grid-area:2/3/auto/-1}.pysty #ala #run:has(#scrub[hidden]) :is(#runn,#topm){grid-column:2/4!important}.pysty #ala #run:has(#scrub[hidden]) #ihona{grid-area:1/4}.pysty #ala #run:has(#ihona:not([hidden])) #scrub{grid-column:1/3;margin-block:0}
 .puh #ala #run .r2{display:none}.puh #ala[data-tool=saadot] #run .r2{display:flex;grid-column:1/-1;flex-wrap:wrap;gap:0 14px;padding:0 6px}.puh #ala .r2 label{flex:1 1 100%;gap:10px}.puh #ala .r2 label>span:first-child{min-width:58px}.puh #ala #sevl>span:first-child{min-width:0}.puh #ala #sevl #terve{min-height:44px}
+.puh #ala #run.pitka #runn:not([hidden])+#now{align-self:center;white-space:normal;grid-column:2/-1}.puh #ala #run.pitka #runn{display:none}
 .puh #ala #run.testi #now{grid-area:2/1/auto/-1;white-space:normal;max-height:none;padding:0 6px 6px;order:0}
 /* a condition without moving pictures: the strip is there only for its tool, or as the way back to a closed card */
 body.puh:has(#note:not([hidden])) #ala:not([data-tool=saadot]) #run.still:not(.vaihe){display:none}
