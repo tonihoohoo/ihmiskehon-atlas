@@ -2,7 +2,7 @@
 import {CASES as HAIR, shape as hairShape, phase as hairPhase, status as hairStatus} from './karvankasvu.js'; import {Body, DOF, MID, MAP, M, range, plateAt} from './liike.js'; import {Osuma} from './osuma.js';
 import {MARKS, LOOKS} from './ydin.js';
 import {stretch, PACE} from './rakko.js';
-import {OTE, BAR, DISC, discs, hold, handle, carry, oneBar, grips as fists} from './ote.js';
+import {OTE, BAR, DISC, discs, hold, handle, carry, oneBar, grips as fists, fingers as fingersAt} from './ote.js';
 import {faulty} from './tekniikka.js';
 import {plot} from './kuvaaja.js';
 import {SYN, PLACES} from './haku.js';
@@ -73,7 +73,8 @@ export async function start(A) {
   const frameAt = (c, x) => {const n = c.k.length, N = c.f; if (c.loop) x = ((x%N) + N)%N; else x = clamp(x, 0, N-1); const i = Math.floor(x), j = c.loop ? (i+1)%N : Math.min(N-1, i+1), w = x-i, i0 = c.loop ? (i-1+N)%N : Math.max(0, i-1), j1 = c.loop ? (j+1)%N : Math.min(N-1, j+1), cr = (p0, p1, p2, p3) => p1 + .5*w*(p2 - p0 + w*(2*p0 - 5*p1 + 4*p2 - p3 + w*(3*(p1 - p2) + p3 - p0))), q = {...body.rest}; for (let k = 0; k < n; k++) q[c.k[k]] = cr(c.q[i0*n+k], c.q[i*n+k], c.q[j*n+k], c.q[j1*n+k])*D/10; // Catmull-Rom through the stored frames: the speed has no kink at a frame
     const r = [0,1,2,3,4,5].map(k => cr(c.r[i0*6+k], c.r[i*6+k], c.r[j*6+k], c.r[j1*6+k])), th = Math.hypot(r[0], r[1], r[2])/1000, R = th < 1e-6 ? M.id() : M.rot([r[0]/th/1000, r[1]/th/1000, r[2]/th/1000], th, [0,0,0]); R[3] = r[3]; R[7] = r[4]; R[11] = r[5]; return {q, root:R};};
   // which feet carry and how much the floor pushes, read once from the whole clip (phases in the air included)
-  const steps = (c, vs) => [i => {const s = frameAt(c, i); grab(s.q); return s;}, c.f, c.loop, vs, 1/c.fps0, c.lattia]; let walk = null;
+  const holdAt = (c, x) => {const s = frameAt(c, x); grab(s.q); if (!s.q.ote) s.q.ote = fingersAt(c, x); return s;}; // the pose with the hands on what they hold
+  const steps = (c, vs) => [i => holdAt(c, i), c.f, c.loop, vs, 1/c.fps0, c.lattia]; let walk = null;
   function early(c) { // is the floor of movement c read already? If not, it is read a few milliseconds at a time, and the muscles are solved after it
     if (c.vesi || c.maassa || c.pyora) return true; const vs = Math.max(speed, .05), key = [load, at, vs.toFixed(2)].join(); if (c.askel?.key === key) return true; if (walk?.c === c && walk.key === key) return false;
     const me = walk = {c, key}, l = load, a = c.id === 'maastaveto' ? 'bar' : at, g = body.tourBy(...steps(c, vs)); F.working = true; const go = () => {
@@ -85,7 +86,7 @@ export async function start(A) {
     if (T?.key !== key) {const l0 = body.load, a0 = body.at; body.load = load; body.at = c.id === 'maastaveto' ? 'bar' : at; T = c.askel = {key, ...body.tour(...steps(c, vs))}; body.load = l0; body.at = a0;}
     if (c.loop) x = ((x%c.f) + c.f)%c.f; x = clamp(x, 0, c.f-1); const i = Math.floor(x), j = c.loop ? (i+1)%c.f : Math.min(c.f-1, i+1), w = x-i, on = T.on[w < .5 ? i : j], u = T.cop[i], v = T.cop[j]; if (T.plate) return plateAt(T.plate, i, j, w); return {on, cop:Object.fromEntries(on.map(s => [s, u[s] === undefined ? v[s] : v[s] === undefined ? u[s] : u[s]*(1-w) + v[s]*w])), fz:!T.fz ? undefined : on.length ? T.fz[i]*(1-w) + T.fz[j]*w : 0};
   }
-  const poseAt = x => {const s = frameAt(clip, x); grab(s.q); return s;}; let sliderAt = 0; const solveAsk = (x, c = clip) => {const s = frameAt(c, x), h = 3, vs = Math.max(speed, .05), nb = frameAt(c, x-h), na = frameAt(c, x+h); for (const f of [s, nb, na]) grab(f.q); return [s, {q:s.q, root:s.root, load, at:c.id === 'maastaveto' ? 'bar' : at, stand:!c.vesi, near:{before:nb, after:na, h:h/c.fps0/vs, ...floor(c, x, vs)}}];};
+  const poseAt = x => holdAt(clip, x); let sliderAt = 0; const solveAsk = (x, c = clip) => {const s = holdAt(c, x), h = 3, vs = Math.max(speed, .05), nb = holdAt(c, x-h), na = holdAt(c, x+h); return [s, {q:s.q, root:s.root, load, at:c.id === 'maastaveto' ? 'bar' : at, stand:!c.vesi, near:{before:nb, after:na, h:h/c.fps0/vs, ...floor(c, x, vs)}}];};
   function poseClip(solve) {
     if (solve && !clip.noForce && !early(clip)) {solve = false; peaks();}
     const [s, m] = solve ? solveAsk(t*clip.fps0) : [poseAt(t*clip.fps0)]; Object.assign(body.q, s.q); body.root = s.root; if (swap) blendPose(); if (clip.pyora) {hold(body.q, faced = face(), 'RL'); want = cyc.want(t*clip.fps0/clip.f*2*Math.PI); fresh = 0;} show(body.fk(body.q)); if (clip.pyora) meters();
@@ -116,22 +117,21 @@ export async function start(A) {
     for (const p of P) {const s = shown[p.k], w = want?.[p.k], a = w ? w.a : 0, b = w ? clamp(Math.sqrt(1/clamp(w.r, .45, 1.9)) - 1, -.28, .42)*((p.trunk ??= /latissimus|trapezius|rhomboid|serratus|oblique|abdominis|intercostal|iliocostalis|longissimus|multifidus|spinalis|lumborum/.test(p.en)) ? .15 : .75) : 0; if (!units[p.k]) continue; if (Math.abs(a - s[0]) > .004 || Math.abs(b - s[1]) > .002) {s[0] += (a - s[0])*k; s[1] += (b - s[1])*k; core.set1(p, 5, 1, w ? s[0] : -1); core.set1(p, 5, 2, s[1]); any = true;} else if (w) core.set1(p, 5, 1, s[0]);}
     return any;
   }
-  /* the surface of the water in the strokes and the ball in the kick: clip.pinta is the height of the surface in mm, clip.pallo the place, the frame of the hit and the flight per frame */
+  /* the surface of the water in the strokes: clip.pinta is its height in mm */
   function scenery() {
     const time = {value:0}, wave = {value:4}, m = new T.ShaderMaterial({transparent:true, depthWrite:false, side:T.DoubleSide, uniforms:{time, wave}, vertexShader:'varying vec2 p; void main() {p = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.);}',
       fragmentShader:'uniform float time, wave; varying vec2 p; void main() {float e = 1. - smoothstep(.55, 1., length(p/vec2(11., 17.))), a = 6.2832*(p.y/wave - time), r = sin(a + .9*sin(p.x*.55)) + .6*sin(2.*a + 1.7*sin(p.x*.8 + 1.)); gl_FragColor = vec4(mix(vec3(.10,.36,.50), vec3(.55,.80,.90), .5 + .3*r), e*(.20 + .05*r)); if (gl_FragColor.a < .004) discard; \n#include <colorspace_fragment>\n}'});
-    const w = new T.Mesh(new T.PlaneGeometry(22, 34), m), b = new T.Mesh(new T.SphereGeometry(1.1, 32, 20), new T.MeshStandardMaterial({color:'#e9ece8', roughness:.55})); w.rotation.x = -Math.PI/2; w.renderOrder = 9; b.castShadow = b.receiveShadow = true; w.visible = b.visible = false; A.scene.add(w, b);
-    /* illustrative props, not measured: clip.pallo.q is the path of a ball per frame (mm, z -9999 = not shown), clip.laatikko a box with its place and yaw per frame, clip.askelmat the steps under the feet */
+    const w = new T.Mesh(new T.PlaneGeometry(22, 34), m); w.rotation.x = -Math.PI/2; w.renderOrder = 9; w.visible = false; A.scene.add(w);
+    /* illustrative props, not measured: clip.pallo.q is the path of a ball per frame (mm) and pallo.kierto its turn in degrees, clip.laatikko a box with its place and yaw per frame, clip.askelmat the steps under the feet */
     const mat = c => new T.MeshStandardMaterial({color:c, roughness:.7}), pb = new T.Group(), ps = new T.Mesh(new T.SphereGeometry(1, 32, 20), mat('#c96a2b')), seams = [0, 1, 2].map(i => {const s = new T.Mesh(new T.TorusGeometry(1.003, .012, 6, 48), mat('#1c1a18')); if (i === 1) s.rotation.y = Math.PI/2; if (i === 2) s.rotation.x = Math.PI/2; return s;}); pb.add(ps, ...seams);
     const bx = new T.Mesh(new T.BoxGeometry(1, 1, 1), mat('#b08a5a')), st = new T.Group(), stone = mat('#8d9597'); let stFor = null; ps.castShadow = bx.castShadow = bx.receiveShadow = true; pb.visible = bx.visible = st.visible = false; A.scene.add(pb, bx, st);
-    const along = (q, n, x, N, loop) => {const i = Math.floor(x), j = loop ? (i+1)%N : Math.min(N-1, i+1), w = x-i; return Array.from({length:n}, (_, k) => q[i*n+k] + (q[j*n+k] - q[i*n+k])*w);};
-    const props = on => {const c = clip, o = on && c.pallo?.q ? c.pallo : null, lb = on && c.laatikko, as = on && c.askelmat; pb.visible = bx.visible = false; st.visible = !!as; if (!on) return; let x = t*c.fps0; if (c.loop) x = ((x%c.f) + c.f)%c.f; x = clamp(x, 0, c.f-1);
-      if (o) {const i = Math.floor(x), j = c.loop ? (i+1)%c.f : Math.min(c.f-1, i+1); pb.visible = o.q[i*3+2] > -9000 && o.q[j*3+2] > -9000; if (pb.visible) {pb.position.set(...zup(along(o.q, 3, x, c.f, c.loop))).multiplyScalar(.01); pb.scale.setScalar(o.r*.01); ps.material.color.set(o.laji === 'kori' ? '#c96a2b' : '#e9e6dc'); for (const s of seams) s.visible = o.laji === 'kori'; pb.rotation.x = -x*.25;}}
-      if (lb) {const p = along(lb.q, 4, x, c.f, false), s = lb.s; bx.visible = true; bx.position.set(...zup(p)).multiplyScalar(.01); bx.rotation.y = p[3]*.001; bx.scale.set(s[0]*.01, s[2]*.01, s[1]*.01);}
+    const props = on => {const c = clip, o = on && c.pallo, lb = on && c.laatikko, as = on && c.askelmat; pb.visible = !!o; bx.visible = !!lb; st.visible = !!as; if (!on) return; const x = t*c.fps0, {box} = things(c, x); // the same place that presses the skin (painauma.js)
+      if (o) {pb.position.set(...zup(box.c)).multiplyScalar(.01); pb.scale.setScalar(o.r*.01); const ball = o.laji === 'kori'; ps.material.color.set(ball ? '#c96a2b' : '#e9e6dc'); for (const s of seams) s.visible = ball; const f = c.loop ? ((x%c.f) + c.f)%c.f : clamp(x, 0, c.f-1), i = Math.floor(f), a = o.kierto[i], d = o.kierto[c.loop ? (i+1)%c.f : Math.min(c.f-1, i+1)] - a; pb.rotation.x = (a + (((d + 45)%90 + 90)%90 - 45)*(f - i))*D;} // the seams look the same after a quarter turn
+      if (lb) {const s = lb.s; bx.position.set(...zup(box.c)).multiplyScalar(.01); bx.rotation.y = box.yaw; bx.scale.set(s[0]*.01, s[2]*.01, s[1]*.01);}
       if (as && stFor !== as) {stFor = as; for (const m of st.children) m.geometry.dispose(); st.clear(); for (const [y0, y1, z] of as.a) {const m = new T.Mesh(new T.BoxGeometry((as.x[1] - as.x[0])*.01, z*.01, (y0 - y1)*.01), stone); m.position.set((as.x[0] + as.x[1])*.005, z*.005 + FLOOR*.01, -(y0 + y1)*.005); m.castShadow = m.receiveShadow = true; st.add(m);}}};
-    return {hide() {w.visible = b.visible = false; props(false);}, place() {
-      const c = clip, on = !!posed && !!c, z = c?.pinta, o = c?.pallo; w.visible = on && z != null; if (w.visible) {w.position.set(0, z*.01, 0); wave.value = c.matka*.01/2; time.value = t*c.fps0/c.f*2;} // two waves pass in a cycle, so the seam does not show
-      props(on); b.visible = on && !!o?.p; if (b.visible) {const k = Math.max(0, t*c.fps0 - o.f), q = o.p.map((x, i) => x + o.v[i]*k); b.visible = k < 7; b.position.set(...zup(q)).multiplyScalar(.01); b.rotation.x = k*.3;}
+    return {hide() {w.visible = false; props(false);}, place() {
+      const c = clip, on = !!posed && !!c, z = c?.pinta; w.visible = on && z != null; if (w.visible) {w.position.set(0, z*.01, 0); wave.value = c.matka*.01/2; time.value = t*c.fps0/c.f*2;} // two waves pass in a cycle, so the seam does not show
+      props(on);
     }};
   }
   function gym() { // barbell and dumbbells
