@@ -5,6 +5,8 @@ for (const f of fs.readdirSync(S).filter(f => f.endsWith('.js'))) try {execFileS
 const J = {}; for (const f of fs.readdirSync(D).filter(f => f.endsWith('.json'))) try {J[f] = JSON.parse(fs.readFileSync(path.join(D, f)));} catch (e) {bad.push(`${f}: ${e.message}`);}
 const m = J['osat.json'], ids = new Set(m?.parts.map(p => p.id)); ok(m?.parts.length >= 1346, 'osat.json: osia puuttuu'); ok(ids.size === m?.parts.length, 'osat.json: sama tunnus kahdesti');
 for (const p of m?.parts || []) {ok(p.n && p.l !== undefined, `${p.id}: nimi puuttuu`); ok(p.b?.every(n => n >= 0) && p.o >= 0 && m.chunks[p.g], `${p.id}: paikka aineistossa puuttuu`); ok(!p.c || p.c.every(c => (Array.isArray(c) ? c[0] : c) < m.parts.length), `${p.id}: kosketus osaan, jota ei ole`);}
+// a movement draws the light meshes, nearest first, up to a million triangles: too heavy ones drop the parts behind them, such as the bones
+{const n = (m?.parts || []).reduce((s, p) => s + (p.s === 'skin' ? 0 : p.f1/3), 0); ok(n < 1.4e6, `kevyissä muodoissa on ${(n/1e6).toFixed(2)} miljoonaa kolmiota, saa olla 1.4: osa kehosta katoaa liikkeessä. Pidä vanhat kolmiot (jarj ja F1 asennuksessa)`);}
 for (const [f, k] of [['liikkeet.json', 'klipit'], ['sairaudet.json', 'sairaudet'], ['vammat.json', 'vammat']]) {const L = J[f]?.[k] || []; ok(L.length > 20, `${f}: tyhjä`); ok(new Set(L.map(x => x.id)).size === L.length, `${f}: sama tunnus kahdesti`);}
 // bone weights: every point must hang on real bones with a sum of 255, or the part bursts into shards when the body moves
 { // the light body of the first picture must belong to the present shapes: run alku.mjs after every change of shapes
