@@ -37,7 +37,7 @@ jobs:
       matrix:
         testi: [sivu, virhetilat]
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 12 # the runners differ twofold in speed: the same test has taken 209 and 421 s
     permissions:
       contents: read
     steps:
