@@ -328,7 +328,7 @@ export const vert = src => (HEAD + '\n' + src).replace('#include <batching_pars_
   .replace('#include <worldpos_vertex>', 'vec4 worldPosition=vec4(gP,1.);');
 
 export const LOOKS = {}; // extra shader defines; NAIS: the female body, whose face and hands are not where the painted details of the male skin are
-// Nails (left side, mirrored): middle of the plate, direction to the tip, outward normal, half width and half length in mm; from the last bones of fingers and toes and the skin over them. Toe axes: first to last bone.
+// Nails (left side, mirrored): middle of the plate, direction to the tip, outward normal, half width and half length in mm; the plate and the folds round it are in the skin itself (tyokalut/jalkatera, which prints these numbers). Toe axes: first to last bone.
 const v3 = a => 'vec3[' + a.length + '](' + a.map(v => 'vec3(' + v.map(x => x.toFixed(2)).join() + ')').join() + ')';
 // The skin of the outer genitals: 1 on the penis and the scrotum, fades out towards the belly and the thighs. suu: the opening of the foreskin
 const GENI = `float geni(vec3 q,out float suu){suu=0.;if(abs(q.x)>50.||q.y<664.||q.y>818.||q.z<104.)return 0.;vec2 A[5]=vec2[5](vec2(774.,124.),vec2(783.,158.),vec2(765.,176.),vec2(740.,187.),vec2(700.,187.));float d=1e3;for(int i=0;i<4;i++){vec2 a=q.yz-A[i],b=A[i+1]-A[i];d=min(d,length(vec3(q.x+.7,a-b*clamp(dot(a,b)/dot(b,b),0.,1.))));}
@@ -353,10 +353,10 @@ const LIPS = `float lipv(vec3 p,float n,out float dy,out float dc){float x=abs(p
 /* the way into the nose: 0 on the skin, 1 deep in the nostril, where hardly any light reaches (tyokalut/nena) */
 float nosv(vec3 p){vec2 e=vec2(abs(p.x+.5)-6.1,-p.z+200.3);if(p.y<1484.||p.y>1500.||dot(e,e)>50.)return 0.;vec2 r=vec2(dot(e,vec2(.407,.914)),dot(e,vec2(.914,-.407)))/vec2(6.2,3.9);
  float d=p.y-(1487.2+.35*e.x-.25*e.y);return smoothstep(.3,4.5,d)*smoothstep(1.,.86,length(r-vec2(.2,-.1)*smoothstep(1.,9.,d))/mix(1.12,.92,smoothstep(0.,3.,d)));}`;
-const DETAIL = `const vec3 NC[10]=${v3([[325.1,736.7,160.2],[307.5,672.9,175.2],[276.9,665,183.9],[249.2,674.9,183.9],[221.1,688.6,172.6],[84.1,11.5,222.6],[106.9,9,228.1],[120.7,6.7,221],[132.8,5.1,206.8],[143,3.4,188.5]])},
-NA[10]=${v3([[.34,-.82,.46],[.2,-.6,.78],[.11,-.62,.78],[.04,-.49,.87],[-.09,-.71,.7],[.26,-.18,.95],[.25,-.19,.95],[.3,-.15,.94],[.26,-.16,.95],[.27,-.04,.96]])},
-NN[10]=${v3([[.79,-.02,-.61],[.09,-.78,-.62],[.08,-.78,-.62],[-.03,-.87,-.49],[-.08,-.69,-.71],[.05,.98,.17],[.18,.97,.14],[.07,.99,.13],[.08,.99,.15],[.1,1,.02]])},
-NS[10]=${v3([[6.8,7.6,0],[5.5,6.2,0],[5.4,6.3,0],[5.2,6,0],[4.4,5,0],[8.6,6.8,0],[4.7,3.8,0],[4.5,3.6,0],[4.2,3.3,0],[3.6,2.8,0]])};
+const DETAIL = `const vec3 NC[10]=${v3([[324.82,736.71,160.42],[307.44,673.44,175.63],[276.88,665.21,184.07],[249.23,675.64,184.32],[221.11,688.69,172.69],[83.26,9.21,229.89],[104.77,5.09,231.61],[119.12,3.34,225.04],[133.42,2.17,211.57],[144.07,1.04,194.53]])},
+NA[10]=${v3([[0.21,-0.81,0.55],[0.16,-0.38,0.91],[0.06,-0.46,0.88],[0.0,-0.23,0.97],[-0.06,-0.55,0.84],[0.16,-0.27,0.95],[0.1,-0.62,0.78],[0.05,-0.63,0.78],[0.02,-0.66,0.75],[-0.1,-0.64,0.76]])},
+NN[10]=${v3([[0.85,-0.13,-0.51],[0.18,-0.9,-0.41],[0.25,-0.85,-0.46],[0.09,-0.97,-0.23],[-0.14,-0.82,-0.55],[0.04,0.96,0.26],[0.12,0.79,0.61],[0.13,0.78,0.62],[0.2,0.74,0.65],[0.28,0.72,0.64]])},
+NS[10]=${v3([[6.4,7.4,0],[4.9,6,0],[4.9,5.9,0],[4.7,5.7,0],[4,4.8,0],[8.4,7,0],[4.9,4,0],[4.6,3.7,0],[4.4,3.4,0],[3.8,2.8,0]])};
 const vec4 TA[5]=vec4[5](vec4(75.3,190.5,81.9,214.7),vec4(96.3,190.2,104.2,223.8),vec4(110.2,184.2,119.2,217.),vec4(122.9,175.,131.5,202.9),vec4(134.9,163.2,141.9,186.2));const float TR[5]=float[5](11.5,7.6,7.4,7.2,7.6);
 void anatomy(vec3 a,float sx,vec3 nr,float n1,float n2,inout vec3 cA,inout vec3 gh,inout float rgh){
  if(a.y>1180.&&a.y<1290.){vec3 e=a-vec3(105.,1235.,208.);if(e.z>-40.){vec3 E=vec3(e.xy,e.z*.6);float d=length(E)*(1.+.10*(n1-.5)),ar=1.-smoothstep(10.5,14.5,d),np=smoothstep(4.6,2.6,d);cA=mix(cA,cA*vec3(.70,.47,.43)*(.92+.2*n2),ar*.80);cA=mix(cA,cA*vec3(.82,.70,.68),np*.7);rgh+=.10*ar;
@@ -365,7 +365,7 @@ void anatomy(vec3 a,float sx,vec3 nr,float n1,float n2,inout vec3 cA,inout vec3 
  if(a.y>950.&&a.y<1020.&&a.x<30.&&a.z>150.){vec2 u=vec2(a.x,a.y-987.)/vec2(6.2,8.2);float r2=dot(u,u),h=exp(-r2*1.3),rim=exp(-pow(sqrt(r2)-1.55,2.)*5.);vec2 g=u/vec2(6.2,8.2)*(18.*h)-u/max(sqrt(r2),.1)*rim*.10+vec2(0.,.55*exp(-r2*2.)*(u.y<.2?1.:0.)*0.);gh.xy+=vec2(g.x*sx,g.y);cA*=1.-.74*exp(-r2*2.1)-.10*h;cA=mix(cA,cA*vec3(1.,.86,.80),h*.5);} // navel
  if(a.y<32.&&a.z>150.){float b1=99.,b2=99.,T=0.;vec2 D1=vec2(0.);for(int i=0;i<5;i++){vec2 A=TA[i].xy,B=TA[i].zw-A,p=a.xz-A;float t=dot(p,B)/dot(B,B);vec2 q=p-B*clamp(t,0.,1.6);float d=length(q)/TR[i];if(d<b1){b2=b1;b1=d;D1=q/max(length(q),.1);T=t;}else if(d<b2)b2=d;}
   float w=smoothstep(.45,.95,T)*step(b2,3.),c=(b2-b1)*3.4;cA*=1.-.62*w*smoothstep(1.5,.1,c);cA=mix(cA,cA*vec3(.92,.74,.68),w*smoothstep(3.5,.5,c)*.6);gh-=vec3(D1.x*sx,0.,D1.y)*w*smoothstep(4.2,.6,c)*.9;} // clefts between the toes
- if(a.y<24.&&a.z>170.||a.x>205.&&a.y<770.)for(int i=0;i<10;i++){vec3 e=a-NC[i]+(i>0&&i<5?NA[i]*1.6:vec3(0.));if(dot(e,e)>200.)continue;vec3 N=normalize(NN[i]-NA[i]*dot(NN[i],NA[i])),S=cross(NA[i],N);float U=dot(e,S),V=dot(e,NA[i]),H=dot(e,N);if(dot(nr,N)<-.15||H<-8.)continue;
+ if(a.y<24.&&a.z>170.||a.x>205.&&a.y<770.)for(int i=0;i<10;i++){vec3 e=a-NC[i];if(dot(e,e)>200.)continue;vec3 N=normalize(NN[i]-NA[i]*dot(NN[i],NA[i])),S=cross(NA[i],N);float U=dot(e,S),V=dot(e,NA[i]),H=dot(e,N);if(dot(nr,N)<-.15||H<-8.)continue;
   vec2 hs=NS[i].xy;float cr=(V>0.?.10:.34)*U*U/hs.x;vec2 q=abs(vec2(U,V+(V>0.?cr:-cr)))-hs+2.2;float sd=length(max(q,0.))+min(max(q.x,q.y),0.)-2.2,px=max(length(fwidth(a)),.12),in1=1.-smoothstep(-px,px,sd),fr=smoothstep(-1.3,-.8,V+cr-hs.y);
   float old=uAge.x,lu=(1.-smoothstep(hs.y*.42,hs.y*.52,length(vec2(U*.75,V+hs.y*1.05))))*(i<5?.75:.25);vec3 bed=mix(vec3(.76,.36,.29),vec3(.70,.47,.30),old*(i<5?.45:.8));bed=mix(bed,vec3(.84,.60,.53),lu);bed=mix(bed,vec3(.84,.72,.60),fr*.65);bed*=.95+.10*n2;
   cA=mix(cA,cA*vec3(.72,.50,.44),smoothstep(1.5,.2,abs(sd-.4))*.5);cA=mix(cA,bed,in1);rgh=mix(rgh+.10*smoothstep(2.4,.4,sd),-.10,in1);
