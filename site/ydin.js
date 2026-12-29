@@ -4,6 +4,7 @@ import {RAKKO, GAP as ureterGap} from './rakko.js';
 import * as T from 'three';
 import {RUN, unpack, gauge} from './avaus.js';
 import {bounds, upTo} from './karvaryhmat.js';
+import {KIERRE, turns} from './kierre.js';
 
 export const KINDS = 5, MARKS = 12, COLS = 12; // column 8: bump strength, surface type, subsurface softness, slenderness (see SURF in atlas.js); 9-11: how a disease changes the whole part (paint in toiminnot.js): tint and its strength | swelling mm, height and width of nodules mm, opacity when see-through | from-to along the vessel or gut, winding mm, softness of the ends
 export function noiseTable() { // 64^3 random lattice. Each texel also holds its y and z neighbours, so two fetches give all eight corners of a cell.
@@ -23,7 +24,7 @@ function slopes(h, n) { // 128^3: the same lattice with a texel at every corner 
   const t = new T.Data3DTexture(d, m, m, m); t.wrapS = t.wrapT = t.wrapR = T.RepeatWrapping; t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; t.onUpdate = () => {t.image.data = null;}; /* 8 MB that is not needed twice */ return t;
 }
 export const U = { // shared uniforms
-  tP:{value:null}, tB:{value:null}, uElo:{value:1}, tG:{value:null}, tN:{value:null}, tD:{value:null}, uRest:{value:1}, uLo:{value:new T.Vector3()}, uSc:{value:1}, uGrp:{value:1}, uCut:{value:0}, uFront:{value:0}, uPl:{value:new T.Vector4()}, uDis:{value:new Float32Array(16)},
+  tP:{value:null}, tB:{value:null}, uElo:{value:1}, uKie:{value:new T.Vector2()}, tG:{value:null}, tN:{value:null}, tD:{value:null}, uRest:{value:1}, uLo:{value:new T.Vector3()}, uSc:{value:1}, uGrp:{value:1}, uCut:{value:0}, uFront:{value:0}, uPl:{value:new T.Vector4()}, uDis:{value:new Float32Array(16)},
   uGl:{value:new T.Vector2(1185,0)}, /* the surface of what is in the stomach: height mm, and how much the squeezing lifts it towards the pylorus, 0..1 */ uBr:{value:0}, uLev:{value:new T.Vector4(1,1,0,0)}, /* uLev: share of the full swing of the ribs and of the belly, closing of the eyelids */ uHb:{value:new T.Vector4(0,0,0,0)}, uTau:{value:new T.Vector4(9,9,0,0)}, uFx:{value:new T.Vector4(0,0,0,0)}, uFlow:{value:new T.Vector4(0,0,0,0)}, uAir:{value:new T.Vector4(0,0,0,0)}, uRak:{value:new T.Vector4(0,0,0,0)}, /* uRak: how far the bladder is from its scanned size (rakko.js), urine seen in it, urine in the urethra, travelled mm of the waves in the ureters */
   uMk:{value:Array.from({length:MARKS}, () => new T.Vector4(0,0,0,1))}, uMc:{value:Array.from({length:MARKS}, () => new T.Vector4(0,0,0,0))}, uSev:{value:0}, uHeat:{value:0},
   uKeh:{value:new T.Vector4(0,0,0,0)}, uKel:{value:new T.Vector4(0,0,0,10)}, uKen:{value:new T.Vector3(1,1,1)}, tK:{value:(t => {t.needsUpdate = true; return t;})(new T.Data3DTexture(new Uint8Array(4), 1, 1, 1))},
@@ -99,7 +100,7 @@ ${YIELD}vec3 seated(vec3 o,vec3 q,float th,float sd){return press(o,th*(1.-(1.-s
 vec3 soft(vec3 o,vec3 q,float th,float sd,float kind){if(kind>.5||abs(q.x)>40.||q.y<660.||q.y>750.||q.z<128.)return seated(o,q,th,sd);vec3 c=vec3(clamp(o.x,-.1,.1),o.yz);return o+seated(c,vec3(0.,q.yz),0.,sd)-c;} // the testes rest on the nose of the saddle whole, or their outer half would hang beside it
 uniform highp sampler2D tP,tB;uniform sampler2D tG,tA;uniform vec2 uAn;uniform vec3 uLo;uniform float uSc,uBr,uSev,uRest;uniform vec2 uAgeW;uniform vec4 uLev,uKal,uAge,uAge2,uHb,uTau,uFx,uAir,uRak,uMk[${MARKS}],uMc[${MARKS}];
 
-${RAKKO}
+${KIERRE}${RAKKO}
 #ifdef RAUHA
 /* A healthy part: nothing of diseases, age or body composition. uElo: 0 when the body stands still in its scanned pose, so that nothing moves */
 vec4 PT(int k){return texelFetch(tP,ivec2(k,int(pid+.5)),0);}
@@ -150,7 +151,9 @@ void body(out vec3 P,out vec3 N){
     if(w.y>0.){a+=w.y*texelFetch(tB,ivec2(g.y,0),0);b+=w.y*texelFetch(tB,ivec2(g.y+1,0),0);c+=w.y*texelFetch(tB,ivec2(g.y+2,0),0);}
     if(w.z>0.){a+=w.z*texelFetch(tB,ivec2(g.z,0),0);b+=w.z*texelFetch(tB,ivec2(g.z+1,0),0);c+=w.z*texelFetch(tB,ivec2(g.z+2,0),0);}
     if(w.w>0.){a+=w.w*texelFetch(tB,ivec2(g.w,0),0);b+=w.w*texelFetch(tB,ivec2(g.w+1,0),0);c+=w.w*texelFetch(tB,ivec2(g.w+2,0),0);}
-    vec4 h=vec4(p,1.);P=vec3(dot(a,h),dot(b,h),dot(c,h));N=vec3(dot(a.xyz,n),dot(b.xyz,n),dot(c.xyz,n));}
+    vec4 h=vec4(p,1.);P=vec3(dot(a,h),dot(b,h),dot(c,h));N=vec3(dot(a.xyz,n),dot(b.xyz,n),dot(c.xyz,n));
+    vec3 pa_,pb_,na_,nb_;if(kierre(sk,bi,w,q,p,n,pa_,pb_,na_,nb_)){P=N=vec3(0.);for(int i=0;i<4;i++){float k=w[i];if(k<=0.)continue;bool r=rolls(bi[i])>.5;a=fetchB(bi[i],0);b=fetchB(bi[i],1);c=fetchB(bi[i],2);h=vec4(r?pb_:pa_,1.);vec3 m=r?nb_:na_;P+=k*vec3(dot(a,h),dot(b,h),dot(c,h));N+=k*vec3(dot(a.xyz,m),dot(b.xyz,m),dot(c.xyz,m));}} // between the bones of the forearm: kierre.js
+  }
   if(uRest<.5){if(uSat.z>0.&&uSat.w>0.)P=soft(P,q,th,sd,t6.x);if((uTo.x>-90.||uTo.y+uTo.z>0.)&&PT(5).x!=3.)yield_(P,N);}P+=PT(0).xyz;vRest=q;vW=P;float ao=floor(pa.w/256.);vAF=vec4((pa.w-ao*256.)/255.,ao/255.,t6.x>8.5?nt.w/255.:flow,lb);vPid=pid;vEx=t6.x>9.5?sk?-fb.w/255.:max(fb.w,1.)/255.:0.;if(uHou>0.&&(sk||uHou>1.5)&&hou(q)>-40.&&!arm(bi.x))vEx=-2.;
   vFib=t6.x>8.5&&t6.x<9.5?zup(sg(fb.xyz)):vec3(0.);
   #ifdef KIND
@@ -228,7 +231,7 @@ void body(out vec3 P,out vec3 N){
     }if(uRel.x+uRel.y>0.&&sk)p+=n*relief(q,limb()); // the skin leans as the field stretches it; a lean one follows the veins and muscles
   deform(p,t6.x>.5&&t6.x<1.5&&nt.w>.5?-n:n,q,flow,t5,t6,mk);if(uRak.x!=0.&&t6.w>3.5&&t6.w<4.5)n=rakkoN(n,q);p*=.01; /* the inside of a hollow artery moves with its outside */
   vec4 w=bw/255.;vec3 o=vec3(0.),m=vec3(0.);float th=0.,sd=0.;if(uSat.w>0.&&uRest<.5){th=thighs(sd);lie(p,n,q,th);}
-  if(uRest>.5){o=p;m=n;}else for(int i=0;i<4;i++){float k=w[i];if(k<=0.)continue;float g=bi[i];vec4 a=fetchB(g,0),b=fetchB(g,1),c=fetchB(g,2);vec4 h=vec4(p,1.);o+=k*vec3(dot(a,h),dot(b,h),dot(c,h));m+=k*vec3(dot(a.xyz,n),dot(b.xyz,n),dot(c.xyz,n));}
+  vec3 pa_,pb_,na_,nb_;if(uRest>.5){o=p;m=n;}else {kierre(sk,bi,w,q,p,n,pa_,pb_,na_,nb_);for(int i=0;i<4;i++){float k=w[i];if(k<=0.)continue;float g=bi[i];bool r=rolls(g)>.5;vec4 a=fetchB(g,0),b=fetchB(g,1),c=fetchB(g,2);vec4 h=vec4(r?pb_:pa_,1.);vec3 l=r?nb_:na_;o+=k*vec3(dot(a,h),dot(b,h),dot(c,h));m+=k*vec3(dot(a.xyz,l),dot(b.xyz,l),dot(c.xyz,l));}}
   if(uRest<.5){if(uSat.z>0.&&uSat.w>0.)o=soft(o,q,th,sd,t6.x);if((uTo.x>-90.||uTo.y+uTo.z>0.)&&t5.x!=3.)yield_(o,m);}P=o+t0.xyz;N=m;vRest=q;vW=P;vFib=t6.x>8.5?zup(sg(fb.xyz)):vec3(0.);float ao=floor(pa.w/256.);vAF=vec4((pa.w-ao*256.)/255.,ao/255.,t6.x>8.5?nt.w/255.:flow,mk);vPid=pid;vEx=t6.x>9.5?sk?-fb.w/255.:max(fb.w,1.)/255.:0.;if(uHou>0.&&(sk||uHou>1.5)&&hou(q)>-40.&&!arm(bi.x))vEx=-2.;if(t6.x>9.5)vFib=vec3(0.);if(sk)vAF.w=limb();
   #ifdef KIND
   #if KIND==4||KIND==3
@@ -930,7 +933,7 @@ export class Core {
     const b = k.box; if (b) {U.uBx.value[0].set(b.c[0]*S, b.c[2]*S, -b.c[1]*S, b.r); U.uBx.value[1].set(b.s[0], b.s[2], b.s[1], 0); U.uBx.value[2].set(Math.cos(b.yaw), Math.sin(b.yaw), 0, 0);} o.set(k.top > -1e8 ? k.top*S : -99, Math.min(2, k.rods.length), b ? 1 : 0, b ? b.a : 0);
   }
   bones(G) { // z-up millimetres -> y-up decimetres
-    const d = this.bd; for (let g = 0, o = 0; g < G.length; g++, o += 12) {const m = G[g];
+    const d = this.bd, k = turns(G); U.uKie.value.set(...k); this.kie = k.map(v => .7*(1 - Math.cos(v/2))); /* dm: how far soft tissue may go outside the boxes that the bones carry */ for (let g = 0, o = 0; g < G.length; g++, o += 12) {const m = G[g];
       d[o] = m[0]; d[o+1] = m[2]; d[o+2] = -m[1]; d[o+3] = m[3]*.01; d[o+4] = m[8]; d[o+5] = m[10]; d[o+6] = -m[9]; d[o+7] = m[11]*.01; d[o+8] = -m[4]; d[o+9] = -m[6]; d[o+10] = m[5]; d[o+11] = -m[7]*.01;}
     this.tb.needsUpdate = true; this.posed = true; this.refit();
   }
@@ -940,7 +943,7 @@ export class Core {
       for (const s of p.sub) {const o = s.g*12, c = s.c, h = s.h, a = d[o], b = d[o+1], e = d[o+2], f = d[o+4], g = d[o+5], i = d[o+6], j = d[o+8], k = d[o+9], l = d[o+10];
         const x = a*c.x + b*c.y + e*c.z + d[o+3], y = f*c.x + g*c.y + i*c.z + d[o+7], z = j*c.x + k*c.y + l*c.z + d[o+11], X = A(a)*h.x + A(b)*h.y + A(e)*h.z, Y = A(f)*h.x + A(g)*h.y + A(i)*h.z, Z = A(j)*h.x + A(k)*h.y + A(l)*h.z;
         if (x - X < x0) x0 = x - X; if (y - Y < y0) y0 = y - Y; if (z - Z < z0) z0 = z - Z; if (x + X > x1) x1 = x + X; if (y + Y > y1) y1 = y + Y; if (z + Z > z1) z1 = z + Z;}
-      p.box.min.set(x0, y0, z0); p.box.max.set(x1, y1, z1); this.xf(p.dom, p.c.copy(p.rc));}
+      const b = p.sub.length > 1 ? Math.max(0, ...p.sub.map(s => s.g === 13 ? this.kie[0] : s.g === 39 ? this.kie[1] : 0)) : 0; p.box.min.set(x0 - b, y0 - b, z0 - b); p.box.max.set(x1 + b, y1 + b, z1 + b); this.xf(p.dom, p.c.copy(p.rc));}
   }
   // Where each part of the whole body can be seen from (nakyvat.py): bits for 192 directions, worked out beforehand. err: distance of the light mesh from the fine one in 0.01 mm.
   sights(o) {
@@ -991,7 +994,7 @@ export class Core {
   comb(cam, f, b) { // hair: how many strands are worth drawing from here
     const {mesh, un} = this.strands, S = this.P.find(p => p.en === 'skin'), px = un.uPxm.value = 200*Math.tan(cam.fov*Math.PI/360)/(innerHeight*this.gl.getPixelRatio()); let tri = 0;
     this.kp.forEach((p, i) => {const o = un.uKo.value[i]; o.set(p.off.x - S.off.x, p.off.y - S.off.y, p.off.z - S.off.z, 0); un.uKh.value.x = this.pd[p.k*COLS*4 + 3];});
-    const o = this.kb ||= [], kb2 = this.kb2 ||= new T.Box3(), kw = (this.kw ||= new T.Vector3()).copy(un.uKo.value[1]), pl = U.uPl.value, cut = U.uCut.value > .5, pad = .5 + (this.bulge || 0), hq = un.uHq.value = this.calmHair || 1; /* pad: the length of a hair, and how far soft tissue gives way */
+    const o = this.kb ||= [], kb2 = this.kb2 ||= new T.Box3(), kw = (this.kw ||= new T.Vector3()).copy(un.uKo.value[1]), pl = U.uPl.value, cut = U.uCut.value > .5, pad = .5 + (this.bulge || 0) + (this.posed && this.kie ? Math.max(...this.kie) : 0), hq = un.uHq.value = this.calmHair || 1; /* pad: the length of a hair, and how far soft tissue gives way */
     for (const m of mesh) {
       const i = m.kind, on = i === 1 ? un.uKv.value.z + un.uKv.value.y : un.uKv.value.x, q = i === 1 ? S : this.kp[0]; m.visible = false; if (!on || !q) continue; /* 2: the short hair of the sideburns and round the ears */
       bounds(m.sub, this.posed ? this.bd : null, o); b.min.set(o[0], o[1], o[2]); b.max.set(o[3], o[4], o[5]); b.expandByScalar(pad).translate(q.off); if (i === 1 && kw.lengthSq() > 1e-6) {kb2.copy(b).translate(kw); b.union(kb2);} /* the brows may lie apart from the skin */ if (!f.intersectsBox(b)) continue;
