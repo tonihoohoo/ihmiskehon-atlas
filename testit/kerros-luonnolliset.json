@@ -30,6 +30,7 @@
 {"osa": "^Ristiluun ja häntäluun sarvien", "sisalla": "^Risti-istuinkyhmyside", "syy": "Ohut side kulkee paksun siteen sisällä: säikeet sulautuvat toisiinsa ristiluun takana."},
 {"osa": "^Risti-suoliluunivelen takimmainen", "sisalla": "^Risti-istuinkyhmyside", "syy": "Siteiden säikeet jatkuvat toisiinsa ristiluun takana.", "max": 1.5},
 {"osa": "^Polven sisempi sivuside", "sisalla": "^Polven nivelkapseli", "syy": "Sivusiteen syvä osa on kiinni nivelkapselissa.", "max": 1.5},
+{"osa": "^Akillesjänne", "sisalla": "^Kantaluu", "syy": "Jänne kiinnittyy kantaluun kyhmyyn.", "max": 3},
 {"osa": "^Kallon kalvojänne", "sisalla": "^(Päälakiluu|Otsaluu|Takaraivoluu|Ohimoluu)", "syy": "Kalvojänne on kiinni kallossa. Sen ulkopinta on luun päällä, vain piiloon jäävä sisäpinta ulottuu luun pinnan alle.", "max": 3},
 {"osa": "^Nenän väliseinän rusto", "sisalla": "^Nenän rustot", "syy": "Väliseinän rusto jatkuu sivurustoihin, osat ovat kiinni toisissaan.", "max": 2},
 {"osa": "RUSTO_SIDE", "sisalla": "LUU", "syy": "Side, kapseli tai rusto kiinnittyy luuhun.", "max": 1},

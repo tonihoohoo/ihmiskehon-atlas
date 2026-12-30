@@ -23,7 +23,7 @@ def lift(P, head, capsule, L=[]): # over the head of a ball joint the capsule mu
         X = joined(head)[0].astype(float); c = np.linalg.lstsq(np.c_[2*X, np.ones(len(X))], (X*X).sum(1), rcond=None)[0][:3]; n = 6000; k = np.arange(n) + .5; z = 1 - 2*k/n; a = np.pi*(1 + 5**.5)*k; G = np.c_[np.cos(a)*np.sqrt(1 - z*z), np.sin(a)*np.sqrt(1 - z*z), z]; R = []
         for i in (head, capsule):
             D = dense(i) - c; r = np.linalg.norm(D, axis=1); o = np.zeros(n); np.maximum.at(o, cKDTree(G).query(D/r[:, None])[1], r); R.append(o)
-        t = cKDTree(G); near = lambda v, w: np.array([v[j].max() for j in t.query_ball_point(G, w)]); need = np.where((R[0] > 0) & (R[1] > 0), np.clip(R[0] + OVER - R[1], 0, 6), 0); need = near(need, .09); d, j = t.query(G, k=60); w = np.exp(-(d/.06)**2); need = (need[j]*w).sum(1)/w.sum(1); L[:] = [head, c, t, need, R[0].max()]
+        t = cKDTree(G); near = lambda v, w: np.array([v[j].max() for j in t.query_ball_point(G, w)]); need = np.where((R[0] > 0) & (R[1] > 0), np.clip(R[0] + (.25 if isinstance(head, list) else OVER) - R[1], 0, 6), 0); need = near(need, .09); d, j = t.query(G, k=60); w = np.exp(-(d/.06)**2); need = (need[j]*w).sum(1)/w.sum(1); L[:] = [head, c, t, need, R[0].max()]
     _, c, t, need, R = L; D = P - c; r = np.linalg.norm(D, axis=1); d, j = t.query(D/r[:, None], k=6); w = 1/(d + 1e-3); return D/r[:, None]*((need[j]*w).sum(1)/w.sum(1)*np.clip((R + 22 - r)/10, 0, 1))[:, None]
 def sleeve(bones, kind): # a small joint made anew: the capsule is a thin shell around the ends of the two bones, the disc fills the gap between them and the ligament is a band over the capsule
     Q = [shape(b) for b in bones]; Q = [(V.astype(float), F.astype(np.int64)) for V, F in Q]; near = Q[0][0][cKDTree(Q[1][0]).query(Q[0][0])[0] < 9]; a, b = near.min(0) - 12, near.max(0) + 12; h = .3; n = ((b - a)/h).astype(int) + 2
@@ -32,7 +32,7 @@ def sleeve(bones, kind): # a small joint made anew: the capsule is a thin shell 
     if kind == 'kapseli': f = np.minimum(np.minimum(d + .2, .9 - d), 5.5 - far)
     if kind == 'levy': f = np.minimum(np.minimum(1.4 - abs(D[0] - D[1]), .1 - d), 3.5 - far)
     if kind == 'side': # over the crease between the bones it runs straight
-        u = np.clip(.5 + (D[0] - D[1])/16, 0, 1); e = D[0]*(1 - u) + D[1]*u - 8*u*(1 - u); e = np.minimum(e, d); G = np.stack(np.gradient(gaussian_filter(e.reshape(n[2], n[1], n[0]), 2.5/h), h), -1).reshape(-1, 3)[:, ::-1]; up = G[:, 2]/np.maximum(np.linalg.norm(G, axis=1), 1e-6); f = np.minimum(np.minimum(np.minimum(e - .7 + .9*np.clip(far - 5.5, 0, 1), 1.8 - e), 7.5 - far), np.minimum((up - .35)*8, 6 - abs(g[:, 1] - near.mean(0)[1])))
+        u = np.clip(.5 + (D[0] - D[1])/16, 0, 1); e = D[0]*(1 - u) + D[1]*u - 8*u*(1 - u); e = np.minimum(e, d); G = np.stack(np.gradient(gaussian_filter(e.reshape(n[2], n[1], n[0]), 2.5/h), h), -1).reshape(-1, 3)[:, ::-1]; up = G[:, 2]/np.maximum(np.linalg.norm(G, axis=1), 1e-6); f = np.minimum(np.minimum(np.minimum(e - .5 + .7*np.clip(far - 5.5, 0, 1), 1.35 - e), 7.5 - far), np.minimum((up - .35)*8, 6 - abs(g[:, 1] - near.mean(0)[1])))
     f = gaussian_filter(f.reshape(n[2], n[1], n[0]), .35/h); f[0] = f[-1] = f[:, 0] = f[:, -1] = f[:, :, 0] = f[:, :, -1] = -1; X, F = igl.marching_cubes(f.ravel(), g, int(n[0]), int(n[1]), int(n[2]), 0.)[:2]; m = solid(X, F)
     if m.volume() < 0: m = solid(X, F[:, ::-1])
     m = max(m.decompose(), key=lambda p: p.volume()).simplify(.05).to_mesh(); return np.array(m.vert_properties, float)[:, :3], np.array(m.tri_verts, np.int64)
@@ -114,6 +114,8 @@ def normals(X, F):
     n = np.zeros_like(X); f = np.cross(X[F[:, 1]] - X[F[:, 0]], X[F[:, 2]] - X[F[:, 0]])
     for c in range(3): np.add.at(n, F[:, c], f)
     return n/np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+def ends_follow(Y, bones): # a part made anew moves with both bones: at each end with its own bone, in between with a mix
+    d = [cKDTree(K.v(b)).query(Y)[0] for b in bones]; u = np.clip(.5 + (d[0] - d[1])/6, 0, 1); q = np.round(255*u*u*(3 - 2*u)).astype(np.uint8); W = np.zeros((len(Y), 8), np.uint8); W[:, 0], W[:, 1] = K.w(bones[0])[0, 0], K.w(bones[1])[0, 0]; W[:, 4], W[:, 5] = 255 - q, q; W[q == 0, 1] = 0; k = q == 255; W[k, 0], W[k, 1], W[k, 4], W[k, 5] = W[k, 1], 0, 255, 0; return W
 def part(a):
     i, move, up, new, ends, cut, out = a; global OUT; OUT = out; log = []; X0, F0 = shape(i); F = F0.astype(np.int64); X = X0.astype(float)
     if new: X, F = sleeve(*new); log.append('muotoiltu uudelleen')
@@ -144,7 +146,7 @@ def part(a):
     else: Y, G = X, F
     V, raw0, w0 = K.v(i), K.r(i), K.w(i); t = cKDTree(V if new else V + (X[np.unique(V.round(3), axis=0, return_inverse=True)[1].reshape(-1)] - X0[np.unique(V.round(3), axis=0, return_inverse=True)[1].reshape(-1)])) # the look and the bones of each corner come from the nearest old one
     _, j = t.query(Y); raw = raw0[j].copy(); raw[:, :6] = np.round((Y - K.lo)/K.sc*65535).astype('<u2').view(np.uint8).reshape(-1, 6); raw[:, 8:11] = np.round(normals(Y, G)*127).astype(np.int8).view(np.uint8); W = raw[:, :6].copy().view('<u2')*K.sc/65535 + K.lo
-    return i, dict(id=i, V=W.round(4).ravel().tolist(), raw=raw.ravel().tolist(), W=w0[j].ravel().tolist(), F=G.ravel().tolist(), virhe=[0, .15], t={'mi': MADE} if new else {}), log
+    return i, dict(id=i, V=W.round(4).ravel().tolist(), raw=raw.ravel().tolist(), W=(ends_follow(Y, new[0]) if new else w0[j]).ravel().tolist(), F=G.ravel().tolist(), virhe=[0, .15], t={'mi': MADE} if new else {}), log
 if __name__ == '__main__':
     d = json.load(open(sys.argv[1])); out = sys.argv[2]; os.makedirs(out, exist_ok=True); [os.remove(os.path.join(out, f)) for f in os.listdir(out)]; todo = {e[0] for e in d['paat']} | set(d['leikkaa']); move = {i: g for g in d['siirra'] for i in g}; up = {i: (g[0], g[1], d['malja'].get(g[1])) for g in d['nosta'] for i in g[1:]}
     with get_context('spawn').Pool(4) as p:
