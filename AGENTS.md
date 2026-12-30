@@ -58,6 +58,14 @@ Sukupuolielinten alueella sääntö 9 menee näiden vaiheiden edelle.
 
 Mittaustulos ilman kuvaa ei riitä, eikä kuva ilman mittausta, kun kyse on liikkeestä tai nopeudesta. Kerro myös, mitä jäi tarkistamatta.
 
+## Mallin läpikäynti kerroksittain
+
+Malli korjataan sisältä ulospäin kerros kerrallaan. Suunnitelma ja valmiin kerroksen ehdot ovat [issuessa 182](https://github.com/tonihoohoo/ihmiskehon-atlas/issues/182).
+
+- Kun kerros täyttää ehdot, edetään seuraavaan. Erillistä hyväksyntää ei tarvita.
+- Tarkista päällekkäisyydet, liian isot raot, puolierot ja katkeavat osat sekä sopivuus liittyviin osiin, vaikka ne ovat eri kerroksessa.
+- Jos kohta korjataan vasta tulevassa kerroksessa, kirjaa se kommenttina sen kerroksen issueen.
+
 ## Sukupuolielinten muokkaus
 
 - Sääntö koskee kuvakaappauksia, joita otetaan työn tekemistä tai tarkistamista varten. Se ei muuta sivun sisältöä eikä sivun omaa kuvan tallennusta.

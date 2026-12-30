@@ -3,7 +3,7 @@
 # A part that moved in the same change is measured in its new place. Nothing is measured from people.
 import sys, os, json, collections, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from saumat import K, weld, inside
-LAYER = {'bone':1, 'tooth':1, 'cart':2, 'lig':2, 'muscle':3, 'sense':4, 'artery':6, 'vein':6, 'nerve':7, 'nervep':7, 'lymf':7} # the others: 5, inner organs. As in testit/kerros.mjs
+LAYER = {'bone':1, 'tooth':1, 'cart':2, 'lig':2, 'muscle':3, 'nerve':4, 'sense':4, 'artery':6, 'vein':6, 'nervep':7, 'lymf':7} # the others: 5, inner organs. As in testit/kerros.mjs
 TOUCH, GAP, DEEP, MANY = .3, .5, .5, 3 # mm, mm, mm deeper than before, corners
 def run(U):
     out = []; V = {i: weld(i) for i in K.P}; box = {i: (v.min(0), v.max(0)) for i, (v, _) in V.items() if len(v)}
