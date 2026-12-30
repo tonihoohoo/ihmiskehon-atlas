@@ -442,27 +442,7 @@
   },
   {
    "laji": "luonnollinen",
-   "kohde": "^Z757fd\\|Zfc8ad\\|puoli$",
-   "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
-  },
-  {
-   "laji": "luonnollinen",
-   "kohde": "^FMA16586\\|Z9347c\\|puoli$",
-   "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
-  },
-  {
-   "laji": "luonnollinen",
-   "kohde": "^FMA16587\\|lonkka_poikki_L\\|puoli$",
-   "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
-  },
-  {
-   "laji": "luonnollinen",
    "kohde": "^Z9347c\\|nivelrusto_lonkkamalja_R\\|puoli$",
-   "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
-  },
-  {
-   "laji": "luonnollinen",
-   "kohde": "^FMA16586\\|risti_istuinkarki_R\\|puoli$",
    "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
   },
   {
@@ -533,11 +513,6 @@
   {
    "laji": "luonnollinen",
    "kohde": "^nivelrusto_reisiluu_ala_L\\|polvi_poikki_L\\|puoli$",
-   "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
-  },
-  {
-   "laji": "luonnollinen",
-   "kohde": "^FMA24475\\|polvi_poikki_L\\|puoli$",
    "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
   },
   {
@@ -737,11 +712,6 @@
   },
   {
    "laji": "luonnollinen",
-   "kohde": "^polvi_poikki_L\\|irti$",
-   "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
-  },
-  {
-   "laji": "luonnollinen",
    "kohde": "^perineaalikudos\\|irti$",
    "syy": "Välilihan keskus kiinnittyy lihaksiin, ei luuhun (yleinen anatominen tieto, issue 185)"
   },
@@ -783,11 +753,6 @@
   {
    "laji": "luonnollinen",
    "kohde": "^ranne_puolikuu_kolmio_kammen_L\\|ranne_vene_kolmio_kammen_L\\|puoli$",
-   "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
-  },
-  {
-   "laji": "luonnollinen",
-   "kohde": "^Zc3020\\|polvi_poikki_R\\|puoli$",
    "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
   },
   {

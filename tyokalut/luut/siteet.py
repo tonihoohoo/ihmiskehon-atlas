@@ -1,6 +1,6 @@
 # Ligaments, capsules and cartilages end at the surface of the bone (issue 185): what runs inside a bone is cut away just under its surface, and an end that stops short is brought to it.
 # RAW=raw/ python3 tyokalut/luut/siteet.py kohdat.json ulos/; then node tyokalut/sukuelimet/asenna.mjs site ulos/   (raw/ is made by pura.mjs; needs manifold3d besides laskenta/vaatimukset.txt)
-# kohdat.json: {"siirra":[[ids that may move together, as a whole], ...], "uusi":{part:[[bone, bone], 'kapseli', 'levy' or 'side']}, "nosta":[[cartilage of the head, capsule, ligaments on it, ...], ...], "malja":{capsule:bone of the socket}, "paat":[[id, id of the target, [x, y, z] of the end], ...], "leikkaa":{id:[ids of the parts that stay whole], ...}}
+# kohdat.json: {"siirra":[[ids that may move together, as a whole], ...], "uusi":{part:[[bone, bone], 'kapseli', 'levy' or 'side']}, "nosta":[[cartilage of the head, capsule, ligaments on it, ...], ...], "malja":{capsule:bone of the socket}, "paat":[[id, id of the target, [x, y, z] of the end], ...], "leikkaa":{id:[ids of the parts that stay whole], ...}, "valja":{id:[parts it stays clear of]}, "yli":{id:[bone, direction, mm, normal and offset of a plane if needed]}} (yli: cut away what hangs over the edge of the bone in that direction)
 # What shows on the outside stays as it was: moving the sunken places to the surface instead made thorns and holes. Computed from the model itself, nothing is measured from people.
 import sys, os, json, numpy as np, igl, manifold3d as mf
 from multiprocessing import get_context
@@ -117,7 +117,7 @@ def normals(X, F):
 def ends_follow(Y, bones): # a part made anew moves with both bones: at each end with its own bone, in between with a mix
     d = [cKDTree(K.v(b)).query(Y)[0] for b in bones]; u = np.clip(.5 + (d[0] - d[1])/6, 0, 1); q = np.round(255*u*u*(3 - 2*u)).astype(np.uint8); W = np.zeros((len(Y), 8), np.uint8); W[:, 0], W[:, 1] = K.w(bones[0])[0, 0], K.w(bones[1])[0, 0]; W[:, 4], W[:, 5] = 255 - q, q; W[q == 0, 1] = 0; k = q == 255; W[k, 0], W[k, 1], W[k, 4], W[k, 5] = W[k, 1], 0, 255, 0; return W
 def part(a):
-    i, move, up, new, ends, cut, out = a; global OUT; OUT = out; log = []; X0, F0 = shape(i); F = F0.astype(np.int64); X = X0.astype(float)
+    i, move, up, new, ends, cut, out, clear, over = a; global OUT; OUT = out; log = []; X0, F0 = shape(i); F = F0.astype(np.int64); X = X0.astype(float)
     if new: X, F = sleeve(*new); log.append('muotoiltu uudelleen')
     if move: # parts that belong together keep their places to each other
         s, k = settle(np.concatenate([shape(j)[0] for j in move]).astype(float), sorted({q for q in cut if K.P[q]['s'] == 'bone'})); X = X + s; log.append('siirretty %.1f mm, luussa vielä %.0f %% pisteistä' % (np.linalg.norm(s), 100*k))
@@ -131,10 +131,15 @@ def part(a):
         v0 = B.volume()
         hard = [q for q in cut if K.P[q]['s'] == 'bone' or 'rusto' in K.P[q]['n']]; 
         for q in ([hard] if hard else []) + [[q] for q in cut if q not in hard]:
-            c = core(q, *box, 14 if v0 > 8000 else 6, SINK if q is hard or not (up and i == up[1]) else -.3, q is hard and any('nivelrusto' in j for j in q)) # a capsule stays clear of the ligaments on it
+            c = core(q, *box, 14 if v0 > 8000 else 6, -.3 if up and i == up[1] and q is not hard or q[0] in clear else SINK, q is hard and any('nivelrusto' in j for j in q)) # a capsule stays clear of the ligaments on it
             if c is None: continue
             v = B.volume(); B = B - c
             if v - B.volume() > .02*v0: log.append('%s -%.0f %%' % (K.P[q[0]]['n'] + (' ym.' if len(q) > 1 else ''), 100*(v - B.volume())/v0))
+        if over: # flaps that hang over the edge of a bone to its other side
+            c = core([over[0]], box[0] - 6, box[1] + 6, box[2], 9, SINK, False); n = np.array(over[1], float); n /= np.linalg.norm(n); v = B.volume()
+            for q in np.arange(.6, over[2], .6): B = B - c.translate((n*q).tolist())
+            if len(over) > 3: B = B.trim_by_plane(over[3], over[4]) # the thin ends beyond a plane
+            log.append('reunan yli %.0f %%' % (100*(v - B.volume())/v0))
         P = B.decompose(); lab = np.asarray(igl.facet_components(F)[1]).ravel(); on = np.zeros(len(X), int); on[F.ravel()] = np.repeat(lab, 3); own = on[cKDTree(X).query([np.array(p.to_mesh().vert_properties)[:, :3].mean(0) for p in P])[1]]; top = {q: max(p.volume() for p, o in zip(P, own) if o == q) for q in set(own.tolist())} # each strand of a ligament is judged on its own
         keep = [p for p, o in zip(P, own.tolist()) if p.volume() > max(.3, CRUMB*top[o])]; B = mf.Manifold.batch_boolean(keep, mf.OpType.Add)
         for p in P: # a hollow around a part inside this one comes as a piece with a negative volume
@@ -146,11 +151,11 @@ def part(a):
     else: Y, G = X, F
     V, raw0, w0 = K.v(i), K.r(i), K.w(i); t = cKDTree(V if new else V + (X[np.unique(V.round(3), axis=0, return_inverse=True)[1].reshape(-1)] - X0[np.unique(V.round(3), axis=0, return_inverse=True)[1].reshape(-1)])) # the look and the bones of each corner come from the nearest old one
     _, j = t.query(Y); raw = raw0[j].copy(); raw[:, :6] = np.round((Y - K.lo)/K.sc*65535).astype('<u2').view(np.uint8).reshape(-1, 6); raw[:, 8:11] = np.round(normals(Y, G)*127).astype(np.int8).view(np.uint8); W = raw[:, :6].copy().view('<u2')*K.sc/65535 + K.lo
-    return i, dict(id=i, V=W.round(4).ravel().tolist(), raw=raw.ravel().tolist(), W=(ends_follow(Y, new[0]) if new else w0[j]).ravel().tolist(), F=G.ravel().tolist(), virhe=[0, .15], t={'mi': MADE} if new else {}), log
+    return i, dict(id=i, V=W.round(4).ravel().tolist(), raw=raw.ravel().tolist(), W=(ends_follow(Y, new[0]) if new else w0[j]).ravel().tolist(), F=G.ravel().tolist(), virhe=[0, .3], t={'mi': MADE} if new else {}), log
 if __name__ == '__main__':
     d = json.load(open(sys.argv[1])); out = sys.argv[2]; os.makedirs(out, exist_ok=True); [os.remove(os.path.join(out, f)) for f in os.listdir(out)]; todo = {e[0] for e in d['paat']} | set(d['leikkaa']); move = {i: g for g in d['siirra'] for i in g}; up = {i: (g[0], g[1], d['malja'].get(g[1])) for g in d['nosta'] for i in g[1:]}
     with get_context('spawn').Pool(4) as p:
         while todo: # a part is cut only after the parts that cut it are ready
             now = sorted(i for i in todo if not todo & set(d['leikkaa'].get(i, []))); assert now, 'osat odottavat toisiaan'
-            for i, o, log in p.imap_unordered(part, [(i, move.get(i), up.get(i), d['uusi'].get(i), [e[1:] for e in d['paat'] if e[0] == i], d['leikkaa'].get(i, []), out) for i in now], 1): json.dump(o, open(os.path.join(out, i + '.json.osa'), 'w')); os.replace(os.path.join(out, i + '.json.osa'), os.path.join(out, i + '.json')); print(K.P[i]['n'], K.P[i]['e'], '|', '; '.join(log), flush=True)
+            for i, o, log in p.imap_unordered(part, [(i, move.get(i), up.get(i), d['uusi'].get(i), [e[1:] for e in d['paat'] if e[0] == i], d['leikkaa'].get(i, []), out, d.get('valja', {}).get(i, []), d.get('yli', {}).get(i)) for i in now], 1): json.dump(o, open(os.path.join(out, i + '.json.osa'), 'w')); os.replace(os.path.join(out, i + '.json.osa'), os.path.join(out, i + '.json')); print(K.P[i]['n'], K.P[i]['e'], '|', '; '.join(log), flush=True)
             todo -= set(now)
