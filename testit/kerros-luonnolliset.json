@@ -1,6 +1,6 @@
 {
 "huom":"Mikä osa kuuluu toisen osan sisälle ja miksi (testit/kerros.mjs). osa ja sisalla: nimen säännöllinen lauseke, L: latinankielisestä nimestä, tai ryhmä LUU, LUUPÄÄ, RUSTO_SIDE, LIHAS, VALTIMO, LASKIMO, SUONI, HERMO, HERMO_SUONI, AIVO. max: suurin hyväksytty syvyys millimetreinä. paattyy: vain, kun suonen tai hermon pää on toisen osan sisällä. Säännöt perustuvat yleiseen anatomiseen tietoon. valmiit: kerrokset, jotka omistaja on hyväksynyt; niissä ei saa olla selittämättömiä kohtia.",
-"valmiit":[],
+"valmiit":[1],
 "parit":[
 {"osa": ".", "sisalla": "^Aivo-selkäydinneste", "syy": "Aivot, selkäydin, hermot ja suonet ovat aivo-selkäydinnesteessä."},
 {"osa": "^(Hammasluu|Hammasydin|Hammassementti)", "sisalla": "hammas", "syy": "Hampaan kerrokset ovat sisäkkäin."},
