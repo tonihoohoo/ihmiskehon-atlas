@@ -48,7 +48,7 @@
 {"osa": "L:accessorius", "sisalla": "L:sternocleido|trapezius", "syy": "Tunnettu kulku lihaksen läpi (sama luettelo kuin tyokalut/lapimenot/luok.py)."},
 {"osa": "^(Selkäydin|Selkäytimen|Etummainen selkäydinvaltimo|Lanne-ristipunos|Nikamavaltimo|Kylkivälihermo)", "sisalla": "rintanikama|lannenikama|kaulanikama|^Ristiluu$|^Välilevy|^Häntäluu", "syy": "Hermo tai suoni kulkee selkäydinkanavassa tai nikaman aukossa."},
 {"osa": "^Hammaskiille", "sisalla": "hammas", "syy": "Hampaan kerrokset ovat sisäkkäin."},
-{"osa": "LUUPÄÄ", "sisalla": "LUUPÄÄ", "syy": "Kallon luut lomittuvat saumoissaan.", "max": 1.5},
+{"osa": "LUUPÄÄ", "sisalla": "LUUPÄÄ", "syy": "Kallon luut lomittuvat saumoissaan.", "max": 1},
 {"osa": "RUSTO_SIDE", "sisalla": "RUSTO_SIDE", "syy": "Siteet, kapselit ja rustot ovat kiinni toisissaan.", "max": 1},
 {"osa": "AIVO", "sisalla": "AIVO", "syy": "Vierekkäiset aivojen osat rajautuvat toisiinsa.", "max": 1.5},
 {"osa": "^(Yläkukkula|Alakukkula)", "sisalla": "^Keskiaivot", "syy": "Kukkulat ovat osa keskiaivoja."},
