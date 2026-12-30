@@ -1,7 +1,6 @@
 // The tree of parts: one panel for browsing, searching, filtering and hiding, the same on a computer and on a phone.
 // atlas.js owns the model; this file only asks what is on show (A.st) and tells what should be (A.set, A.only, A.dim).
-const AREAS = [['paa', 'Pää', ['kallo', 'aivot', 'korva', 'hammas']], ['kaula', 'Kaula'], ['rinta', 'Rinta', ['rintakeha', 'sydan']], ['vatsa', 'Vatsa', ['vatsa', 'selkaranka', 'selkasiteet']], ['lantio', 'Lantio'],
-  ['kasivarsi', 'Käsivarsi'], ['kasi', 'Käsi', ['kasisiteet']], ['jalka', 'Jalka', ['polvi']], ['jalkatera', 'Jalkaterä', ['jalkasiteet']]];
+import {AREAS, HOMES, homes, sort, covering} from './alueet.js';
 const KINDS = {bone:'Luut', tooth:'Hampaat', heart:'Sydän', artery:'Valtimot', nerve:'Aivot ja selkäydin', nervep:'Hermot'};
 const IMAGES = ['rontgen', 'magneetti'], MANY = 24; // a group with more rows than this is divided by the area of the body
 const SVG = (p, c = '') => `<svg viewBox="0 0 20 20" aria-hidden="true" class="${c}">${p}</svg>`, LID = '<path d="M2 10q8-10.5 16 0-8 10.5-16 0z"/>';
@@ -33,17 +32,18 @@ export function tree(A) {
     const m = new Map(); for (const p of L) {const k = p.n + '|' + p.l + '|' + p.s + '|' + (p.e ? '' : p.k); const o = m.get(k); if (o && !o.parts.some(r => r.e === p.e)) o.parts.push(p); else m.set(o ? k + p.k : k, {id:id + '/' + p.id, n:p.n, c:A.rowOf(p).c, parts:[p], leaf:true});}
     for (const o of m.values()) {if (o.parts.length === 1) o.n = o.parts[0].lab; o.parts.sort((a, b) => a.e < b.e ? -1 : 1);} return [...m.values()].sort(cmp);
   };
-  const homes = new Map(), area = p => {if (!p.e) return p.r; const k = p.n + p.s; if (!homes.has(k)) homes.set(k, (A.P().find(o => o.e === 'L' && o.n === p.n && o.s === p.s) || p).r); return homes.get(k);}; // a pair stays together also when its two middles fall on different sides of a border
+  let home = null, homeOf = null; const area = p => {const z = A.zones(); if (homeOf !== z) {homeOf = z; home = homes(z);} return home.get(p) || '';}; // in a list of one layer every part has one place only
   const group = (id, n, c, parts, kids, more) => parts.length ? {id, n, c, parts, kids, ...more} : null;
-  const areas = (L, id, c) => {const one = leaves(L, id); return one.length <= MANY ? one : AREAS.map(([r, n]) => group(id + '/' + r, n, c, L.filter(p => area(p) === r), g => leaves(g.parts, g.id))).filter(Boolean);};
+  const areas = (L, id, c) => {const one = leaves(L, id); return one.length <= MANY ? one : [...HOMES, ['', 'Koko kehossa']].map(([r, n]) => group(id + '/' + r, n, c, L.filter(p => area(p) === r), g => leaves(g.parts, g.id))).filter(Boolean);};
   const inside = (y, L, id) => { // under a system: its kinds, then the areas
     const kinds = y.s.filter(s => L.some(p => p.s === s)); if (kinds.length < 2 || !kinds.every(s => KINDS[s])) {const roots = L.filter(p => /^periodontal lig/.test(p.en)); return roots.length ? [...areas(L.filter(p => !roots.includes(p)), id, y.c), group(id + '/juuri', 'Hampaiden juurikalvot', y.c, roots, g => leaves(g.parts, g.id))] : areas(L, id, y.c);}
     return kinds.map(s => group(id + '/' + s, KINDS[s], y.c, L.filter(p => p.s === s), g => areas(g.parts, g.id, y.c)));
   };
   const systems = (L, id, whole) => SYS.map(y => group(id + y.k, y.n, y.c, L.filter(p => A.rowOf(p) === y), g => whole ? inside(y, g.parts, g.id) : leaves(g.parts, g.id))).filter(Boolean);
-  const viewNode = (k, id) => {const f = VIEWS[k]?.[1]; return f && group(id + 'n-' + k, VIEWS[k][0], '', A.P().filter(p => p.m && f(p)), g => systems(g.parts, g.id + '/'), {view:k, special:true});};
+  const zoneNode = (a, L, id) => {const z = A.zones().get(a.k), S = L && new Set(L); return group(id + 'a-' + a.k, a.n, '', S ? z.parts.filter(p => S.has(p)) : z.parts, g => [...(a.osat || []).map(o => zoneNode(o, S && g.parts, g.id + '/')).filter(Boolean), ...systems(g.parts, g.id + '/')], {view:a.k, puoli:z.puoli});};
   const cache = new Map(), kidsOf = g => {const key = g.id + '|' + show + side + q.value; let L = cache.get(key); if (!L) cache.set(key, L = g.kids(g)); return L;};
-  const roots = L => by === 'sys' ? systems(L, '', 1) : AREAS.map(([r, n, v]) => group('a-' + r, n, '', L.filter(p => area(p) === r), g => [...(q.value || show || side ? [] : (v || []).map(k => viewNode(k, g.id + '/')).filter(Boolean)), ...systems(g.parts, g.id + '/')])).filter(Boolean);
+  const narrowed = () => q.value || show || side;
+  const roots = L => by === 'sys' ? systems(L, '', 1) : [...AREAS.map(a => zoneNode(a, narrowed() ? L : null, '')), group('a-iho', 'Iho ja ihonalainen rasva', '', L.filter(covering), g => leaves(g.parts, g.id))].filter(Boolean);
 
   /* ---------- rows ---------- */
   const state = L => {let a = 0, g = 0, n = 0; const M = L.some(p => !aside(p)) ? L.filter(p => !aside(p)) : L; for (const p of M) {const v = A.st(p); n++; if (v === 2) a++; else if (v) g++;} return !a && !g ? 0 : a === n ? 2 : g === n ? 1 : 3;}; // 3: some of them
@@ -66,10 +66,11 @@ export function tree(A) {
   function tools(r) { // what can be done to the row that was pressed last
     const g = r.g, t = html('div'), some = () => {if (g.leaf && g.parts.includes(A.sel()) && r.one) return [A.sel()]; const on = g.leaf ? g.parts.filter(p => A.st(p)) : []; return on.length ? on : g.parts;}; /* in a view of one knee the other one is not brought along */ t.className = 'teot';
     if (g.leaf && g.parts.length > 1) for (const [k, n] of [['', 'Molemmat'], ['L', 'Vasen'], ['R', 'Oikea']]) {const b = words(n, () => {r.one = k; A.choose(g.parts.find(p => p.e === k) || g.parts[0]);}, 'puoli'); b.dataset.k = k; t.append(b);}
+    if (g.puoli) for (const [k, n] of [['', 'Molemmat'], ['L', 'Vasen'], ['R', 'Oikea']]) {const b = words(n, () => {r.one = k; A.view(g.view, k); r.act();}, 'puoli'); b.dataset.k = k; t.append(b);}
     if (t.childElementCount) t.append(html('hr'));
-    t.append(words('Vain tämä', () => g.view ? A.view(g.view) : A.only(some())), words('Korosta', () => A.dim(some())), words('Haalea', e => A.set(some(), state(some()) === 1 ? 2 : 1)));
+    t.append(words('Vain tämä', () => g.view ? A.view(g.view, r.one) : A.only(some())), words('Korosta', () => A.dim(some())), words('Haalea', e => A.set(some(), state(some()) === 1 ? 2 : 1)));
     t.children[t.childElementCount - 3].title = 'Piilota kaikki muu'; t.children[t.childElementCount - 2].title = 'Tee muista haaleita'; t.lastChild.title = 'Tee tästä haalea'; if (g.leaf) t.append(words('Tiedot', () => A.tell(), 'puh-vain'));
-    r.act = () => {for (const b of t.querySelectorAll('.puoli')) b.setAttribute('aria-pressed', (r.one || '') === b.dataset.k); }; r.act();
+    r.act = () => {for (const b of t.querySelectorAll('.puoli')) b.setAttribute('aria-pressed', (g.view ? A.at() === g.view ? A.side() : '-' : r.one || '') === b.dataset.k); }; r.act();
     r.tools = t; r.e.firstChild.after(t);
   }
 
@@ -79,7 +80,7 @@ export function tree(A) {
     for (const b of ways.children) b.setAttribute('aria-pressed', b.dataset.k === by); for (const b of chips.children) b.setAttribute('aria-pressed', b.dataset.k === show || b.dataset.k === side);
     const hit = text ? A.find(text) : null; let L = (hit ? hit.parts : A.P()).filter(p => p.m && (!side || p.e === side) && (!show || !aside(p) && (show === 'on') === !!A.st(p)));
     if (hit) {
-      const f = A.fold(text), spots = AREAS.flatMap(a => a[2] || []).filter(k => A.fold(VIEWS[k][0]).split(' ').some(w => w.startsWith(f))); if (spots.length) {head('Alueet'); for (const k of spots) {const g = viewNode(k, 'h-'); if (g) row(g, 0, list);}}
+      const f = A.fold(text), spots = AREAS.flatMap(a => [a, ...a.osat || []]).filter(a => A.fold(a.n).split(' ').some(w => w.startsWith(f))); if (spots.length) {head('Alueet'); for (const a of spots) {const g = zoneNode(a, null, 'h-'); if (g) row(g, 0, list);}}
       if (L.length) {
         const s = html('div'), n = html('b'); s.className = 'joukko'; n.textContent = L.length === 1 ? '1 osa' : L.length + ' osaa'; s.append(n, words('Vain nämä', () => A.only(L)), words('Näytä', () => A.set(L, 2)), words('Piilota', () => A.set(L, 0))); list.append(s);
         const best = leaves(L.slice(0, 40), 'h'), order = new Map(L.map((p, i) => [p, i])); best.sort((a, b) => Math.min(...a.parts.map(p => order.get(p))) - Math.min(...b.parts.map(p => order.get(p))));
@@ -106,7 +107,7 @@ export function tree(A) {
   let last = null;
   function reveal(p) {
     if (q.value || show || side || !box.offsetParent) return; if ([...rows.values()].some(r => r.g.leaf && r.g.parts.includes(p))) return see(p); let L = roots(A.P().filter(p => p.m)), g;
-    for (let i = 0; i < 6 && (g = L.find(g => !g.special && g.parts.includes(p))) && !g.leaf; i++) {open.add(g.id); L = kidsOf(g);} if (g) {const o = rows.get(act); act = g.id; draw(1); see(p);}
+    for (let i = 0; i < 6 && (g = L.find(g => g.parts.includes(p))) && !g.leaf; i++) {open.add(g.id); L = kidsOf(g);} if (g) {const o = rows.get(act); act = g.id; draw(1); see(p);}
   }
   const see = p => {const r = [...rows.values()].find(r => r.g.leaf && r.g.parts.includes(p)); if (!r) return; const b = r.e.getBoundingClientRect(), v = $('layers').getBoundingClientRect(); if (b.top < v.top + top.offsetHeight + 40 || b.bottom > v.bottom - 60) $('layers').scrollTop += b.top - v.top - v.height*.45;};
 
