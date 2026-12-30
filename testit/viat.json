@@ -393,5 +393,357 @@
    "kohde": "^transv_perinei_syva_L\\|transv_perinei_syva_R\\|paikka$",
    "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
   }
+ ],
+ "raot": [
+  {
+   "laji": "vika",
+   "kohde": "^FMA13505\\|FMA8391\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^lanneselan_peitinkalvo_L\\|selka_karki\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA13507\\|FMA8531\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA13323\\|sc_levy_L\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^Z926ad\\|anokokkygeaaliside\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^Z1c2b4\\|lanneselan_peitinkalvo_L\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^Z926ad\\|lanneselan_peitinkalvo_L\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^Z1c2b4\\|okahaarakeside_L5_S1\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA46442\\|Z71f55\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^Z757fd\\|Zfc8ad\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA16586\\|Z9347c\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA16587\\|lonkka_poikki_L\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^Z9347c\\|nivelrusto_lonkkamalja_R\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA16586\\|risti_istuinkarki_R\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^varvas5_keski_pohja_L\\|varvas5_keski_ulko_L\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^Zd0db5\\|kasi_pidake_seina_3_4_L\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^kasi_pidake_seina_3_4_L\\|ranne_varttina_selka_L\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^kasi_pidake_seina_3_4_L\\|nivelrusto_varttinaluu_ala_L\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^holkki4_A4_R\\|holkki4_C3_R\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA24441\\|kasi_jannekalvo_R\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^holkki2_A2_R\\|holkki2_C1_R\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^holkki2_A2_R\\|sormi2_tyvi_sade_R\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^holkki2_A2_R\\|sormi2_tyvi_levy_R\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^holkki2_A2_L\\|sormi2_tyvi_kyynar_L\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA66791\\|holkki5_A1_L\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^holkki5_A2_R\\|ranne_poikittainen_syva_R\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^ranne_poikittainen_pinta_R\\|sormi5_sagitta_kyynar_R\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^nivelrusto_reisiluu_ala_L\\|polvi_poikki_L\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA24475\\|polvi_poikki_L\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^Z63207\\|Ze5ab2\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^Z90f64\\|Zad4a2\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^jalka_tela_kanta_etu_L\\|nivelrusto_kantakuutio_L\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^jalkapohjan_jannekalvo_L\\|varvas1_tyvi_sisa_L\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA24512\\|varvas2_tyvi_kapseli_L\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA24512\\|varvas2_tyvi_ulko_L\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^FMA52736\\|FMA53649\\|puoli$",
+   "syy": "Kasvojen ohuiden luiden väli on mallissa eri puolilla erilainen. Luut koskettavat naapureitaan saumoissa, ja saumat on katsottu leikkauksesta (issue 211)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^FMA53646\\|FMA54738\\|puoli$",
+   "syy": "Kasvojen ohuiden luiden väli on mallissa eri puolilla erilainen. Luut koskettavat naapureitaan saumoissa, ja saumat on katsottu leikkauksesta (issue 211)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^FMA54738\\|FMA9710\\|puoli$",
+   "syy": "Kasvojen ohuiden luiden väli on mallissa eri puolilla erilainen. Luut koskettavat naapureitaan saumoissa, ja saumat on katsottu leikkauksesta (issue 211)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^kasvot_viisaus_ala_R\\|kasvot_viisaus_yla_R\\|puoli$",
+   "syy": "Viisaudenhampaan ja naapurihampaan väli vaihtelee luonnostaan (yleinen anatominen tieto, issue 211)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^FMA55697\\|kasvot_viisaus_ala_R\\|puoli$",
+   "syy": "Viisaudenhampaan ja naapurihampaan väli vaihtelee luonnostaan (yleinen anatominen tieto, issue 211)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^FMA53656\\|FMA55700\\|puoli$",
+   "syy": "Hampaan ja viereisen luun etäisyys vaihtelee luonnostaan. Osien ei tarvitse koskettaa tässä kohdassa (yleinen anatominen tieto, issue 211)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^FMA53656\\|hammas_second_molar_upper_juurisementti_L\\|puoli$",
+   "syy": "Hampaan ja viereisen luun etäisyys vaihtelee luonnostaan. Osien ei tarvitse koskettaa tässä kohdassa (yleinen anatominen tieto, issue 211)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA53656\\|hammas_second_molar_upper_juurikalvo_L\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^FMA53656\\|hammas_second_molar_upper_hammasluu_L\\|puoli$",
+   "syy": "Hampaan ja viereisen luun etäisyys vaihtelee luonnostaan. Osien ei tarvitse koskettaa tässä kohdassa (yleinen anatominen tieto, issue 211)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^FMA53649\\|hammas_central_incisor_upper_ydin_L\\|puoli$",
+   "syy": "Hampaan ja viereisen luun etäisyys vaihtelee luonnostaan. Osien ei tarvitse koskettaa tässä kohdassa (yleinen anatominen tieto, issue 211)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^FMA53650\\|FMA53655\\|puoli$",
+   "syy": "Kasvojen ohuiden luiden väli on mallissa eri puolilla erilainen. Luut koskettavat naapureitaan saumoissa, ja saumat on katsottu leikkauksesta (issue 211)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^FMA53656\\|hammas_second_molar_upper_ydin_L\\|puoli$",
+   "syy": "Hampaan ja viereisen luun etäisyys vaihtelee luonnostaan. Osien ei tarvitse koskettaa tässä kohdassa (yleinen anatominen tieto, issue 211)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^hammas_second_molar_upper_kiille_R\\|kasvot_viisaus_ala_R\\|puoli$",
+   "syy": "Viisaudenhampaan ja naapurihampaan väli vaihtelee luonnostaan (yleinen anatominen tieto, issue 211)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^FMA8012\\|FMA9187\\|puoli$",
+   "syy": "Kylkiluun ja nikaman nivelessä on luonnostaan rustoa ja rako. Leveys vaihtelee puolittain, ja kohta on katsottu leikkauksesta (issue 211)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA10458\\|FMA8012\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^FMA8012\\|FMA9165\\|puoli$",
+   "syy": "Kylkiluun ja nikaman nivelessä on luonnostaan rustoa ja rako. Leveys vaihtelee puolittain, ja kohta on katsottu leikkauksesta (issue 211)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^FMA8039\\|FMA9187\\|puoli$",
+   "syy": "Kylkiluun ja nikaman nivelessä on luonnostaan rustoa ja rako. Leveys vaihtelee puolittain, ja kohta on katsottu leikkauksesta (issue 211)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA13495\\|FMA8039\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^FMA8148\\|FMA9209\\|puoli$",
+   "syy": "Kylkiluun ja nikaman nivelessä on luonnostaan rustoa ja rako. Leveys vaihtelee puolittain, ja kohta on katsottu leikkauksesta (issue 211)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA13500\\|FMA8148\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA13501\\|FMA8093\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^FMA8093\\|FMA9922\\|puoli$",
+   "syy": "Kylkiluun ja nikaman nivelessä on luonnostaan rustoa ja rako. Leveys vaihtelee puolittain, ja kohta on katsottu leikkauksesta (issue 211)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^FMA8093\\|FMA9248\\|puoli$",
+   "syy": "Kylkiluun ja nikaman nivelessä on luonnostaan rustoa ja rako. Leveys vaihtelee puolittain, ja kohta on katsottu leikkauksesta (issue 211)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^FMA8202\\|FMA9945\\|puoli$",
+   "syy": "Kylkiluun ja nikaman nivelessä on luonnostaan rustoa ja rako. Leveys vaihtelee puolittain, ja kohta on katsottu leikkauksesta (issue 211)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA13502\\|FMA8202\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^FMA8202\\|FMA9922\\|puoli$",
+   "syy": "Kylkiluun ja nikaman nivelessä on luonnostaan rustoa ja rako. Leveys vaihtelee puolittain, ja kohta on katsottu leikkauksesta (issue 211)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA13503\\|FMA8256\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA13504\\|FMA8310\\|puoli$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^FMA8310\\|FMA9968\\|puoli$",
+   "syy": "Kylkiluun ja nikaman nivelessä on luonnostaan rustoa ja rako. Leveys vaihtelee puolittain, ja kohta on katsottu leikkauksesta (issue 211)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^tarsus_ala_L\\|irti$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^tarsus_ala_R\\|irti$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^tarsus_yla_L\\|irti$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^tarsus_yla_R\\|irti$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^polvi_poikki_L\\|irti$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^perineaalikudos\\|irti$",
+   "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  }
  ]
 }
