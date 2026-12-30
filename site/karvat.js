@@ -28,9 +28,9 @@ function site(x, y, z, nx, ny, nz) {
   const arm = a > 178 + ss(1000, 1100, y)*-8 && y < 1290;
   if (arm) {
     if (y > 1010) {d = 1.3*ss(1260, 1180, y); L = 7; w = .09; D = [-s*.35, -1, 0];}
-    else if (y > 735) {const back = ss(.55, -.15, nz + .35*-nx*s*-1); d = (6.5*ss(775, 830, y) + 1.6*(1 - ss(775, 830, y)))*(.12*ss(805, 835, y) + (1 - .12*ss(805, 835, y))*back)*ss(740, 765, y); L = 8 + 5*ss(790, 860, y); D = [-s*.75, -1, -.2];}
+    else if (y > 735) {const back = ss(.55, -.15, nz + .35*-nx*s*-1); d = (6.5*ss(775, 830, y) + 1.6*(1 - ss(775, 830, y)))*(.12*ss(805, 835, y) + (1 - .12*ss(805, 835, y))*back)*ss(740, 765, y); L = 8 + 5*ss(790, 860, y); w = .073; D = [-s*.75, -1, -.2];}
   } else if (y < 860 && a < 200 && !(y > 790 && a < 30 + (y - 800)*.62 && nz > -.05) || y < 700) { // legs
-    const th = ss(440, 490, y); d = th ? 2.6*th*ss(860, 760, y)*(.45 + .55*ss(-.5, .3, nz + nx*s*.5)) : 0; d += 5.2*(1 - th)*ss(70, 135, y)*ss(400, 380, y)*(.55 + .45*ss(-.8, .2, nz + nx*s*.4)) + 1.6*(1 - th)*ss(380, 400, y)*ss(1, .4, nz); L = th ? 13 : 14; D = [s*.25*(nz > 0 ? 1 : -.4), -1, 0]; old = .75*(1 - th);
+    const th = ss(440, 490, y); d = th ? 2.6*th*ss(860, 760, y)*(.45 + .55*ss(-.5, .3, nz + nx*s*.5)) : 0; d += 5.2*(1 - th)*ss(70, 135, y)*ss(400, 380, y)*(.55 + .45*ss(-.8, .2, nz + nx*s*.4)) + 1.6*(1 - th)*ss(380, 400, y)*ss(1, .4, nz); L = th ? 13 : 14; w = .097; D = [s*.25*(nz > 0 ? 1 : -.4), -1, 0]; old = .75*(1 - th);
     if (y < 30 && ny > .5 && z > 175 && z < 203) {d = .8; L = 5; D = [s*.3, 0, 1];}
   } else if (nz > -.05 && y < 1360) {
     const up = ss(1190, 1240, y); d = 6*g2(x, 34)*ss(1160, 1215, y)*ss(1345, 1290, y) + 3.2*g2(a - 66, 34)*ss(1185, 1215, y)*ss(1320, 1270, y) + 3.6*g2(hypot(a - 105, y - 1235) - 17, 9); L = 14; w = .13; {const m = x + (soft(y/17, 3, 1) - .5)*26; D = [-(m < 0 ? -1 : 1)*.8*ss(0, 42, abs(m)), up*.5 - .35, 0];} curl = .22;
@@ -91,7 +91,7 @@ export async function grow(core, {small}) {
       else if (P[1] > 1538 && P[1] < 1558 && P[2] > 140 && ax > 6 && ax < 58) {let m = area(a, b, c)*1.9*(small ? .8 : 1); m = (m|0) + (R() < m%1 ? 1 : 0); while (m--) {bary(); at(a, b, c); const x = abs(P[0]), s = P[0] < 0 ? -1 : 1, bx = x - 31, by = P[1] - (1549.5 - bx*bx*.006), tp = 1 - .55*ss(0, 22, bx), e = abs(by)/(4.9*tp); if (R() > ss(1.05, .35, e)*ss(-23, -14, bx)*ss(25, 14, bx)) continue; const g = .95 - (bx + 20)*.031 - by*.10; short(i3, 1, (5.2 + 3.2*ss(-20, -4, bx))*(.75 + .5*R()), .085*(small ? 1.25 : 1), [s, g, 0], .34, .16, 0);}}
       continue;
     }
-    const q = site(P[0], P[1], P[2], n[0], n[1], n[2]); if (!q) continue; let m = area(a, b, c)*.01*q.d*QB*1.25; m = (m|0) + (R() < m%1 ? 1 : 0); while (m--) {bary(); at(a, b, c); short(i3, 2, q.L*(.55 + .75*R()), q.w*(small ? .75 : .62)*(.55 + .8*R()), q.D, q.lift, q.curl, q.old);}
+    const q = site(P[0], P[1], P[2], n[0], n[1], n[2]); if (!q) continue; let m = area(a, b, c)*.01*q.d*QB*1.25; m = (m|0) + (R() < m%1 ? 1 : 0); while (m--) {bary(); at(a, b, c); short(i3, 2, q.L*(.44 + .6*R()), q.w*(small ? .75 : .62)*(.55 + .8*R()), q.D, q.lift, q.curl, q.old);}
   }
   for (const side of [-1, 1]) for (const low of [0, 1]) { // eyelashes on the edges of the lids
     const edge = [], c = EYE(side); for (const q of LASH[low]) {let m = -1, near = .5; for (const i of hvEye) {const d = hypot((X[i*3] - c[0])*side - q[0], X[i*3+1] - c[1] - q[1], X[i*3+2] - c[2] - q[2]); if (d < near) {near = d; m = i;}} if (m >= 0 && m !== edge[edge.length-1]) edge.push(m);} // front edge of the lid, from the nose outwards
@@ -120,8 +120,8 @@ export async function grow(core, {small}) {
     e=cameraPosition-P;float lim=kind>1.5?.38:.45,kp=smoothstep(.05,.9,ke.z*.8/mm/lim);w*=1.-.65*position.y*position.y;if(uAlfa>.5){float f=min(uHq,clamp(ke.z*3.2/mm,.25,1.)),wd=max(w,1.1*mm);if(lod>f)show=0.;vA=min(1.,w/wd*uHq/f)*(1.-.5*position.y*position.y);w=wd;kp=1.;}else{vA=1.;if(lod>min(uHq,ke.z*.8/mm/lim))show=0.;w=max(w,lim*mm*(1.-.4*position.y));}
     P+=normalize(cross(d,e)+1e-6)*position.x*w*.005*show;if(show<.5)P=vec3(0.,-900.,0.);
     vec3 v=normalize(e),up=normalize(v-d*dot(v,d));N=normalize(N*(kind<.5?.85:1.)+up*.45);vT=d;
-    float gr=kind<.5?uAge.z*(1.+.3*c1.w)-.008:uAge.z*(kind<1.5?.75:.6);bool wh=kd.w<gr;vec3 col=mix(vec3(.020,.0105,.0062),vec3(.074,.037,.019),fract(kd.w*7.3+kd.y*3.1));if(kind>1.5)col*=2.;
-    if(wh)col=vec3(.54,.49,.415)*(.75+.35*kd.y);else col=mix(col,vec3(.17,.14,.115),uAge.z*.35);col=mix(mix(vec3(.047,.024,.0126)*(kind>1.5?2.:1.),vec3(.52,.47,.40),clamp(gr,0.,1.)),col,kp);float sh=kind<.5?smoothstep(20.,10.,L):0.;vC=col*(kind<.5?mix(mix(.80,1.35,position.y),1.45,sh)*mix(vec3(1.),vec3(1.12,.95,.82),sh):vec3(1.));
+    float gr=kind<.5?uAge.z*(1.+.3*c1.w)-.008:uAge.z*(kind<1.5?.75:.6);bool wh=kd.w<gr;vec3 col=mix(vec3(.020,.0105,.0062),vec3(.074,.037,.019),fract(kd.w*7.3+kd.y*3.1));if(kind>1.5)col*=4.2;
+    if(wh)col=vec3(.54,.49,.415)*(.75+.35*kd.y);else col=mix(col,vec3(.17,.14,.115),uAge.z*.35);col=mix(mix(vec3(.047,.024,.0126)*(kind>1.5?4.2:1.),vec3(.52,.47,.40),clamp(gr,0.,1.)),col,kp);float sh=kind<.5?smoothstep(20.,10.,L):0.;vC=col*(kind<.5?mix(mix(.80,1.35,position.y),1.45,sh)*mix(vec3(1.),vec3(1.12,.95,.82),sh):vec3(1.));
     float ly=mix(.6,c2.w*.5+.5,kp);vO=kind<.5?mix(mix(.38,1.,smoothstep(0.,.8,t)*(.45+.55*ly)),1.,max(op*.8,wh?.45:0.)):mix(.6,1.,position.y);vO=mix(vO,1.05,sh*.85);
   }`;
   const mat = new T.MeshStandardMaterial({roughness:.6, metalness:0, side:T.DoubleSide}), mk = thin => {const m = mat.clone(); if (thin) {m.transparent = true; m.depthWrite = false;} m.onBeforeCompile = s => {
