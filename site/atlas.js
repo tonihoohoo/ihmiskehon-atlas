@@ -255,7 +255,7 @@ const VIEWS = {
 /* The areas of the male body (alueet.js) take the place of the views above, which the female model still uses. A limb is looked at one side at a time. */
 let zones = null, zoneN = 0, limbSide = 'L'; const OLDVIEW = {kasivarsi:'ylaraaja', kasisiteet:'kasi', jalkasiteet:'jalkatera', selkasiteet:'selkaranka'}, ZONE = new Map(allAreas.map(a => [a.k, a]));
 const zonesNow = () => {const L = P.filter(p => p.m); if (!zones || zoneN !== L.length) {zoneN = L.length; zones = sortAreas(L, p => ({z0:p.rbox.min.y*100, z1:p.rbox.max.y*100, r:p.r}));} return zones;}, sided = (L, z) => z.puoli && limbSide ? L.filter(p => p.e !== (limbSide === 'L' ? 'R' : 'L')) : L;
-if (!nainen.on) {const {koko, hammas, luuranko, rontgen, magneetti, verenkierto, hermosto} = VIEWS; for (const k in VIEWS) delete VIEWS[k]; Object.assign(VIEWS, {koko}, Object.fromEntries([...ZONE].map(([k, z]) => [k, [z.n, p => (!z.puoli || p.e !== (limbSide === 'L' ? 'R' : 'L')) && zonesNow().get(k).set.has(p)]])), {hammas, luuranko, rontgen, magneetti, verenkierto, hermosto});}
+if (!nainen.on) {const {koko, hammas, luuranko, rontgen, magneetti, verenkierto, hermosto} = VIEWS; for (const k in VIEWS) delete VIEWS[k]; Object.assign(VIEWS, {koko}, Object.fromEntries([...ZONE].map(([k, z]) => [k, [z.n, p => (!z.puoli || p.e !== (limbSide === 'L' ? 'R' : 'L')) && (zonesNow().get(k).set.has(p) || !!z.mukana?.(p))]])), {hammas, luuranko, rontgen, magneetti, verenkierto, hermosto});}
 if (nainen.on) {nainen.views(VIEWS); LOOKS.NAIS = 1; OWN.unshift(...nainen.OWN); SURF.unshift(...nainen.SURF);}
 const show = () => {hidden.clear(); faint.clear();};
 // the layers of a tooth stand in for the whole tooth when it is cut open or looked at in its own view
@@ -514,7 +514,7 @@ function labels(rest) {
 const CUTDIR = {pysty:[1,.1,.35], etu:[.2,.1,1], poikki:[.2,1,.6]}; // look at the cut face
 function setView(k, quiet, side = 'L') {
   limbSide = side; if (!nainen.on && OLDVIEW[k]) k = OLDVIEW[k]; const zone = !nainen.on && ZONE.get(k) && zonesNow().get(k), of = L => sided(L, zone); before = null; if (!VIEWS[k]) k = 'koko'; if (plane && view !== k) setPlane(null); view = k; const f = VIEWS[k][1]; show(); joint = false; select(null, 1); // a cut belongs to the view it was made in
-  scope = zone ? new Set(of([...zone.parts, ...zone.side]).map(p => p.k)) : f ? new Set(P.filter(p => p.m && f(p)).map(p => p.k)) : null; if (zone) for (const p of of([...zone.long, ...zone.side])) faint.add(p.k); // what runs on past the area, and the bones beside it, are outlines
+  scope = zone ? new Set(of([...zone.parts, ...zone.side, ...zone.mukana ? P.filter(p => p.m && zone.mukana(p)) : []]).map(p => p.k)) : f ? new Set(P.filter(p => p.m && f(p)).map(p => p.k)) : null; if (zone) for (const p of of([...zone.long, ...zone.side])) faint.add(p.k); // what runs on past the area, and the bones beside it, are outlines
   if (!f) SYS.forEach(y => {mode[y.k] = y.off ? 0 : y.k === 'iho' ? 1 : 2; dis[y.k].value = 0;});
   if (nainen.on) {nainen.dim(k, P, faint); nainen.cutting(k, plane, P, faint);}
   const limb = !zone && /^kasi$|^kasisiteet$|^jalkatera$|^jalkasiteet$/.test(k); if (limb || k === 'kasi') for (const p of P) if (p.id.startsWith('kasi_jannekalvo')) faint.add(p.k); if (limb) for (const p of P) if (p.m && f(p) && p.rbox.max.y - p.rbox.min.y > (k[0] === 'j' ? 3 : 1.9)) faint.add(p.k); // what reaches far up the limb is only an outline

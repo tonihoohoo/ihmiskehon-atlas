@@ -7,7 +7,7 @@ const OLD = path.join(import.meta.dirname, 'hyvaksytyt'), OUT = path.resolve(opt
 
 /* ---------- the pictures ---------- */
 const L = [], add = (n, sivu, f, a, o = {}) => L.push({n, sivu, f, a, ...o}), CUT = {pysty:[1,.12,.25], etu:[.25,.12,1], poikki:[.05,1,.3]}; // sivu: runko = only the body, tyopoyta and puhelin = the whole page
-for (const v of ['koko','luuranko','paa','kallo','aivot','hammas','korva','selkaranka','selkasiteet','rintakeha','sydan','vatsa','lantio','kasivarsi','kasi','kasisiteet','polvi','jalkasiteet','jalkatera','verenkierto','hermosto']) add('nakyma-' + v, 'runko', 'view', {v});
+for (const v of ['koko','luuranko','paa','kallo','aivot','hammas','korva','kaula','selka','selkaranka','rinta','rintakeha','sydan','vatsa','lantio','kasivarsi','kasi','alaraaja','polvi','jalkatera','verenkierto','hermosto']) add('nakyma-' + v, 'runko', 'view', {v});
 add('koko-takaa', 'runko', 'view', {v:'koko', d:[-.4,.05,-1]}); add('iho-edesta', 'runko', 'view', {v:'koko', iho:2}); add('iho-takaa', 'runko', 'view', {v:'koko', iho:2, d:[-.4,.05,-1]}); add('iho-kasvot', 'runko', 'view', {v:'koko', iho:2, at:[0,1545,130], r:1.7, d:[.45,.05,1]});
 add('hermosto-lantio-lahelta', 'runko', 'view', {v:'hermosto', at:[0,900,60], r:2.4, d:[-.3,.05,-1]}); add('hermosto-kaula-lahelta', 'runko', 'view', {v:'hermosto', at:[70,1370,60], r:1.8, d:[.5,.1,1]}); add('hermosto-kasi-lahelta', 'runko', 'view', {v:'hermosto', at:[245,790,120], r:1.4, d:[.3,.1,1]});
 for (const v of ['koko','aivot','sydan','lantio','polvi']) for (const k in CUT) add(`leikkaus-${v}-${k}`, 'runko', 'view', {v, cut:k, d:CUT[k], ...v === 'polvi' ? {at:[80,470,70], r:1.7} : {}});

@@ -6,7 +6,7 @@ Opetuskäyttöön, ei diagnoosiin.
 
 ## Mitä siinä on
 
-- **Rakenne:** miehen kehossa on 2 234 osaa suomeksi ja latinaksi. Osia voi hakea, eristää, räjäyttää ja leikata. Mukana ovat myös korvan sisäosat: kuuloluut, simpukka ja kaarikäytävät. Hammas-näkymä avaa hampaan kerroksiksi: kiille, hammasluu, ydin, juurisementti ja juurikalvo.
+- **Rakenne:** miehen kehossa on 2 234 osaa suomeksi ja latinaksi. Osat ovat puumaisessa luettelossa kerroksittain ja alueittain, ja niitä voi hakea, suodattaa, piilottaa, haalentaa, eristää, räjäyttää ja leikata. Mukana ovat myös korvan sisäosat: kuuloluut, simpukka ja kaarikäytävät. Hammas-näkymä avaa hampaan kerroksiksi: kiille, hammasluu, ydin, juurisementti ja juurikalvo.
 - **Kiinnitysalueet ja reitit:** lihasten lähtö- ja kiinnitysalueet luissa, hermon ja valtimon reitti lihakseen sekä luiden nimetyt kohdat.
 - **Röntgen ja magneettikuva:** kuva lasketaan mallista kudosten mitatuilla vaimennus- ja relaksaatioarvoilla, ja murtuma tai repeämä näkyy siinä. Vertailuksi on oikeita potilaskuvia avoimista artikkeleista.
 - **Liikkuvuus:** vapaassa asennossa nivelet pysähtyvät miehiltä mitattuihin rajoihin. Säädin vie jäykästä notkeaan, ja yliliikkuvuutta voi kokeilla Beightonin testin liikkeillä.
@@ -41,6 +41,8 @@ npx serve site
 | Tiedosto | Tehtävä |
 |---|---|
 | `site/atlas.js` | näkymä, valinta, räjäytys, leikkaus, haku |
+| `site/puu.js`, `site/puu.css` | osaluettelo: kerrokset, alueet, haku, piilotus ja kumoaminen sekä tumma ja vaalea teema |
+| `site/alueet.js` | kehon alueet ja niiden ryhmät: mikä osa kuuluu minnekin |
 | `site/ydin.js` | piirto: varjostimet, luurangon taivutus, aineiston purku |
 | `site/toiminnot.js` | liike, elintoiminnot, vammat, ikääntyminen |
 | `site/liike.js` | tuki- ja liikuntaelinmalli ja lihasvoimien ratkaisu |

@@ -1,4 +1,4 @@
-// The browser of parts and views in the side panel of a wide window. node testit/tyopoyta.mjs [--sivusto folder]
+// The tree of parts: layers, areas, the skin as one whole, hiding and undo, search. node testit/tyopoyta.mjs [--sivusto folder]
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -27,24 +27,41 @@ try {
   }));
   await page.route('https://fonts.g**', r => r.abort());
   await page.goto(`http://localhost:${server.address().port}/?testi`);
-  const panel = page.locator('#selaus'), list = page.locator('#luettelo');
-  await panel.getByText('Näkymät').click();
-  await list.getByText('Polvi', {exact:true}).click();
-  await page.locator('#views [data-k=polvi][aria-pressed=true]').waitFor();
-  await panel.getByText('Osat').click();
-  await panel.locator('input').fill('patella');
-  for (const side of ['vasen', 'oikea']) {
-    const name = 'Polvilumpio, ' + side;
-    await list.getByText(name, {exact:true}).click();
-    await page.locator('#info .k').filter({hasText:'kehon ' + side + ' puoli'}).waitFor();
-    assert.equal(await page.locator('#info h2').textContent(), 'Polvilumpio');
-    assert.equal(await list.locator('[aria-pressed=true]').textContent(), name);
-  }
-  await page.setViewportSize({width:402, height:780});
-  await panel.waitFor({state:'detached'});
-  await page.setViewportSize({width:1024, height:690});
-  await panel.waitFor();
-  await page.locator('#sys').waitFor();
+  await page.waitForFunction(() => window.atlas && !atlas.busy, null, {timeout:120000});
+  const tree = page.locator('#puu'), row = t => tree.locator('.oksa').filter({has:page.locator(':scope>.rivi .nimi>span', {hasText:new RegExp('^' + t + '$')})}).last(), name = t => row(t).locator('.nimi').first().click(), eye = t => row(t).locator('.silma').first().click();
+  const does = (t, b) => row(t).locator(':scope>.teot').getByText(b, {exact:true}).click(), by = k => tree.locator(`.tapa2 [data-k=${k}]`).click(), top = () => tree.locator('.lista>.oksa>.rivi .nimi>span').allTextContents();
+  const st = (...L) => page.evaluate(L => L.map(n => atlas.st(atlas.P.find(p => p.n === n))).join(''), L), snap = () => page.evaluate(() => atlas.P.map(p => atlas.st(p)).join('')), SKIN = ['Iho', 'Korvat', 'Huulet', 'Hiukset', 'Kulmakarvat'];
+
+  /* the layers go from the outside in; the skin, its ears, lips and hair go and come as one */
+  assert.deepEqual((await top()).slice(0, 3), ['Iho ja karvat', 'Ihonalainen rasva', 'Lihakset']);
+  await eye('Iho ja karvat'); assert.equal(await st(...SKIN), '22222', 'haalea iho tulee silmästä ensin kokonaan näkyviin');
+  await name('Iho ja karvat'); await eye('Hiukset ja karvat'); assert.equal(await st(...SKIN), '22200', 'vain karvat pois');
+  await eye('Hiukset ja karvat'); await eye('Iho'); assert.equal(await st(...SKIN), '00000', 'ihon mukana lähtevät korvat, huulet ja karvat');
+  await eye('Iho'); assert.equal(await st(...SKIN), '22222');
+
+  /* the areas: every part under the skin has its place, and in the trunk only one of the groups of an area has it */
+  await by('alue'); assert.deepEqual(await top(), ['Pää', 'Kaula', 'Selkä', 'Rinta', 'Vatsa', 'Lantio', 'Kädet', 'Jalat']);
+  const holes = await page.evaluate(async () => {
+    const {AREAS, KINDS, covering, sort} = await import('./alueet.js'), P = atlas.P.filter(p => p.m), Z = sort(P, p => ({z0:p.rbox.min.y*100, z1:p.rbox.max.y*100, r:p.r})), bad = [], kinds = KINDS.flatMap(k => k[2]), parts = a => Z.get(a.k).parts;
+    const down = a => {if (!a.osat) {if (a.lajit) for (const p of parts(a)) if (!kinds.includes(p.s)) bad.push(`${a.n}: ${p.n} ei ole missään lajissa`); return;} const n = new Map(); for (const o of a.osat) for (const p of parts(o)) n.set(p, (n.get(p) || 0) + 1);
+      for (const p of parts(a)) if (!n.has(p)) bad.push(`${a.n}: ${p.n} ei ole missään ryhmässä`); for (const [p, i] of n) {if (!Z.get(a.k).set.has(p)) bad.push(`${a.n}: ${p.n} ei kuulu alueelle`); if (i > 1 && a.has) bad.push(`${a.n}: ${p.n} on ${i} ryhmässä`);} a.osat.forEach(down);};
+    AREAS.forEach(down); const all = new Set(AREAS.flatMap(parts)); for (const p of P) if (all.has(p) === covering(p)) bad.push(`${p.n}: ${covering(p) ? 'peittää kehon mutta on alueella' : 'ei ole millään alueella'}`); return bad;
+  }); assert.deepEqual(holes, []);
+
+  /* what is done in the areas takes the skin off, opening a row does not; undo brings both back; an area put away comes back as it was */
+  await name('Kaula'); assert.equal(await st('Iho'), '2'); const was = await snap();
+  await eye('Kaula'); assert.equal(await st('Iho', 'Kieliluu'), '00'); await tree.locator('.alas button').first().click(); assert.equal(await snap(), was, 'kumoaminen');
+  await does('Kaula', 'Korosta'); assert.equal(await st('Iho', 'Kieliluu', 'Maksa'), '021'); await tree.locator('.alas button').last().click();
+  await name('Kaula'); await name('Kaula'); await does('Kaula', 'Haalea'); await does('Kaula', 'Kokonaan'); const before = await snap(); for (const a of ['Pää', 'Kädet']) {await eye(a); assert.notEqual(await snap(), before); await eye(a); assert.equal(await snap(), before, a + ': piilotus ja palautus');}
+
+  /* search, and the two sides of a pair */
+  await tree.locator('input').fill('patella'); await name('Polvilumpio');
+  for (const [b, side] of [['Vasen', 'vasen'], ['Oikea', 'oikea']]) {await does('Polvilumpio', b); await page.locator('#info .k').filter({hasText:'kehon ' + side + ' puoli'}).waitFor(); assert.equal(await page.locator('#info h2').textContent(), 'Polvilumpio');}
+  await tree.locator('input').fill(''); await page.setViewportSize({width:402, height:780}); await page.locator('#menu').click(); await tree.waitFor(); await page.setViewportSize({width:1024, height:690}); await tree.waitFor();
+  await page.evaluate(() => {atlas.F.go('rakenne'); atlas.setView('kallo');}); assert.equal(await page.evaluate(() => atlas.P.filter(p => p.s === 'tooth' && p.m && !p.ham).every(p => atlas.st(p) === 2) && atlas.P.some(p => p.s === 'tooth' && atlas.st(p) === 2)), true, 'kallon kuvassa on hampaat');
+
+  /* the button that folds the panel away is within reach on every tab */
+  for (const t of ['vaivat', 'keho', 'liike']) {await page.evaluate(t => atlas.F.go(t), t); await page.waitForTimeout(300); assert.equal(await page.evaluate(() => {const r = document.getElementById('sivuun').getBoundingClientRect(); return document.elementFromPoint(r.x + r.width/2, r.y + r.height/2)?.closest('button')?.id;}), 'sivuun', t + ': paneelin sulkunappi jää toisen alle');}
   assert.deepEqual(errors, []);
-  console.log('Kunnossa: näkymä, osien suodatus ja valinta sekä ikkunan koon vaihto');
+  console.log('Kunnossa: kerrokset, alueet, iho kokonaisuutena, piilotus ja kumoaminen, haku ja ikkunan koon vaihto');
 } finally {await browser.close(); server.close();}

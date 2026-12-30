@@ -53,7 +53,7 @@ const calfM = V('Etummainen säärilihas', 'Takimmainen säärilihas', 'Isovarpa
 const shank = any(calfM, calfV, legSkin, V('Sääriluu$', 'Pohjeluu$', 'Säären luuvälikalvo', 'Akillesjänne', '(Leveä|Hoikka) kantalihas', 'Kaksoiskantalihas', 'Polvitaivelihas', 'Yhteinen pohjehermo', '(Etummainen|Takimmainen|Poikittainen) sääri-pohjeluuside'));
 const foot = (p, a) => a.r === 'jalkatera' && p.s !== 'fat' || V('Akillesjänne', '(Etummainen|Takimmainen|Poikittainen) sääri-pohjeluuside')(p) || calfM(p) || calfV(p);
 
-/* k: its name in the page, n: shown, vali: [lowest, highest, share]: what has less than that share of its height here is shown faint, vieressa: bones shown faint beside it, suunta: where it is looked at from, kohde: what the picture is centred on, puoli: a limb, one side at a time, lajit: its parts are listed by kind, from KINDS. The sub-areas of an area cover all of it, and a part is in one of them only */
+/* k: its name in the page, n: shown, vali: [lowest, highest, share]: what has less than that share of its height here is shown faint, vieressa: bones shown faint beside it, suunta: where it is looked at from, kohde: what the picture is centred on, puoli: a limb, one side at a time, mukana: parts of another group that are in its picture as well, as the teeth in the skull, lajit: its parts are listed by kind, from KINDS. The sub-areas of an area cover all of it, and a part is in one of them only */
 const joint = S('lig', 'cart');
 const vessel = S('artery', 'vein'), nerves = S('nerve', 'nervep'), nodes = S('lymf'), within = (...F) => (p, a) => F.every(f => f(p, a)), not = (...F) => (p, a) => !F.some(f => f(p, a)), skull = (p, a) => p.s === 'bone' && a.r === 'paa' && !level(p);
 const brain = (p, a) => p.s === 'nerve' && a.r === 'paa' && !cord(p) || V('Aivolisäke', 'Käpylisäke')(p), eye = p => p.s !== 'bone' && V('Värikalvo', 'Sarveiskalvo', 'Mykiö', 'Kovakalvo \\(silmä', 'Verkkokalvo', 'Kyynel', 'Puolikuupoimu', 'Silmän ', 'Yläluomen', 'Alaluomen', 'Silmävaltimo', 'Silmälaskimot', 'Silmähermo', 'Näköhermo$', 'Telahermo')(p);
@@ -69,7 +69,7 @@ const neckSpine = {k:'kaularanka', n:'Kaularanka', has:p => level(p) === 'C' || 
 const neckBone = p => level(p) === 'C' && p.s === 'bone', lumbar = any(p => level(p) === 'L' && p.s === 'bone', V('Lonkkaluu', 'Ristiluu$')), hips = V('Lonkkaluu', 'Ristiluu$');
 export const AREAS = [
   {k:'paa', n:'Pää', has:head, vali:[1430, 1700, .5], vieressa:V('[123]\\. kaulanikama'), suunta:[.6,.06,1], osat:[
-    {k:'kallo', n:'Kallo', has:(p, a) => skull(p, a) && !ear(p) && !eye(p) || V('Leukanivelen')(p), vieressa:p => p.s === 'tooth', suunta:[.55,.08,1]},
+    {k:'kallo', n:'Kallo', has:(p, a) => skull(p, a) && !ear(p) && !eye(p) || V('Leukanivelen')(p), mukana:p => p.s === 'tooth', suunta:[.55,.08,1]},
     {k:'aivot', n:'Aivot', has:within(brain, not(eye)), suunta:[-1,.28,.55]},
     {k:'silma', n:'Silmät', has:eye, vieressa:V('Otsaluu', 'Yläleuka$', 'Poskiluu', 'Nenäluu'), suunta:[.45,.1,1]},
     {k:'korva', n:'Korvat', has:ear, vieressa:V('Ohimoluu'), suunta:[.9,.18,.6], puoli:1},
