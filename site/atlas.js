@@ -1,5 +1,6 @@
 // Ihmiskehon atlas: viewer. Data: data/osat.json (manifest) + data/*.muoto.json (meshopt-packed meshes, see muoto.js).
 import * as T from 'three';
+import {tree, theme} from './puu.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {alike, hide, Core, U, LOOKS} from './ydin.js';
 import {start as features} from './toiminnot.js';
@@ -266,7 +267,7 @@ const peel = () => {
   const on = !nainen.on && !joint && (ex > 0 || exNow > .02) && !(scope && shelled()) && P.some(p => p.m && !rides(p) && st(p) === 2); if (on === shed) return; shed = on; const d = dis.iho;
   if (!scope && mode.iho === 2) d.value = calm ? +on : on ? Math.max(d.value, .001) : Math.min(d.value || .999, .999); if (calm && !on) d.value = 0; apply();
 };
-const st = p => hidden.has(p.k) || shed && rides(p) || p.kind === 4 && bald() && !(scope?.size < 12 && scope.has(p.k)) || p.s === 'fat' && !nainen.on && scope && !((scope.size < 12 || F?.rasva) && scope.has(p.k)) /* the fat shows when it is asked for, not in every view of the body */ || (p.taso === 103 || p.taso === 104 || p.kuori) && !plane && !(scope?.size < 12 && scope.has(p.k)) /* a covering sheet would hide what it covers: it shows in a cut or when chosen */ || p.ham !== undefined && !layered(p) || CUTTEETH.has(p.k) && layered(p) || !scope && auricle(p) ? 0 : scope ? (scope.has(p.k) ? (faint.has(p.k) ? 1 : 2) : F?.ghosts.has(p.k) ? 1 : inside(p) && filled() ? 2 : 0) : exNow > .05 && p.s === 'skin' && mode.iho === 1 ? 0 : coated(p) && mode.iho === 1 ? 0 /* the outline of the skin has them */ : mode[rowOf(p).k]; // the outline of the skin does not stay round an exploded body
+const st = p => hidden.has(p.k) || shed && rides(p) || p.kind === 4 && bald() && !(scope?.size < 12 && scope.has(p.k)) || p.s === 'fat' && !nainen.on && scope && !((scope.size < 12 || F?.rasva) && scope.has(p.k)) /* the fat shows when it is asked for, not in every view of the body */ || (p.taso === 103 || p.taso === 104 || p.kuori) && !plane && !(scope?.size < 12 && scope.has(p.k)) /* a covering sheet would hide what it covers: it shows in a cut or when chosen */ || p.ham !== undefined && !layered(p) || CUTTEETH.has(p.k) && layered(p) || !scope && auricle(p) ? 0 : scope ? (scope.has(p.k) ? (faint.has(p.k) ? 1 : 2) : F?.ghosts.has(p.k) ? 1 : inside(p) && filled() ? 2 : 0) : exNow > .05 && p.s === 'skin' && mode.iho === 1 ? 0 : coated(p) && mode.iho === 1 ? 0 /* the outline of the skin has them */ : faint.has(p.k) ? Math.min(1, mode[rowOf(p).k]) : mode[rowOf(p).k]; // the outline of the skin does not stay round an exploded body
 const live = () => P.filter(p => p.m && st(p) === 2);
 let frameNo = 0, onAt = -1; const onL = [], onShow = () => {if (onAt !== frameNo) {onAt = frameNo; let n = 0; for (let i = 0; i < P.length; i++) if (P[i].m && st(P[i]) === 2) onL[n++] = P[i]; onL.length = n;} return onL;}; // the same for one picture, without a new list
 
@@ -500,7 +501,7 @@ function labels(rest) {
     const c = L.filter(p => !masked.has(p.k) && !far(p) && (!F?.tour || F.tour.names.has(p.k))).map(p => {anchor(p, v); const depth = v.distanceTo(cam.position), size = p.box.getSize(v.clone()).length()/depth*(p === sel ? 1 : THIN[p.s] || 1)*(prev.has(p.k) ? 1.6 : 1); anchor(p, v).project(cam); return {p, x:(v.x+1)/2*w, y:(1-v.y)/2*h, z:v.z, s:size + (near?.has(p.k) ? 10 : 0) + (p === sel || F?.tab === 'vaivat' && F.hot?.has(p.id) ? 10 : 0)};})
       .filter(o => o.z < 1 && !(plane && U.uPl.value.x*(o.p.c.x+o.p.off.x) + U.uPl.value.y*(o.p.c.y+o.p.off.y) + U.uPl.value.z*(o.p.c.z+o.p.off.z) > U.uPl.value.w) && o.x > q.l && o.x < w - q.r && o.y > q.t && o.y < h - q.b && (p => p === sel || F?.tour || F?.tab === 'vaivat' && F.hot?.has(p.id) || near?.has(p.k) && joint || all && o.s > .05*(THIN[o.p.s] || 1))(o.p)).sort((a,b) => b.s - a.s);
     for (const o of c) {
-      if (n >= limit) break; const e = put(n, view === 'hammas' || o.p.ham !== undefined && F?.tab === 'vaivat' ? o.p.n.split(',')[0] : F?.tour ? o.p.lab.replace(/, (vasen|oikea)\b/, '') : o.p.lab, o.x, o.y, used, q, o.p === sel || !!F?.tour, false, o.p); if (!e) continue; held.add(o.p.k); if (o.p === sel) e.style.color = '#ffd9a8'; if (F?.tab === 'rakenne' && o.p !== sel && !clear.has(o.p.k) && !was.has(o.p.k)) {e.hidden = true; held.delete(o.p.k);} shown[n] = {e, p:o.p, x:o.x, y:o.y}; tag(e, o.p, v => anchor(o.p, v)); n++; // at rest a new name waits until its part is seen to be in sight
+      if (n >= limit) break; const e = put(n, view === 'hammas' || o.p.ham !== undefined && F?.tab === 'vaivat' ? o.p.n.split(',')[0] : F?.tour ? o.p.lab.replace(/, (vasen|oikea)\b/, '') : o.p.lab, o.x, o.y, used, q, o.p === sel || !!F?.tour, false, o.p); if (!e) continue; held.add(o.p.k); if (o.p === sel) e.style.color = 'var(--hot)'; if (F?.tab === 'rakenne' && o.p !== sel && !clear.has(o.p.k) && !was.has(o.p.k)) {e.hidden = true; held.delete(o.p.k);} shown[n] = {e, p:o.p, x:o.x, y:o.y}; tag(e, o.p, v => anchor(o.p, v)); n++; // at rest a new name waits until its part is seen to be in sight
     }
   }
   if (view === 'korva' && names && ready && !fly && !plane && exNow < .05) {const p = P.find(p => p.id === 'korvalehti_L'), q = roomy(); if (p && p.m && st(p) === 2) for (const [t, x, y, z] of EAR) {const at = v => {v.set(x, z, -y).multiplyScalar(.01); if (core.posed) core.xf(p.dom, v); return v.add(p.off);}; at(v); const d = v3.copy(cam.position).sub(v).normalize(); if (d.x*.85 + d.z*.53 < .25) continue; v.project(cam); const X = (v.x+1)/2*w, Y = (1-v.y)/2*h; if (X > q.l && X < w - q.r && Y > q.t && Y < h - q.b ) {const e = put(n, t, X, Y, used, q, false, false); if (e) {tag(e, null, at); n++;}}}}
@@ -600,67 +601,29 @@ Object.entries(VIEWS).forEach(([k, v]) => {const b = button(v[0], () => setView(
 [[2, 'Näkyy'], [1, 'Ääriviiva'], [0, 'Piilossa']].forEach(([v, n]) => {const b = button(n, () => {earMode = v; [...$('korva').querySelectorAll('button')].forEach(x => x.setAttribute('aria-pressed', x === b)); setView('korva');}); b.setAttribute('aria-pressed', v === earMode); $('korva').append(b);});
 [['', 'Ehjä'], ['pysty', 'Sivulta'], ['etu', 'Edestä'], ['poikki', 'Ylhäältä']].forEach(([k, n]) => {const b = button(n, () => {$('cutpos').value = .5; setPlane(k || null); if (k && F?.tab === 'vaivat') {if (F.pins?.[0]?.at) through(F.pins[0].at);} else if (k) frame(k === 'poikki' && view === 'rasva' ? P.filter(p => p.m && p.s === 'fatv') : live(), CUTDIR[k]);}); b.dataset.k = k; b.setAttribute('aria-pressed', !k); $('planes').append(b);});
 let chip = null; // the view whose button was last brought into sight
-/* Desktop navigation shares the search results' action and the existing view state.
-   Keep the layer controls in place: mobile moves some of them to its own sheet. */
-function desktopBrowser() {
-  const wide = matchMedia('(min-width:1001px)'), root = $('t-rakenne'), strip = html('div'), list = html('div'), filter = html('input');
-  strip.id = 'selaus'; list.id = 'luettelo';
-  strip.setAttribute('role', 'group'); strip.setAttribute('aria-label', 'Selaa rakennetta');
-  filter.type = 'search'; filter.placeholder = 'Suodata osia'; filter.setAttribute('aria-label', filter.placeholder);
-  const tabs = ['Kerrokset', 'Osat', 'Näkymät'].map((title, i) => button(title, () => change(i)));
-  const head = html('div'), help = html('small');
-  head.append(...tabs); strip.append(head, filter, help);
-  const views = Object.entries(VIEWS).map(([k, [title]]) => {
-    const b = button(title, () => setView(k)); b.dataset.k = k; return b;
-  });
-  const marked = new Map();
-  function mark() {
-    for (const b of views) b.setAttribute('aria-pressed', b.dataset.k === view);
-    for (const [b, p] of marked) b.setAttribute('aria-pressed', p === sel);
+/* ---------- the tree of parts (puu.js) ---------- */
+function setParts(L, v) { // 2 solid, 1 faint, 0 hidden: the parts themselves, in a view as in the whole body
+  if (v && L.some(p => p.kind === 4)) fur = true; if (scope && v) scope = new Set([...scope, ...L.map(p => p.k)]);
+  for (const y of SYS) {
+    const own = L.filter(p => rowOf(p) === y); if (!own.length) continue; dis[y.k].value = 0;
+    if (!scope && v && mode[y.k] < 2) {const was = mode[y.k]; mode[y.k] = 2; for (const p of P) if (rowOf(p) === y) (was ? faint : hidden).add(p.k);} // the rest of the layer stays as it was
+    for (const p of own) {hidden[v ? 'delete' : 'add'](p.k); faint[v === 1 ? 'add' : 'delete'](p.k);}
   }
-  function parts() {
-    list.replaceChildren(); marked.clear();
-    const words = fold(filter.value).trim().split(/\s+/).filter(Boolean);
-    const groups = new Map(SYS.map(y => [y, []]));
-    for (const p of P) if (p.m && words.every(w => p.q.includes(w))) groups.get(rowOf(p))?.push(p);
-    for (const [y, items] of groups) {
-      if (!items.length) continue;
-      const group = html('details'), title = html('summary'), count = html('span');
-      title.textContent = y.n; count.textContent = items.length; title.append(count);
-      group.style.setProperty('--c', y.c); group.append(title); list.append(group);
-      function fill() {
-        if (group.childElementCount > 1) return;
-        for (const p of items.sort((a, b) => a.lab.localeCompare(b.lab, 'fi'))) {
-          const b = button(p.lab, () => pick(p));
-          b.setAttribute('aria-pressed', p === sel); marked.set(b, p); group.append(b);
-        }
-      }
-      group.ontoggle = () => {if (group.open) fill();};
-      if (words.length && items.length <= 30) {group.open = true; fill();}
-    }
-    if (!list.childElementCount) list.textContent = 'Ei osumia. Kokeile lyhyempää hakusanaa.';
-  }
-  function change(i) {
-    tabs.forEach((b, n) => b.setAttribute('aria-pressed', i === n));
-    root.classList.toggle('selaa', i !== 0);
-    filter.hidden = i !== 1; list.hidden = i === 0;
-    help.textContent = ['Nimi näyttää vain kyseisen kerroksen.', 'Valitse osa nähdäksesi sen ja sen tiedot.', 'Valitse alue tai elinjärjestelmä.'][i];
-    marked.clear(); list.replaceChildren();
-    if (i === 1) parts();
-    if (i === 2) {list.append(...views); mark();}
-    $('layers').scrollTop = 0;
-  }
-  filter.oninput = () => {parts(); $('layers').scrollTop = 0;};
-  filter.onkeydown = e => {if (e.key === 'Escape') e.stopPropagation();};
-  function mount() {
-    if (wide.matches) {root.prepend(strip, list); change(0); refreshBrowser = mark;}
-    else {strip.remove(); list.remove(); root.classList.remove('selaa'); marked.clear(); refreshBrowser = null;}
-  }
-  wide.addEventListener('change', mount); mount();
+  if (sel && !st(sel)) select(null, 1); apply();
 }
-let refreshBrowser;
+function onlyParts(L) {
+  if (!L.length) return; keepBefore(); $('korva').hidden = true; joint = false; view = null; scope = new Set(L.map(p => p.k)); show(); if (F?.tab === 'rakenne') F.ghosts.clear(); spreadFrom = null; near.clear(); setPlane(null); setEx(0); if (sel && !scope.has(sel.k)) select(null, 1); apply(); if (live().length) frame(live(), null, 1);
+}
+function dimOthers(L) {const S = new Set(L.map(p => p.k)); setParts(L, 2); for (const p of P) if (!S.has(p.k) && st(p) === 2) faint.add(p.k); apply(); frameWide(L);}
+function frameWide(L) {frame(L, null, 1); if (fly) fly.r1 *= T.MathUtils.clamp(3.2 - centre(L).getSize(new T.Vector3()).length()*.45, 1.15, 3);} // with what is around it, around a small part more
+const partsTree = () => tree({$, html, button, SYS, VIEWS, P:() => P, st, rowOf, fold, auricle, sel:() => sel, phone:() => innerWidth <= 1000, set:setParts, only:onlyParts, dim:dimOthers, view:k => setView(k), whole:() => $('reset').onclick(), find:lookup, away:o => {sheet(false); o.go();}, tell:() => sheet(false),
+  choose(p) {if (!st(p)) setParts([p], 2); select(p); frameWide([p]);},
+  snap() {return {key:[view, plane, fur, SYS.map(y => mode[y.k]).join(''), [...hidden].sort().join(), [...faint].sort().join(), scope ? [...scope].sort().join() : '-'].join('|'), view, scope, hidden:new Set(hidden), faint:new Set(faint), mode:{...mode}, fur};},
+  back(o) {const moved = o.scope !== scope && (view !== o.view || !o.scope !== !scope); fur = o.fur; view = o.view; scope = o.scope; joint = false; hidden = new Set(o.hidden); faint = new Set(o.faint); Object.assign(mode, o.mode); SYS.forEach(y => {dis[y.k].value = 0;}); if (sel && !st(sel)) select(null, 1); apply(); if (moved) frame(live(), null, 1);}
+});
+let browser = null;
 function ui() {
-  refreshBrowser?.();
+  browser?.sync();
   nearSeat();
   [...$('views').children].forEach(b => {const on = b.dataset.k === view; b.setAttribute('aria-pressed', on); if (on && chip !== view && $('views').clientWidth) {chip = view; $('views').scrollLeft = b.offsetLeft - ($('views').clientWidth - b.offsetWidth)/2;}});
   SYS.forEach(y => {const L = scope && P.filter(p => p.m && rowOf(p) === y && scope.has(p.k)), v = scope ? Math.max(0, ...L.map(st)) : mode[y.k]; y.b.forEach((b, i) => {b.setAttribute('aria-pressed', v === 2 - i); b.disabled = scope && !L.length;});}); {const s = P.find(p => p.en === 'skin'), on = !bald() && skinOn(); furB.forEach((b, i) => {b.setAttribute('aria-pressed', on === !i); b.disabled = !!scope && !(s && scope.has(s.k));});}
@@ -671,6 +634,7 @@ const gone = html('div'), goneL = html('div'), goneR = html('div'); gone.id = 'p
 const nameOf = p => p.lab || p.n, bring = L => {for (const p of L) hidden.delete(p.k); apply(); $('say').textContent = L.length > 1 ? 'Osat palautettu' : 'Palautettu: ' + nameOf(L[0]);};
 const backTo = () => 'Takaisin: ' + VIEWS[before.view][0];
 function putAway() {
+  if (browser) {const far = apart() && !sel, can = hidden.size > 0; gone.hidden = !far && !can; goneL.hidden = true; goneR.replaceChildren(...(can ? [button('Kumoa piilotus', () => browser.undo())] : []), ...(far ? [button(backTo(), () => goBack())] : [])); return;}
   const far = apart() && !sel;
   const L = [...hidden].map(k => P[k]).filter(p => p && !(view === 'korva' && auricle(p))).reverse(); gone.hidden = !L.length && !far; if (L.length < 2) goneL.hidden = true; goneR.replaceChildren(...(far ? [button(backTo(), () => goBack())] : [])); if (!L.length) return;
   const last = button('Palauta ' + nameOf(L[0])[0].toLowerCase() + nameOf(L[0]).slice(1), () => bring([L[0]])); last.className = 'eka'; goneR.append(last);
@@ -700,6 +664,12 @@ function grower(e) {const on = e.classList.contains('tall'), b = button('', () =
 for (const i of ['info', 'note']) $(i).addEventListener('toggle', e => e.target.open && e.target.offsetParent && tall($(i), true), true);
 /* search */
 let hits = [];
+function lookup(text) { // for the tree: every part that answers, best first, and what the other tabs have
+  const {L, vocab} = known(), typed = fold(text).replace(/[^a-z0-9. -]/g, ' ').trim().split(/\s+/).map(x => mend(x, vocab)).join(' '), raw = typed.split(/\s+/).filter(Boolean), w = raw.filter(x => raw.length < 2 || !SKIP.has(x)).map(x => LATIN[x] || ALT[x] || x); if (!w.length) return {parts:[], more:[]};
+  const W = w.map(x => [x, [...meant(x, vocab), slips(x, vocab)].map(l => new Set(l))]); let A = P.map(p => [p.m ? answer(p.q, W) : -1, p]).filter(a => a[0] >= 0); if (A.some(a => a[0] < 2)) A = A.filter(a => a[0] < 2); // guesses only when nothing better was found
+  const head = p => p.q.startsWith(w[0]) ? 0 : p.q.includes(' ' + w[0]) ? 1 : 2;
+  return {parts:A.sort(([m, a], [n, b]) => m - n || head(a) - head(b) || a.q.length - b.q.length).map(a => a[1]), more:others(L.filter(o => o.l !== 'Näkymä'), W)};
+}
 const TOK = new Map(), split = s => {let L = TOK.get(s); if (!L) TOK.set(s, L = s.split(/[^a-z0-9]+/).filter(x => x.length > 2)); return L;};
 /* how well a text answers all the words: 0 the words themselves, 1 in another form, 2 as the beginning of a longer word, 3 with a slip; -1 not at all */
 const answer = (text, W) => {let s = 0, T = null; for (const [x, L] of W) {if (text.includes(x)) continue; T ||= split(text); const n = L.findIndex(l => T.some(t => l.has(t))); if (n < 0) return -1; s = Math.max(s, n + 1);} return s;};
@@ -734,7 +704,7 @@ addEventListener('pointerdown', e => {if (!e.target.closest('.find')) $('hits').
 { // on a computer the left panel folds away to give the body more room
   const b = button('', () => fold(!document.body.classList.contains('kapea'))), fold = v => {document.body.classList.toggle('kapea', v); b.textContent = v ? '›' : '‹'; b.title = v ? 'Näytä paneeli' : 'Piilota paneeli'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', !v); store.set('atlas-paneeli', v ? '1' : ''); nudge();}; b.id = 'sivuun'; b.setAttribute('aria-controls', 'layers'); document.body.append(b); fold(!!store.get('atlas-paneeli'));
 }
-$('menu').onclick = () => {select(null); sheet(true);}; $('sheetx').onclick = () => sheet(false); $('unhide').onclick = () => {show(); apply();};
+$('menu').onclick = () => {if (F?.tab !== 'rakenne') select(null); sheet(true);}; $('sheetx').onclick = () => sheet(false); $('unhide').onclick = () => {show(); apply();};
 $('reset').onclick = () => {fur = true; setPlane(null); setEx(0); setView('koko');};
 $('lab').onclick = e => {names = !names; e.currentTarget.setAttribute('aria-pressed', names); wake();};
 let exT = 0; /* the picture backs off as the parts spread */ $('ex').oninput = e => {setEx(e.target.value); const t = performance.now(); if (!touched && t - exT > 140) {exT = t; frame(focus(), null, 1);}}; $('ex').onchange = () => {if (!touched) frame(focus(), null, 1);};
@@ -791,7 +761,9 @@ const share = sharing({blur:(g, k) => blur.picture(g, k), parts:() => P.length, 
   },
   redraw() {cam.updateMatrixWorld(); if (F?.kuva && F.kuvaus) F.kuvaus.render(cam, F.kuva, hidden); else if (acc > 0 && quad) {const m = quad.m.uniforms; m.a.value = aRT.sum[0].texture; m.out1.value = 1; gl.render(quad.s, quad.c);} else gl.render(scene, cam);}});
 
+document.body.append(theme({store, html, nudge}));
 mobile({$, button, html, nudge}); // the dock of the phones
+$('hakun').addEventListener('click', e => {if (F?.tab !== 'rakenne' || !browser || document.body.classList.contains('haku')) return; e.stopImmediatePropagation(); sheet(true); browser.focus();}, true); // one search: in this tab it is the tree
 
 /* ---------- loop ---------- */
 const wanted = () => sharp ? ready || !small ? beat.rest : Math.min(1.5, beat.rest) : Math.min(beat.ratio, beat.rest);
@@ -968,7 +940,7 @@ function still() {
     for (const k in ac) axisC[k] = ac[k].reduce((a, c) => a.add(c), new T.Vector3()).divideScalar(ac[k].length);
     const ctx = {soon, whole:allDone, $, look:lookFrom, orbit, flying:() => !!fly, loading:() => !ready, pace:v => {pace = v;}, plane:() => plane, T, around:(L, o) => {spreadFrom = null; if (L) near.start(L, o); else near.clear(); nearSeat();}, core, comeBack, keep:() => {if (!routing && ready) kept = [(here || location.hash).slice(1).split('-nakyma-')[0], share.pack(), before];}, setMode, alone, ground, U, touches:() => fingers.size, twoFingers(a, b) {for (const id of fingers.keys()) if (id !== a && id !== b) fingers.delete(id); recount(); const L = [...fingers]; if (L.length < 2) return; const [id, q] = L.pop(); ctl._pointers.pop(); try {canvas.setPointerCapture(a);} catch {} ctl._onTouchStart({pointerId:L[0][0], pageX:L[0][1][0], pageY:L[0][1][1]});}, cam, ctl, gl, scene, rig, mus, small, calm, layout, flow:m.flow, html, button, get P() {return P;}, st, live, coated, auricle, wake, frame, setView, setEx, setPlane, through, cutAt, CUTDIR, select, sysOf, SYS, mode, dis, apply, ui, hit, get sel() {return sel;}, get ratio() {return ratio;}, setScope(s, v) {if (s) keepBefore(); scope = s; joint = false; show(); view = v || null;}, get scope() {return scope;}, info, link, sheet, nudge, hint, grower, slide(d) {if (fly) for (const k of ['p0', 't0', 't1']) fly[k].add(d);}, keho:{without:nainen.without, only:nainen.only, open:(b, h) => nainen.open(b, h, routing)}, nainen:nainen.on && nainen.conditions}; F = await features(ctx); Object.defineProperties(ctx, {exploded:{value:() => ex}, pick:{value:pick}}); if (!nainen.on) (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => import('./kiinnitys.js').then(k => k.start(ctx, F)).catch(() => {}), {timeout:4000}); if (!nainen.on) tours = import('./kamera.js').then(k => k.start(ctx, F)).catch(() => null);
     nainen.panel({button, html}); if (nainen.on) {nainen.about(m, html, hint); nainen.start({P, VIEWS, SYS, U, core, apply, button, html}); nainen.tabs(F, {button, html, names:F.names, select});}
-    ready = true; if (!nainen.on) desktopBrowser(); let d = hot?.data || {}; hot?.snapshot?.(() => ({view, ex})); hot?.ready?.(x => {d = x || d;});
+    ready = true; if (!nainen.on) browser = partsTree(); let d = hot?.data || {}; hot?.snapshot?.(() => ({view, ex})); hot?.ready?.(x => {d = x || d;});
     if (scope && view || d.view) setView(d.view || view, 1); else if (view === 'koko' && !touched) setView('koko', 1); else apply(); if (d.ex) setEx(d.ex); // a view chosen while loading stays
     routing = false; if (!d.view && location.hash.length > 1) route();
     else if (!store.get('atlas-ohje')) {hint(matchMedia('(pointer:coarse)').matches ? 'Pyöritä vetämällä, zoomaa nipistämällä, napauta osaa' : 'Pyöritä vetämällä, zoomaa rullalla, napsauta osaa'); nudge();}

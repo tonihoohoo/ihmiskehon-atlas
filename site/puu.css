@@ -1,0 +1,56 @@
+/* The colours of both themes, and the tree of parts (puu.js). The model brings the colour, so everything around it is neutral. */
+:root{color-scheme:dark;--g0:#3a3c42;--g1:#212328;--g2:#141518;--pinta:#1b1d21;--panel:#1b1d21f2;--ink:#f3f2ef;--dim:#b3b5bb;--line:#ffffff1f;--hot:#a9c4ff;--kaan:#17181c;--varjo:#101114;--varjo2:#10111480}
+:root[data-teema=vaalea]{color-scheme:light;--g0:#ffffff;--g1:#eceef1;--g2:#d9dce1;--pinta:#fbfbfc;--panel:#fbfbfcf2;--ink:#1d2026;--dim:#565b65;--line:#1d202624;--hot:#2456c4;--kaan:#ffffff;--varjo:#ffffff;--varjo2:#ffffff80}
+body::before{background:linear-gradient(color-mix(in srgb,var(--pinta) 82%,transparent) 30%,transparent)}
+[data-teema=vaalea] :is(#labels em.al){color:#a32a1e}[data-teema=vaalea] #labels em.kn{color:#1f56a8}
+#teema{position:fixed;right:300px;top:14px;z-index:6;width:44px;padding:0;display:grid;place-items:center;color:var(--dim)}#teema:hover{color:var(--ink)}
+:is(#teema,#puu) svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+
+/* the views live in the tree now, and so do the layers */
+body[data-tab=rakenne] #views,#t-rakenne>:is(#sys,#unhide,#reset){display:none}
+
+#puu{font-size:15px;--rivi:36px;display:flex;flex-direction:column;min-height:100%}#puu .lista{flex:1}#puu .sulje{display:none}
+#puu button{border-radius:8px;min-height:var(--rivi)}
+#puu .ylos{position:sticky;top:0;z-index:2;background:var(--pinta);padding:12px 12px 8px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+#puuq{width:100%;height:42px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--ink) 6%,transparent);font-size:16px}#puuq::placeholder{color:var(--dim)}
+#puu .tapa2{display:grid;grid-template-columns:1fr 1fr;border-radius:10px;padding:3px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#puu .tapa2 button{min-height:32px;font-weight:600;font-size:14px;color:var(--dim)}#puu .tapa2 [aria-pressed=true]{background:var(--g0);color:var(--ink);box-shadow:0 1px 3px #0003}
+#puu .suodin{display:flex;gap:6px}#puu .suodin button{flex:1;min-height:30px;padding:0 6px;font-size:14px;border:1px solid var(--line);border-radius:15px;color:var(--dim)}#puu .suodin [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--kaan);font-weight:600}
+#puu .lista{padding:6px 6px 14px}
+#puu .rivi{display:grid;grid-template-columns:1fr auto;border-radius:8px}#puu .rivi:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+#puu .nimi{display:flex;align-items:center;gap:8px;text-align:left;padding:4px 6px 4px calc(4px + var(--t)*16px);line-height:1.25}#puu .nimi:hover,#puu .silma:hover{background:none}
+#puu .nimi>span{flex:1;overflow-wrap:anywhere}#puu .nimi>i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+#puu .nimi>small{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#puu .nuoli{width:16px!important;height:16px!important;flex:none;color:var(--dim);transition:transform .15s}#puu .auki>.rivi .nuoli{transform:rotate(90deg)}
+#puu .lehti .nimi{padding-left:calc(28px + var(--t)*16px)}#puu .lista>.oksa>.rivi .nimi{font-weight:500}#puu .lista>.lehti>.rivi .nimi{padding-left:10px}
+#puu .silma{width:42px;padding:0;display:grid;place-items:center;color:var(--ink)}#puu .silma:hover{color:var(--hot)}
+#puu [data-v="0"]>.rivi>.nimi>span{color:var(--dim)}#puu [data-v="0"]>.rivi>.silma,#puu [data-v="1"]>.rivi>.silma{color:var(--dim)}#puu [data-v="3"]>.rivi>.silma{opacity:.55}
+#puu .valittu>.rivi{background:color-mix(in srgb,var(--hot) 22%,transparent)}#puu .valittu>.rivi .nimi>span{font-weight:600}
+#puu .teot{display:flex;flex-wrap:wrap;gap:6px;padding:4px 8px 10px calc(28px + var(--t)*16px)}#puu .lista>.lehti>.teot{padding-left:10px}
+#puu .teot button{min-height:30px;padding:0 10px;font-size:14px;border:1px solid var(--line)}#puu .teot hr{flex:1 1 100%;border:0;margin:0}#puu .teot .puoli{border-color:transparent;color:var(--dim)}#puu .teot .puoli[aria-pressed=true]{color:var(--ink);background:color-mix(in srgb,var(--ink) 12%,transparent)}
+#puu .joukko{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 6px 8px 10px}#puu .joukko b{flex:1;font-weight:600;white-space:nowrap}#puu .joukko button{min-height:30px;padding:0 10px;font-size:14px;border:1px solid var(--line)}
+#puu .otsake{margin:14px 10px 4px;color:var(--dim);font-size:14px}#puu .muu{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:4px 10px}#puu .muu small{color:var(--dim);font-size:13px;text-align:right}
+#puu .alas{position:sticky;bottom:0;z-index:2;display:flex;gap:4px;padding:6px 10px;background:var(--pinta);border-top:1px solid var(--line)}#puu .alas button{min-height:38px;width:44px;padding:0;display:grid;place-items:center}#puu .alas button:last-child{width:auto;margin-left:auto;padding:0 14px;font-weight:600}
+#puu .uudelleen svg{transform:scaleX(-1)}#puu .puh-vain{display:none}
+#t-rakenne>:is(details,#tietoab){margin-inline:12px;width:auto}
+
+@media(min-width:1001px){
+ body::before{height:60px;background:var(--pinta);border-bottom:1px solid var(--line)}
+ header{top:13px;left:20px}h1{font-size:28px;margin:4px 0 16px}#modes{top:8px;left:350px}#modes button{min-height:52px}
+ #layers{left:0;top:60px;bottom:0;width:324px;max-height:none!important;border:0;border-right:1px solid var(--line);border-radius:0;background:var(--pinta);backdrop-filter:none;padding:8px 10px}
+ body[data-tab=rakenne] #layers{padding:0}body[data-tab=rakenne] .find{display:none}
+ body:not([data-tab=rakenne]) #layers{top:124px}body:not([data-tab=rakenne]) header{width:288px}
+ #sivuun{left:324px;top:76px;background:var(--pinta);border-radius:0 10px 10px 0}
+ #info,#note{top:76px;border-radius:14px;max-height:calc(100% - 180px)}#bar{border-radius:14px;left:calc(50% + 162px)!important}#korva,#hint{left:calc(50% + 162px)!important}
+}
+@media(min-width:1001px) and (max-width:1200px){#teema{right:164px}#modes{right:230px!important}}
+@media(max-width:1000px){
+ #puu{--rivi:44px;margin:0 -16px}body[data-tab=rakenne] .sheeth{display:none}#puu .ylos{top:-6px;grid-template-columns:1fr auto;padding-top:10px}#puu .sulje{display:block;width:44px;padding:0;font-size:22px}#puu .tapa2{min-width:196px;justify-self:start}#puu .suodin{overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px}#puu .suodin button{flex:none!important;padding:0 12px!important}#puu .ylos:has(.tapa2){display:flex;flex-wrap:wrap}#puuq{flex:1 1 calc(100% - 60px)}#puu .suodin{flex:1;width:0}#puu .puh-vain{display:block}#puu .silma{width:52px}#puu .teot button,#puu .joukko button,#puu .suodin button{min-height:38px}#puu .tapa2 button{min-height:36px}
+ #puu .suodin{gap:8px}#puu .alas{bottom:calc(-12px - env(safe-area-inset-bottom));padding-bottom:calc(6px + env(safe-area-inset-bottom))}#puu .alas button{min-height:44px}
+ #teema{position:fixed;right:10px;top:216px;background:var(--pinta);border:1px solid var(--line);border-radius:50%}body.sheet #teema{display:none}
+}
+body.pysty[data-tab=rakenne]:not(#x#y)::before{height:calc(58px + env(safe-area-inset-top))}
+body.puh #teema{right:8px;top:calc(204px + env(safe-area-inset-top));background:color-mix(in srgb,var(--pinta) 86%,transparent)}body.puh[data-tab=rakenne]:not(#x#y) #vainm{top:calc(54px + env(safe-area-inset-top))}body.puh[data-tab=rakenne]:not(#x#y) #jaa{top:calc(104px + env(safe-area-inset-top))}body.puh[data-tab=rakenne]:not(#x#y) #kam{top:calc(154px + env(safe-area-inset-top))}body.vaaka #teema{left:calc(8px + env(safe-area-inset-left));right:auto}body.puh.vain #teema,body.kierros #teema{display:none}
+body.pysty.sheet[data-tab=rakenne] #layers{min-height:56%;max-height:56%}
+
+#layers:has(#puu){scroll-padding:150px 0 60px}@media(min-width:1001px){#t-rakenne:not([hidden]){height:100%}}
