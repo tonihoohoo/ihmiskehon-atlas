@@ -52,6 +52,7 @@ Sukupuolielinten alueella sääntö 9 menee näiden vaiheiden edelle.
    - **Raot ja läpimenot:** onko korjaus avannut raon kohtaan, joka oli kiinni, tai jäikö osa toisen sisään? Vertaa samaa kohtaa ennen ja nyt.
    - **Istuvuus:** onko osa oikealla paikallaan ja oikeassa asennossa naapureihinsa nähden, vaikka raot olisivat kunnossa?
    - **Muoto:** onko osa oikean mallinen, vai onko siinä ryppyjä, piikkejä, portaita tai litistymiä?
+   - **Liittyvät osat:** sopiiko osa myös muiden kerrosten osiin, jotka koskettavat sitä (rusto, nivelside, jänne, lihas, hammas, suoni, hermo)? `python3 tyokalut/luut/liittymat.py` luettelee osat, jotka irtosivat siirretystä osasta tai painuivat siihen. Jos korjaus kuuluu myöhempään kerrokseen, kirjaa kohta kommenttina sen kerroksen issueen.
    - Epäilyttävä kohta mitataan ja korjataan tai kirjataan syineen. Sitä ei ohiteta sillä, että testi menee läpi.
 6. Kirjoita issueen tai PR:ään, miten valmis työ tarkistettiin, ja päivitä tarvittaessa README, lisenssit ja puutelista (`site/data/tietoa.json`).
 
