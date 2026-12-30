@@ -1,6 +1,6 @@
 # Ligaments, capsules and cartilages end at the surface of the bone (issue 185): what runs inside a bone is cut away just under its surface, and an end that stops short is brought to it.
 # RAW=raw/ python3 tyokalut/luut/siteet.py kohdat.json ulos/; then node tyokalut/sukuelimet/asenna.mjs site ulos/   (raw/ is made by pura.mjs; needs manifold3d besides laskenta/vaatimukset.txt)
-# kohdat.json: {"siirra":[[ids that may move together, as a whole], ...], "uusi":{part:[[bone, bone], 'kapseli', 'levy' or 'side']}, "nosta":[[cartilage of the head, capsule, ligaments on it, ...], ...], "malja":{capsule:bone of the socket}, "paat":[[id, id of the target, [x, y, z] of the end], ...], "leikkaa":{id:[ids of the parts that stay whole], ...}, "valja":{id:[parts it stays clear of]}, "yli":{id:[bone, direction, mm, normal and offset of a plane if needed]}} (yli: cut away what hangs over the edge of the bone in that direction)
+# kohdat.json: {"siirra":[[ids that may move together, as a whole], ...], "uusi":{part:[[bone, bone], 'kapseli', 'levy' or 'side']}, "nosta":[[cartilage of the head, capsule, ligaments on it, ...], ...], "malja":{capsule:bone of the socket}, "paat":[[id, id of the target, [x, y, z] of the end], ...], "leikkaa":{id:[ids of the parts that stay whole], ...}, "valja":{id:[parts it stays clear of]}, "yli":{id:[bone, direction, mm, normal and offset of a plane if needed]}, "paalle":{id:[[capsules under it], upright axis true or false, mm at most]}, "pinnalle":{id:mm at most}} (yli: cut away what hangs over the edge of the bone in that direction)
 # What shows on the outside stays as it was: moving the sunken places to the surface instead made thorns and holes. Computed from the model itself, nothing is measured from people.
 import sys, os, json, numpy as np, igl, manifold3d as mf
 from multiprocessing import get_context
@@ -46,6 +46,27 @@ def rim(P, capsule, bone, head, L=[]): # the upper edge of the capsule of a ball
             t = k[h[k] > h[k].max() - 2]; j = t[d[t].argmax()]; v = at[j] - X[j]; S.append([*(v*(d[j] < 0)*(d[j] > -8)), h[k].max()])
         S = np.array(S, float); L[:] = [capsule, np.stack([gaussian_filter1d(S[:, q], 1.2, mode='wrap') for q in range(4)], 1), ang, lambda Y: (Y - c)@ax, lambda Y: np.linalg.norm(Y - c, axis=1)]
     _, S, ang, high, r = L; x = (ang(P) + np.pi)/(np.pi/36); k = np.floor(x).astype(int); f = (x - k)[:, None]; s = S[k%72]*(1 - f) + S[(k + 1)%72]*f; o = np.clip(1 - (s[:, 3] - high(P))/14, 0, 1)*(r(P) < 45); return s[:, :3]*(o*o*(3 - 2*o))[:, None]
+def onto(X, F, shells, axis, most, log): # a ligament on a capsule: the capsule stays whole, and the ligament rises until its outer side shows. Outwards = away from the middle of the shell, for the knee and the ankle away from its upright axis
+    import trimesh; ray = lambda V, G: trimesh.ray.ray_pyembree.RayMeshIntersector(trimesh.Trimesh(V, G, process=False)); Y = X.copy()
+    for q in shells:
+        V, G = [np.asarray(a) for a in weld(q)]; V = V.astype(float); c = (V.min(0) + V.max(0))/2; e = max(1.5, np.median(np.linalg.norm(Y[F[:, 0]] - Y[F[:, 1]], axis=1))); T = trimesh.sample.sample_surface(trimesh.Trimesh(Y, F, process=False), 12000, seed=1)[0]; D = T - c
+        if axis: D[:, 2] = 0
+        r = np.linalg.norm(D, axis=1); u = D/r[:, None]; far = 25.; O = T + u*far; high = []
+        for m in (ray(V, G), ray(Y, F)): h, k, _ = m.intersects_location(O, -u, multiple_hits=False); a = np.full(len(T), np.nan); a[k] = far - np.linalg.norm(h - O[k], axis=1); high.append(a)
+        ok = np.isfinite(high[0]) & np.isfinite(high[1]) & (high[0] > -8); need = np.where(ok, np.clip(np.nan_to_num(high[0] + .35 - high[1]), 0, most), 0) # what of the shell lies outside the ligament
+        if need.max() < .1: continue
+        t = cKDTree(T); need = np.array([need[j].max() for j in t.query_ball_point(T, 1.5)]); d, j = t.query(Y, k=80); w = np.exp(-(d/2.5)**2) + 1e-9; n = (need[j]*w).sum(1)/w.sum(1); D = Y - c
+        if axis: D[:, 2] = 0
+        Y = Y + D/np.linalg.norm(D, axis=1)[:, None]*n[:, None]; log.append('nousee osan %s päälle, enintään %.1f mm' % (K.P[q]['n'], n.max()))
+    return Y
+def above(X, F, under, top, log): # a thin part that only grazes what lies under it rises over it first, so that the cut makes no holes. Deeper than top mm it is an end that runs into the bone, and stays
+    import trimesh; m = [trimesh.Trimesh(*(np.asarray(a, t) for a, t in zip(weld(q), (float, np.int64))), process=False) for q in under]; m = [q for q in m if (q.bounds[0] < X.max(0) + 2).all() and (q.bounds[1] > X.min(0) - 2).all()]
+    if not m: return X
+    B = trimesh.util.concatenate(m); C = B.triangles_center; k = ((C > X.min(0) - 8) & (C < X.max(0) + 8)).all(1); C, N, A = C[k], B.face_normals[k], B.area_faces[k]; b = cKDTree(C); T = trimesh.sample.sample_surface(trimesh.Trimesh(X, F, process=False), 15000, seed=1)[0]; d, j = b.query(T, k=60); w = A[j]*np.exp(-(d/(d[:, :1] + 2.5))**2); u = (N[j]*w[..., None]).sum(1); u /= np.maximum(np.linalg.norm(u, axis=1), 1e-9)[:, None]; far = top + 2.5; O = T + u*far; high = []
+    for q in (B, trimesh.Trimesh(X, F, process=False)): h, k, _ = trimesh.ray.ray_pyembree.RayMeshIntersector(q).intersects_location(O, -u, multiple_hits=False); a = np.full(len(T), -99.); a[k] = far - np.linalg.norm(h - O[k], axis=1); high.append(a)
+    need = high[0] - high[1] + .75; need[(high[0] < -90) | (high[1] < -90) | (need < 0) | (need > top + .75)] = 0
+    if need.max() < .1: return X
+    t = cKDTree(T); need = np.array([need[j].max() for j in t.query_ball_point(T, .8)]); d, j = t.query(X, k=60); w = np.exp(-(d/1.6)**2) + 1e-9; n = (need[j]*w).sum(1)/w.sum(1); v = (u[j]*w[..., None]).sum(1); v /= np.maximum(np.linalg.norm(v, axis=1), 1e-9)[:, None]; log.append('nousee pinnalle, enintään %.1f mm' % n.max()); return X + v*n[:, None]
 def strand(F, n, k): # the corners joined to corner k
     on = np.zeros(n, bool); on[k] = True
     while True:
@@ -117,13 +138,17 @@ def normals(X, F):
 def ends_follow(Y, bones): # a part made anew moves with both bones: at each end with its own bone, in between with a mix
     d = [cKDTree(K.v(b)).query(Y)[0] for b in bones]; u = np.clip(.5 + (d[0] - d[1])/6, 0, 1); q = np.round(255*u*u*(3 - 2*u)).astype(np.uint8); W = np.zeros((len(Y), 8), np.uint8); W[:, 0], W[:, 1] = K.w(bones[0])[0, 0], K.w(bones[1])[0, 0]; W[:, 4], W[:, 5] = 255 - q, q; W[q == 0, 1] = 0; k = q == 255; W[k, 0], W[k, 1], W[k, 4], W[k, 5] = W[k, 1], 0, 255, 0; return W
 def part(a):
-    i, move, up, new, ends, cut, out, clear, over = a; global OUT; OUT = out; log = []; X0, F0 = shape(i); F = F0.astype(np.int64); X = X0.astype(float)
+    i, move, up, new, ends, cut, out, clear, over, on, top = a; global OUT; OUT = out; log = []; X0, F0 = shape(i); F = F0.astype(np.int64); X = X0.astype(float)
     if new: X, F = sleeve(*new); log.append('muotoiltu uudelleen')
     if move: # parts that belong together keep their places to each other
         s, k = settle(np.concatenate([shape(j)[0] for j in move]).astype(float), sorted({q for q in cut if K.P[q]['s'] == 'bone'})); X = X + s; log.append('siirretty %.1f mm, luussa vielä %.0f %% pisteistä' % (np.linalg.norm(s), 100*k))
     if up: s = lift(X, *up[:2]); X = X + s; log.append('nostettu enintään %.1f mm' % np.linalg.norm(s, axis=1).max())
     if up and up[2]: s = rim(X, up[1], up[2], up[0]); X = X + s; log.append('reuna maljaan, enintään %.1f mm' % np.linalg.norm(s, axis=1).max())
+    if top:
+        for _ in range(2): X = above(X, F, cut, top, log)
+    if on: X = onto(X, F, *on, log)
     stretch(X, F, ends, log)
+    if top and ends: X = above(X, F, cut, top, log)
     B = solid(X, F) or mend(X, F, log); whole = B is None; h, k, t = places(X, F, np.ones(len(X), bool)); box = X.min(0), X.max(0), cKDTree(X[h]*(1 - t[:, None]) + X[k]*t[:, None])
     if whole: log.append('ei sulkeudu, ei leikattu')
     elif B.volume() < 0: M = B.to_mesh(); B = solid(np.array(M.vert_properties)[:, :3], np.array(M.tri_verts)[:, ::-1])
@@ -156,6 +181,6 @@ if __name__ == '__main__':
     d = json.load(open(sys.argv[1])); out = sys.argv[2]; os.makedirs(out, exist_ok=True); [os.remove(os.path.join(out, f)) for f in os.listdir(out)]; todo = {e[0] for e in d['paat']} | set(d['leikkaa']); move = {i: g for g in d['siirra'] for i in g}; up = {i: (g[0], g[1], d['malja'].get(g[1])) for g in d['nosta'] for i in g[1:]}
     with get_context('spawn').Pool(4) as p:
         while todo: # a part is cut only after the parts that cut it are ready
-            now = sorted(i for i in todo if not todo & set(d['leikkaa'].get(i, []))); assert now, 'osat odottavat toisiaan'
-            for i, o, log in p.imap_unordered(part, [(i, move.get(i), up.get(i), d['uusi'].get(i), [e[1:] for e in d['paat'] if e[0] == i], d['leikkaa'].get(i, []), out, d.get('valja', {}).get(i, []), d.get('yli', {}).get(i)) for i in now], 1): json.dump(o, open(os.path.join(out, i + '.json.osa'), 'w')); os.replace(os.path.join(out, i + '.json.osa'), os.path.join(out, i + '.json')); print(K.P[i]['n'], K.P[i]['e'], '|', '; '.join(log), flush=True)
+            now = sorted(i for i in todo if not todo & set(d['leikkaa'].get(i, []) + d.get('paalle', {}).get(i, [[]])[0])); assert now, 'osat odottavat toisiaan'
+            for i, o, log in p.imap_unordered(part, [(i, move.get(i), up.get(i), d['uusi'].get(i), [e[1:] for e in d['paat'] if e[0] == i], d['leikkaa'].get(i, []), out, d.get('valja', {}).get(i, []), d.get('yli', {}).get(i), d.get('paalle', {}).get(i), d.get('pinnalle', {}).get(i)) for i in now], 1): json.dump(o, open(os.path.join(out, i + '.json.osa'), 'w')); os.replace(os.path.join(out, i + '.json.osa'), os.path.join(out, i + '.json')); print(K.P[i]['n'], K.P[i]['e'], '|', '; '.join(log), flush=True)
             todo -= set(now)

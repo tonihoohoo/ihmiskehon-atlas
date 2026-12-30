@@ -442,11 +442,6 @@
   },
   {
    "laji": "luonnollinen",
-   "kohde": "^Z9347c\\|nivelrusto_lonkkamalja_R\\|puoli$",
-   "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
-  },
-  {
-   "laji": "luonnollinen",
    "kohde": "^varvas5_keski_pohja_L\\|varvas5_keski_ulko_L\\|puoli$",
    "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
   },
@@ -518,11 +513,6 @@
   {
    "laji": "luonnollinen",
    "kohde": "^Z63207\\|Ze5ab2\\|puoli$",
-   "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
-  },
-  {
-   "laji": "luonnollinen",
-   "kohde": "^Z90f64\\|Zad4a2\\|puoli$",
    "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
   },
   {
@@ -747,17 +737,22 @@
   },
   {
    "laji": "luonnollinen",
-   "kohde": "^Z757fd\\|lonkka_hapy_L\\|puoli$",
-   "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
-  },
-  {
-   "laji": "luonnollinen",
    "kohde": "^ranne_puolikuu_kolmio_kammen_L\\|ranne_vene_kolmio_kammen_L\\|puoli$",
    "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
   },
   {
    "laji": "luonnollinen",
    "kohde": "^jalka_poyta_pohja_L\\|nivelrusto_vaajaluut_L\\|puoli$",
+   "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^lonkka_poikki_L\\|nivelrusto_lonkkamalja_L\\|puoli$",
+   "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^Z230d6\\|peukalo_tyvi_kyynar_R\\|puoli$",
    "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
   }
  ]

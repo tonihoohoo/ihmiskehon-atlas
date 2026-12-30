@@ -6,7 +6,7 @@ import {all as ZONES} from '../site/alueet.js';
 const got = {}, note = {}, {P, bad, m} = await parts(), byId = new Map(), put = (t, k, v, n) => {(got[t] ||= {})[k] = v; if (n) (note[t] ||= {})[k] = n;}, name = p => `${p.id} ${p.n}${p.e ? ' ' + p.e : ''}`;
 const RULE = {
   osia:{raja:1, vara:0, alas:1, nimi:'osien määrä'}, ryhma:{raja:0, vara:0, nimi:'irrallisten palojen määrä'}, ryhmamm:{raja:0, vara:5, yks:'mm', nimi:'irrallisten palojen yhteispituus'}, irti:{raja:0, vara:0, nimi:'irrallisia paloja', saa_kadota:1}, omat:{raja:1e9, uusi:1, vara:0, nimi:'erillisiä haaroja samassa hermossa tai suonessa', saa_kadota:1},
-  reuna:{raja:0, vara:0, yks:'särmää', nimi:'aukko pinnassa, avoimia', saa_kadota:1}, ulkona:{raja:10, vara:5, yks:'%', nimi:'ihon ulkopuolella', saa_kadota:1}, keski:{raja:0, vara:0, nimi:'keskikohta ihon ulkopuolella', saa_kadota:1},
+  lapi:{raja:1e9, uusi:3, vara:1, nimi:'läpi meneviä reikiä', saa_kadota:1}, reuna:{raja:0, vara:0, yks:'särmää', nimi:'aukko pinnassa, avoimia', saa_kadota:1}, ulkona:{raja:10, vara:5, yks:'%', nimi:'ihon ulkopuolella', saa_kadota:1}, keski:{raja:0, vara:0, nimi:'keskikohta ihon ulkopuolella', saa_kadota:1},
   koko:{raja:1.25, uusi:1.13, vara:.03, nimi:'vasemman ja oikean koon suhde', saa_kadota:1}, peili:{raja:15, uusi:7.5, vara:1.5, yks:'mm', nimi:'vasen ja oikea eri paikassa', saa_kadota:1}, sidonta:{raja:15, vara:2, yks:'%', nimi:'pisteitä, jotka seuraavat eri luita kuin ympäristö', saa_kadota:1}, tyhja:{raja:0, vara:0, nimi:'viittaus, jota ei löydy', saa_kadota:1}};
 
 /* ---------- parts, ids, contacts ---------- */
@@ -17,10 +17,12 @@ const X = P.filter(p => p.x?.length), SOLID = new Set(['bone', 'tooth', 'cart', 
 /* ---------- welded points, connected pieces, open edges ---------- */
 for (const p of X) {
   const u = p.u, id = new Map(), at = new Uint32Array(p.v), first = []; for (let i = 0; i < p.v; i++) {const k = (u[i*8]*65536 + u[i*8+1])*65536 + u[i*8+2]; let j = id.get(k); if (j === undefined) {j = first.length; first.push(i); id.set(k, j);} at[i] = j;}
-  const n = first.length, up = new Int32Array(n).map((_, i) => i), root = i => {while (up[i] !== i) i = up[i] = up[up[i]]; return i;}; const E = SOLID.has(p.s) && new Float64Array(p.f); let e = 0;
+  const n = first.length, up = new Int32Array(n).map((_, i) => i), root = i => {while (up[i] !== i) i = up[i] = up[up[i]]; return i;}; const thin = p.s === 'lig' || p.s === 'cart', E = (SOLID.has(p.s) || thin) && new Float64Array(p.f); let e = 0;
   for (let i = 0; i < p.f; i += 3) {const a = at[p.tri[i]], b = at[p.tri[i+1]], c = at[p.tri[i+2]]; up[root(a)] = root(b); up[root(b)] = root(c); if (E && a !== b && b !== c && a !== c) for (const [x, y] of [[a, b], [b, c], [c, a]]) E[e++] = x < y ? x*n + y : y*n + x;}
   p.first = first; p.at = at; p.root = first.map((_, i) => root(i));
-  if (E) {const L = E.subarray(0, e).sort(); let open = 0; for (let i = 0; i < e;) {let j = i + 1; while (j < e && L[j] === L[i]) j++; if (j - i === 1) open++; i = j;} if (open) put(name(p), 'reuna', open);}
+  if (E) {const L = E.subarray(0, e).sort(); let open = 0, edges = 0; const rim = new Map(), end = i => {while (rim.get(i) !== i) i = rim.get(i); return i;}; for (let i = 0; i < e;) {let j = i + 1; while (j < e && L[j] === L[i]) j++; edges++; if (j - i === 1) {open++; const a = Math.floor(L[i]/n), b = L[i]%n; for (const q of [a, b]) if (!rim.has(q)) rim.set(q, q); rim.set(end(a), end(b));} i = j;} if (open && !thin) put(name(p), 'reuna', open);
+    if (thin) { // tunnels through a ligament, a capsule or a cartilage, from its corners, edges and triangles: a cut against a bone may leave holes that no overlap shows (issue #185)
+      const used = new Set(); let tri = 0; for (let i = 0; i < p.f; i += 3) {const a = at[p.tri[i]], b = at[p.tri[i+1]], c = at[p.tri[i+2]]; if (a !== b && b !== c && a !== c) {tri++; used.add(a); used.add(b); used.add(c);}} const pieces = new Set([...used].map(root)).size, rims = [...rim.keys()].filter(i => rim.get(i) === i).length, g = Math.round((2*pieces - (used.size - edges + tri) - rims)/2); if (g > 0) put(name(p), 'lapi', g);}}
 }
 
 /* ---------- loose pieces: pieces closer than 1.5 mm belong together, the largest group is the tree, the rest are loose ---------- */
