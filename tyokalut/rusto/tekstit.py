@@ -1,7 +1,7 @@
 import json,os
 H=os.path.dirname(os.path.abspath(__file__))+'/'
 D='Sileä nivelrusto, joka vähentää kitkaa ja jakaa kuormaa.'
-OK='Open Knee(s), polvi oks009, Erdemir ym. (Cleveland Clinic), 34-vuotias mies, CC BY-SA 3.0 https://simtk.org/projects/openknee'
+OK='Open Knee(s), polvi oks009, Erdemir ym. (Cleveland Clinic), 34-vuotias mies, CC BY 4.0 https://simtk.org/projects/openknee'
 FA='Faber ym. 2001, polven rusto naisilla ja miehillä, magneettikuvaus https://doi.org/10.1007/s002560000320'
 HI='OARSI 2015, lonkan kuvantaminen: ruston paksuus lonkkamaljassa 1,3 mm ja reisiluun päässä 1,4 mm https://pmc.ncbi.nlm.nih.gov/articles/PMC4430132/'
 AC='Lonkkamaljan rustopinta-ala, miehet 25,4 cm² (2024) https://pubmed.ncbi.nlm.nih.gov/39635919/'
