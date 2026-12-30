@@ -604,9 +604,13 @@ Object.entries(VIEWS).forEach(([k, v]) => {const b = button(v[0], () => setView(
 [['', 'Ehjä'], ['pysty', 'Sivulta'], ['etu', 'Edestä'], ['poikki', 'Ylhäältä']].forEach(([k, n]) => {const b = button(n, () => {$('cutpos').value = .5; setPlane(k || null); if (k && F?.tab === 'vaivat') {if (F.pins?.[0]?.at) through(F.pins[0].at);} else if (k) frame(k === 'poikki' && view === 'rasva' ? P.filter(p => p.m && p.s === 'fatv') : live(), CUTDIR[k]);}); b.dataset.k = k; b.setAttribute('aria-pressed', !k); $('planes').append(b);});
 let chip = null; // the view whose button was last brought into sight
 /* ---------- the tree of parts (puu.js) ---------- */
+/* The skin is one whole: its ears, lips and hair go and come with it, so that none of them is left in empty air. Only the hair can be taken off the skin. */
+const skinned = L => L.some(rides) ? [...new Set([...L, ...P.filter(rides)])] : L, onlyHair = L => L.length > 0 && L.every(p => p.kind === 4 && rides(p));
 function setParts(L, v) { // 2 solid, 1 faint, 0 hidden: the parts themselves, in a view as in the whole body
+  if (!v && onlyHair(L)) {fur = false; if (sel && !st(sel)) select(null, 1); return apply();}
+  if (v && L.some(p => p.kind === 4)) fur = true; L = skinned(L);
   if (!v) {for (const p of L) hidden.add(p.k); if (sel && !st(sel)) select(null, 1); return apply();}
-  if (v && L.some(p => p.kind === 4)) fur = true; if (scope && v) scope = new Set([...scope, ...L.map(p => p.k)]);
+  if (scope && v) scope = new Set([...scope, ...L.map(p => p.k)]);
   for (const y of SYS) {
     const own = L.filter(p => rowOf(p) === y); if (!own.length) continue; dis[y.k].value = 0;
     if (!scope && v && mode[y.k] < 2) {const was = mode[y.k]; mode[y.k] = 2; for (const p of P) if (rowOf(p) === y) (was ? faint : hidden).add(p.k);} // the rest of the layer stays as it was
@@ -615,14 +619,14 @@ function setParts(L, v) { // 2 solid, 1 faint, 0 hidden: the parts themselves, i
   if (sel && !st(sel)) select(null, 1); apply();
 }
 function bringParts(L) { // what was put away comes back as it was: solid, faint or left out. What was not put away but is out of sight is brought in solid
-  const away = L.filter(p => hidden.has(p.k)); for (const p of away) hidden.delete(p.k); if (away.some(p => st(p))) return apply(); setParts(L, 2);
+  if (onlyHair(L)) return setParts(L, 2); L = skinned(L); const away = L.filter(p => hidden.has(p.k)); for (const p of away) hidden.delete(p.k); if (away.some(p => st(p))) return apply(); setParts(L, 2);
 }
 function onlyParts(L) {
-  if (!L.length) return; keepBefore(); $('korva').hidden = true; joint = false; view = null; scope = new Set(L.map(p => p.k)); show(); if (F?.tab === 'rakenne') F.ghosts.clear(); spreadFrom = null; near.clear(); setPlane(null); setEx(0); if (sel && !scope.has(sel.k)) select(null, 1); apply(); if (live().length) frame(live(), null, 1);
+  if (!L.length) return; if (L.some(p => p.kind === 4 && rides(p))) fur = true; L = skinned(L); keepBefore(); $('korva').hidden = true; joint = false; view = null; scope = new Set(L.map(p => p.k)); show(); if (F?.tab === 'rakenne') F.ghosts.clear(); spreadFrom = null; near.clear(); setPlane(null); setEx(0); if (sel && !scope.has(sel.k)) select(null, 1); apply(); if (live().length) frame(live(), null, 1);
 }
-function dimOthers(L) {const S = new Set(L.map(p => p.k)); setParts(L, 2); for (const p of P) if (!S.has(p.k) && st(p) === 2) faint.add(p.k); apply(); frameWide(L);}
+function dimOthers(L) {L = skinned(L); const S = new Set(L.map(p => p.k)); setParts(L, 2); for (const p of P) if (!S.has(p.k) && st(p) === 2) faint.add(p.k); apply(); frameWide(L);}
 function frameWide(L) {frame(L, null, 1); if (fly) fly.r1 *= T.MathUtils.clamp(3.2 - centre(L).getSize(new T.Vector3()).length()*.45, 1.15, 3);} // with what is around it, around a small part more
-const partsTree = () => tree({$, html, button, SYS, VIEWS, P:() => P, st, rowOf, fold, auricle, sel:() => sel, phone:() => innerWidth <= 1000, set:setParts, bring:bringParts, only:onlyParts, dim:dimOthers, view:(k, side) => setView(k, 0, side), side:() => limbSide, at:() => view, zones:zonesNow, whole:() => $('reset').onclick(), find:lookup, away:o => {sheet(false); o.go();}, tell:() => sheet(false),
+const partsTree = () => tree({$, html, button, SYS, VIEWS, P:() => P, st, rowOf, fold, auricle, rides, sel:() => sel, phone:() => innerWidth <= 1000, set:setParts, bring:bringParts, only:onlyParts, dim:dimOthers, view:(k, side) => setView(k, 0, side), side:() => limbSide, at:() => view, zones:zonesNow, whole:() => $('reset').onclick(), find:lookup, away:o => {sheet(false); o.go();}, tell:() => sheet(false),
   choose(p) {if (!st(p)) setParts([p], 2); select(p); frameWide([p]);},
   snap() {return {key:[view, plane, fur, SYS.map(y => mode[y.k]).join(''), [...hidden].sort().join(), [...faint].sort().join(), scope ? [...scope].sort().join() : '-'].join('|'), view, scope, hidden:new Set(hidden), faint:new Set(faint), mode:{...mode}, fur};},
   back(o) {const moved = o.scope !== scope && (view !== o.view || !o.scope !== !scope); fur = o.fur; view = o.view; scope = o.scope; joint = false; hidden = new Set(o.hidden); faint = new Set(o.faint); Object.assign(mode, o.mode); SYS.forEach(y => {dis[y.k].value = 0;}); if (sel && !st(sel)) select(null, 1); apply(); if (moved) frame(live(), null, 1);}
@@ -658,7 +662,7 @@ function info() {
   const a = html('div'); a.className = 'act';
   if (F && F.tab !== 'rakenne') {a.append(button('Avaa rakenteissa', () => {hop(); isolate(p, p.c3.length && !small);}, 'p')); e.append(a); return;} // the other tabs own their scene
   if (p.c3.length) a.append(button(joint ? 'Piilota liitokset' : 'Näytä liitokset', () => joint && !solo && apart() ? goBack(p) : isolate(p, !joint, 1), 'p'));
-  a.append(button('Tarkenna', () => frame([p], null, 1)), button('Eristä', () => isolate(p, false, 1)), button('Piilota', () => {hidden.add(p.k); if (apart()) {before.hidden.add(p.k); select(null, 1); if (live().length) apply(); else goBack(); return;} select(null, 1); if (scope && (!view || !live().length)) {const h = new Set(hidden); setView('koko'); for (const k of h) hidden.add(k);} apply();}), ...(apart() ? [button(backTo(), () => goBack(p))] : [button('Koko keho', () => setView('koko'))])); e.append(a);
+  a.append(button('Tarkenna', () => frame([p], null, 1)), button('Eristä', () => isolate(p, false, 1)), button('Piilota', () => {if (rides(p) && !apart()) return setParts([p], 0); hidden.add(p.k); if (apart()) {before.hidden.add(p.k); select(null, 1); if (live().length) apply(); else goBack(); return;} select(null, 1); if (scope && (!view || !live().length)) {const h = new Set(hidden); setView('koko'); for (const k of h) hidden.add(k);} apply();}), ...(apart() ? [button(backTo(), () => goBack(p))] : [button('Koko keho', () => setView('koko'))])); e.append(a);
   if (p.c3.length) {
     const t = html('h3'); t.textContent = `Koskettaa näitä (${p.c3.filter(([q]) => P[q].m).length})`; const n = html('div'); n.className = 'nb'; if (joint) a.firstChild.after(t, n); else e.append(t, n);
     for (const [q] of nainen.order(p, P)) {const o = P[q]; if (!o.m) continue; const b = button('', () => {if (st(o) !== 2) isolate(o); else {select(o); if (joint) isolate(o, 1);}}); b.style.setProperty('--c', sysOf(o.s).c); const s = html('span'), i = html('i'), g = html('u'); g.textContent = o.lab; i.textContent = o.l; s.append(g, i); b.append(s); n.append(b);}
