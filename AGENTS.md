@@ -52,19 +52,11 @@ Sukupuolielinten alueella sääntö 9 menee näiden vaiheiden edelle.
    - **Raot ja läpimenot:** onko korjaus avannut raon kohtaan, joka oli kiinni, tai jäikö osa toisen sisään? Vertaa samaa kohtaa ennen ja nyt.
    - **Istuvuus:** onko osa oikealla paikallaan ja oikeassa asennossa naapureihinsa nähden, vaikka raot olisivat kunnossa?
    - **Muoto:** onko osa oikean mallinen, vai onko siinä ryppyjä, piikkejä, portaita tai litistymiä?
-   - **Liittyvät osat:** sopiiko osa myös muiden kerrosten osiin, jotka koskettavat sitä (rusto, nivelside, jänne, lihas, hammas, suoni, hermo)? `python3 tyokalut/luut/liittymat.py` luettelee osat, jotka irtosivat siirretystä osasta tai painuivat siihen. Jos korjaus kuuluu myöhempään kerrokseen, kirjaa kohta kommenttina sen kerroksen issueen.
+   - **Liittyvät osat:** sopiiko osa myös niihin osiin, jotka koskettavat sitä mutta joita ei muutettu (rusto, nivelside, jänne, lihas, hammas, suoni, hermo)? `python3 tyokalut/luut/liittymat.py` luettelee osat, jotka irtosivat siirretystä osasta tai painuivat siihen. Jos kohtaa ei korjata samassa työssä, kirjaa se issueen.
    - Epäilyttävä kohta mitataan ja korjataan tai kirjataan syineen. Sitä ei ohiteta sillä, että testi menee läpi.
 6. Kirjoita issueen tai PR:ään, miten valmis työ tarkistettiin, ja päivitä tarvittaessa README, lisenssit ja puutelista (`site/data/tietoa.json`).
 
 Mittaustulos ilman kuvaa ei riitä, eikä kuva ilman mittausta, kun kyse on liikkeestä tai nopeudesta. Kerro myös, mitä jäi tarkistamatta.
-
-## Mallin läpikäynti kerroksittain
-
-Malli korjataan sisältä ulospäin kerros kerrallaan. Suunnitelma ja valmiin kerroksen ehdot ovat [issuessa 182](https://github.com/tonihoohoo/ihmiskehon-atlas/issues/182).
-
-- Kun kerros täyttää ehdot, edetään seuraavaan. Erillistä hyväksyntää ei tarvita.
-- Tarkista päällekkäisyydet, liian isot raot, puolierot ja katkeavat osat sekä sopivuus liittyviin osiin, vaikka ne ovat eri kerroksessa.
-- Jos kohta korjataan vasta tulevassa kerroksessa, kirjaa se kommenttina sen kerroksen issueen.
 
 ## Sukupuolielinten muokkaus
 
