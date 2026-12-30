@@ -59,6 +59,15 @@ try {
   for (const t of ['vaivat', 'keho', 'liike']) {await page.evaluate(t => atlas.F.go(t), t); if (t === 'vaivat') await page.locator('#ymp').waitFor(); await page.waitForFunction(`atlas.F.tab === '${t}' && !(${cover})()`, null, {timeout:20000}).catch(async () => assert.fail(`${t}: paneelin sulkunapin päällä on ${await page.evaluate(cover)}`));}
   await page.evaluate(() => {atlas.F.go('rakenne'); atlas.setView('koko');});
 
+  /* on the way back from another tab the body stands where it was left, also with the panel folded away: the head once stayed under the top bar */
+  const place = () => page.evaluate(() => {atlas.cam.updateMatrixWorld(); const b = atlas.P.find(p => p.en === 'skin').box, v = b.max.clone().add(b.min).multiplyScalar(.5), at = y => {const q = v.clone(); q.y = y; q.project(atlas.cam); return [(q.x + 1)/2*innerWidth, (1 - q.y)/2*innerHeight].map(Math.round);}; return [...at(b.max.y), ...at(b.min.y)];});
+  const still = () => page.waitForFunction(() => !atlas.busy && !document.querySelector('.valitaan')), tab = async t => {await page.locator(`#modes [data-k=${t}]`).click(); await page.waitForFunction(t => atlas.F.tab === t, t); await page.waitForTimeout(300); await still();};
+  for (const folded of [false, true]) {
+    if (folded) await page.locator('#sivuun').click(); await still(); const left = await place(), bar = await page.evaluate(() => document.getElementById('modes').getBoundingClientRect().bottom); assert.ok(left[1] > bar, `päälaki ${left[1]} px on yläpalkin (${bar} px) alla jo lähtiessä`);
+    for (const t of ['keho', 'vaivat', 'liike']) {await tab(t); await tab('rakenne'); const back = await place(); assert.ok(back.every((x, i) => Math.abs(x - left[i]) <= 3), `paluu välilehdeltä ${t}${folded ? ', paneeli piilossa' : ''}: keho siirtyi, päälaki ja jalat ${left} -> ${back}`);}
+  }
+  await page.locator('#sivuun').click();
+
   /* search, and the two sides of a pair */
   await tree.locator('input').fill('patella'); await name('Polvilumpio');
   for (const [b, side] of [['Vasen', 'vasen'], ['Oikea', 'oikea']]) {await does('Polvilumpio', b); await page.locator('#info .k').filter({hasText:'kehon ' + side + ' puoli'}).waitFor(); assert.equal(await page.locator('#info h2').textContent(), 'Polvilumpio');}
