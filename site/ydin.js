@@ -368,6 +368,12 @@ NS[10]=${v3([[6.4,7.4,0],[4.9,6,0],[4.9,5.9,0],[4.7,5.7,0],[4,4.8,0],[8.4,7,0],[
 const vec4 TA[5]=vec4[5](vec4(75.3,190.5,81.9,214.7),vec4(96.3,190.2,104.2,223.8),vec4(110.2,184.2,119.2,217.),vec4(122.9,175.,131.5,202.9),vec4(134.9,163.2,141.9,186.2));const float TR[5]=float[5](11.5,7.6,7.4,7.2,7.6);
 float navel(vec3 a){if(abs(a.y-987.)>22.||a.x>14.||a.z<150.)return 0.;return smoothstep(.6,7.,211.6+.0045*(a.y-985.)*(a.y-985.)-a.z);} // 0 on the belly, 1 deep in the navel: the pit is in the mesh (tyokalut/napa), its thin skin is darker and duller
 void anatomy(vec3 a,float sx,vec3 nr,float n1,float n2,inout vec3 cA,inout vec3 gh,inout float rgh){
+ #ifdef MATTA
+ #define KYNSIPX length(fwidth(a))
+ #else
+ float fa=length(fwidth(a)); // with the wet film a slope inside the loop of the nails doubled the time of the whole skin (Intel, Windows). Without the film the loop is the faster one there: 54 ms against 67
+ #define KYNSIPX fa
+ #endif
  if(a.y>1180.&&a.y<1290.){vec3 e=a-vec3(105.,1235.,208.);if(e.z>-40.){vec3 E=vec3(e.xy,e.z*.6);float d=length(E)*(1.+.10*(n1-.5)),ar=1.-smoothstep(10.5,14.5,d),np=smoothstep(4.6,2.6,d);cA=mix(cA,cA*vec3(.70,.47,.43)*(.92+.2*n2),ar*.80);cA=mix(cA,cA*vec3(.82,.70,.68),np*.7);rgh+=.10*ar;
   vec3 g=-E/max(d,.2)*(1.15*smoothstep(.3,2.6,d)*smoothstep(4.8,3.4,d));vec3 k=floor(a/3.4),o=(k+.3+.4*vec3(h3(k),h3(k+7.),h3(k+13.)))*3.4,b=a-o;float q=dot(b,b)/1.1;if(q<1.&&h3(k+3.)>.72&&d>5.&&d<13.)g-=b*.9;gh+=vec3(g.x*sx,g.yz);}} // areola with its small glands, nipple
  if(a.y>722.&&a.y<756.&&a.x<16.&&a.z>18.&&a.z<56.){vec3 e=vec3(a.x*sx+.4,a.y-740.6,a.z-38.5),u=vec3(0.,-.901,-.434);float d=length(e-u*dot(e,u));cA*=mix(vec3(1.),vec3(.70,.50,.45)*(.92+.2*n2),smoothstep(11.,4.5,d));rgh+=.06*smoothstep(9.,4.,d);} // anal opening: darker skin, the folds are in the mesh
@@ -375,7 +381,7 @@ void anatomy(vec3 a,float sx,vec3 nr,float n1,float n2,inout vec3 cA,inout vec3 
  if(a.y<32.&&a.z>150.){float b1=99.,b2=99.,T=0.;vec2 D1=vec2(0.);for(int i=0;i<5;i++){vec2 A=TA[i].xy,B=TA[i].zw-A,p=a.xz-A;float t=dot(p,B)/dot(B,B);vec2 q=p-B*clamp(t,0.,1.6);float d=length(q)/TR[i];if(d<b1){b2=b1;b1=d;D1=q/max(length(q),.1);T=t;}else if(d<b2)b2=d;}
   float w=smoothstep(.45,.95,T)*step(b2,3.),c=(b2-b1)*3.4;cA*=1.-.62*w*smoothstep(1.5,.1,c);cA=mix(cA,cA*vec3(.92,.74,.68),w*smoothstep(3.5,.5,c)*.6);gh-=vec3(D1.x*sx,0.,D1.y)*w*smoothstep(4.2,.6,c)*.9;} // clefts between the toes
  if(a.y<24.&&a.z>170.||a.x>205.&&a.y<770.)for(int i=0;i<10;i++){vec3 e=a-NC[i];if(dot(e,e)>200.)continue;vec3 N=normalize(NN[i]-NA[i]*dot(NN[i],NA[i])),S=cross(NA[i],N);float U=dot(e,S),V=dot(e,NA[i]),H=dot(e,N);if(dot(nr,N)<-.15||H<-8.)continue;
-  vec2 hs=NS[i].xy;float cr=(V>0.?.10:.34)*U*U/hs.x;vec2 q=abs(vec2(U,V+(V>0.?cr:-cr)))-hs+2.2;float sd=length(max(q,0.))+min(max(q.x,q.y),0.)-2.2,px=max(length(fwidth(a)),.12),in1=1.-smoothstep(-px,px,sd),fr=smoothstep(-1.3,-.8,V+cr-hs.y);
+  vec2 hs=NS[i].xy;float cr=(V>0.?.10:.34)*U*U/hs.x;vec2 q=abs(vec2(U,V+(V>0.?cr:-cr)))-hs+2.2;float sd=length(max(q,0.))+min(max(q.x,q.y),0.)-2.2,px=max(KYNSIPX,.12),in1=1.-smoothstep(-px,px,sd),fr=smoothstep(-1.3,-.8,V+cr-hs.y);
   float old=uAge.x,lu=(1.-smoothstep(hs.y*.42,hs.y*.52,length(vec2(U*.75,V+hs.y*1.05))))*(i<5?.75:.25);vec3 bed=mix(vec3(.76,.36,.29),vec3(.70,.47,.30),old*(i<5?.45:.8));bed=mix(bed,vec3(.84,.60,.53),lu);bed=mix(bed,vec3(.84,.72,.60),fr*.65);bed*=.95+.10*n2;
   cA=mix(cA,cA*vec3(.72,.50,.44),smoothstep(1.5,.2,abs(sd-.4))*.5);cA=mix(cA,bed,in1);rgh=mix(rgh+.10*smoothstep(2.4,.4,sd),-.10,in1);
   vec3 g=normalize(S*U/hs.x+NA[i]*V/hs.y*.6+1e-4)*smoothstep(1.6,.2,abs(sd-.5))*.55;gh=mix(gh+vec3(g.x*sx,g.yz),vec3(S.x*sx,S.yz)*(sin(U*5.2)*.20*(.15+old)+U/hs.x*.12),in1);}
@@ -977,9 +983,14 @@ export class Core {
     return true;
   }
   faces(p, x, y, z, r) { // can p be seen from the way (x, y, z)? r: its radius, which widens the way of looking; 0 for the light
+    if (r || U.uElo.value) return this.scan(p, x, y, z, r); const S = this.seen; if (p.k >= S.parts) return true; // the light on a body in the scanned pose stays the same from picture to picture: each part is looked up once for each direction of the light
+    let M = this.sunny; if (M?.S !== S || M.x !== x || M.y !== y || M.z !== z) M = this.sunny = {S, x, y, z, a:new Int8Array(S.parts)}; return (M.a[p.k] ||= this.scan(p, x, y, z, 0) ? 1 : -1) > 0;
+  }
+  scan(p, x, y, z, r) {
     const S = this.seen; if (p.k >= S.parts) return true; const D = Math.sqrt(x*x + y*y + z*z); if (D <= r) return true; const still = !U.uElo.value, a = Math.asin(r/D) + (still ? r ? .24 : .15 : .42); if (a > 3) return true;
     if (!still) {const m = this.bd, o = p.dom*12, X = m[o]*x + m[o+4]*y + m[o+8]*z, Y = m[o+1]*x + m[o+5]*y + m[o+9]*z; z = m[o+2]*x + m[o+6]*y + m[o+10]*z; x = X; y = Y;} // seen from the bone that carries it
-    const lim = Math.cos(a)*D, d = S.dir, b = still ? S.a : this.quick ? S.c : S.b, w = S.w; for (let j = 0, o = p.k*w; j < w; j++) {let v = b[o + j]; for (let i = j*24; v; v >>= 1, i += 3) if (v & 1 && d[i]*x + d[i+1]*y + d[i+2]*z > lim) return true;} return false;
+    const lim = Math.cos(a)*D, d = S.dir, b = still ? S.a : this.quick ? S.c : S.b, w = S.w, o = p.k*w, H = r ? this.hintE ||= new Uint8Array(S.parts) : this.hintL ||= new Uint8Array(S.parts), t = H[p.k], T = t*3; if (b[o + (t >> 3)] >> (t & 7) & 1 && d[T]*x + d[T+1]*y + d[T+2]*z > lim) return true; // the direction that showed it in the last picture nearly always shows it again: the answer is the same whichever is met first
+    for (let j = 0; j < w; j++) for (let v = b[o + j]; v; v &= v - 1) {const n = j*8 + 31 - Math.clz32(v & -v), i = n*3; if (d[i]*x + d[i+1]*y + d[i+2]*z > lim) {H[p.k] = n; return true;}} return false; // only the bits that are set
   }
   lens(p, b, cut) {return !!p.glass && !!cut && /^Mykiö/.test(p.n) && this.side(p, b) === 0;} // a lens that the cut goes through is solid
   // choose what to draw: st(p) -> 0 hidden, 1 see-through, 2 solid. Off-screen parts are skipped, small ones use the light mesh.

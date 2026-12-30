@@ -14,7 +14,7 @@ if (process.env.KIRJASTOT) await p.route('https://cdn.jsdelivr.net/npm/**', r =>
 await p.route('https://fonts.g**', r => r.abort()); await p.goto(`http://localhost:${srv.address().port}/`); await p.waitForFunction(() => window.atlas && !atlas.busy && !atlas.P.some(p => p.full || p.next), null, {timeout:240000, polling:200});
 const r = await p.evaluate(async () => {
   clearInterval(pumppu); const A = atlas, wait = () => new Promise(r => setTimeout(r)); for (let i = 0; i < 40; i++) {askel(40); await wait();}
-  ohi = false; const t = A.ctl.target, c = A.cam, k = 2.6/Math.tan(c.fov*Math.PI/360), l = Math.hypot(.35, .2, 1); t.set(0, 1.5, .4); for (let i = 5; i >= 0; i--) {c.position.set(t.x + (.35 + i*.02)/l*k, t.y + .2/l*k, t.z + k/l); askel(16.7); await wait();} // the feet from close by, at the end of a turn
+  ohi = false; const t = A.ctl.target, c = A.cam, k = 2.6/Math.tan(c.fov*Math.PI/360), l = Math.hypot(.35, .2, 1); t.set(0, 1.5, .4); for (let i = 5; i >= 0; i--) {c.position.set(t.x + (.35 + i*.02)/l*k, t.y + .2/l*k, t.z + k/l); askel(16.7); await wait();} A.ctl._sphericalDelta.theta = .004; // the feet from close by, at the end of a turn that dies away slowly
   const cv = document.getElementById('c'), o = document.createElement('canvas'), x = o.getContext('2d', {willReadFrequently:true}); let was = null, size = 0, acc = 0, n = 0, worst = 0, at = 0, again = 0;
   for (let i = 0; i < 160 && n < 24; i++) {
     const f = A.gl.info.render.frame; askel(16.7); await 0; if (A.gl.info.render.frame === f) {await wait(); continue;} if (A.acc < acc) again++; acc = A.acc; if (acc) n = acc; if (size !== cv.width) {size = o.width = cv.width; o.height = cv.height; was = null;}
