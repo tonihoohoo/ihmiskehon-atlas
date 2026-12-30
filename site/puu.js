@@ -46,11 +46,11 @@ export function tree(A) {
   const roots = L => by === 'sys' ? systems(L, '', 1) : [...AREAS.map(a => zoneNode(a, narrowed() ? L : null, '')), group('a-iho', 'Iho ja ihonalainen rasva', '', L.filter(covering), g => leaves(g.parts, g.id))].filter(Boolean);
 
   /* ---------- rows ---------- */
-  const state = L => {let a = 0, g = 0, n = 0; const M = L.some(p => !aside(p)) ? L.filter(p => !aside(p)) : L; for (const p of M) {const v = A.st(p); n++; if (v === 2) a++; else if (v) g++;} return !a && !g ? 0 : a === n ? 2 : g === n ? 1 : 3;}; // 3: some of them
+  const state = L => {let a = 0, g = 0, n = 0; const M = L.some(p => !aside(p)) ? L.filter(p => !aside(p)) : L; for (const p of M) {const v = A.st(p); n++; if (v === 2) a++; else if (v) g++;} return !a && !g ? 0 : a === n ? 2 : !a ? 1 : 3;}; // 3: some of them
   const TELL = {2:'näkyvissä', 1:'haalea', 0:'piilossa', 3:'osa näkyvissä'};
-  function paint(r) {const v = state(r.g.parts); if (r.v !== v) {r.v = v; r.eye.innerHTML = EYE[v === 3 ? 2 : v]; r.e.dataset.v = v; r.eye.title = v ? 'Piilota' : 'Näytä'; r.eye.setAttribute('aria-label', `${r.g.n}: ${TELL[v]}. ${r.eye.title}`);} r.e.classList.toggle('valittu', !!A.sel() && r.g.leaf === true && r.g.parts.includes(A.sel())); r.act?.();}
+  function paint(r) {const v = state(r.g.parts); if (r.v !== v) {r.v = v; r.eye.innerHTML = EYE[v === 3 ? 2 : v]; r.e.dataset.v = v; r.eye.title = v === 1 ? 'Näytä kokonaan' : v ? 'Piilota' : 'Näytä'; /* an outline becomes solid first, so that all three are within reach of the eye */ r.eye.setAttribute('aria-label', `${r.g.n}: ${TELL[v]}. ${r.eye.title}`);} r.e.classList.toggle('valittu', !!A.sel() && r.g.leaf === true && r.g.parts.includes(A.sel())); r.act?.();}
   function row(g, level, into) {
-    const e = html('div'), line = html('div'), name = words('', () => press(g)), eye = words('', () => {const v = state(g.parts); v ? A.set(g.parts, 0) : A.bring(g.parts);}), n = html('span'), kids = g.leaf ? null : html('div'), r = {g, e, eye, kids, level};
+    const e = html('div'), line = html('div'), name = words('', () => press(g)), eye = words('', () => {const v = state(g.parts); if (v === 1) A.set(g.parts, 2); else if (v) A.set(g.parts, 0); else A.bring(g.parts);}), n = html('span'), kids = g.leaf ? null : html('div'), r = {g, e, eye, kids, level};
     e.className = 'oksa' + (g.leaf ? ' lehti' : ''); line.className = 'rivi'; name.className = 'nimi'; eye.className = 'silma'; e.style.setProperty('--t', level); if (g.c) e.style.setProperty('--c', g.c); else e.classList.add('alue'); e.setAttribute('role', 'treeitem'); e.setAttribute('aria-level', level + 1);
     n.textContent = g.n; name.innerHTML = g.leaf ? '' : ARROW; if (g.c && !level) name.append(html('i')); name.append(n);
     if (g.leaf ? g.parts.length > 1 : true) {const c = html('small'); c.textContent = g.leaf ? 'V + O' : g.parts.length; if (g.leaf) c.title = 'Vasen ja oikea'; name.append(c);}
@@ -68,9 +68,9 @@ export function tree(A) {
     if (g.leaf && g.parts.length > 1) for (const [k, n] of [['', 'Molemmat'], ['L', 'Vasen'], ['R', 'Oikea']]) {const b = words(n, () => {r.one = k; A.choose(g.parts.find(p => p.e === k) || g.parts[0]);}, 'puoli'); b.dataset.k = k; t.append(b);}
     if (g.puoli) for (const [k, n] of [['', 'Molemmat'], ['L', 'Vasen'], ['R', 'Oikea']]) {const b = words(n, () => {r.one = k; A.view(g.view, k); r.act();}, 'puoli'); b.dataset.k = k; t.append(b);}
     if (t.childElementCount) t.append(html('hr'));
-    t.append(words('Vain tämä', () => g.view ? A.view(g.view, r.one) : A.only(some())), words('Korosta', () => A.dim(some())), words('Haalea', e => A.set(some(), state(some()) === 1 ? 2 : 1)));
-    t.children[t.childElementCount - 3].title = 'Piilota kaikki muu'; t.children[t.childElementCount - 2].title = 'Tee muista haaleita'; t.lastChild.title = 'Tee tästä haalea'; if (g.leaf) t.append(words('Tiedot', () => A.tell(), 'puh-vain'));
-    r.act = () => {for (const b of t.querySelectorAll('.puoli')) b.setAttribute('aria-pressed', (g.view ? A.at() === g.view ? A.side() : '-' : r.one || '') === b.dataset.k); }; r.act();
+    t.append(words('Vain tämä', () => g.view ? A.view(g.view, r.one) : A.only(some())), words('Korosta', () => A.dim(some())), r.dim = words('Haalea', () => A.set(some(), state(some()) === 1 ? 2 : 1)));
+    t.children[t.childElementCount - 3].title = 'Piilota kaikki muu'; t.children[t.childElementCount - 2].title = 'Tee muista haaleita';  if (g.leaf) t.append(words('Tiedot', () => A.tell(), 'puh-vain'));
+    r.act = () => {for (const b of t.querySelectorAll('.puoli')) b.setAttribute('aria-pressed', (g.view ? A.at() === g.view ? A.side() : '-' : r.one || '') === b.dataset.k); const pale = state(some()) === 1; r.dim.textContent = pale ? 'Kokonaan' : 'Haalea'; r.dim.title = pale ? 'Näytä kokonaan' : 'Tee tästä haalea';}; r.act();
     r.tools = t; r.e.firstChild.after(t);
   }
 
