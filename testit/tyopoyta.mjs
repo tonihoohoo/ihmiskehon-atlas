@@ -54,14 +54,16 @@ try {
   await does('Kaula', 'Korosta'); assert.equal(await st('Iho', 'Kieliluu', 'Maksa'), '021'); await tree.locator('.alas button').last().click();
   await name('Kaula'); await name('Kaula'); await does('Kaula', 'Haalea'); await does('Kaula', 'Kokonaan'); const before = await snap(); for (const a of ['Pää', 'Kädet']) {await eye(a); assert.notEqual(await snap(), before); await eye(a); assert.equal(await snap(), before, a + ': piilotus ja palautus');}
 
+  /* the button that folds the panel away is within reach on every tab */
+  const cover = () => {const r = document.getElementById('sivuun').getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width/2, r.y + r.height/2); return e?.closest('button')?.id === 'sivuun' ? '' : `${e?.tagName} ${e?.id || e?.parentElement?.id} (${Math.round(r.x)}, ${Math.round(r.y)})`;};
+  for (const t of ['vaivat', 'keho', 'liike']) {await page.evaluate(t => atlas.F.go(t), t); if (t === 'vaivat') await page.locator('#ymp').waitFor(); await page.waitForFunction(`atlas.F.tab === '${t}' && !(${cover})()`, null, {timeout:20000}).catch(async () => assert.fail(`${t}: paneelin sulkunapin päällä on ${await page.evaluate(cover)}`));}
+  await page.evaluate(() => {atlas.F.go('rakenne'); atlas.setView('koko');});
+
   /* search, and the two sides of a pair */
   await tree.locator('input').fill('patella'); await name('Polvilumpio');
   for (const [b, side] of [['Vasen', 'vasen'], ['Oikea', 'oikea']]) {await does('Polvilumpio', b); await page.locator('#info .k').filter({hasText:'kehon ' + side + ' puoli'}).waitFor(); assert.equal(await page.locator('#info h2').textContent(), 'Polvilumpio');}
   await tree.locator('input').fill(''); await page.setViewportSize({width:402, height:780}); await page.locator('#menu').click(); await tree.waitFor(); await page.setViewportSize({width:1024, height:690}); await tree.waitFor();
   await page.evaluate(() => {atlas.F.go('rakenne'); atlas.setView('kallo');}); assert.equal(await page.evaluate(() => atlas.P.filter(p => p.s === 'tooth' && p.m && !p.ham).every(p => atlas.st(p) === 2) && atlas.P.some(p => p.s === 'tooth' && atlas.st(p) === 2)), true, 'kallon kuvassa on hampaat');
-
-  /* the button that folds the panel away is within reach on every tab */
-  for (const t of ['vaivat', 'keho', 'liike']) {await page.evaluate(t => atlas.F.go(t), t); await page.waitForTimeout(300); assert.equal(await page.evaluate(() => {const r = document.getElementById('sivuun').getBoundingClientRect(); return document.elementFromPoint(r.x + r.width/2, r.y + r.height/2)?.closest('button')?.id;}), 'sivuun', t + ': paneelin sulkunappi jää toisen alle');}
   assert.deepEqual(errors, []);
   console.log('Kunnossa: kerrokset, alueet, iho kokonaisuutena, piilotus ja kumoaminen, haku ja ikkunan koon vaihto');
 } finally {await browser.close(); server.close();}
