@@ -1,5 +1,5 @@
 // Background thread: works out muscle forces so that the picture never waits for them.
-import {Body} from './liike.js?v=5d3595c2';
+import {Body} from './liike.js?v=71574ec0';
 let b = null;
 onmessage = ({data:d}) => {
   if (d.rig) {b = new Body(d.rig, d.mus); return;}

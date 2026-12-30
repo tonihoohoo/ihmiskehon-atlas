@@ -98,7 +98,7 @@ const ang = Math.abs(pit('R') - pit('L'))/D; let low = put('RL'), f = 'RL';
       this.root = M.mul([1,0,0,dx, 0,1,0,dy, 0,0,1,-z], this.root); this.on = [...f]; G = this.fk(this.q); let c = 0, m = 0, k = 0; for (const [i, p, w] of this.points()) {const y = M.pt(G[i], p); c += y[1]*w; k += y[0]*w; m += w;} return [c/m, k/m];
     };
     let c = run()[0];
-    if (this.balance) {const y = -78 - 80*Math.min(1, Math.max(0, this.q.tFR + this.q.tFL)/.6), q0 = {R:this.q.nFR, L:this.q.nFL}; let a = 0; for (let i = 0; i < 5 && Math.abs(c - y) > 4; i++) {a += Math.max(-.12, Math.min(.12, (c - y)/950)); a = Math.max(-.6, Math.min(.6, a)); for (const s of this.on) {const [lo, hi] = this.lim('nF'+s); this.q['nF'+s] = Math.max(lo, Math.min(hi, q0[s] + a));} c = run()[0];} this.lean = q0;}
+    if (this.balance) {const y = -113 - 45*Math.min(1, Math.max(0, this.q.tFR + this.q.tFL)/.6), q0 = {R:this.q.nFR, L:this.q.nFL}; let a = 0; for (let i = 0; i < 5 && Math.abs(c - y) > 4; i++) {a += Math.max(-.12, Math.min(.12, (c - y)/950)); a = Math.max(-.6, Math.min(.6, a)); for (const s of this.on) {const [lo, hi] = this.lim('nF'+s); this.q['nF'+s] = Math.max(lo, Math.min(hi, q0[s] + a));} c = run()[0];} this.lean = q0;}
   }
   // A leg that is pulled off the floor cannot carry the body: when the other foot is up as well, it comes down first, as in a step. s is the pulled leg. Gives the old angles of the other leg, or null when nothing had to change.
   step(s) {
