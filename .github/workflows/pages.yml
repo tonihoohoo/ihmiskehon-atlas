@@ -38,7 +38,7 @@ jobs:
     name: Selain, ${{ matrix.testi }}
     strategy:
       matrix:
-        testi: [sivu.mjs --osa 1/2, sivu.mjs --osa 2/2, virhetilat.mjs]
+        testi: [sivu.mjs --osa 1/2, sivu.mjs --osa 2/2, virhetilat.mjs, tyopoyta.mjs]
     runs-on: ubuntu-latest
     timeout-minutes: 12 # the runners differ twofold in speed: the same test has taken 209 and 421 s
     permissions:

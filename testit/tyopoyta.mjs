@@ -1,7 +1,19 @@
-// Start the local server as described in desktop.md, then run node testit/tyopoyta.mjs.
+// The browser of parts and views in the side panel of a wide window. node testit/tyopoyta.mjs [--sivusto folder]
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
-import {chromium} from 'playwright';
+import {createRequire} from 'node:module';
+import {SITE} from './apu.mjs';
+const {chromium} = createRequire(import.meta.url)('playwright');
+
+const TYPES = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json'};
+const server = http.createServer((q, r) => {
+  const f = path.join(SITE, path.normalize(decodeURIComponent(q.url.split(/[?#]/)[0]).replace(/\/$/, '/index.html')));
+  if (!f.startsWith(SITE) || !fs.existsSync(f)) {r.writeHead(404); return r.end();}
+  r.writeHead(200, {'content-type':TYPES[path.extname(f)] || 'application/octet-stream'}); fs.createReadStream(f).pipe(r);
+});
+await new Promise(r => server.listen(0, r));
 
 const browser = await chromium.launch({args:['--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
 try {
@@ -14,7 +26,7 @@ try {
     contentType:'text/javascript', headers:{'access-control-allow-origin':'*'}
   }));
   await page.route('https://fonts.g**', r => r.abort());
-  await page.goto('http://127.0.0.1:8000/?testi');
+  await page.goto(`http://localhost:${server.address().port}/?testi`);
   const panel = page.locator('#selaus'), list = page.locator('#luettelo');
   await panel.getByText('Näkymät').click();
   await list.getByText('Polvi', {exact:true}).click();
@@ -35,4 +47,4 @@ try {
   await page.locator('#sys').waitFor();
   assert.deepEqual(errors, []);
   console.log('Kunnossa: näkymä, osien suodatus ja valinta sekä ikkunan koon vaihto');
-} finally {await browser.close();}
+} finally {await browser.close(); server.close();}
