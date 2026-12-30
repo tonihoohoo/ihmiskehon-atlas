@@ -1,6 +1,6 @@
 // The tree of parts: one panel for browsing, searching, filtering and hiding, the same on a computer and on a phone.
 // atlas.js owns the model; this file only asks what is on show (A.st) and tells what should be (A.set, A.only, A.dim).
-import {AREAS, HOMES, homes, sort, covering} from './alueet.js';
+import {AREAS, HOMES, all, homes, covering} from './alueet.js';
 const KINDS = {bone:'Luut', tooth:'Hampaat', heart:'Sydän', artery:'Valtimot', nerve:'Aivot ja selkäydin', nervep:'Hermot'};
 const IMAGES = ['rontgen', 'magneetti'], MANY = 24; // a group with more rows than this is divided by the area of the body
 const SVG = (p, c = '') => `<svg viewBox="0 0 20 20" aria-hidden="true" class="${c}">${p}</svg>`, LID = '<path d="M2 10q8-10.5 16 0-8 10.5-16 0z"/>';
@@ -40,7 +40,8 @@ export function tree(A) {
     return kinds.map(s => group(id + '/' + s, KINDS[s], y.c, L.filter(p => p.s === s), g => areas(g.parts, g.id, y.c)));
   };
   const systems = (L, id, whole) => SYS.map(y => group(id + y.k, y.n, y.c, L.filter(p => A.rowOf(p) === y), g => whole ? inside(y, g.parts, g.id) : leaves(g.parts, g.id))).filter(Boolean);
-  const zoneNode = (a, L, id) => {const z = A.zones().get(a.k), S = L && new Set(L); return group(id + 'a-' + a.k, a.n, '', S ? z.parts.filter(p => S.has(p)) : z.parts, g => [...(a.osat || []).map(o => zoneNode(o, S && g.parts, g.id + '/')).filter(Boolean), ...systems(g.parts, g.id + '/')], {view:a.k, puoli:z.puoli});};
+  // Under an area come its smaller places and then, layer by layer, only what is in none of them: nothing is listed twice on the way down
+  const zoneNode = (a, L, id) => {const z = A.zones().get(a.k), S = L && new Set(L); return group(id + 'a-' + a.k, a.n, '', S ? z.parts.filter(p => S.has(p)) : z.parts, g => {const subs = (a.osat || []).map(o => zoneNode(o, S && g.parts, g.id + '/')).filter(Boolean), told = new Set(subs.flatMap(o => o.parts)), rest = systems(g.parts.filter(p => !told.has(p)), g.id + '/'); if (a.yksi || !subs.length && rest.length === 1) return leaves(g.parts, g.id); if (subs.length && rest.length) rest[0].over = 'Muut osat'; return [...subs, ...rest];}, {view:a.k, puoli:z.puoli});};
   const cache = new Map(), kidsOf = g => {const key = g.id + '|' + show + side + q.value; let L = cache.get(key); if (!L) cache.set(key, L = g.kids(g)); return L;};
   const narrowed = () => q.value || show || side;
   const roots = L => by === 'sys' ? systems(L, '', 1) : [...AREAS.map(a => zoneNode(a, narrowed() ? L : null, '')), group('a-iho', 'Iho ja ihonalainen rasva', '', L.filter(covering), g => leaves(g.parts, g.id))].filter(Boolean);
@@ -56,7 +57,7 @@ export function tree(A) {
     if (g.leaf ? g.parts.length > 1 : true) {const c = html('small'); c.textContent = g.leaf ? 'V + O' : g.parts.length; if (g.leaf) c.title = 'Vasen ja oikea'; name.append(c);}
     line.append(name, eye); e.append(line); if (kids) {kids.setAttribute('role', 'group'); e.append(kids);} into.append(e); rows.set(g.id, r); if (kids && open.has(g.id)) spread(r); if (act === g.id) tools(r); paint(r); return r;
   }
-  function spread(r) {r.e.setAttribute('aria-expanded', true); r.e.classList.add('auki'); if (!r.kids.childElementCount) for (const k of kidsOf(r.g)) row(k, r.level + 1, r.kids);}
+  function spread(r) {r.e.setAttribute('aria-expanded', true); r.e.classList.add('auki'); if (!r.kids.childElementCount) for (const k of kidsOf(r.g)) {if (k.over) {const h = html('p'); h.className = 'otsake'; h.style.setProperty('--t', r.level + 1); h.textContent = k.over; r.kids.append(h);} row(k, r.level + 1, r.kids);}}
   function fold(r) {r.e.setAttribute('aria-expanded', false); r.e.classList.remove('auki'); for (const [k, o] of rows) if (o !== r && r.kids.contains(o.e)) rows.delete(k); r.kids.replaceChildren(); open.delete(r.g.id);}
   function press(g) {
     const r = rows.get(g.id), was = act; if (!g.leaf) {if (open.has(g.id)) {fold(r); act = null;} else {open.add(g.id); spread(r); act = g.id;}} else act = g.id;
@@ -80,7 +81,7 @@ export function tree(A) {
     for (const b of ways.children) b.setAttribute('aria-pressed', b.dataset.k === by); for (const b of chips.children) b.setAttribute('aria-pressed', b.dataset.k === show || b.dataset.k === side);
     const hit = text ? A.find(text) : null; let L = (hit ? hit.parts : A.P()).filter(p => p.m && (!side || p.e === side) && (!show || !aside(p) && (show === 'on') === !!A.st(p)));
     if (hit) {
-      const f = A.fold(text), spots = AREAS.flatMap(a => [a, ...a.osat || []]).filter(a => A.fold(a.n).split(' ').some(w => w.startsWith(f))); if (spots.length) {head('Alueet'); for (const a of spots) {const g = zoneNode(a, null, 'h-'); if (g) row(g, 0, list);}}
+      const f = A.fold(text), spots = all.filter(a => A.fold(a.n).split(' ').some(w => w.startsWith(f))); if (spots.length) {head('Alueet'); for (const a of spots) {const g = zoneNode(a, null, 'h-'); if (g) row(g, 0, list);}}
       if (L.length) {
         const s = html('div'), n = html('b'); s.className = 'joukko'; n.textContent = L.length === 1 ? '1 osa' : L.length + ' osaa'; s.append(n, words('Vain nämä', () => A.only(L)), words('Näytä', () => A.set(L, 2)), words('Piilota', () => A.set(L, 0))); list.append(s);
         const best = leaves(L.slice(0, 40), 'h'), order = new Map(L.map((p, i) => [p, i])); best.sort((a, b) => Math.min(...a.parts.map(p => order.get(p))) - Math.min(...b.parts.map(p => order.get(p))));

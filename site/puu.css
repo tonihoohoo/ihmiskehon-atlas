@@ -63,3 +63,4 @@ body.pysty.sheet[data-tab=rakenne] #layers{min-height:56%;max-height:56%}
  body[data-tab=liike]:has(#liikek>#about:not(:empty)) #run{left:324px!important;right:364px;margin:auto;transform:none;width:auto;max-width:700px}
  body:not([data-tab=rakenne]) .find{position:relative;top:10px}body:not([data-tab=rakenne]) .find::before{content:"";position:fixed;left:0;top:61px;width:324px;height:64px;background:var(--pinta);border-right:1px solid var(--line);z-index:-1}
 }
+#puu .oksa .otsake{padding-left:calc(12px + var(--t)*16px);margin:8px 0 2px;font-size:14px;color:var(--dim)}

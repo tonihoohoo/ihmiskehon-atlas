@@ -1,7 +1,7 @@
 // Ihmiskehon atlas: viewer. Data: data/osat.json (manifest) + data/*.muoto.json (meshopt-packed meshes, see muoto.js).
 import * as T from 'three';
 import {tree, theme} from './puu.js';
-import {AREAS, sort as sortAreas} from './alueet.js';
+import {all as allAreas, sort as sortAreas} from './alueet.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {alike, hide, Core, U, LOOKS} from './ydin.js';
 import {start as features} from './toiminnot.js';
@@ -253,7 +253,7 @@ const VIEWS = {
   hermosto:['Hermosto', p => ['nerve','nervep','sense'].includes(p.s) && !coated(p) && !auricle(p)],
 };
 /* The areas of the male body (alueet.js) take the place of the views above, which the female model still uses. A limb is looked at one side at a time. */
-let zones = null, zoneN = 0, limbSide = 'L'; const OLDVIEW = {kasivarsi:'ylaraaja', kasisiteet:'kasi', jalkasiteet:'jalkatera', selkasiteet:'selkaranka'}, ZONE = new Map(AREAS.flatMap(a => [a, ...a.osat || []]).map(a => [a.k, a]));
+let zones = null, zoneN = 0, limbSide = 'L'; const OLDVIEW = {kasivarsi:'ylaraaja', kasisiteet:'kasi', jalkasiteet:'jalkatera', selkasiteet:'selkaranka'}, ZONE = new Map(allAreas.map(a => [a.k, a]));
 const zonesNow = () => {const L = P.filter(p => p.m); if (!zones || zoneN !== L.length) {zoneN = L.length; zones = sortAreas(L, p => ({z0:p.rbox.min.y*100, z1:p.rbox.max.y*100, r:p.r}));} return zones;}, sided = (L, z) => z.puoli && limbSide ? L.filter(p => p.e !== (limbSide === 'L' ? 'R' : 'L')) : L;
 if (!nainen.on) {const {koko, hammas, luuranko, rontgen, magneetti, verenkierto, hermosto} = VIEWS; for (const k in VIEWS) delete VIEWS[k]; Object.assign(VIEWS, {koko}, Object.fromEntries([...ZONE].map(([k, z]) => [k, [z.n, p => (!z.puoli || p.e !== (limbSide === 'L' ? 'R' : 'L')) && zonesNow().get(k).set.has(p)]])), {hammas, luuranko, rontgen, magneetti, verenkierto, hermosto});}
 if (nainen.on) {nainen.views(VIEWS); LOOKS.NAIS = 1; OWN.unshift(...nainen.OWN); SURF.unshift(...nainen.SURF);}

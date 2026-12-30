@@ -2,7 +2,7 @@
 // node testit/rakenne.mjs [--paivita [--pakota [--syy "…"]]] [--sivusto kansio] [--taulu]
 import fs from 'node:fs'; import path from 'node:path';
 import {SITE, json, text, bytes, load, parts, judge, finish, has} from './apu.mjs';
-import {AREAS} from '../site/alueet.js';
+import {all as ZONES} from '../site/alueet.js';
 const got = {}, note = {}, {P, bad, m} = await parts(), byId = new Map(), put = (t, k, v, n) => {(got[t] ||= {})[k] = v; if (n) (note[t] ||= {})[k] = n;}, name = p => `${p.id} ${p.n}${p.e ? ' ' + p.e : ''}`;
 const RULE = {
   osia:{raja:1, vara:0, alas:1, nimi:'osien määrä'}, ryhma:{raja:0, vara:0, nimi:'irrallisten palojen määrä'}, ryhmamm:{raja:0, vara:5, yks:'mm', nimi:'irrallisten palojen yhteispituus'}, irti:{raja:0, vara:0, nimi:'irrallisia paloja', saa_kadota:1}, omat:{raja:1e9, uusi:1, vara:0, nimi:'erillisiä haaroja samassa hermossa tai suonessa', saa_kadota:1},
@@ -96,7 +96,7 @@ const lost = (w, x) => {put(`${w} → ${x}`, 'tyhja', 1);}, J = Object.fromEntri
   const sport = new Set(J.vammat.lajit.map(l => l.id)); for (const v of J.vammat.vammat) for (const l of v.laj || []) if (!sport.has(l.id)) lost(`vammat ${v.id}`, l.id); for (const [f, L] of [['vammat', [...J.vammat.vammat]], ['sairaudet', J.sairaudet.sairaudet]]) for (const v of L) for (const s of v.src || []) if (s?.u && !/^https?:\/\/\S+$/.test(s.u)) lost(`${f} ${v.id}`, 'lähde ' + s.u);
   if (new Set(sick).size !== J.vammat.vammat.length + J.sairaudet.sairaudet.length + J.iho.taudit.length) bad.push('vammat, sairaudet ja ihotaudit: sama tunnus kahdesti');
 
-  const at = text('atlas.js'), VB = at.slice(at.indexOf('const VIEWS = {'), at.indexOf('\n};', at.indexOf('const VIEWS = {'))), views = new Set([...[...VB.matchAll(/(?:^|[\s,{])(\w+):\['/g)].map(x => x[1]), ...AREAS.flatMap(a => [a.k, ...(a.osat || []).map(o => o.k)])]), todo = text('toiminnot.js'), nm = todo.match(/names = \{([^}]*)\}/)?.[1] || '', tabs = new Set([...nm.matchAll(/(\w+):/g)].map(x => x[1])); if (views.size < 15 || tabs.size < 4) bad.push(`näkymien tai välilehtien luetteloa ei löydy koodista (${views.size}, ${tabs.size}), testi pitää sovittaa`);
+  const at = text('atlas.js'), VB = at.slice(at.indexOf('const VIEWS = {'), at.indexOf('\n};', at.indexOf('const VIEWS = {'))), views = new Set([...[...VB.matchAll(/(?:^|[\s,{])(\w+):\['/g)].map(x => x[1]), ...ZONES.map(a => a.k)]), todo = text('toiminnot.js'), nm = todo.match(/names = \{([^}]*)\}/)?.[1] || '', tabs = new Set([...nm.matchAll(/(\w+):/g)].map(x => x[1])); if (views.size < 15 || tabs.size < 4) bad.push(`näkymien tai välilehtien luetteloa ei löydy koodista (${views.size}, ${tabs.size}), testi pitää sovittaa`);
   const demos = new Set([...todo.matchAll(/(?:^|[\s,{])(\w+):\{n:'/g)].map(x => x[1])), about = new Set(J.tietoa.osiot.map(o => o.id)), slug = s => s.replace(/[^A-Za-z0-9]+/g, '-'), plain = {liike:[...clip, 'vapaa'], vaivat:[...sick], tietoa:[...about], osa:[...byId.keys()], keho:[...demos, ...J.koostumus.kehot.map(k => 'koostumus-' + k.id), ...J.koostumus.kehot.map(k => k.id)]};
   /* search words that stand for parts */
   const {LAY, SYN} = await load('haku.js'), fold = s => s.toLowerCase().replace(/–/g, '-').normalize('NFD').replace(/[\u0300-\u036f]/g, ''), F = P.map(p => fold(p.n)); for (const [r, L] of LAY || []) if (!F.some(n => L.some(w => n.startsWith(w)))) lost('haku', String(r)); const code = todo + text('lepotila.js') + JSON.stringify(J.fysiologia); for (const k in SYN) if (![...Object.values(plain).flat(), ...views].includes(k) && !new RegExp(`\\b${k}\\b`).test(code)) lost('haku', k);

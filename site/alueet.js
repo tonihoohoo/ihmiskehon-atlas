@@ -53,25 +53,25 @@ const calfM = V('Etummainen säärilihas', 'Takimmainen säärilihas', 'Isovarpa
 const shank = any(calfM, calfV, legSkin, V('Sääriluu$', 'Pohjeluu$', 'Säären luuvälikalvo', 'Akillesjänne', '(Leveä|Hoikka) kantalihas', 'Kaksoiskantalihas', 'Polvitaivelihas', 'Yhteinen pohjehermo', '(Etummainen|Takimmainen|Poikittainen) sääri-pohjeluuside'));
 const foot = (p, a) => a.r === 'jalkatera' && p.s !== 'fat' || V('Akillesjänne', '(Etummainen|Takimmainen|Poikittainen) sääri-pohjeluuside')(p) || calfM(p) || calfV(p);
 
-/* k: its name in the page, n: shown, vali: [lowest, highest, share]: what has less than that share of its height here is shown faint, vieressa: bones shown faint beside it, suunta: where it is looked at from, kohde: what the picture is centred on, puoli: a limb, one side at a time */
+/* k: its name in the page, n: shown, vali: [lowest, highest, share]: what has less than that share of its height here is shown faint, vieressa: bones shown faint beside it, suunta: where it is looked at from, kohde: what the picture is centred on, puoli: a limb, one side at a time, yksi: one kind of thing, listed without the layers */
 const joint = S('lig', 'cart');
 export const AREAS = [
   {k:'paa', n:'Pää', has:head, vali:[1430, 1700, .5], vieressa:V('[123]\\. kaulanikama'), suunta:[.6,.06,1], osat:[
     {k:'kallo', n:'Kallo', has:(p, a) => p.s === 'bone' && a.r === 'paa' && !level(p) || p.s === 'tooth' || V('Nenän (rustot|väliseinän rusto)', 'Leukanivelen')(p), suunta:[.55,.08,1]},
     {k:'aivot', n:'Aivot', has:(p, a) => p.s === 'nerve' && a.r === 'paa' && !cord(p), suunta:[-1,.28,.55]},
-    {k:'kasvot', n:'Kasvolihakset', has:(p, a) => p.s === 'muscle' && head(p, a) && !V('Kielen', 'Pehmeän', 'Silmän liike', 'Yläluomen')(p) || V('Kallon kalvojänne')(p), vieressa:(p, a) => p.s === 'bone' && a.r === 'paa' && !level(p), suunta:[.55,.05,1]},
+    {k:'kasvot', n:'Kasvolihakset', yksi:1, has:(p, a) => p.s === 'muscle' && head(p, a) && !V('Kielen', 'Pehmeän', 'Silmän liike', 'Yläluomen')(p) || V('Kallon kalvojänne')(p), vieressa:(p, a) => p.s === 'bone' && a.r === 'paa' && !level(p), suunta:[.55,.05,1]},
     {k:'silma', n:'Silmät', has:any(V('Värikalvo', 'Sarveiskalvo', 'Mykiö', 'Kovakalvo \\(silmä', 'Verkkokalvo', 'Kyynel', 'Puolikuupoimu', 'Silmän ', 'Yläluomen', 'Alaluomen', 'Silmävaltimo', 'Silmälaskimot', 'Silmähermo', 'Näköhermo$', 'Telahermo')), vieressa:V('Otsaluu', 'Yläleuka$', 'Poskiluu', 'Nenäluu'), suunta:[.45,.1,1]},
     {k:'korva', n:'Korvat', has:any(auricle, V('Ulompi korvakäytävä', 'Tärykalvo', 'Vasara', 'Alasin', 'Jalustin', 'Sisäkorvan', '(Etummainen|Sivuttainen|Takimmainen) kaarikäytävä', 'Simpukan', 'Kuulo-tasapaino')), vieressa:V('Ohimoluu'), suunta:[.9,.18,.6], puoli:1},
     {k:'suu', n:'Suu ja hampaat', has:any(dental, V('Yläleuan ien', 'Alaleuan (ien|hammashermo)', 'Yläleuan hammashermot', 'Kieli$', 'Kielen ulkoiset', 'Kielihermo', 'Pehmeä', 'Korvasylki', 'Leuanalussylki', 'Kielenalussylki')), vieressa:V('Alaleuka$', 'Yläleuka$'), suunta:[.6,.02,1]}]},
   {k:'kaula', n:'Kaula', has:neck, vali:[1340, 1515, .6], vieressa:V('Alaleuka$', 'Solisluu$', 'Rintalastan kahva', '1\\. rintanikama', 'Takaraivoluu', 'Ohimoluu'), suunta:[.5,.05,1], osat:[
     {k:'kurkunpaa', n:'Kurkunpää ja nielu', has:any(throat, V('Kilpirauhanen')), vieressa:p => level(p) === 'C' && p.s === 'bone', suunta:[.7,.1,1]}]},
   {k:'selka', n:'Selkä', has:any(spine, backM), vieressa:V('Lonkkaluu', 'Lapaluu$', '\\d+\\. kylkiluu'), suunta:[-.4,.08,-1], osat:[
-    {k:'selkaranka', n:'Selkäranka', has:p => spine(p) && !cord(p), suunta:[-1,.05,.35]},
-    {k:'kaularanka', n:'Kaularanka', has:p => level(p) === 'C', suunta:[-1,.1,-.4]},
-    {k:'rintaranka', n:'Rintaranka', has:p => level(p) === 'T', suunta:[-1,.1,-.4]},
-    {k:'lanneranka', n:'Lanneranka', has:any(p => level(p) === 'L', V('Ristiluu$')), suunta:[-1,.1,-.4]},
+    {k:'selkaranka', n:'Selkäranka', has:p => spine(p) && !cord(p), suunta:[-1,.05,.35], osat:[
+      {k:'kaularanka', n:'Kaularanka', has:p => level(p) === 'C', suunta:[-1,.1,-.4]},
+      {k:'rintaranka', n:'Rintaranka', has:p => level(p) === 'T', suunta:[-1,.1,-.4]},
+      {k:'lanneranka', n:'Lanneranka', has:any(p => level(p) === 'L', V('Ristiluu$')), suunta:[-1,.1,-.4]}]},
     {k:'selkaydin', n:'Selkäydin ja hermojuuret', has:cord, vieressa:p => p.s === 'bone' && (!!level(p) || sacral(p)), suunta:[-.4,.08,-1]},
-    {k:'selkalihakset', n:'Selkälihakset', has:backM, vieressa:p => p.s === 'bone' && (!!level(p) || sacral(p) || V('Lonkkaluu', 'Lapaluu$', '\\d+\\. kylkiluu')(p)), suunta:[-.4,.08,-1]}]},
+    {k:'selkalihakset', n:'Selkälihakset', yksi:1, has:backM, vieressa:p => p.s === 'bone' && (!!level(p) || sacral(p) || V('Lonkkaluu', 'Lapaluu$', '\\d+\\. kylkiluu')(p)), suunta:[-.4,.08,-1]}]},
   {k:'rinta', n:'Rinta', has:chest, vali:[1000, 1420, .5], vieressa:V('Solisluu$', 'Lapaluu$'), suunta:[.3,.05,1], osat:[
     {k:'rintakeha', n:'Rintakehä', has:cage, suunta:[.4,.05,1]},
     {k:'sydan', n:'Sydän', has:heart, suunta:[.25,.12,1]},
@@ -81,7 +81,7 @@ export const AREAS = [
     {k:'munuaiset', n:'Munuaiset ja virtsatiet', has:kidneys, vieressa:any(p => level(p) === 'L' && p.s === 'bone', V('(11|12)\\. kylkiluu', 'Lonkkaluu', 'Ristiluu$')), suunta:[.25,.05,1]}]},
   {k:'lantio', n:'Lantio', has:pelvis, vali:[670, 985, .6], vieressa:V('5\\. lannenikama', 'Reisiluu$'), suunta:[.3,.3,1], kohde:pelvicRing, osat:[
     {k:'lantiorengas', n:'Lantion luut ja siteet', has:pelvicRing, suunta:[.3,.3,1]},
-    {k:'lantionpohja', n:'Lantionpohjan lihakset', has:pelvicM, vieressa:V('Lonkkaluu', 'Ristiluu$'), suunta:[.3,.9,.7]}]},
+    {k:'lantionpohja', n:'Lantionpohjan lihakset', yksi:1, has:pelvicM, vieressa:V('Lonkkaluu', 'Ristiluu$'), suunta:[.3,.9,.7]}]},
   {k:'ylaraaja', n:'Yläraaja', suunta:[.3,.05,1], osat:[
     {k:'olkapaa', n:'Olkapää', has:shoulder, vieressa:V('[1-6]\\. kylkiluu', 'Rintalastan kahva'), suunta:[.55,.12,1], kohde:any(joint, V('Hartialihas', 'Lapaluu$')), puoli:1},
     {k:'olkavarsi', n:'Olkavarsi', has:upperArm, vali:[1020, 1360, .4], vieressa:V('Lapaluu$', 'Värttinäluu$', 'Kyynärluu$'), suunta:[.45,.05,1], kohde:V('Olkaluu$'), puoli:1},
@@ -103,7 +103,7 @@ export function sort(P, measure) {
     const at2 = o.kohde && L.filter(p => o.kohde(...at(p))); of.set(o.k, {...o, parts:L, set:new Set(L), long:new Set(long), side, focus:at2?.length ? at2 : L.filter(p => !long.includes(p))}); o.osat?.forEach(visit);};
   AREAS.forEach(visit); return of;
 }
-export const covering = outer;
+export const covering = outer, all = (function flat(L) {return L.flatMap(a => [a, ...flat(a.osat || [])]);})(AREAS);
 /* Where a list of one layer puts a part that several areas share: one place only. */
 const FIRST = ['selka', 'rinta', 'kaula', 'paa', 'lantio', 'vatsa', 'olkavarsi', 'olkapaa', 'kyynarvarsi', 'kyynarpaa', 'kasi', 'reisi', 'saari', 'polvi', 'lonkka', 'jalkatera'];
 export function homes(of) {const H = new Map(); for (const late of [0, 1]) for (const k of FIRST) {const o = of.get(k); for (const p of o.parts) if (!H.has(p) && (late || !o.long.has(p))) H.set(p, k);} return H;}
