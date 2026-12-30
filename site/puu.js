@@ -1,6 +1,6 @@
 // The tree of parts: one panel for browsing, searching, filtering and hiding, the same on a computer and on a phone.
 // atlas.js owns the model; this file only asks what is on show (A.st) and tells what should be (A.set, A.only, A.dim).
-import {AREAS, KINDS as SORTS, DIGITS, HOMES, all, homes, covering} from './alueet.js';
+import {AREAS, KINDS as SORTS, DIGITS, HOMES, all, homes} from './alueet.js';
 const KINDS = {bone:'Luut', tooth:'Hampaat', heart:'Sydän', artery:'Valtimot', nerve:'Aivot ja selkäydin', nervep:'Hermot'};
 const IMAGES = ['rontgen', 'magneetti'], MANY = 24; // a group with more rows than this is divided by the area of the body
 const SVG = (p, c = '') => `<svg viewBox="0 0 20 20" aria-hidden="true" class="${c}">${p}</svg>`, LID = '<path d="M2 10q8-10.5 16 0-8 10.5-16 0z"/>';
@@ -40,19 +40,22 @@ export function tree(A) {
     return kinds.map(s => group(id + '/' + s, KINDS[s], y.c, L.filter(p => p.s === s), g => areas(g.parts, g.id, y.c)));
   };
   const skin = (L, id) => [['iho', 'Iho', p => A.rides(p) && p.kind !== 4], ['karvat', 'Hiukset ja karvat', p => p.kind === 4]].map(([k, n, f]) => group(id + '/' + k, n, SYS[0].c, L.filter(f), null, {leaf:true})).filter(Boolean); // the skin is one whole: its ears and lips are not taken off one by one
-  const systems = (L, id, whole) => SYS.map(y => group(id + y.k, y.n, y.c, L.filter(p => A.rowOf(p) === y), g => y === SYS[0] && L.some(A.rides) ? skin(g.parts, g.id) : whole ? inside(y, g.parts, g.id) : leaves(g.parts, g.id))).filter(Boolean);
+  const layers = [...SYS].sort((a, b) => (a.k === 'ira' ? .5 : SYS.indexOf(a)) - (b.k === 'ira' ? .5 : SYS.indexOf(b))); // from the outside in: the fat is last in SYS only because old links count the layers
+  const systems = (L, id, whole) => layers.map(y => group(id + y.k, y === SYS[0] && L.some(A.rides) ? 'Iho ja karvat' : y.n, y.c, L.filter(p => A.rowOf(p) === y), g => y === SYS[0] && L.some(A.rides) ? skin(g.parts, g.id) : whole ? inside(y, g.parts, g.id) : leaves(g.parts, g.id))).filter(Boolean);
   // Under an area come its named groups, which cover all of it, and under a part of a limb its kinds of parts
   const zoneNode = (a, L, id) => {const z = A.zones().get(a.k), S = L && new Set(L); return group(id + 'a-' + a.k, a.n, '', S ? z.parts.filter(p => S.has(p)) : z.parts, g => a.osat ? a.osat.map(o => zoneNode(o, S && g.parts, g.id + '/')).filter(Boolean) : a.lajit ? SORTS.flatMap(([k, n, s]) => {const D = k === 'siteet' && DIGITS[a.k]; return D ? [[k, n, s, p => !D[1].test(p.n)], [k + '2', D[0], s, p => D[1].test(p.n)]] : [[k, n, s, () => true]];}).map(([k, n, s, f]) => group(g.id + '/' + k, n, A.SYS.find(y => y.s.includes(s[0])).c, g.parts.filter(p => s.includes(p.s) && f(p)), h => leaves(h.parts, h.id))).filter(Boolean) : leaves(g.parts, g.id), {view:a.k, puoli:z.puoli});};
   const cache = new Map(), kidsOf = g => {const key = g.id + '|' + show + side + q.value; let L = cache.get(key); if (!L) cache.set(key, L = g.kids(g)); return L;};
   const narrowed = () => q.value || show || side;
-  const roots = L => by === 'sys' ? systems(L, '', 1) : [...AREAS.map(a => zoneNode(a, narrowed() ? L : null, '')), group('a-iho', 'Iho ja ihonalainen rasva', '', L.filter(covering), g => [...skin(g.parts, g.id), ...leaves(g.parts.filter(p => !A.rides(p)), g.id)])].filter(Boolean);
+  const roots = L => by === 'sys' ? systems(L, '', 1) : AREAS.map(a => zoneNode(a, narrowed() ? L : null, '')).filter(Boolean);
 
   /* ---------- rows ---------- */
   const state = L => {let a = 0, g = 0, n = 0; const M = L.some(p => !aside(p)) ? L.filter(p => !aside(p)) : L; for (const p of M) {const v = A.st(p); n++; if (v === 2) a++; else if (v) g++;} return !a && !g ? 0 : a === n ? 2 : !a ? 1 : 3;}; // 3: some of them
   const TELL = {2:'näkyvissä', 1:'haalea', 0:'piilossa', 3:'osa näkyvissä'};
   function paint(r) {const v = state(r.g.parts); if (r.v !== v) {r.v = v; r.eye.innerHTML = EYE[v === 3 ? 2 : v]; r.e.dataset.v = v; r.eye.title = v === 1 ? 'Näytä kokonaan' : v ? 'Piilota' : 'Näytä'; /* an outline becomes solid first, so that all three are within reach of the eye */ r.eye.setAttribute('aria-label', `${r.g.n}: ${TELL[v]}. ${r.eye.title}`);} r.e.classList.toggle('valittu', !!A.sel() && r.g.leaf === true && r.g.parts.includes(A.sel())); r.act?.();}
+  // The areas are places under the skin: whatever is done to one of them, the skin and the fat step aside. They are in the list of layers.
+  const does = Object.fromEntries(['set', 'bring', 'only', 'dim', 'choose', 'view'].map(k => [k, (...a) => {if (by === 'alue') A.peel(); A[k](...a);}]));
   function row(g, level, into) {
-    const e = html('div'), line = html('div'), name = words('', () => press(g)), eye = words('', () => {const v = state(g.parts); if (v === 1) A.set(g.parts, 2); else if (v) A.set(g.parts, 0); else A.bring(g.parts);}), n = html('span'), kids = g.leaf ? null : html('div'), r = {g, e, eye, kids, level};
+    const e = html('div'), line = html('div'), name = words('', () => press(g)), eye = words('', () => {const v = state(g.parts); if (v === 1) does.set(g.parts, 2); else if (v) does.set(g.parts, 0); else does.bring(g.parts);}), n = html('span'), kids = g.leaf ? null : html('div'), r = {g, e, eye, kids, level};
     e.className = 'oksa' + (g.leaf ? ' lehti' : ''); line.className = 'rivi'; name.className = 'nimi'; eye.className = 'silma'; e.style.setProperty('--t', level); if (g.c) e.style.setProperty('--c', g.c); else e.classList.add('alue'); e.setAttribute('role', 'treeitem'); e.setAttribute('aria-level', level + 1);
     n.textContent = g.n; name.innerHTML = g.leaf ? '' : ARROW; if (g.c && !level) name.append(html('i')); name.append(n);
     if (g.leaf ? g.parts.length > 1 : true) {const c = html('small'), pair = g.leaf && g.parts[0].e; c.textContent = g.leaf ? pair ? 'V + O' : '' : g.parts.length; if (pair) c.title = 'Vasen ja oikea'; name.append(c);}
@@ -63,14 +66,14 @@ export function tree(A) {
   function press(g) {
     const r = rows.get(g.id), was = act; if (!g.leaf) {if (open.has(g.id)) {fold(r); act = null;} else {open.add(g.id); spread(r); act = g.id;}} else act = g.id;
     if (was !== act) {const o = rows.get(was); o?.tools?.remove(); if (o) o.tools = o.act = null;} if (act === g.id && !r.tools) tools(r);
-    if (g.leaf) A.choose(g.parts.find(p => side ? p.e === side : p === A.sel()) || g.parts[0]);
+    if (g.leaf) does.choose(g.parts.find(p => side ? p.e === side : p === A.sel()) || g.parts[0]);
   }
   function tools(r) { // what can be done to the row that was pressed last
     const g = r.g, t = html('div'), some = () => {if (g.leaf && g.parts.includes(A.sel()) && r.one) return [A.sel()]; const on = g.leaf ? g.parts.filter(p => A.st(p)) : []; return on.length ? on : g.parts;}; /* in a view of one knee the other one is not brought along */ t.className = 'teot';
-    if (g.leaf && g.parts.length > 1 && g.parts[0].e) for (const [k, n] of [['', 'Molemmat'], ['L', 'Vasen'], ['R', 'Oikea']]) {const b = words(n, () => {r.one = k; A.choose(g.parts.find(p => p.e === k) || g.parts[0]);}, 'puoli'); b.dataset.k = k; t.append(b);}
-    if (g.puoli) for (const [k, n] of [['', 'Molemmat'], ['L', 'Vasen'], ['R', 'Oikea']]) {const b = words(n, () => {r.one = k; A.view(g.view, k); r.act();}, 'puoli'); b.dataset.k = k; t.append(b);}
+    if (g.leaf && g.parts.length > 1 && g.parts[0].e) for (const [k, n] of [['', 'Molemmat'], ['L', 'Vasen'], ['R', 'Oikea']]) {const b = words(n, () => {r.one = k; does.choose(g.parts.find(p => p.e === k) || g.parts[0]);}, 'puoli'); b.dataset.k = k; t.append(b);}
+    if (g.puoli) for (const [k, n] of [['', 'Molemmat'], ['L', 'Vasen'], ['R', 'Oikea']]) {const b = words(n, () => {r.one = k; does.view(g.view, k); r.act();}, 'puoli'); b.dataset.k = k; t.append(b);}
     if (t.childElementCount) t.append(html('hr'));
-    t.append(words('Vain tämä', () => g.view ? A.view(g.view, r.one) : A.only(some())), words('Korosta', () => A.dim(some())), r.dim = words('Haalea', () => A.set(some(), state(some()) === 1 ? 2 : 1)));
+    t.append(words('Vain tämä', () => g.view ? does.view(g.view, r.one) : does.only(some())), words('Korosta', () => does.dim(some())), r.dim = words('Haalea', () => does.set(some(), state(some()) === 1 ? 2 : 1)));
     t.children[t.childElementCount - 3].title = 'Piilota kaikki muu'; t.children[t.childElementCount - 2].title = 'Tee muista haaleita';  if (g.leaf) t.append(words('Tiedot', () => A.tell(), 'puh-vain'));
     r.act = () => {for (const b of t.querySelectorAll('.puoli')) b.setAttribute('aria-pressed', (g.view ? A.at() === g.view ? A.side() : '-' : r.one || '') === b.dataset.k); const pale = state(some()) === 1; r.dim.textContent = pale ? 'Kokonaan' : 'Haalea'; r.dim.title = pale ? 'Näytä kokonaan' : 'Tee tästä haalea';}; r.act();
     r.tools = t; r.e.firstChild.after(t);

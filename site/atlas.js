@@ -618,6 +618,10 @@ function setParts(L, v) { // 2 solid, 1 faint, 0 hidden: the parts themselves, i
   }
   if (sel && !st(sel)) select(null, 1); apply();
 }
+let peeled = false;
+function stripSkin() { // the skin and the fat out of the way; the change is drawn with the one that follows it
+  const s = P.find(p => p.en === 'skin'), L = nainen.on ? [] : P.filter(p => rides(p) ? s && st(s) : p.s === 'fat' && st(p)); for (const p of L) hidden.add(p.k); peeled = L.length > 0; if (sel && !st(sel)) select(null, 1);
+}
 function bringParts(L) { // what was put away comes back as it was: solid, faint or left out. What was not put away but is out of sight is brought in solid
   if (onlyHair(L)) return setParts(L, 2); L = skinned(L); const away = L.filter(p => hidden.has(p.k)); for (const p of away) hidden.delete(p.k); if (away.some(p => st(p))) return apply(); setParts(L, 2);
 }
@@ -627,7 +631,7 @@ function onlyParts(L) {
 function dimOthers(L) {L = skinned(L); const S = new Set(L.map(p => p.k)); setParts(L, 2); for (const p of P) if (!S.has(p.k) && st(p) === 2) faint.add(p.k); apply(); frameWide(L);}
 function frameWide(L) {frame(L, null, 1); if (fly) fly.r1 *= T.MathUtils.clamp(3.2 - centre(L).getSize(new T.Vector3()).length()*.45, 1.15, 3);} // with what is around it, around a small part more
 const partsTree = () => tree({$, html, button, SYS, VIEWS, P:() => P, st, rowOf, fold, auricle, rides, sel:() => sel, phone:() => innerWidth <= 1000, set:setParts, bring:bringParts, only:onlyParts, dim:dimOthers, view:(k, side) => setView(k, 0, side), side:() => limbSide, at:() => view, zones:zonesNow, whole:() => $('reset').onclick(), find:lookup, away:o => {sheet(false); o.go();}, tell:() => sheet(false),
-  choose(p) {if (!st(p)) setParts([p], 2); select(p); frameWide([p]);},
+  peel:stripSkin, choose(p) {if (!st(p)) setParts([p], 2); else if (peeled) apply(); peeled = false; select(p); frameWide([p]);},
   snap() {return {key:[view, plane, fur, SYS.map(y => mode[y.k]).join(''), [...hidden].sort().join(), [...faint].sort().join(), scope ? [...scope].sort().join() : '-'].join('|'), view, scope, hidden:new Set(hidden), faint:new Set(faint), mode:{...mode}, fur};},
   back(o) {const moved = o.scope !== scope && (view !== o.view || !o.scope !== !scope); fur = o.fur; view = o.view; scope = o.scope; joint = false; hidden = new Set(o.hidden); faint = new Set(o.faint); Object.assign(mode, o.mode); SYS.forEach(y => {dis[y.k].value = 0;}); if (sel && !st(sel)) select(null, 1); apply(); if (moved) frame(live(), null, 1);}
 });
