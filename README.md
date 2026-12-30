@@ -88,4 +88,5 @@ Lähteet ovat datatiedostoissa ja näkyvät jokaisen osion tiedoissa.
 
 ## Lisenssit
 
-Muodot ja niistä johdettu aineisto: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Katso `LISENSSIT.md`.
+- **Malli ja aineisto:** muodot, niistä johdettu aineisto ja tekstit (`site/data/`, `muutokset/`) sekä mallista otetut kuvat ovat lisenssillä [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Lähteet ja niiden omat ehdot ovat tiedostossa [LISENSSIT.md](LISENSSIT.md) ja potilaskuvien tiedostossa [KUVALAHTEET.md](KUVALAHTEET.md).
+- **Ohjelmakoodi:** sivun koodi, testit ja työkalut ovat lisenssillä [PolyForm Noncommercial 1.0.0](LICENSE.md). Koodia saa käyttää, muokata ja jakaa ei-kaupallisesti. Kaupallinen käyttö on kielletty. Muiden tekemillä kirjastoilla on omat lisenssinsä.

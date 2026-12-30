@@ -32,4 +32,4 @@
 - **NHANES**, Yhdysvaltain julkinen väestötutkimus, ympärysmitat.
 - **three.js**, MIT, ladataan jsDelivr-palvelusta. **meshoptimizer**, MIT.
 
-Muokattu kolmiulotteinen aineisto jaetaan lisenssillä CC BY-SA 4.0. Muutokset: osien yhdistäminen, suomenkieliset nimet, kevennys, taivutuspainot, pintavärit ja ikääntymisen muodot. Mallinnuksessa on käytetty Sculta-ohjelmaa: https://github.com/wrong-nebula/sculta
+Muokattu kolmiulotteinen aineisto jaetaan lisenssillä CC BY-SA 4.0. Ohjelmakoodin lisenssi on PolyForm Noncommercial 1.0.0 ([LICENSE.md](LICENSE.md)). Muutokset: osien yhdistäminen, suomenkieliset nimet, kevennys, taivutuspainot, pintavärit ja ikääntymisen muodot. Mallinnuksessa on käytetty Sculta-ohjelmaa: https://github.com/wrong-nebula/sculta

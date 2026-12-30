@@ -20,7 +20,7 @@ Myös 3D-muotoja saa muuttaa. Tee muutos osina kansioon `muutokset/`, niin se ei
 
 ## Lisenssi ja lähteet
 
-- Osallistumalla hyväksyt, että työsi julkaistaan lisenssillä CC BY-SA 4.0 kuten muukin aineisto ([LISENSSIT.md](LISENSSIT.md)).
-- Tuo vain aineistoa, jonka saa julkaista sillä: CC0, CC BY, CC BY-SA, MIT tai Apache. Ei NC- tai ND-lisenssejä eikä kaupallisten atlasten malleja, kuvia tai tekstejä.
+- Osallistumalla hyväksyt, että mallin muodot, tiedot, tekstit ja kuvat julkaistaan lisenssillä CC BY-SA 4.0 ([LISENSSIT.md](LISENSSIT.md)) ja ohjelmakoodi lisenssillä PolyForm Noncommercial 1.0.0 ([LICENSE.md](LICENSE.md)), joka kieltää kaupallisen käytön.
+- Tuo vain aineistoa, jonka saa julkaista lisenssillä CC BY-SA 4.0: CC0, CC BY, CC BY-SA, MIT tai Apache. Ei NC- tai ND-lisenssejä eikä kaupallisten atlasten malleja, kuvia tai tekstejä.
 - Kerro jokaisen uuden aineiston lähde ja lisenssi PR:ssä.
 - Kerro, jos käytit tekoälyä. Sen käyttö on sallittu, mutta vastaat itse siitä, että tiedot ja lähteet ovat oikein.
