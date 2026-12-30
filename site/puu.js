@@ -22,7 +22,7 @@ export function tree(A) {
   const words = (t, f, c) => {const b = A.button(t, f, c); b.dataset.heti = ''; return b;};
   const ways = html('div'), chips = html('div'); ways.className = 'tapa2'; chips.className = 'suodin';
   let by = 'sys', show = '', side = '', open = new Set(), act = null, typing = false; const rows = new Map();
-  for (const [k, n] of [['sys', 'Järjestelmät'], ['alue', 'Alueet']]) {const b = words(n, () => {by = k; act = null; draw();}); b.dataset.k = k; ways.append(b);}
+  for (const [k, n] of [['sys', 'Kerrokset'], ['alue', 'Alueet']]) {const b = words(n, () => {by = k; act = null; draw();}); b.dataset.k = k; ways.append(b);}
   for (const [w, k, n] of [['show', 'on', 'Näkyvät'], ['show', 'off', 'Piilossa'], ['side', 'L', 'Vasen'], ['side', 'R', 'Oikea']]) {const b = words(n, () => {if (w === 'show') show = show === k ? '' : k; else side = side === k ? '' : k; draw();}); b.dataset.k = k; b.title = {on:'Listaa vain osat, jotka näkyvät mallissa', off:'Listaa vain piilotetut osat', L:'Listaa kehon vasemman puolen osat', R:'Listaa kehon oikean puolen osat'}[k]; chips.append(b);}
   const shut = A.button('×', () => $('sheetx').click(), 'sulje'); shut.setAttribute('aria-label', 'Sulje'); top.append(q, shut, ways, chips);
 
