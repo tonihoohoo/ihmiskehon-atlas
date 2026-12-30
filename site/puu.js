@@ -50,7 +50,7 @@ export function tree(A) {
   const TELL = {2:'näkyvissä', 1:'haalea', 0:'piilossa', 3:'osa näkyvissä'};
   function paint(r) {const v = state(r.g.parts); if (r.v !== v) {r.v = v; r.eye.innerHTML = EYE[v === 3 ? 2 : v]; r.e.dataset.v = v; r.eye.title = v ? 'Piilota' : 'Näytä'; r.eye.setAttribute('aria-label', `${r.g.n}: ${TELL[v]}. ${r.eye.title}`);} r.e.classList.toggle('valittu', !!A.sel() && r.g.leaf === true && r.g.parts.includes(A.sel())); r.act?.();}
   function row(g, level, into) {
-    const e = html('div'), line = html('div'), name = words('', () => press(g)), eye = words('', () => {const v = state(g.parts); A.set(g.parts, v ? 0 : 2);}), n = html('span'), kids = g.leaf ? null : html('div'), r = {g, e, eye, kids, level};
+    const e = html('div'), line = html('div'), name = words('', () => press(g)), eye = words('', () => {const v = state(g.parts); v ? A.set(g.parts, 0) : A.bring(g.parts);}), n = html('span'), kids = g.leaf ? null : html('div'), r = {g, e, eye, kids, level};
     e.className = 'oksa' + (g.leaf ? ' lehti' : ''); line.className = 'rivi'; name.className = 'nimi'; eye.className = 'silma'; e.style.setProperty('--t', level); if (g.c) e.style.setProperty('--c', g.c); else e.classList.add('alue'); e.setAttribute('role', 'treeitem'); e.setAttribute('aria-level', level + 1);
     n.textContent = g.n; name.innerHTML = g.leaf ? '' : ARROW; if (g.c && !level) name.append(html('i')); name.append(n);
     if (g.leaf ? g.parts.length > 1 : true) {const c = html('small'); c.textContent = g.leaf ? 'V + O' : g.parts.length; if (g.leaf) c.title = 'Vasen ja oikea'; name.append(c);}

@@ -605,6 +605,7 @@ Object.entries(VIEWS).forEach(([k, v]) => {const b = button(v[0], () => setView(
 let chip = null; // the view whose button was last brought into sight
 /* ---------- the tree of parts (puu.js) ---------- */
 function setParts(L, v) { // 2 solid, 1 faint, 0 hidden: the parts themselves, in a view as in the whole body
+  if (!v) {for (const p of L) hidden.add(p.k); if (sel && !st(sel)) select(null, 1); return apply();}
   if (v && L.some(p => p.kind === 4)) fur = true; if (scope && v) scope = new Set([...scope, ...L.map(p => p.k)]);
   for (const y of SYS) {
     const own = L.filter(p => rowOf(p) === y); if (!own.length) continue; dis[y.k].value = 0;
@@ -613,12 +614,15 @@ function setParts(L, v) { // 2 solid, 1 faint, 0 hidden: the parts themselves, i
   }
   if (sel && !st(sel)) select(null, 1); apply();
 }
+function bringParts(L) { // what was put away comes back as it was: solid, faint or left out. What was not put away but is out of sight is brought in solid
+  const away = L.filter(p => hidden.has(p.k)); for (const p of away) hidden.delete(p.k); if (away.some(p => st(p))) return apply(); setParts(L, 2);
+}
 function onlyParts(L) {
   if (!L.length) return; keepBefore(); $('korva').hidden = true; joint = false; view = null; scope = new Set(L.map(p => p.k)); show(); if (F?.tab === 'rakenne') F.ghosts.clear(); spreadFrom = null; near.clear(); setPlane(null); setEx(0); if (sel && !scope.has(sel.k)) select(null, 1); apply(); if (live().length) frame(live(), null, 1);
 }
 function dimOthers(L) {const S = new Set(L.map(p => p.k)); setParts(L, 2); for (const p of P) if (!S.has(p.k) && st(p) === 2) faint.add(p.k); apply(); frameWide(L);}
 function frameWide(L) {frame(L, null, 1); if (fly) fly.r1 *= T.MathUtils.clamp(3.2 - centre(L).getSize(new T.Vector3()).length()*.45, 1.15, 3);} // with what is around it, around a small part more
-const partsTree = () => tree({$, html, button, SYS, VIEWS, P:() => P, st, rowOf, fold, auricle, sel:() => sel, phone:() => innerWidth <= 1000, set:setParts, only:onlyParts, dim:dimOthers, view:(k, side) => setView(k, 0, side), side:() => limbSide, at:() => view, zones:zonesNow, whole:() => $('reset').onclick(), find:lookup, away:o => {sheet(false); o.go();}, tell:() => sheet(false),
+const partsTree = () => tree({$, html, button, SYS, VIEWS, P:() => P, st, rowOf, fold, auricle, sel:() => sel, phone:() => innerWidth <= 1000, set:setParts, bring:bringParts, only:onlyParts, dim:dimOthers, view:(k, side) => setView(k, 0, side), side:() => limbSide, at:() => view, zones:zonesNow, whole:() => $('reset').onclick(), find:lookup, away:o => {sheet(false); o.go();}, tell:() => sheet(false),
   choose(p) {if (!st(p)) setParts([p], 2); select(p); frameWide([p]);},
   snap() {return {key:[view, plane, fur, SYS.map(y => mode[y.k]).join(''), [...hidden].sort().join(), [...faint].sort().join(), scope ? [...scope].sort().join() : '-'].join('|'), view, scope, hidden:new Set(hidden), faint:new Set(faint), mode:{...mode}, fur};},
   back(o) {const moved = o.scope !== scope && (view !== o.view || !o.scope !== !scope); fur = o.fur; view = o.view; scope = o.scope; joint = false; hidden = new Set(o.hidden); faint = new Set(o.faint); Object.assign(mode, o.mode); SYS.forEach(y => {dis[y.k].value = 0;}); if (sel && !st(sel)) select(null, 1); apply(); if (moved) frame(live(), null, 1);}
@@ -822,9 +826,9 @@ function step(now) {
   if (!core?.solid) {gl.render(scene, cam); return;}
   if (F?.kuva && F.kuvaus) {cam.updateMatrixWorld(); F.kuvaus.render(cam, F.kuva, hidden); drawLines(); blur.draw(); labels(); return;}
   SYS.forEach((y, i) => {U.uDis.value[i] = dis[y.k].value < 1 ? dis[y.k].value : 0;}); core.cuts(SYS.some(y => dis[y.k].value > 0 && dis[y.k].value < 1)); cam.updateMatrixWorld(); if (ready && !core.ahead(cam)) {dirty = Math.max(1, dirty + 1); anew = true; return;} // a new kind of surface is still being made: the last picture stays and the buttons answer
-  veil = !scope && mode.iho === 2 && !sliced() && !exNow && !dis.iho.value && !P.some(p => hidden.has(p.k) && p.en === 'skin'); coat = !nainen.on && !veil && !scope && mode.ira === 2 && !dis.ira.value && !sliced() && !exNow && !P.some(p => p.s === 'fat' && (!p.m || hidden.has(p.k))); // whole skin on: leave out what it covers (nothing pokes through, far less to draw)
+  veil = !scope && mode.iho === 2 && !sliced() && !exNow && !dis.iho.value && !P.some(p => p.en === 'skin' && (hidden.has(p.k) || faint.has(p.k))) /* a skin that is only an outline covers nothing */; coat = !nainen.on && !veil && !scope && mode.ira === 2 && !dis.ira.value && !sliced() && !exNow && !P.some(p => p.s === 'fat' && (!p.m || hidden.has(p.k) || faint.has(p.k))); // whole skin on: leave out what it covers (nothing pokes through, far less to draw)
   clothe();
-  U.uKar.value = bald() ? 1 : 0; core.sun = F?.valo; core.quick = !!F?.playing; core.packed = ready && !nainen.on && !veil && !coat && !scope && !ex && !exNow && !U.uAge2.value.x && core.without(P.filter(p => hidden.has(p.k))) && ['lih', 'sid', 'luu', 'rus'].every(k => mode[k] === 2 && !dis[k].value); cutFace(now); core.whole = ready && !coat && !scope && !sliced() && !ex && !exNow && !hidden.size && !U.uAge2.value.x && SYS.every(y => y.off || y.k === 'iho' || y.k === 'vir' || mode[y.k] === 2 && !dis[y.k].value); hide.suku = !scope && !mode.vir; if (!skim) core.gather(cam, veil ? p => surface(p) || p.hot ? st(p) : 0 : coat ? p => bare(p) || p.hot ? st(p) : 0 : st, fading);
+  U.uKar.value = bald() ? 1 : 0; core.sun = F?.valo; core.quick = !!F?.playing; core.packed = ready && !nainen.on && !veil && !coat && !scope && !ex && !exNow && !U.uAge2.value.x && core.without(P.filter(p => hidden.has(p.k) || faint.has(p.k))) && ['lih', 'sid', 'luu', 'rus'].every(k => mode[k] === 2 && !dis[k].value); cutFace(now); core.whole = ready && !coat && !scope && !sliced() && !ex && !exNow && !hidden.size && !faint.size && !U.uAge2.value.x && SYS.every(y => y.off || y.k === 'iho' || y.k === 'vir' || mode[y.k] === 2 && !dis[y.k].value); hide.suku = !scope && !mode.vir; if (!skim) core.gather(cam, veil ? p => surface(p) || p.hot ? st(p) : 0 : coat ? p => bare(p) || p.hot ? st(p) : 0 : st, fading);
   if (shadowDirty) {if (!skim) lights(onShow()); gl.shadowMap.needsUpdate = true; shadowDirty = false;}
   const bk = T.MathUtils.smoothstep(ctl.target.z - cam.position.z, 0, cam.position.distanceTo(ctl.target)); rim.intensity = 1.5 + 1.3*bk; rim2.intensity = .8 + .5*bk + 1.8*under(); // seen from behind, the back lights take over as the main light
   scene.environmentIntensity = ENV; drawLines(); if (firsts < 3 && core.shown) {vaihe(`piirto, ${core.shown} osaa`); gl.getContext().flush();} blur.draw(); /* before the picture itself, so that its small picture need not wait for the large one */ const q = timer.begin(); gl.render(scene, cam); timer.end(q); if (firsts < 3 && core.shown) {vaihe('piirretty'); if (!firsts) gl.getContext().finish(); /* only the first: waiting for the graphics card stops the page */ vaihe('kuva ' + ++firsts);} if (!skim) labels(); if (poster.drop) {poster.drop = false; poster.e.remove(); document.body.classList.remove('esikuva');}
@@ -844,7 +848,7 @@ const gauges = meter(), keepPace = () => {const v = beat.state; store.set('atlas
 
 let sewn = 0; // the shorts: in the movement tab only, over the whole skin
 function clothe() {
-  const want = ready && !nainen.on && F?.dressed && !sliced() && !ex && !exNow || ready && !nainen.on && F?.tab === 'liike' && !scope && !fixed && !ex && !exNow && (mode.iho === 2 || !mode.iho && dis.iho.value > 0 && dis.iho.value < 1) && !P.some(p => p.en === 'skin' && hidden.has(p.k));
+  const want = ready && !nainen.on && F?.dressed && !sliced() && !ex && !exNow || ready && !nainen.on && F?.tab === 'liike' && !scope && !fixed && !ex && !exNow && (mode.iho === 2 || !mode.iho && dis.iho.value > 0 && dis.iho.value < 1) && !P.some(p => p.en === 'skin' && (hidden.has(p.k) || faint.has(p.k)));
   const skin = clothe.skin ||= P.find(p => p.en === 'skin'); if ((want || ready && !nainen.on && (allIn || /^(keho|liike)$/.test(F?.tab))) && !sewn && skin?.m && !skin.full && !skin.next) {sewn = 1; import('./housut.js').then(h => h.wear(core)).then(() => wake(1)).catch(e => {console.warn('housut', e); clothe.torn = true; setTimeout(() => {sewn = 0;}, 5000);}).then(() => clothe.told?.());} // they are cut to the true skin, and are ready before somebody opens a tab that needs them
   const s = core.shorts, on = !!(want && s); U.uHou.value = on ? veil ? 2 : 1 : 0; if (s && s.on !== on) {s.set(on); shadowDirty = true;} return want && !s && !clothe.torn; // still waiting for them
 }
