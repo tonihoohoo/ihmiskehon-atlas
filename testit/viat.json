@@ -266,5 +266,132 @@
   }
  ],
  "suonet": [],
- "kerros": []
+ "kerros": [],
+ "puolet": [
+  {
+   "laji": "vika",
+   "kohde": "^FMA53645\\|FMA53646\\|paikka$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA53647\\|FMA53648\\|koko$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA53647\\|FMA53648\\|paikka$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA53655\\|FMA53656\\|paikka$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA54737\\|FMA54738\\|paikka$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA13411\\|FMA13412\\|paikka$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA22334\\|FMA22335\\|koko$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA22336\\|FMA22337\\|paikka$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA22548\\|FMA22549\\|paikka$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA22552\\|FMA22553\\|koko$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA22552\\|FMA22553\\|paikka$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA23089\\|FMA23090\\|koko$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA23089\\|FMA23090\\|paikka$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA43883\\|FMA43884\\|paikka$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA46110\\|FMA46111\\|paikka$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA46287\\|FMA46288\\|paikka$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA65018\\|FMA65019\\|paikka$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA81752\\|FMA81753\\|paikka$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^Z30b58\\|Zc363b\\|paikka$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^Z56054\\|Za5d37\\|koko$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^Z56054\\|Za5d37\\|paikka$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA15571\\|FMA15572\\|paikka$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^ischiocavernosus_L\\|ischiocavernosus_R\\|koko$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^ischiocavernosus_L\\|ischiocavernosus_R\\|paikka$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^transv_perinei_syva_L\\|transv_perinei_syva_R\\|paikka$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  }
+ ]
 }
