@@ -744,6 +744,21 @@
    "laji": "vika",
    "kohde": "^perineaalikudos\\|irti$",
    "syy": "Rako mitattu 30.12.2026, tarkistetaan kerroksessa 2 (issue 185)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^FMA52735\\|FMA5273[89]\\|auki$",
+   "syy": "Takaraivoluun ja ohimoluun välissä on kallonpohjassa ruston täyttämä rako ja kaulalaskimon aukko (yleinen anatominen tieto)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA52735\\|FMA52736\\|auki$",
+   "syy": "Kitaluun ja takaraivoluun rako on 0,6 mm kallonpohjan sisällä. Aikuisella luut ovat kasvaneet yhteen. Kupolin luiden siirto teki näkyviä taitteita, joten luut jätettiin paikoilleen"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^FMA52734\\|FMA52789\\|auki$",
+   "syy": "Vasen otsasauma: luiden reunat lomittuvat, rako tyypillisesti 0,43 mm. Kupolin luiden siirto teki näkyviä taitteita, joten luut jätettiin paikoilleen"
   }
  ]
 }

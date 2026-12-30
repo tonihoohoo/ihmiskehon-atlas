@@ -1,13 +1,13 @@
 // Gaps that are too wide (issue 211): the overlaps are measured in kerros.mjs, here the other way round. Without a browser; nothing in the model changes.
 // 1. puoli: two bones, teeth, cartilages or ligaments that are close to each other on one side and clearly apart on the other  2. irti: a part that does not reach any other of them
-// 3. sauma: two bones of the skull that meet in a seam: the middle value of the gap between the places that face each other within 4 mm. Such places are also beside the seam, so the value is larger than the seam itself and is mainly there to tell when a seam opens
-// Not measured here: the ends of vessels and nerves (kerros.mjs), the ends of ligaments (issue 185), and muscles and organs, which have fat between them.
+// 3. auki, nivel: the middle value of the gap on the whole surface where two bones face each other within 2 mm. Measures 1-2 do not see a seam that had opened by 1 mm and touched at one corner. Seams of the skull are closed; in joints there is cartilage, so there the accepted value only tells when a joint has opened more
+// Not measured here: the ends of vessels and nerves (kerros.mjs), and muscles and organs, which have fat between them.
 // The limits are our own estimates, not measured in people. Reasons for the gaps that stay are in viat.json.
 // node testit/raot.mjs [--paivita [--pakota]] [--sivusto kansio] [--lista [--kerros 1]]
 import {parts, judge, finish, has, opt} from './apu.mjs';
-const LAYER = {bone:1, tooth:1, cart:2, lig:2}, FAR = 4, STEP = 1.5, SIDE = .7, NEAR = 1.5, LOOSE = .5, SEAM = 3, cm = v => v.toFixed(1).replace('.', ','); // mm: beyond FAR the width is not told apart
+const LAYER = {bone:1, tooth:1, cart:2, lig:2}, FAR = 4, STEP = 1.5, SIDE = .7, NEAR = 1.5, LOOSE = .5, WIDE = 2, CLOSED = .4, cm = v => v.toFixed(1).replace('.', ','); // mm: beyond FAR the width is not told apart
 const SEAMS = {Otsaluu:'Päälakiluu Kitaluu Poskiluu Yläleuka Nenäluu Kyynelluu Seulaluu', Päälakiluu:'Päälakiluu Takaraivoluu Ohimoluu Kitaluu', Ohimoluu:'Takaraivoluu Kitaluu Poskiluu', Kitaluu:'Takaraivoluu Poskiluu', Yläleuka:'Yläleuka Poskiluu Nenäluu Kyynelluu Suulakiluu', Nenäluu:'Nenäluu', Suulakiluu:'Suulakiluu', Seulaluu:'Kyynelluu'}; // general anatomical knowledge
-const seam = (a, b) => (!a.e || !b.e || a.e === b.e || a.n === b.n) && [[a, b], [b, a]].some(([p, q]) => (SEAMS[p.n] || '').split(' ').includes(q.n)), SKULL = new Set(Object.entries(SEAMS).flatMap(([k, v]) => [k, ...v.split(' ')]));
+const seam = (a, b) => (!a.e || !b.e || a.e === b.e || a.n === b.n) && [[a, b], [b, a]].some(([p, q]) => (SEAMS[p.n] || '').split(' ').includes(q.n));
 const {P, bad} = await parts(p => LAYER[p.s]), X = P.filter(p => p.tri && p.f > 9), name = p => p.n + (p.e ? ' ' + p.e : '');
 
 /* places on the surface, at most one for each STEP mm and direction, with the direction the surface faces */
@@ -23,14 +23,12 @@ for (const p of X) {
 /* all places in cells of FAR mm, so that only neighbours are compared */
 const cell = v => Math.floor(v/FAR) + 512, code = (a, b, c) => (a*1024 + b)*1024 + c, N = X.reduce((s, p) => s + p.pts.length/6, 0), who = new Uint32Array(N), all = new Float64Array(N*6), grid = new Map(); {let k = 0; X.forEach((p, i) => {all.set(p.pts, k*6); who.fill(i, k, k += p.pts.length/6);});}
 for (let k = 0; k < N; k++) {const c = code(cell(all[k*6]), cell(all[k*6+1]), cell(all[k*6+2])); (grid.get(c) || grid.set(c, []).get(c)).push(k);}
-const best = new Map(), face = new Map(), skull = X.map(p => p.s === 'bone' && SKULL.has(p.n));
+const best = new Map();
 for (const [c, L] of grid) {
   const z = c%1024, y = Math.floor(c/1024)%1024, w = Math.floor(c/1048576), M = []; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (let k = -1; k < 2; k++) {const g = grid.get(code(w + i, y + j, z + k)); if (g) M.push(g);}
   for (const a of L) {
-    const A = who[a], ax = all[a*6], ay = all[a*6+1], az = all[a*6+2], mine = new Map();
-    for (const g of M) for (const b of g) {const B = who[b]; if (A === B || (B < A && !(skull[A] && skull[B]))) continue; const d = (all[b*6] - ax)**2 + (all[b*6+1] - ay)**2 + (all[b*6+2] - az)**2; if (d >= FAR*FAR) continue; if (B > A) {const k = A*4096 + B, o = best.get(k); if (o === undefined || d < o) best.set(k, d);}
-      if (skull[A] && skull[B]) {const f = all[a*6+3]*all[b*6+3] + all[a*6+4]*all[b*6+4] + all[a*6+5]*all[b*6+5]; if (f < -.6) {const o = mine.get(B); if (o === undefined || d < o) mine.set(B, d);}}}
-    for (const [B, d] of mine) {const k = Math.min(A, B)*4096 + Math.max(A, B); (face.get(k) || face.set(k, []).get(k)).push(Math.sqrt(d));}
+    const A = who[a], ax = all[a*6], ay = all[a*6+1], az = all[a*6+2];
+    for (const g of M) for (const b of g) {const B = who[b]; if (B <= A) continue; const d = (all[b*6] - ax)**2 + (all[b*6+1] - ay)**2 + (all[b*6+2] - az)**2; if (d >= FAR*FAR) continue; const k = A*4096 + B, o = best.get(k); if (o === undefined || d < o) best.set(k, d);}
   }
 }
 /* the exact distance, for the pairs where it matters: from the corners and places of each to the triangles of the other */
@@ -38,6 +36,7 @@ const far2 = (T, i, x, y, z) => { // squared distance from a point to a triangle
   const ax = T[i]-x, ay = T[i+1]-y, az = T[i+2]-z, ux = T[i+3]-T[i], uy = T[i+4]-T[i+1], uz = T[i+5]-T[i+2], vx = T[i+6]-T[i], vy = T[i+7]-T[i+1], vz = T[i+8]-T[i+2], uu = ux*ux+uy*uy+uz*uz, uv = ux*vx+uy*vy+uz*vz, vv = vx*vx+vy*vy+vz*vz, au = ax*ux+ay*uy+az*uz, av = ax*vx+ay*vy+az*vz, D = uu*vv - uv*uv, at = (s, t) => (ax+s*ux+t*vx)**2 + (ay+s*uy+t*vy)**2 + (az+s*uz+t*vz)**2, cl = v => v < 0 ? 0 : v > 1 ? 1 : v;
   if (D > 1e-12) {const s = (uv*av - vv*au)/D, t = (uv*au - uu*av)/D; if (s >= 0 && t >= 0 && s + t <= 1) return at(s, t);}
   const s = uu ? cl(-au/uu) : 0, t = vv ? cl(-av/vv) : 0, w = uu + vv - 2*uv, r = w > 1e-12 ? cl((uu + au - uv - av)/w) : 0; return Math.min(at(s, 0), at(0, t), at(1 - r, r));};
+const flat = new Map(), triangles = p => {let T = flat.get(p); if (!T) {T = new Float64Array(p.f*3); for (let t = 0; t < p.f; t++) for (let c = 0; c < 3; c++) T[t*3+c] = p.x[p.tri[t]*3+c]; flat.set(p, T);} return T;};
 const exact = (p, q, m) => {let d = m*m; for (const [a, b] of [[p, q], [q, p]]) {
   const T = [], near = (lo, hi, box) => lo[0] <= box[3] + m && hi[0] >= box[0] - m && lo[1] <= box[4] + m && hi[1] >= box[1] - m && lo[2] <= box[5] + m && hi[2] >= box[2] - m;
   for (let t = 0; t < b.f; t += 3) {const v = []; for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) v.push(b.x[b.tri[t+j]*3+k]); const lo = [0, 1, 2].map(k => Math.min(v[k], v[k+3], v[k+6])), hi = [0, 1, 2].map(k => Math.max(v[k], v[k+3], v[k+6])); if (near(lo, hi, a.box)) T.push([v, lo, hi]);}
@@ -55,9 +54,20 @@ for (const k of best.keys()) {
 /* 2. what reaches nothing */
 const close = new Float64Array(X.length).fill(FAR), mate = []; for (const [k, d] of best) for (const [i, j] of [[Math.floor(k/4096), k%4096], [k%4096, Math.floor(k/4096)]]) if (Math.sqrt(d) < close[i]) {close[i] = Math.sqrt(d); mate[i] = j;}
 X.forEach((p, i) => {if (close[i] < LOOSE) return; const v = mate[i] === undefined ? FAR : exact(p, X[mate[i]], FAR); if (v >= LOOSE - .2) put(p.id, 'irti', v, `${name(p)}: lähin osa ${v >= FAR ? 'yli ' : ''}${cm(v)} mm:n päässä`);});
-/* 3. seams of the skull */
-for (const [k, L] of face) {const a = X[Math.floor(k/4096)], b = X[k%4096]; if (L.length < 40 || !seam(a, b)) continue; L.sort((p, q) => p - q); const v = L[L.length >> 1]; put([a.id, b.id].sort().join('|'), 'sauma', v, `${name(a)} ja ${name(b)}: rako tyypillisesti ${cm(v)} mm`);}
+/* 3. joints that touch only at some place: how wide the gap is on the whole joint surface */
+const open = (a, b) => { // the middle value of the exact gap from the places that face the other bone within WIDE mm
+  const o = []; for (const [p, q] of [[a, b], [b, a]]) {
+    const T = [], n = [], near = new Map(), B = p.box, s = v => Math.floor(v/WIDE); for (let t = 0; t < q.f; t += 3) {const v = []; for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) v.push(q.x[q.tri[t+j]*3+k]); const lo = [0, 1, 2].map(k => Math.min(v[k], v[k+3], v[k+6]) - WIDE), hi = [0, 1, 2].map(k => Math.max(v[k], v[k+3], v[k+6]) + WIDE); if ([0, 1, 2].some(k => lo[k] > B[k+3] || hi[k] < B[k])) continue;
+      const x = [(v[4]-v[1])*(v[8]-v[2]) - (v[5]-v[2])*(v[7]-v[1]), (v[5]-v[2])*(v[6]-v[0]) - (v[3]-v[0])*(v[8]-v[2]), (v[3]-v[0])*(v[7]-v[1]) - (v[4]-v[1])*(v[6]-v[0])], l = Math.hypot(...x) || 1, i = T.push(v) - 1; n.push(x.map(c => c/l));
+      for (let x = s(lo[0]); x <= s(hi[0]); x++) for (let y = s(lo[1]); y <= s(hi[1]); y++) for (let z = s(lo[2]); z <= s(hi[2]); z++) {const c = ((x + 2000)*4096 + y + 2000)*4096 + z; (near.get(c) || near.set(c, []).get(c)).push(i);}}
+    for (let i = 0; i < p.pts.length; i += 6) {const [x, y, z] = p.pts.subarray(i, i + 3), L = near.get(((s(x) + 2000)*4096 + s(y) + 2000)*4096 + s(z)); if (!L) continue; let d = WIDE*WIDE, h = -1; for (const t of L) {const e = far2(T[t], 0, x, y, z); if (e < d) {d = e; h = t;}}
+      if (h >= 0 && n[h][0]*p.pts[i+3] + n[h][1]*p.pts[i+4] + n[h][2]*p.pts[i+5] < -.6) o.push(Math.sqrt(d));}
+  } o.sort((x, y) => x - y); return o;};
+for (const [k, d] of best) {
+  const a = X[Math.floor(k/4096)], b = X[k%4096]; if (d > 1 || a.s !== 'bone' || b.s !== 'bone') continue; const L = open(a, b); if (L.length < 20) continue;
+  const v = L[L.length >> 1]; put([a.id, b.id].sort().join('|'), seam(a, b) ? 'auki' : 'nivel', v, `${name(a)} ja ${name(b)}: rako tyypillisesti ${v.toFixed(2).replace('.', ',')} mm, ${Math.round(100*L.filter(d => d > .5).length/L.length)} % pinnasta yli 0,5 mm`);
+}
 
 if (has('--lista')) for (const o of rows.filter(o => !opt('--kerros') || o.l === +opt('--kerros')).sort((a, b) => a.m.localeCompare(b.m) || b.v - a.v)) console.log(`  ${o.l}  ${o.m.padEnd(6)} ${cm(o.v)}  ${o.t}`);
-const j = judge('raot', got, {puoli:{raja:SIDE, vara:.15, yks:'mm', nimi:'rako vain toisella puolella', saa_kadota:1}, irti:{raja:LOOSE, vara:.15, yks:'mm', nimi:'osa irti muista', saa_kadota:1}, sauma:{raja:SEAM, vara:.2, yks:'mm', nimi:'kallon sauma auki'}}, bad, note);
+const j = judge('raot', got, {puoli:{raja:SIDE, vara:.15, yks:'mm', nimi:'rako vain toisella puolella', saa_kadota:1}, irti:{raja:LOOSE, vara:.15, yks:'mm', nimi:'osa irti muista', saa_kadota:1}, auki:{raja:CLOSED, vara:.1, yks:'mm', nimi:'sauma auki'}, nivel:{raja:WIDE, vara:.25, yks:'mm', nimi:'nivel auennut', saa_kadota:1}}, bad, note);
 finish(bad, `${best.size} vierekkäistä paria, joista ${pairs} verrattu toiseen puoleen, ${j.faults}`);
