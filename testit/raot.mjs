@@ -1,11 +1,12 @@
 // Gaps that are too wide (issue 211): the overlaps are measured in kerros.mjs, here the other way round. Without a browser; nothing in the model changes.
 // 1. puoli: two bones, teeth, cartilages or ligaments that are close to each other on one side and clearly apart on the other  2. irti: a part that does not reach any other of them
 // 3. auki, nivel: the middle value of the gap on the whole surface where two bones face each other within 2 mm. Measures 1-2 do not see a seam that had opened by 1 mm and touched at one corner. Seams of the skull are closed; in joints there is cartilage, so there the accepted value only tells when a joint has opened more
+// 4. reuna: the edge of the capsule of a finger or toe joint, all the way round at both ends: how far the edge is from the bone it should sit on (issue 226). Measures 1-2 see only the narrowest place, so a capsule that hangs like a cup passes them
 // Not measured here: the ends of vessels and nerves (kerros.mjs), and muscles and organs, which have fat between them.
 // The limits are our own estimates, not measured in people. Reasons for the gaps that stay are in viat.json.
 // node testit/raot.mjs [--paivita [--pakota]] [--sivusto kansio] [--lista [--kerros 1]]
 import {parts, judge, finish, has, opt} from './apu.mjs';
-const LAYER = {bone:1, tooth:1, cart:2, lig:2}, FAR = 4, STEP = 1.5, SIDE = .7, NEAR = 1.5, LOOSE = .5, WIDE = 2, CLOSED = .4, cm = v => v.toFixed(1).replace('.', ','); // mm: beyond FAR the width is not told apart
+const LAYER = {bone:1, tooth:1, cart:2, lig:2}, FAR = 4, STEP = 1.5, SIDE = .7, NEAR = 1.5, LOOSE = .5, WIDE = 2, CLOSED = .4, EDGE = 2, cm = v => v.toFixed(1).replace('.', ','); // mm: beyond FAR the width is not told apart
 const SEAMS = {Otsaluu:'Päälakiluu Kitaluu Poskiluu Yläleuka Nenäluu Kyynelluu Seulaluu', Päälakiluu:'Päälakiluu Takaraivoluu Ohimoluu Kitaluu', Ohimoluu:'Takaraivoluu Kitaluu Poskiluu', Kitaluu:'Takaraivoluu Poskiluu', Yläleuka:'Yläleuka Poskiluu Nenäluu Kyynelluu Suulakiluu', Nenäluu:'Nenäluu', Suulakiluu:'Suulakiluu', Seulaluu:'Kyynelluu'}; // general anatomical knowledge
 const seam = (a, b) => (!a.e || !b.e || a.e === b.e || a.n === b.n) && [[a, b], [b, a]].some(([p, q]) => (SEAMS[p.n] || '').split(' ').includes(q.n));
 const {P, bad} = await parts(p => LAYER[p.s]), X = P.filter(p => p.tri && p.f > 9), name = p => p.n + (p.e ? ' ' + p.e : '');
@@ -68,6 +69,20 @@ for (const [k, d] of best) {
   const v = L[L.length >> 1]; put([a.id, b.id].sort().join('|'), seam(a, b) ? 'auki' : 'nivel', v, `${name(a)} ja ${name(b)}: rako tyypillisesti ${v.toFixed(2).replace('.', ',')} mm, ${Math.round(100*L.filter(d => d > .5).length/L.length)} % pinnasta yli 0,5 mm`);
 }
 
+/* 4. the edge of a capsule: the outermost place at each end in SECT directions round the joint, and its exact distance to the bone at that end; the value is the one that a tenth of the directions exceed, at the worse end */
+const SECT = 36, dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2], unit = a => {const l = Math.hypot(...a) || 1; return a.map(c => c/l);}, cross = (a, b) => [a[1]*b[2] - a[2]*b[1], a[2]*b[0] - a[0]*b[2], a[0]*b[1] - a[1]*b[0]], spots = p => Array.from({length:p.pts.length/6}, (_, i) => [...p.pts.subarray(i*6, i*6 + 3)]), mean = L => [0, 1, 2].map(c => L.reduce((s, q) => s + q[c], 0)/L.length), off = (a, b) => a.map((c, k) => c - b[k]);
+for (const p of X) {
+  if (p.s !== 'lig' || !/(varpaan|sormen|Nimettömän|Peukalon) (tyvi|keski|kärki)nivelen nivelkapseli$/i.test(p.n)) continue;
+  const C = spots(p), m = mean(C), bones = X.filter(b => b.s === 'bone' && b.e === p.e && !/jänneluu/i.test(b.n) && [0, 1, 2].every(k => b.box[k] < m[k] + 25 && b.box[k+3] > m[k] - 25)).map(b => ({b, Q:spots(b).filter(q => Math.hypot(...off(q, m)) < 25)})).filter(o => o.Q.length).map(o => ({...o, d:Math.min(...o.Q.map(q => Math.hypot(...off(q, m))))})).sort((a, b) => a.d - b.d).slice(0, 2); if (bones.length < 2) continue;
+  const ax = unit(off(mean(bones[1].Q), mean(bones[0].Q))), u = unit(cross(ax, Math.abs(ax[2]) < .8 ? [0, 0, 1] : [0, 1, 0])), w = cross(ax, u), ends = [];
+  for (const [i, sign] of [[0, -1], [1, 1]]) {
+    const far = Array(SECT).fill(null), T = triangles(bones[i].b); for (const q of C) {const v = off(q, m), k = Math.floor((Math.atan2(dot(v, w), dot(v, u))/Math.PI + 1)*SECT/2)%SECT, t = sign*dot(v, ax); if (!far[k] || t > far[k][0]) far[k] = [t, q];}
+    ends.push(far.filter(f => f && f[0] > 0).map(f => {let d = 1e9; for (let t = 0; t < T.length; t += 9) d = Math.min(d, far2(T, t, ...f[1])); return Math.sqrt(d);}).sort((a, b) => a - b));
+  }
+  if (ends.some(L => L.length < SECT*.8)) {put(p.id, 'reuna', 99, `${name(p)}: kapselin rengas on auki`); continue;}
+  const at = L => L[Math.floor(L.length*.9)], L = at(ends[0]) > at(ends[1]) ? ends[0] : ends[1]; put(p.id, 'reuna', at(L), `${name(p)}: ${L === ends[0] ? bones[0].b.n : bones[1].b.n}, reuna enintään ${cm(L.at(-1))} mm irti luusta, yli ${EDGE} mm ${Math.round(100*L.filter(d => d > EDGE).length/L.length)} % kehästä`);
+}
+
 if (has('--lista')) for (const o of rows.filter(o => !opt('--kerros') || o.l === +opt('--kerros')).sort((a, b) => a.m.localeCompare(b.m) || b.v - a.v)) console.log(`  ${o.l}  ${o.m.padEnd(6)} ${cm(o.v)}  ${o.t}`);
-const j = judge('raot', got, {puoli:{raja:SIDE, vara:.15, yks:'mm', nimi:'rako vain toisella puolella', saa_kadota:1}, irti:{raja:LOOSE, vara:.15, yks:'mm', nimi:'osa irti muista', saa_kadota:1}, auki:{raja:CLOSED, vara:.1, yks:'mm', nimi:'sauma auki'}, nivel:{raja:WIDE, vara:.25, yks:'mm', nimi:'nivel auennut', saa_kadota:1}}, bad, note);
+const j = judge('raot', got, {puoli:{raja:SIDE, vara:.15, yks:'mm', nimi:'rako vain toisella puolella', saa_kadota:1}, irti:{raja:LOOSE, vara:.15, yks:'mm', nimi:'osa irti muista', saa_kadota:1}, auki:{raja:CLOSED, vara:.1, yks:'mm', nimi:'sauma auki'}, nivel:{raja:WIDE, vara:.25, yks:'mm', nimi:'nivel auennut', saa_kadota:1}, reuna:{raja:EDGE, vara:.15, yks:'mm', nimi:'kapselin reuna irti luusta'}}, bad, note);
 finish(bad, `${best.size} vierekkäistä paria, joista ${pairs} verrattu toiseen puoleen, ${j.faults}`);

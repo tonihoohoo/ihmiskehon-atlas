@@ -12,7 +12,7 @@ Tämä tiedosto on ohje kaikille: Claude, Codex, Cursor, Gemini, Copilot, muut o
 
 ```bash
 python3 tyokalut/leima.py site
-for t in data yksikko iho liike rakenne leikkaus lapi paa korva suku imu kaula nena napa suonet jalka kynsi hammas kerros puolet raot muoto naapurit; do node testit/$t.mjs || echo "VIKA: $t"; done
+for t in data yksikko iho liike rakenne leikkaus lapi paa korva suku imu kaula nena napa suonet jalka kynsi hammas kerros puolet raot muoto naapurit osaluettelo; do node testit/$t.mjs || echo "VIKA: $t"; done
 ```
 
 4. Selaintestit tarvitsevat Playwrightin ja pääsyn osoitteeseen `cdn.jsdelivr.net`. Jos verkko estää sen, anna three.js:n ja meshoptimizerin kansio muuttujassa `KIRJASTOT`, tai jätä selaintestit CI:lle ja kerro siitä PR:ssä:
@@ -47,7 +47,7 @@ Sukupuolielinten alueella sääntö 9 menee näiden vaiheiden edelle.
 1. Tee muutos ja katso se itse kuvista: läheltä, kaukaa, puhelimen ja tietokoneen koossa.
 2. Jos muutit muotoja, katso osa myös leikattuna kolmesta suunnasta ja liikkeessä (kyykky, kädet ylhäällä).
 3. Jos muutit liikettä, tee **tiheä kuvasarja** peräkkäisistä hetkistä koko liikkeestä ja nopeista kohdista kuva kuvalta, ja mittaa nykäykset, jalkojen ja käsien liukuminen ja silmukan sauma. Yksi pysäytyskuva ei riitä.
-4. Aja leimat ja testit: `python3 tyokalut/leima.py site`, sitten `data`, `yksikko`, `iho`, `liike`, `rakenne`, `leikkaus`, `lapi`, `paa`, `korva`, `suku`, `imu`, `kaula`, `nena`, `napa`, `suonet`, `jalka`, `kynsi`, `hammas`, `kerros`, `puolet`, `raot`, `muoto`, `naapurit`, `sivu`, `virhetilat` ja `tyopoyta` kansiosta `testit/`.
+4. Aja leimat ja testit: `python3 tyokalut/leima.py site`, sitten `data`, `yksikko`, `iho`, `liike`, `rakenne`, `leikkaus`, `lapi`, `paa`, `korva`, `suku`, `imu`, `kaula`, `nena`, `napa`, `suonet`, `jalka`, `kynsi`, `hammas`, `kerros`, `puolet`, `raot`, `muoto`, `naapurit`, `osaluettelo`, `sivu`, `virhetilat` ja `tyopoyta` kansiosta `testit/`.
 5. **Kuvatarkistus on pakollinen ennen jokaista vientiä**, sääntöä 9 noudattaen. Vakiokuvat verrataan hyväksyttyihin. Muuttunut kuva hyväksytään vasta, kun joku on katsonut sen. Katso jokainen kuva kriittisesti, myös ennen kuin näytät sen omistajalle, ja etsi siitä vikoja, älä vahvistusta omalle korjaukselle:
    - Kun muutit muotoja, aja `node testit/osakuvat.mjs`: se kuvaa jokaisen muuttuneen osan yksinään ennen ja nyt, pahimmat ensin. Katso kaikki kuvat, koska päällä oleva osa voi peittää repeämän.
    - **Raot ja läpimenot:** onko korjaus avannut raon kohtaan, joka oli kiinni, tai jäikö osa toisen sisään? Vertaa samaa kohtaa ennen ja nyt.
@@ -58,6 +58,34 @@ Sukupuolielinten alueella sääntö 9 menee näiden vaiheiden edelle.
 6. Kirjoita issueen tai PR:ään, miten valmis työ tarkistettiin, ja päivitä tarvittaessa README, lisenssit ja puutelista (`site/data/tietoa.json`).
 
 Mittaustulos ilman kuvaa ei riitä, eikä kuva ilman mittausta, kun kyse on liikkeestä tai nopeudesta. Kerro myös, mitä jäi tarkistamatta.
+
+## Tarkistusluettelo: onko jokainen osa katsottu
+
+`testit/osaluettelo.mjs` kokoaa mallista luettelon kaikista osista kerroksittain. Jokaisella osalla on yksi tila:
+
+| Tila | Merkitys |
+|---|---|
+| tarkistamatta | Kukaan ei ole katsonut osaa sen nykyisessä muodossa. Tämä on lähtötila. |
+| korjattava | Testi tai katsoja löysi vian. Testien löydöt tulevat luetteloon itsestään. |
+| odottaa | Toinen tekijä muotoilee osaa parhaillaan. |
+| kunnossa | Testit menevät läpi, ja osa on katsottu kuvasta yksinään ja naapureidensa kanssa. |
+
+- Merkintä koskee vain sitä muotoa, joka katsottiin. Kun osan muoto muuttuu, tila palaa itsestään tarkistamattomaksi. Kun muutat osaa, katso se uudelleen ja merkitse samassa PR:ssä.
+- **Kerros on valmis vasta, kun sen jokainen osa on kunnossa.** Tarkista: `node testit/osaluettelo.mjs --valmis 2`. Tämä koskee myös aiemmin valmiiksi merkittyjä kerroksia.
+- Merkitse osa kunnossa olevaksi vain, jos katsoit sen itse. Testien läpimeno ei riitä. Jos osa on kuvassa liian pieni tai peitossa, jätä se tarkistamatta tai kuvaa se erikseen (`--vain`).
+- Kuvassa näkyvä vika merkitään korjattavaksi ja kirjataan kerroksen issueen, vaikka se ei kuuluisi käsillä olevaan työhön.
+- Luettelo tuntee vain osat, jotka ovat mallissa. Kokonaan puuttuva osa kirjataan issueen. Liikkeen viat (vaihe 8) eivät näy luettelossa.
+
+Näin katsot osat vähillä kuvilla:
+
+```bash
+node testit/tarkistuskuvat.mjs --kerros 2 --arkit 1-3                 # vasen ja oikea samalla rivillä, 8 riviä arkilla
+node testit/osaluettelo.mjs --korjattava "Polven nivelkapseli L" --syy "reuna on repaleinen" --issue 230
+node testit/osaluettelo.mjs --kunnossa "arkki:1" --paitsi "Polven nivelkapseli" --naytto "ehjä pinta, istuu naapureihin"
+node testit/osaluettelo.mjs --kerros 2 --tila korjattava              # yhden kerroksen osat, --ulos tiedosto.md kirjoittaa kaikki
+```
+
+Merkinnät ovat tiedostossa `testit/tarkistus.json`, yksi osa rivillä. Komento ei merkitse kunnossa olevaksi osaa, jonka nykyistä muotoa ei ole kuvattu tai jossa on testin löytämä vika. Jos terävä särmä, epätasainen reuna tai etäisyys kiinnityskohdasta kuuluu osaan, kirjaa syy: `--luonnollinen "…"`.
 
 ## Sukupuolielinten muokkaus
 
@@ -175,13 +203,14 @@ Git ei osaa yhdistää näitä tiedostoja: `site/data/*.muoto.json`, `site/data/
 
 ## Testit
 
-- `testit/data.mjs`, `liike.mjs`, `rakenne.mjs` ja `lapi.mjs` sekä `yksikko.mjs`, `iho.mjs`, `leikkaus.mjs`, `paa.mjs`, `korva.mjs`, `suku.mjs`, `nena.mjs`, `napa.mjs`, `suonet.mjs`, `jalka.mjs`, `kynsi.mjs`, `hammas.mjs`, `kerros.mjs`, `puolet.mjs`, `raot.mjs`, `muoto.mjs` ja `naapurit.mjs` ajetaan CI:ssä jokaisesta PR:stä. `sivu.mjs` avaa sivun selaimessa (ilman `--osa`-valintaa se ajaa molemmat osat; pidä osat suunnilleen yhtä pitkinä), `tyopoyta.mjs` kokeilee osaluettelon (kerrokset, alueet, ihon piilotus, kumoaminen, haku), ja `virhetilat.mjs` kokeilee katkenneen latauksen, vialliset linkit ja selaimen ilman WebGL 2:ta.
+- `testit/data.mjs`, `liike.mjs`, `rakenne.mjs` ja `lapi.mjs` sekä `yksikko.mjs`, `iho.mjs`, `leikkaus.mjs`, `paa.mjs`, `korva.mjs`, `suku.mjs`, `nena.mjs`, `napa.mjs`, `suonet.mjs`, `jalka.mjs`, `kynsi.mjs`, `hammas.mjs`, `kerros.mjs`, `puolet.mjs`, `raot.mjs`, `muoto.mjs`, `naapurit.mjs` ja `osaluettelo.mjs` ajetaan CI:ssä jokaisesta PR:stä. `sivu.mjs` avaa sivun selaimessa (ilman `--osa`-valintaa se ajaa molemmat osat; pidä osat suunnilleen yhtä pitkinä), `tyopoyta.mjs` kokeilee osaluettelon (kerrokset, alueet, ihon piilotus, kumoaminen, haku), ja `virhetilat.mjs` kokeilee katkenneen latauksen, vialliset linkit ja selaimen ilman WebGL 2:ta.
 - `testit/kerros.mjs` mittaa kaikki osat toisiaan vasten, suonten ja hermojen päät, jatkokset ja lähdöt sekä nivelsiteiden päät. Kohta, joka kuuluu mallin rakenteeseen, kirjataan syineen tiedostoon `testit/kerros-luonnolliset.json`. `--kerros 2 --alue polvi` luettelee kerroksen tarkistettavat kohdat, `--luettelo tiedosto.json` kirjoittaa kaikki ja `--asennot` mittaa myös kyykyn ja kädet ylhäällä (ei CI:ssä). Aja `--asennot`, kun muutat muotoja tai painoja.
 - `testit/puolet.mjs` vertaa vasemman ja oikean puolen osia: koko saa erota enintään 15 % ja poikkipinta yhdessä kohdassa enintään 20 %. Tunnetut puolierot ovat tiedostossa `testit/viat.json`. `--lista` luettelee suurimmat erot, myös suonista ja nivelsiteistä, joille ei ole rajaa. Kun osaa muutetaan vain toiselta puolelta, tarkista tästä, ettei puoliero kasva.
 - `testit/rakenne.mjs` laskee myös nivelsiteiden, kapselien ja rustojen läpi menevät reiät. Kun osaa leikataan luun tai toisen osan kohdalta, reikien määrä ei saa kasvaa. Päällekkäisyyden mittaus ei näe reikää. Varpaiden tyvinivelten kapseleista se mittaa, peittääkö kapseli luun nivelen kohdalla joka puolelta.
-- `testit/raot.mjs` etsii liian isoja rakoja luiden, hampaiden, rustojen ja nivelsiteiden välistä: rako vain toisella puolella (yli 0,7 mm leveämpi), osa irti muista ja sauma tai nivel, joka on auennut. Sauman rako mitataan koko saumapinnasta, koska auennut sauma voi yhä koskettaa yhdestä kulmasta. Kallon sauman tyypillinen rako saa olla enintään 0,4 mm. Syyt ovat tiedostossa `testit/viat.json`. `--lista` luettelee raot, `--kerros 1` rajaa kerroksen.
+- `testit/raot.mjs` etsii liian isoja rakoja luiden, hampaiden, rustojen ja nivelsiteiden välistä: rako vain toisella puolella (yli 0,7 mm leveämpi), osa irti muista, sauma tai nivel, joka on auennut, ja sormen tai varpaan nivelkapseli, jonka reuna on irti luusta (yli 2 mm vähintään kymmenesosalla jommankumman suun kehästä). Sauman rako mitataan koko saumapinnasta, koska auennut sauma voi yhä koskettaa yhdestä kulmasta. Kallon sauman tyypillinen rako saa olla enintään 0,4 mm. Syyt ovat tiedostossa `testit/viat.json`. `--lista` luettelee raot, `--kerros 1` rajaa kerroksen.
 - `testit/muoto.mjs` mittaa jokaisen osan yksinään: koko, repeämät (terävät särmät samassa kohdassa), sahalaitaiset reunat, pinnan taittuminen itsensä läpi ja lihaksen etäisyys kiinnityskohdastaan luussa. Koon saa muuttaa, kun siihen on syy: `--hyvaksy "osan nimi" --syy "…"` tallentaa uuden koon ja syyn tiedostoon `testit/taso/koot.json`. Loivaa kuoppaa ja pientä lovea reunassa testi ei löydä, joten katso myös `osakuvat.mjs`:n kuvat. `--lista` luettelee suurimmat arvot.
 - `testit/naapurit.mjs` tarkistaa, että luut, rustot, nivelsiteet, lihakset ja sisäelimet koskettavat yhä samoja naapureita kuin ennen muutosta. Kun naapurien kuuluu erota, hyväksy se: `--hyvaksy "osan nimi" --syy "…"`.
+- `testit/osaluettelo.mjs` tarkistaa CI:ssä, että jokainen osa kuuluu johonkin kerrokseen ja merkinnät ovat kunnossa. Se ei hylkää PR:ää siksi, että osa on tarkistamatta. `tarkistuskuvat.mjs` ei ole CI:ssä ja tarvitsee samat ohjelmat kuin `osakuvat.mjs`.
 - `testit/osakuvat.mjs` vertaa mallia mainiin (`--pohja` valitsee muun version, `--vain` osat). Se ei ole CI:ssä. Tarvitset Playwrightin. Jos verkko estää jsDelivrin, anna three.js:n kansio muuttujassa `KIRJASTOT`.
 - `testit/kuvat.mjs --osa 1/4` … `4/4` vertaa kuvia hyväksyttyihin. Aja se ennen vientiä, kun malli tai piirto muuttuu, ja katso muuttuneet kuvat itse. Sääntö 9 rajaa, mitkä kuvat otetaan.
 - `testit/osamuutos.mjs` kokeilee kahta yhtäaikaista mallimuutosta (alle minuutti, ei CI:ssä). Aja se, kun muutat tiedostoa `tyokalut/osamuutos.mjs` tai `tyokalut/sukuelimet/asenna.mjs`.
