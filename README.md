@@ -80,7 +80,7 @@ Muotojen käsittely kulkee järjestyksessä `add.py`, `parts.py`, `ihovaihto.py`
 - Kilpirauhanen on toisen miehen tietokonetomografiakuvasta. Selkäydin on tehty julkaistuista mitoista.
 - Lähdemallissa osa hermojen ja suonten haaroista oli irti rungostaan. Välit on yhdistetty lyhyillä mallinnetuilla osilla.
 - Välikorva ja sisäkorva on mitattu toisen ihmisen ohimoluusta (OpenEar) ja sovitettu tähän kehoon 2–3 mm:n tarkkuudella. Oikea korva on peilikuva.
-- Korvalehti on mitattu toisen aikuiskokoisen ihmisen korvasta (AudioEar3D). Aineisto ei kerro sukupuolta eikä ikää. Takapinta on mallinnettu. Sama korva on liitetty ihoon, ja oikea on vasemman peilikuva.
+- Korvalehti on mitattu toisen aikuiskokoisen ihmisen korvasta (AudioEar3D). Aineisto ei kerro sukupuolta eikä ikää. Takapinta on mallinnettu. Sama korva on liitetty ihoon, ja oikea on vasemman peilikuva. Rusto on johdettu korvan etupinnasta. Sen paksuutta ja rajoja ei ole mitattu.
 - Naisen selkä on kuvattu makuulla. Oikaistu muoto on laskettu, ja alkuperäisen saa näkyviin kytkimestä.
 - Ruoansulatuksen ajat ja virtsan määrät ovat julkaistuista mittauksista. Lukujen välissä liike on piirretty tasaisena.
 - Rypyt, harmaantumisen eteneminen, ryhti ja vaivojen kuvat ovat havainnollistuksia.
