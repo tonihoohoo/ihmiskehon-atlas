@@ -12,7 +12,7 @@ Tämä tiedosto on ohje kaikille: Claude, Codex, Cursor, Gemini, Copilot, muut o
 
 ```bash
 python3 tyokalut/leima.py site
-for t in data yksikko iho liike rakenne leikkaus lapi paa korva suku imu kaula nena napa suonet jalka kynsi hammas kerros puolet raot muoto naapurit kolot osaluettelo; do node testit/$t.mjs || echo "VIKA: $t"; done
+bash testit/nopeat.sh
 ```
 
 4. Selaintestit tarvitsevat Playwrightin ja pääsyn osoitteeseen `cdn.jsdelivr.net`. Jos verkko estää sen, anna three.js:n ja meshoptimizerin kansio muuttujassa `KIRJASTOT`, tai jätä selaintestit CI:lle ja kerro siitä PR:ssä:
@@ -47,7 +47,7 @@ Sukupuolielinten alueella sääntö 9 menee näiden vaiheiden edelle.
 1. Tee muutos ja katso se itse kuvista: läheltä, kaukaa, puhelimen ja tietokoneen koossa.
 2. Jos muutit muotoja, katso osa myös leikattuna kolmesta suunnasta ja liikkeessä (kyykky, kädet ylhäällä).
 3. Jos muutit liikettä, tee **tiheä kuvasarja** peräkkäisistä hetkistä koko liikkeestä ja nopeista kohdista kuva kuvalta, ja mittaa nykäykset, jalkojen ja käsien liukuminen ja silmukan sauma. Yksi pysäytyskuva ei riitä.
-4. Aja leimat ja testit: `python3 tyokalut/leima.py site`, sitten `data`, `yksikko`, `iho`, `liike`, `rakenne`, `leikkaus`, `lapi`, `paa`, `korva`, `suku`, `imu`, `kaula`, `nena`, `napa`, `suonet`, `jalka`, `kynsi`, `hammas`, `kerros`, `puolet`, `raot`, `muoto`, `naapurit`, `kolot`, `osaluettelo`, `sivu`, `virhetilat` ja `tyopoyta` kansiosta `testit/`.
+4. Aja leimat ja testit: `python3 tyokalut/leima.py site`, sitten `bash testit/nopeat.sh` (kaikki testit, jotka eivät tarvitse selainta, rinnakkain) ja `sivu`, `virhetilat` ja `tyopoyta` kansiosta `testit/`.
 5. **Kuvatarkistus on pakollinen ennen jokaista vientiä**, sääntöä 9 noudattaen. Vakiokuvat verrataan hyväksyttyihin. Muuttunut kuva hyväksytään vasta, kun joku on katsonut sen. Katso jokainen kuva kriittisesti, myös ennen kuin näytät sen omistajalle, ja etsi siitä vikoja, älä vahvistusta omalle korjaukselle:
    - Kun muutit muotoja, aja `node testit/osakuvat.mjs`: se kuvaa jokaisen muuttuneen osan yksinään ennen ja nyt, pahimmat ensin. Katso kaikki kuvat, koska päällä oleva osa voi peittää repeämän.
    - Kun muutit lihaksia, katso myös koko alue: `node testit/aluekuvat.mjs --alue reisi` kuvaa sen edestä, takaa ja molemmilta sivuilta ennen ja nyt. Etsi kuvista uudet kolot lihasten välissä, esiin tulleet luut ja irronneet reunat, myös naapurialueen rajalta. **Lihasmuutosta ei yhdistetä ennen kuin nämä kuvat on katsottu ja uudet viat korjattu**, vaikka testit menisivät läpi. Sama koskee ulkopuolisen PR:ää.
@@ -104,7 +104,7 @@ Versio on tiedoston `site/data/tietoa.json` kohdassa `versio`. `MUUTOKSET.md`:n 
 
 ## CI
 
-GitHub Actions ajaa testit jokaisesta PR:stä ja uudelleen mainissa. Sivu päivittyy vain mainista ja vasta, kun testit menevät läpi. Koko ajon tavoite on alle kolme minuuttia: nopeat tieto-, liike- ja rakennetestit ajetaan rinnakkain, ja selaintesti `sivu.mjs` kahdessa rinnakkaisessa osassa (`--osa 1/2` ja `--osa 2/2`). Hidas kuvavertailu ajetaan omalla koneella ennen vientiä, ei CI:ssä. Älä lisää CI:hin testiä, joka pidentää ajon tavoitteen yli.
+GitHub Actions ajaa testit jokaisesta PR:stä. Sivu päivittyy vain mainista. Jos mainin sisältö on täsmälleen sama kuin PR:ssä, jonka testit menivät läpi, niitä ei toisteta. Muuten ne ajetaan mainissa uudelleen, ja sivu päivittyy vasta, kun ne menevät läpi. Koko ajon tavoite on alle kolme minuuttia, ja pisin rinnakkainen työ määrää keston: nopeat testit ajetaan kahdessa osassa (`testit/nopeat.sh 1/2` ja `2/2`) ja selaintesti `sivu.mjs` viidessä (`--osa 1/5` … `5/5`). `sivu.mjs` tulostaa jokaisen osion keston: kun lisäät tarkistuksen, pane se lyhimpään osaan. Hidas kuvavertailu ajetaan omalla koneella ennen vientiä, ei CI:ssä. Älä lisää CI:hin testiä, joka pidentää ajon tavoitteen yli.
 
 ## Tekniikka lyhyesti
 
@@ -207,7 +207,7 @@ Git ei osaa yhdistää näitä tiedostoja: `site/data/*.muoto.json`, `site/data/
 
 ## Testit
 
-- `testit/data.mjs`, `liike.mjs`, `rakenne.mjs` ja `lapi.mjs` sekä `yksikko.mjs`, `iho.mjs`, `leikkaus.mjs`, `paa.mjs`, `korva.mjs`, `suku.mjs`, `nena.mjs`, `napa.mjs`, `suonet.mjs`, `jalka.mjs`, `kynsi.mjs`, `hammas.mjs`, `kerros.mjs`, `puolet.mjs`, `raot.mjs`, `muoto.mjs`, `naapurit.mjs`, `kolot.mjs` ja `osaluettelo.mjs` ajetaan CI:ssä jokaisesta PR:stä. `sivu.mjs` avaa sivun selaimessa (ilman `--osa`-valintaa se ajaa molemmat osat; pidä osat suunnilleen yhtä pitkinä), `tyopoyta.mjs` kokeilee osaluettelon (kerrokset, alueet, ihon piilotus, kumoaminen, haku), ja `virhetilat.mjs` kokeilee katkenneen latauksen, vialliset linkit ja selaimen ilman WebGL 2:ta.
+- `testit/data.mjs`, `liike.mjs`, `rakenne.mjs` ja `lapi.mjs` sekä `yksikko.mjs`, `iho.mjs`, `leikkaus.mjs`, `paa.mjs`, `korva.mjs`, `suku.mjs`, `nena.mjs`, `napa.mjs`, `suonet.mjs`, `jalka.mjs`, `kynsi.mjs`, `hammas.mjs`, `kerros.mjs`, `puolet.mjs`, `raot.mjs`, `muoto.mjs`, `naapurit.mjs`, `kolot.mjs` ja `osaluettelo.mjs` ajetaan CI:ssä jokaisesta PR:stä. `sivu.mjs` avaa sivun selaimessa (ilman `--osa`-valintaa se ajaa kaikki osat; pidä osat suunnilleen yhtä pitkinä), `tyopoyta.mjs` kokeilee osaluettelon (kerrokset, alueet, ihon piilotus, kumoaminen, haku), ja `virhetilat.mjs` kokeilee katkenneen latauksen, vialliset linkit ja selaimen ilman WebGL 2:ta.
 - `testit/kerros.mjs` mittaa kaikki osat toisiaan vasten, suonten ja hermojen päät, jatkokset ja lähdöt sekä nivelsiteiden päät. Kohta, joka kuuluu mallin rakenteeseen, kirjataan syineen tiedostoon `testit/kerros-luonnolliset.json`. `--kerros 2 --alue polvi` luettelee kerroksen tarkistettavat kohdat, `--luettelo tiedosto.json` kirjoittaa kaikki ja `--asennot` mittaa myös kyykyn ja kädet ylhäällä (ei CI:ssä). Aja `--asennot`, kun muutat muotoja tai painoja.
 - `testit/puolet.mjs` vertaa vasemman ja oikean puolen osia: koko saa erota enintään 15 % ja poikkipinta yhdessä kohdassa enintään 20 %. Tunnetut puolierot ovat tiedostossa `testit/viat.json`. `--lista` luettelee suurimmat erot, myös suonista ja nivelsiteistä, joille ei ole rajaa. Kun osaa muutetaan vain toiselta puolelta, tarkista tästä, ettei puoliero kasva.
 - `testit/rakenne.mjs` laskee myös nivelsiteiden, kapselien ja rustojen läpi menevät reiät. Kun osaa leikataan luun tai toisen osan kohdalta, reikien määrä ei saa kasvaa. Päällekkäisyyden mittaus ei näe reikää. Varpaiden tyvinivelten kapseleista se mittaa, peittääkö kapseli luun nivelen kohdalla joka puolelta.
