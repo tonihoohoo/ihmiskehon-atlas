@@ -4,11 +4,11 @@
 // What belongs inside another part is in kerros-luonnolliset.json with its reason. The rest is to be looked at. Layers in "valmiit" there may not have anything unexplained.
 // node testit/kerros.mjs [--paivita [--pakota]] [--sivusto kansio] [--kerros 2] [--alue polvi] [--luettelo tiedosto.json] [--asennot [--luut]] [--ytimet 4]
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads';
-import {json, text, load, parts, judge, finish, has, opt} from './apu.mjs';
+import {json, text, load, parts, judge, finish, has, opt} from './apu.mjs'; import {Solid, box} from './kappale.mjs';
 const CORES = isMainThread ? Math.max(1, Math.min(4, +opt('--ytimet', os.availableParallelism()))) : workerData.of, MINE = isMainThread ? 0 : workerData.i;
 const others = isMainThread ? Array.from({length:CORES - 1}, (_, i) => new Promise((ok, no) => {const w = new Worker(new URL(import.meta.url), {argv:process.argv.slice(2), workerData:{i:i + 1, of:CORES}}); w.on('message', ok); w.on('error', no);})) : [];
 const LAYER = {bone:1, tooth:1, cart:2, lig:2, muscle:3, nerve:4, sense:4, digest:5, resp:5, heart:5, uro:5, endo:5, artery:6, vein:6, nervep:7, lymf:7}, TUBE = new Set(['artery', 'vein', 'nervep']);
-const TOUCH = .5, NEW = .8, MAX = 12, C = 3, AIR = 3, BLUNT = 1, SIDE = 1, GAP = 1, END = .08, STEP = {tube:2, other:3}; // mm: deeper than TOUCH is counted, deeper than MAX is not told apart
+const TOUCH = .5, NEW = .8, MAX = 12, AIR = 3, BLUNT = 1, SIDE = 1, GAP = 1, END = .08, STEP = {tube:2, other:3}; // mm: deeper than TOUCH is counted, deeper than MAX is not told apart
 const area = p => {const z = p[2], x = Math.abs(p[0]); return z > 1440 ? 'pää' : x > 150 && z > 700 ? 'yläraaja' : z > 1300 ? 'kaula ja hartia' : z > 1110 ? 'rinta' : z > 930 ? 'vatsa ja selkä' : z > 790 ? 'lantio' : z > 520 ? 'reisi' : z > 390 ? 'polvi' : 'sääri ja jalkaterä';};
 const name = p => p.n + (p.e ? ' ' + p.e : ''), {P, bad} = await parts(p => LAYER[p.s]), X = P.filter(p => p.x && p.f > 9);
 
@@ -23,26 +23,6 @@ for (const p of X) {
 }
 const spots = p => {const o = new Float64Array(p.pts.length*3); p.pts.forEach(([, a, b, t], i) => {for (let c = 0; c < 3; c++) o[i*3+c] = p.x[a*3+c]*(1-t) + p.x[b*3+c]*t;}); return o;};
 const home = (p, i) => {const [, a, b, t] = p.pts[i]; return [0, 1, 2].map(c => p.rest[a*3+c]*(1-t) + p.rest[b*3+c]*t);}; // the same place in the rest pose
-const box = x => {const b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < x.length; i++) {const c = i%3; if (x[i] < b[c]) b[c] = x[i]; if (x[i] > b[c+3]) b[c+3] = x[i];} return b;};
-const far2 = (T, i, x, y, z) => { // squared distance from a point to a triangle
-  const ax = T[i]-x, ay = T[i+1]-y, az = T[i+2]-z, ux = T[i+3]-T[i], uy = T[i+4]-T[i+1], uz = T[i+5]-T[i+2], vx = T[i+6]-T[i], vy = T[i+7]-T[i+1], vz = T[i+8]-T[i+2], uu = ux*ux+uy*uy+uz*uz, uv = ux*vx+uy*vy+uz*vz, vv = vx*vx+vy*vy+vz*vz, au = ax*ux+ay*uy+az*uz, av = ax*vx+ay*vy+az*vz, D = uu*vv - uv*uv, at = (s, t) => (ax+s*ux+t*vx)**2 + (ay+s*uy+t*vy)**2 + (az+s*uz+t*vz)**2, cl = v => v < 0 ? 0 : v > 1 ? 1 : v;
-  if (D > 1e-12) {const s = (uv*av - vv*au)/D, t = (uv*au - uu*av)/D; if (s >= 0 && t >= 0 && s + t <= 1) return at(s, t);}
-  const s = uu ? cl(-au/uu) : 0, t = vv ? cl(-av/vv) : 0, w = uu + vv - 2*uv, r = w > 1e-12 ? cl((uu + au - uv - av)/w) : 0; return Math.min(at(s, 0), at(0, t), at(1 - r, r));};
-
-/* a part as columns of triangles: is a point inside, how far is the surface (up to MAX) */
-class Solid {
-  constructor(p) {const b = this.b = box(p.x), T = this.T = new Float64Array(p.f*3); for (let i = 0; i < p.f; i++) for (let c = 0; c < 3; c++) T[i*3+c] = p.x[p.tri[i]*3+c];
-    const nx = this.nx = Math.ceil((b[3]-b[0])/C) + 1, ny = this.ny = Math.ceil((b[4]-b[1])/C) + 1, col = this.col = Array.from({length:nx*ny}, () => []);
-    for (let i = 0; i < T.length; i += 9) {const g = (c, f) => Math.floor((f(T[i+c], T[i+3+c], T[i+6+c]) - b[c])/C), x1 = g(0, Math.max), y1 = g(1, Math.max); for (let x = g(0, Math.min); x <= x1; x++) for (let y = g(1, Math.min); y <= y1; y++) col[y*nx + x].push(i);}}
-  inside(x, y, z) {const {b, T} = this; if (x <= b[0] || y <= b[1] || z <= b[2] || x >= b[3] || y >= b[4] || z >= b[5]) return false; x += 1.3e-4; y += 2.1e-4; let up = 0, all = 0; // all: the whole column, 0 where the surface is closed
-    for (const i of this.col[Math.floor((y-b[1])/C)*this.nx + Math.floor((x-b[0])/C)] || []) {const ax = T[i+3]-T[i], ay = T[i+4]-T[i+1], bx = T[i+6]-T[i], by = T[i+7]-T[i+1], d = ax*by - ay*bx; if (!d) continue; const px = x-T[i], py = y-T[i+1], u = (px*by - py*bx)/d, v = (ax*py - ay*px)/d; if (u < 0 || v < 0 || u + v > 1) continue; all += Math.sign(d); if (T[i+2] + u*(T[i+5]-T[i+2]) + v*(T[i+8]-T[i+2]) > z) up += Math.sign(d);} return all === 0 ? up !== 0 : up !== 0 && this.across(x, y, z);}
-  across(x, y, z) {const {b, T} = this, n = this.nz ||= Math.ceil((b[4]-b[1])/C) + 1; let K = this.side; // at a small hole a ray from the side decides
-    if (!K) {K = this.side = new Map(); for (let i = 0; i < T.length; i += 9) {const g = (c, f) => Math.floor((f(T[i+c], T[i+3+c], T[i+6+c]) - b[c])/C), y1 = g(1, Math.max), z1 = g(2, Math.max); for (let v = g(1, Math.min); v <= y1; v++) for (let w = g(2, Math.min); w <= z1; w++) {const k = w*n + v; (K.get(k) || K.set(k, []).get(k)).push(i);}}}
-    z += 1.7e-4; let up = 0; for (const i of K.get(Math.floor((z-b[2])/C)*n + Math.floor((y-b[1])/C)) || []) {const ax = T[i+4]-T[i+1], ay = T[i+5]-T[i+2], bx = T[i+7]-T[i+1], by = T[i+8]-T[i+2], d = ax*by - ay*bx; if (!d) continue; const px = y-T[i+1], py = z-T[i+2], u = (px*by - py*bx)/d, v = (ax*py - ay*px)/d; if (u < 0 || v < 0 || u + v > 1) continue; if (T[i] + u*(T[i+3]-T[i]) + v*(T[i+6]-T[i]) > x) up += Math.sign(d);} return up !== 0;}
-  depth(x, y, z, was = 0, max = MAX) {const {b, T, nx, ny, col} = this, cx = Math.floor((x-b[0])/C), cy = Math.floor((y-b[1])/C); let best = max*max; // stops as soon as the surface is nearer than "was"
-    for (let r = 0; r <= max/C + 1 && best > was*was; r++) {if (r > 1 && ((r-1)*C)**2 > best) break; for (let X0 = Math.max(0, cx-r); X0 <= Math.min(nx-1, cx+r); X0++) for (let Y0 = Math.max(0, cy-r); Y0 <= Math.min(ny-1, cy+r); Y0++) {if (Math.max(Math.abs(X0-cx), Math.abs(Y0-cy)) !== r) continue; for (const i of col[Y0*nx + X0]) {const lo = Math.min(T[i+2], T[i+5], T[i+8]) - z, hi = z - Math.max(T[i+2], T[i+5], T[i+8]), d = Math.max(lo, hi); if (d > 0 && d*d >= best) continue; const q = far2(T, i, x, y, z); if (q < best) best = q;}}} return Math.sqrt(best);}
-}
-
 /* ---------- 1. pairs, the solids are shared between the cores ---------- */
 function pairs(probe) {
   const Q = X.map(spots), B = X.map(p => box(p.x)), out = [], order = X.map((_, i) => i).sort((a, b) => X[b].f - X[a].f), near = probe && probe.map(() => [1e9, 0]), gap = probe && bands.map(() => [MAX]); // the nearest tissue, and is the end inside an organ, the brain or a bone
@@ -61,6 +41,7 @@ function pairs(probe) {
 
 /* ---------- 2. and 3. ends and joints: along each connected piece from one end to the others ---------- */
 const heap = (adj, w, from, lim = 1e9) => {const D = new Map([[from, 0]]), H = [[0, from]], up = i => {while (i) {const j = (i-1) >> 1; if (H[j][0] <= H[i][0]) break; [H[i], H[j]] = [H[j], H[i]]; i = j;}}, pop = () => {const r = H[0], l = H.pop(); if (H.length) {H[0] = l; let i = 0; for (;;) {let j = 2*i + 1; if (j >= H.length) break; if (j + 1 < H.length && H[j+1][0] < H[j][0]) j++; if (H[i][0] <= H[j][0]) break; [H[i], H[j]] = [H[j], H[i]]; i = j;}} return r;}; while (H.length) {const [d, i] = pop(); if (d > D.get(i)) continue; for (const j of adj[i]) {const e = d + w(i, j); if (e < lim && !(D.get(j) <= e)) {D.set(j, e); H.push([e, j]); up(H.length - 1);}}} return D;};
+const through = (adj, N, from) => {const S = new Set([...N].filter(([, d]) => d > from && d < 13).map(([j]) => j)); let arms = 0; for (const j of S) {const Q = [j]; S.delete(j); let far = 0, near = 99; while (Q.length) {const k = Q.pop(), d = N.get(k); far = Math.max(far, d); near = Math.min(near, d); for (const l of adj[k]) if (S.delete(l)) Q.push(l);} if (far > from + 3 && near < from + 3) arms++;} return arms > 1;}; // the vessel goes on in two directions: the farthest point of a loop, not an end
 const pieces = [], tips = [], bands = [], CLASS = {artery:'artery', vein:'vein', nervep:'nerve', nerve:'nerve', heart:'heart'};
 for (const p of X) {
   if (!CLASS[p.s] && p.s !== 'lig') continue; const n = p.first.length, adj = Array.from({length:n}, () => []), V = i => p.first[i]*3, len = (i, j) => Math.hypot(p.x[V(i)]-p.x[V(j)], p.x[V(i)+1]-p.x[V(j)+1], p.x[V(i)+2]-p.x[V(j)+2]) + 1e-4; for (let i = 0; i < p.edges.length; i += 2) {adj[p.edges[i]].push(p.edges[i+1]); adj[p.edges[i+1]].push(p.edges[i]);}
@@ -72,7 +53,7 @@ for (const p of X) {
     const D = heap(adj, len, s), used = [], cand = [s, ...[...D.keys()].filter(j => j !== s && D.get(j) > 4 && adj[j].every(k => D.get(k) <= D.get(j)))].sort((a, b) => a === s ? -1 : b === s ? 1 : D.get(b) - D.get(a) || a - b);
     for (const k of cand) {const at = [0, 1, 2].map(c => p.x[V(k)+c]); if (used.some(u => Math.hypot(...u.map((v, c) => v - at[c])) < 5)) continue; const N = heap(adj, len, k, 14); if (k !== s && [...N].some(([j, d]) => d < 7 && D.get(j) > D.get(k) + .8)) continue;
       const mean = (a, b) => {const L = [...N].filter(([, d]) => d >= a && d <= b).map(([j]) => j); return L.length < 3 ? null : {L, m:[0, 1, 2].map(c => L.reduce((t, j) => t + p.x[V(j)+c], 0)/L.length)};}, back = mean(5, 11), front = mean(0, 3); if (!back) continue; const e = front?.m || at, u = e.map((v, c) => v - back.m[c]), l = Math.hypot(...u); if (l < 1.5) continue; for (let c = 0; c < 3; c++) u[c] /= l;
-      const r = back.L.reduce((t, j) => {const w = back.m.map((v, c) => p.x[V(j)+c] - v), a = w[0]*u[0] + w[1]*u[1] + w[2]*u[2]; return t + Math.sqrt(Math.max(0, w[0]**2 + w[1]**2 + w[2]**2 - a*a));}, 0)/back.L.length; used.push(at); const o = {p, piece:id, at:e, inn:e.map((v, c) => v - u[c]*1), u, r}; p.tips.push(o); tips.push(o);}
+      const r = back.L.reduce((t, j) => {const w = back.m.map((v, c) => p.x[V(j)+c] - v), a = w[0]*u[0] + w[1]*u[1] + w[2]*u[2]; return t + Math.sqrt(Math.max(0, w[0]**2 + w[1]**2 + w[2]**2 - a*a));}, 0)/back.L.length; if (through(adj, N, 3.3*Math.min(1.5, Math.max(r, .4)))) continue; used.push(at); const o = {p, piece:id, at:e, inn:e.map((v, c) => v - u[c]*1), u, r}; p.tips.push(o); tips.push(o);}
   }
 }
 function ends() { // which other piece of the same kind does each end reach?
