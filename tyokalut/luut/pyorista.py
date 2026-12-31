@@ -6,7 +6,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components, dijkstra, minimum_spanning_tree
 from scipy.spatial import cKDTree
 from vaista import K, mesh
-STEP, SIDES, LEAST, SLIM, MOST = 1.2, int(os.environ.get('KULMIA', 12)), .35, .65, float(os.environ.get('RMAX', 12)) # mm between the points of the middle line, corners of a ring, least radius, share of the girth left for a wholly flat vessel, greatest radius
+STEP, SIDES, LEAST, SLIM, MOST = 1.2, int(os.environ.get('KULMIA', 12)), .35, .65, float(os.environ.get('RMAX', 12)); SIZE, JOIN, THIN = float(os.environ.get('KOKO', 1)), float(os.environ.get('LIITA', 0)), float(os.environ.get('OHENE', 0)) # mm between the points of the middle line, corners of a ring, least radius, share of the girth left for a wholly flat vessel, greatest radius; KOKO makes every way thinner, LIITA joins loose stretches of the vessel that are at most so many mm apart, OHENE lets loose ends under that radius run out thin
 def edges(F): return np.unique(np.sort(np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1), axis=0)
 def graph(X, F):
     e = edges(F); w = np.maximum(np.linalg.norm(X[e[:, 0]] - X[e[:, 1]], axis=1), 1e-6); return coo_matrix((np.r_[w, w], (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), shape=(len(X),)*2).tocsr()
@@ -57,12 +57,25 @@ def tube(P, r):
 def smooth(a, n):
     for _ in range(n): a[1:-1] = .25*a[:-2] + .5*a[1:-1] + .25*a[2:]
     return a
+def join(out, mid): # loose stretches are tied to the nearest one by a short tube
+    while JOIN:
+        c = [k for k in m3.Manifold.batch_boolean(out, m3.OpType.Add).decompose() if k.volume() > .05]
+        if len(c) < 2: return
+        P = np.vstack([q[0] for q in mid]); r = np.hstack([q[1] for q in mid]); D = np.stack([cKDTree(np.array(k.to_mesh().vert_properties)[:, :3]).query(P)[0] for k in c]) ; own = np.abs(D - r).argmin(0); best = (JOIN, 0, 0)
+        for a in range(len(c)):
+            i, j = np.flatnonzero(own == a), np.flatnonzero(own != a)
+            if not len(i) or not len(j): continue
+            d, k = cKDTree(P[j]).query(P[i]); g = d - r[i] - r[j[k]]; q = g.argmin()
+            if g[q] < best[0]: best = (g[q], i[q], j[k[q]])
+        if best[0] >= JOIN: return
+        a, b = best[1:]; n = max(3, int(np.linalg.norm(P[a] - P[b])) + 1); t = np.linspace(0, 1, n); w = min(r[a], r[b]); new = tube(P[a] + t[:, None]*(P[b] - P[a]), np.full(n, w)); out += [new, m3.Manifold.sphere(w*1.02, SIDES).translate(tuple(map(float, P[a]))), m3.Manifold.sphere(w*1.02, SIDES).translate(tuple(map(float, P[b])))]; print('  liitos %.1f mm kohdassa' % best[0], P[a].round().astype(int).tolist())
+        if len(m3.Manifold.batch_boolean(out, m3.OpType.Add).decompose()) >= len(c) and best[0] < -.5: return
 def part(X, F):
-    out = []; C = connected_components(graph(X, F))[1]
+    out, mid = [], []; C = connected_components(graph(X, F))[1]
     for c in np.unique(C[F[:, 0]]):
         f = F[C[F[:, 0]] == c]; u, k = np.unique(f, return_inverse=True)
         if len(u) < 12: continue
-        x, f = X[u], k.reshape(-1, 3); P, r, L, cov = line(x, f); W, deg = tree(P, r, L); Q = P.copy(); knot = {}
+        rest = cKDTree(X[C != c]) if (C != c).any() else None; x, f = X[u], k.reshape(-1, 3); P, r, L, cov = line(x, f); W, deg = tree(P, r, L); Q = P.copy(); knot = {}
         for w in W:
             if len(w) > 2: Q[w] = smooth(P[w].copy(), 6)
         at = {}
@@ -75,22 +88,27 @@ def part(X, F):
                 t = np.gradient(Q[w], axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-9; J = np.eye(3) - t[:, :, None]*t[:, None, :]; ev = np.linalg.eigvalsh(J @ cov[w] @ J); rr *= SLIM + (1 - SLIM)*np.sqrt(np.clip(ev[:, 1]/np.maximum(ev[:, 2], 1e-12), 0, 1))
             if len(w) > 2: rr[0], rr[-1] = rr[1], rr[-2]
             if len(w) > 4: rr[:2] = min(rr[0], rr[2]); rr[-2:] = min(rr[-1], rr[-3]); rr = np.array([np.median(rr[max(0, i - 3):i + 4]) for i in range(len(rr))]); rr = np.minimum(rr, [1.2*np.median(rr[max(0, i - 12):i + 13]) for i in range(len(rr))])
-            n0 = 4 if len(rr) > 8 else len(rr); rr[:n0] = np.minimum(rr[:n0], top.get(w[0], 99)); rr[-n0:] = np.minimum(rr[-n0:], top.get(w[-1], 99)); rr = np.clip(rr, LEAST, MOST); rr[:4], rr[-4:] = np.minimum(rr[:4], 1.15*np.median(rr)), np.minimum(rr[-4:], 1.15*np.median(rr)); rr = smooth(rr, 16); p = Q[w]; far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; k = ~(tip[0] & (far < 1.2*rr[0]*(1 + (rr[0] > 2))) | tip[1] & (far[-1] - far < 1.2*rr[-1]*(1 + (rr[-1] > 2)))) # the slanting end of the old surface would bend the line
+            n0 = 4 if len(rr) > 8 else len(rr); rr[:n0] = np.minimum(rr[:n0], top.get(w[0], 99)); rr[-n0:] = np.minimum(rr[-n0:], top.get(w[-1], 99)); rr = np.clip(rr*SIZE, LEAST, MOST); rr[:4], rr[-4:] = np.minimum(rr[:4], 1.15*np.median(rr)), np.minimum(rr[-4:], 1.15*np.median(rr)); rr = smooth(rr, 16); p = Q[w]; far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; k = ~(tip[0] & (far < 1.2*rr[0]*(1 + (rr[0] > 2))) | tip[1] & (far[-1] - far < 1.2*rr[-1]*(1 + (rr[-1] > 2)))) # the slanting end of the old surface would bend the line
             if k.sum() > 3: p, rr = p[k], rr[k]
             o = [p, rr]
             for e in (0, 1): # a free end reaches as far as the old one did
                 if tip[e]: i = 0 if e == 0 else -1; d = p[i] - p[1 if e == 0 else -2]; d /= np.linalg.norm(d) + 1e-9; z = x[np.linalg.norm(x - p[i], axis=1) < 2*STEP + 3*rr[i]]; g = max(0, ((z - p[i]) @ d).max()) if len(z) else 0; o = [np.vstack([p[0] + d*g, o[0]]), np.r_[rr[0], o[1]]] if e == 0 else [np.vstack([o[0], p[-1] + d*g]), np.r_[o[1], rr[-1]]]
             keep = np.r_[True, np.linalg.norm(np.diff(o[0], axis=0), axis=1) > .15]
             if keep.sum() < 2: continue
-            p, q = o[0][keep], o[1][keep]; M = tube(p, q)
+            p, q = o[0][keep], o[1][keep].copy()
+            for e in (0, 1): # an end that reaches no other vessel, and is not a trunk, runs out thin
+                i = 0 if e == 0 else -1
+                if tip[e] and THIN and q[i] < THIN and near.query(p[i])[0] > q[i] + 2 and (rest is None or rest.query(p[i])[0] > q[i] + 1.5): g = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p[::1 if e == 0 else -1], axis=0), axis=1))][::1 if e == 0 else -1]; q = np.minimum(q, np.maximum(LEAST, q[i]*np.clip(.35 + .65*g/(8*q[i]), 0, 9)))
+            M = tube(p, q); mid.append((p, q))
             if M.is_empty(): print('  tyhjä putki', len(p))
             out.append(M)
             for e, i in ((0, 0), (1, -1)):
                 if not tip[e]: knot.setdefault(w[i], []).append((float(q[i]), p[i]))
         for q in knot.values(): r1 = sorted(v[0] for v in q)[-2:][0]; out.append(m3.Manifold.sphere(r1, SIDES).translate(tuple(float(v) for v in q[0][1]))) # as wide as the wider way going on
-    M = m3.Manifold.batch_boolean(out, m3.OpType.Add).to_mesh(); return np.array(M.vert_properties)[:, :3].astype(float), np.array(M.tri_verts).astype(np.int64)
+    join(out, mid); M = m3.Manifold.batch_boolean(out, m3.OpType.Add).to_mesh(); return np.array(M.vert_properties)[:, :3].astype(float), np.array(M.tri_verts).astype(np.int64)
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     for i in sys.argv[2:]:
-        X, F, b = mesh(i); X0, F0 = X.astype(float), F.astype(np.int64); x, f = fine(X0, F0, .8); Y, G = part(x, f); j = cKDTree(K.v(i)).query(Y)[1]; r = K.r(i)[j].copy(); r[:, :6] = np.round((Y - K.lo)/K.sc*65535).astype('<u2').view(np.uint8).reshape(-1, 6); r[:, 8:11] = np.round(np.nan_to_num(np.array(igl.per_vertex_normals(Y, G)))*127).astype(np.int8).view(np.uint8)
+        near = cKDTree(np.vstack([K.v(k) for k in K.P if k != i and K.P[k]['s'] in ('artery', 'vein')])); X, F, b = mesh(i); X0, F0 = X.astype(float), F.astype(np.int64); x, f = fine(X0, F0, .8); Y, G = part(x, f); j = cKDTree(K.v(i)).query(Y)[1]; r = K.r(i)[j].copy(); light = K.r(i)[:, 6:8]; near_ = cKDTree(K.v(i)).query(Y, k=min(40, len(light)))[1]; r[:, 6:8] = np.percentile(light[near_], 85, axis=1).astype(np.uint8); # corners inside the old pieces were dark
+        r[:, :6] = np.round((Y - K.lo)/K.sc*65535).astype('<u2').view(np.uint8).reshape(-1, 6); r[:, 8:11] = np.round(np.nan_to_num(np.array(igl.per_vertex_normals(Y, G)))*127).astype(np.int8).view(np.uint8)
         d = igl.point_mesh_squared_distance(X0, Y, G)[0]**.5; json.dump(dict(id=i, V=Y.round(4).ravel().tolist(), raw=r.ravel().tolist(), W=K.w(i)[j].ravel().tolist(), F=G.ravel().tolist(), virhe=[.04, .5], t={}), open(os.path.join(out, i + '.json'), 'w')); print(i, K.P[i]['n'], K.P[i]['e'], '| kulmia %d, vanha pinta uudesta: 90 %% %.1f, enintään %.1f mm' % (len(Y), np.percentile(d, 90), d.max()), flush=True)
