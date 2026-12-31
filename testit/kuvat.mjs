@@ -1,5 +1,5 @@
 // Standard pictures: the same views every time, compared with the ones somebody has looked at and approved (testit/hyvaksytyt).
-// node testit/kuvat.mjs [--osa 1/3] [--vain nimi,nimi*] [--hyvaksy [nimi,…]] [--ulos kansio] [--sivusto kansio] [--lista]
+// node testit/kuvat.mjs [--osa 1/3] [--alue kasi,polvi] [--vain nimi,nimi*] [--hyvaksy [nimi,…]] [--ulos kansio] [--sivusto kansio] [--lista]
 // Exit code 2: some pictures have changed. Look at the sheets "ennen | nyt | ero" it lists. If the change is right: --hyvaksy names.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import {createRequire} from 'node:module'; import {execFileSync} from 'node:child_process';
 import {SITE, json, has, opt} from './apu.mjs';
@@ -17,9 +17,14 @@ for (const s of ['tyopoyta', 'puhelin']) for (const t of ['rakenne', 'liike', 'k
 const SIZE = {runko:[600,640], liike:[600,640], tyopoyta:[1280,760], puhelin:[402,780]}, COST = {runko:1, liike:.8, tyopoyta:1.6, puhelin:1};
 
 const glob = s => new RegExp('^(' + s.split(',').map(x => x.trim().replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')).join('|') + ')$'), take = has('--hyvaksy'), names = take ? opt('--hyvaksy') : null; let todo = L;
-if (has('--lista')) {console.log(L.map(p => p.n).join('\n')); process.exit(0);}
+/* the pictures of an area (the names of aluekuvat.mjs), and always the whole body with and without the skin: for a change of shapes in that area. All pictures are taken when the parts go into the big files */
+const ALL = 'nakyma-koko,koko-takaa,iho-edesta,iho-takaa,leikkaus-koko-*,liike-kyykky,liike-pystypunnerrus,', leg = 'nakyma-alaraaja,liike-juoksu,liike-askelkyykky,', arm = 'nakyma-kasivarsi,liike-hauiskaanto,liike-punnerrus,', trunk = 'nakyma-luuranko,nakyma-verenkierto,rontgen,';
+const AREA = {paa:'nakyma-paa,nakyma-kallo,nakyma-aivot,nakyma-hammas,nakyma-korva,nakyma-kaula,iho-kasvot,leikkaus-aivot-*,rajaytys-kallo,magneetti', kaula:'nakyma-kaula,nakyma-paa,nakyma-selkaranka,hermosto-kaula-lahelta,leikkaus-aivot-*', hartia:arm + 'nakyma-rinta,nakyma-selka,nakyma-kaula,liike-vapaauinti,liike-vipunosto', rinta:trunk + 'nakyma-rinta,nakyma-rintakeha,nakyma-sydan,leikkaus-sydan-*,liike-vapaauinti', selka:trunk + 'nakyma-selka,nakyma-selkaranka,nakyma-rintakeha,liike-maastaveto,liike-kulmasoutu', vatsa:trunk + 'nakyma-vatsa,nakyma-lantio,leikkaus-lantio-*,liike-istumaannousu',
+  lantio:trunk + leg + 'nakyma-lantio,nakyma-vatsa,hermosto-lantio-lahelta,leikkaus-lantio-*', olkavarsi:arm + 'nakyma-rinta,liike-ojentajat', kyynarvarsi:arm + 'nakyma-kasi,hermosto-kasi-lahelta', kasi:arm + 'nakyma-kasi,hermosto-kasi-lahelta', reisi:leg + 'nakyma-lantio,nakyma-polvi,leikkaus-lantio-*,leikkaus-polvi-*,liike-potku', polvi:leg + 'nakyma-polvi,leikkaus-polvi-*,liike-potku', saari:leg + 'nakyma-polvi,nakyma-jalkatera,leikkaus-polvi-*', jalka:leg + 'nakyma-jalkatera,liike-kavely'};
+if (opt('--alue')) {const want = opt('--alue').split(','), odd = want.filter(a => !AREA[a]); if (odd.length) {console.error(`Tuntematon alue: ${odd.join(', ')}. Alueet: ${Object.keys(AREA).join(', ')}`); process.exit(1);} const r = glob(ALL + want.map(a => AREA[a]).join()); todo = L.filter(p => r.test(p.n));}
 if (opt('--vain')) {const r = glob(opt('--vain')); todo = L.filter(p => r.test(p.n)); if (!todo.length) {console.error('Yksikään kuvan nimi ei täsmää. Nimet: --lista'); process.exit(1);}}
 
+if (has('--lista')) {console.log(todo.map(p => p.n).join('\n')); process.exit(0);}
 /* accepting is only copying: the picture that was looked at, not a new one */
 if (take) {
   const have = fs.existsSync(path.join(OUT, 'nyt')) ? fs.readdirSync(path.join(OUT, 'nyt')).filter(f => f.endsWith('.webp')).map(f => f.slice(0, -5)) : [], r = names && glob(names), list = have.filter(n => L.some(p => p.n === n) && (r ? r.test(n) : fs.existsSync(path.join(OUT, `ero-${n}.jpg`)) || !fs.existsSync(path.join(OLD, n + '.webp'))));
