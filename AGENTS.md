@@ -12,7 +12,7 @@ Tämä tiedosto on ohje kaikille: Claude, Codex, Cursor, Gemini, Copilot, muut o
 
 ```bash
 python3 tyokalut/leima.py site
-for t in data yksikko iho liike rakenne leikkaus lapi paa korva suku nena napa suonet jalka kynsi hammas kerros puolet raot; do node testit/$t.mjs || echo "VIKA: $t"; done
+for t in data yksikko iho liike rakenne leikkaus lapi paa korva suku imu kaula nena napa suonet jalka kynsi hammas kerros puolet raot; do node testit/$t.mjs || echo "VIKA: $t"; done
 ```
 
 4. Selaintestit tarvitsevat Playwrightin ja pääsyn osoitteeseen `cdn.jsdelivr.net`. Jos verkko estää sen, anna three.js:n ja meshoptimizerin kansio muuttujassa `KIRJASTOT`, tai jätä selaintestit CI:lle ja kerro siitä PR:ssä:
@@ -47,7 +47,7 @@ Sukupuolielinten alueella sääntö 9 menee näiden vaiheiden edelle.
 1. Tee muutos ja katso se itse kuvista: läheltä, kaukaa, puhelimen ja tietokoneen koossa.
 2. Jos muutit muotoja, katso osa myös leikattuna kolmesta suunnasta ja liikkeessä (kyykky, kädet ylhäällä).
 3. Jos muutit liikettä, tee **tiheä kuvasarja** peräkkäisistä hetkistä koko liikkeestä ja nopeista kohdista kuva kuvalta, ja mittaa nykäykset, jalkojen ja käsien liukuminen ja silmukan sauma. Yksi pysäytyskuva ei riitä.
-4. Aja leimat ja testit: `python3 tyokalut/leima.py site`, sitten `data`, `yksikko`, `iho`, `liike`, `rakenne`, `leikkaus`, `lapi`, `paa`, `korva`, `suku`, `nena`, `napa`, `suonet`, `jalka`, `kynsi`, `hammas`, `kerros`, `puolet`, `raot`, `sivu`, `virhetilat` ja `tyopoyta` kansiosta `testit/`.
+4. Aja leimat ja testit: `python3 tyokalut/leima.py site`, sitten `data`, `yksikko`, `iho`, `liike`, `rakenne`, `leikkaus`, `lapi`, `paa`, `korva`, `suku`, `imu`, `kaula`, `nena`, `napa`, `suonet`, `jalka`, `kynsi`, `hammas`, `kerros`, `puolet`, `raot`, `sivu`, `virhetilat` ja `tyopoyta` kansiosta `testit/`.
 5. **Kuvatarkistus on pakollinen ennen jokaista vientiä**, sääntöä 9 noudattaen. Vakiokuvat verrataan hyväksyttyihin. Muuttunut kuva hyväksytään vasta, kun joku on katsonut sen. Katso jokainen kuva kriittisesti, myös ennen kuin näytät sen omistajalle, ja etsi siitä vikoja, älä vahvistusta omalle korjaukselle:
    - **Raot ja läpimenot:** onko korjaus avannut raon kohtaan, joka oli kiinni, tai jäikö osa toisen sisään? Vertaa samaa kohtaa ennen ja nyt.
    - **Istuvuus:** onko osa oikealla paikallaan ja oikeassa asennossa naapureihinsa nähden, vaikka raot olisivat kunnossa?

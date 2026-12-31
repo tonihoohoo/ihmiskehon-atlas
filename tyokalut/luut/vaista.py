@@ -23,13 +23,15 @@ def press(V, F, n, ask, B, deep, gap): # how far inwards the last wall of the ob
     k = np.flatnonzero(ask); o, d = V[k] + n[k]*gap, -n[k]; own = RayMeshIntersector(trimesh.Trimesh(V, F, process=False)); half = np.zeros(len(k)); loc, r, _ = own.intersects_location(V[k] - n[k]*.05, d, multiple_hits=True); np.maximum.at(half, r, np.linalg.norm(loc - V[k][r], axis=1)/2)
     loc, r, f = RayMeshIntersector(B).intersects_location(o, d, multiple_hits=True); h = np.linalg.norm(loc - o[r], axis=1); out = (B.face_normals[f]*d[r]).sum(1) > 0; first = np.full(len(k), 1e9); np.minimum.at(first, r, h)
     use = out & (h < deep + gap) & ((h < half[r]) | (h <= first[r] + 1e-6)); s = np.zeros(len(k)); np.maximum.at(s, r[use], h[use]); t = np.zeros(len(V)); t[k] = s; return t
-def pushed(V, O, gap): # thin sheets and tubes: every corner inside an obstacle goes to the nearest place of its surface
+def pushed(V, O, gap, tube=0): # thin sheets and tubes: every corner inside an obstacle goes to the nearest place of its surface
     v = np.zeros((len(V), 3)); t = np.zeros(len(V))
     for A, B in O:
         k = np.flatnonzero(((V > A.min(0) - gap) & (V < A.max(0) + gap)).all(1))
         if not len(k): continue
         B = B.astype(np.int64); d, f, c = igl.point_mesh_squared_distance(V[k], A, B)[:3]; d = np.sqrt(d); w = igl.fast_winding_number(A, B, V[k]) > .5; u = np.cross(A[B[f, 1]] - A[B[f, 0]], A[B[f, 2]] - A[B[f, 0]]); u /= np.maximum(np.linalg.norm(u, axis=1), 1e-9)[:, None]
         s = np.where(w, d + gap, gap - d); m = s > t[k]; q = np.where((w & (d > .05))[:, None], (c - V[k])/np.maximum(d, 1e-9)[:, None], u); v[k[m]] = q[m]*s[m][:, None]; t[k[m]] = s[m]
+    q = np.flatnonzero(t > gap)
+    if tube and len(q): d, j = cKDTree(V[q]).query(V, k=np.arange(1, min(60, len(q)) + 1), distance_upper_bound=tube); g = np.where(np.isfinite(d), t[q][np.where(np.isfinite(d), j, 0)], 0); a = g.argmax(1); n = np.arange(len(V)); k = g[n, a] > t; v[k] = v[q][j[n, a][k]]; t[k] = g[n, a][k] # a tube goes as a whole, the way of its deepest side
     return v, t
 def along(Y, B, D, deep, gap, tube=0): # all go the same way, over the last wall of the obstacles in that direction: a tube is not torn between two sides
     D = np.array(D, float); D /= np.linalg.norm(D); t = np.zeros(len(Y)); loc, r, f = RayMeshIntersector(B).intersects_location(Y - D*gap, np.tile(D, (len(Y), 1)), multiple_hits=True); h = np.linalg.norm(loc - Y[r], axis=1); k = (B.face_normals[f]@D > 0) & (h < deep); np.maximum.at(t, r[k], h[k] + gap)
@@ -50,7 +52,7 @@ if __name__ == '__main__':
             for it in range(40 if st.get('jaykka') else 14):
                 n = np.array(igl.per_vertex_normals(V, F.astype(np.int64)))
                 Y = V
-                if st.get('ulos'): Y = np.r_[V, V[F].mean(1), (V[F] + V[np.roll(F, 1, 1)]).reshape(-1, 3)/2]; w, t = along(Y, B, st['suunta'], deep, gap, st.get('putki', 0)) if 'suunta' in st else pushed(Y, O, gap); u = inside(Y); w[~u] = 0; t[~u] = 0 # long triangles are asked in the middle too
+                if st.get('ulos'): Y = np.r_[V, V[F].mean(1), (V[F] + V[np.roll(F, 1, 1)]).reshape(-1, 3)/2]; w, t = along(Y, B, st['suunta'], deep, gap, st.get('putki', 0)) if 'suunta' in st else pushed(Y, O, gap, st.get('putki', 0)); u = inside(Y); w[~u] = 0; t[~u] = 0 # long triangles are asked in the middle too
                 else: t = press(V, F, n, ask, B, deep, gap); w = -n*t[:, None]
                 k = t > gap*.5 if it else t > gap
                 if first is None: first = t.max()
