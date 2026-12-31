@@ -5,8 +5,8 @@
 // When the hole is right, look at it in a picture first: --hyvaksy "nimi tai tunnus" --syy "…" takes the present holes at the edges or the bottom of that part. With --vika they stay listed as known faults, also in osaluettelo.mjs.
 // node testit/kolot.mjs [--paivita] [--hyvaksy "nimi" --syy "…" [--vika]] [--sivusto kansio] [--lista 30] [--rivit 60]
 import fs from 'node:fs'; import path from 'node:path';
-import {parts, finish, has, opt} from './apu.mjs';
-const LAYER = new Set(['bone', 'tooth', 'cart', 'lig', 'muscle', 'digest', 'resp', 'heart', 'endo']), GENITAL = /penis|testis|scrotum|foreskin|spermatic|epididymis|pampiniform|cremaster|cavernosus|spongiosus|perine|urethra|suspensory ligament of/i;
+import {parts, finish, has, opt, GENITAL} from './apu.mjs';
+const LAYER = new Set(['bone', 'tooth', 'cart', 'lig', 'muscle', 'digest', 'resp', 'heart', 'endo']);
 const STEP = 2, VIEWS = 12, R = 10, DEEP = 8, LEAST = 3, MORE = 2, SHARE = 1.25, NEAR = 30, HIP = 950; // mm, sides, mm, mm, cm³, cm³, times, mm, mm
 const {P, bad} = await parts(p => LAYER.has(p.s) && !GENITAL.test(p.en || '')), X = P.filter(p => p.tri && p.f > 9), name = p => p.n + (p.e ? ' ' + p.e : ''), yes = opt('--hyvaksy'), why = opt('--syy'); if (yes && !why) finish(['--hyvaksy tarvitsee syyn: --syy "…"']);
 const mid = X.map(p => {const m = [0, 0]; for (let i = 0; i < p.v; i++) {m[0] += p.x[i*3]/p.v; m[1] += p.x[i*3+2]/p.v;} return m;}), arm = mid.map(([x, z]) => Math.abs(x) > 165 && z < 1400 && z > 550), leg = mid.map(([x, z]) => z < 960 && Math.abs(x) > 12);

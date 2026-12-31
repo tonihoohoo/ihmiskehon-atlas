@@ -5,6 +5,8 @@ const A = process.argv.slice(2); export const has = k => A.includes(k), opt = (k
 export const SITE = path.resolve(opt('--sivusto', path.join(import.meta.dirname, '..', 'site'))), json = f => JSON.parse(fs.readFileSync(path.join(SITE, 'data', f + '.json'))), text = f => fs.readFileSync(path.join(SITE, f), 'utf8'), load = f => import(pathToFileURL(path.join(SITE, f)).href);
 export const bytes = f => gunzipSync(Buffer.from(json(f + '.muoto').data, 'base64'));
 
+export const GENITAL = /penis|testis|scrotum|foreskin|spermatic|epididymis|pampiniform|cremaster|cavernosus|spongiosus|perine|urethra|suspensory ligament of/i; // by the English name: left out of pictures of an area and of kolot.mjs
+
 /* every part as millimetres (z up), triangles and bone weights. The decoder is the one the page itself falls back on. */
 export async function parts(only = () => true) {
   const m = json('osat'), {MeshoptDecoder:D} = await load('meshopt-varalla.js'); await D.ready; const B = [], bad = [];
