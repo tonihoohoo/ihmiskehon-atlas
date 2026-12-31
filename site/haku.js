@@ -59,7 +59,7 @@ export const LAY = [
   [/^(ratsuhanta|hevosenhanta|cauda equina)$/, ['selkaytimen hanta']],
   [/^(iso ihonalainen( alaraajan)? laskimo|isosafeena)$/, ['jalkavarren iso iholaskimo']], [/^(pieni ihonalainen( alaraajan)? laskimo|pikkusafeena)$/, ['jalkavarren pieni iholaskimo']],
   [/^silma(t|n|a)?$/, ['kovakalvo (silma', 'verkkokalvo', 'silman liikelihakset', 'silmahermo']],
-  [/^korva(t|n|a)?$/, ['korvat', 'korvalehti', 'ulompi korvakaytava', 'tarykalvo', 'vasara', 'simpukka']],
+  [/^korva(t|n|a)?$/, ['korvat', 'korvalehti', 'korvalehden rusto', 'ulompi korvakaytava', 'tarykalvo', 'vasara', 'simpukka']],
   [/^peukalon? *(nivel|sivu)?(side|siteet|sidettä|siteen|sitee)/, ['peukalon tyvinivelen', 'peukalon karkinivelen', 'peukalon ranne-kammenluunivelen']],
   [/^(kaden|sormien|sormen|kammenen) *(nivel|sivu)?(siteet|side|siteen)$/, ['peukalon tyvinivelen', 'peukalon ranne-kammenluunivelen', ...SORMISITEET, ...RANNESITEET]],
   [/^rante?(en|essa)? *(nivel|sivu)?(siteet|side|siteen|sidetta)$/, RANNESITEET],

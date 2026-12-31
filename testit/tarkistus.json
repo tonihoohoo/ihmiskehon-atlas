@@ -727,6 +727,8 @@
 "kasi_jannekalvo_R":{"tila":"korjattava","jalki":"40463f1194","pvm":"2026-12-31","syy":"reuna on sormien puolella epätasainen, ja pikkusormen puolella on irrallisia liuskoja","issue":230},
 "kasvot_viisaus_ala_L":{"tila":"kunnossa","jalki":"7d48d150ad","pvm":"2026-12-31","naytto":"katsottu yksinään ja naapureineen, ehjä ja paikallaan"},
 "kasvot_viisaus_ala_R":{"tila":"kunnossa","jalki":"e28af1b1f2","pvm":"2026-12-31","naytto":"katsottu yksinään ja naapureineen, ehjä ja paikallaan"},
+"korvarusto_L":{"tila":"kunnossa","jalki":"6cf60a5f0e","pvm":"2026-12-31","naytto":"ehjä levy, vain korvakäytävän aukko, istuu korvakäytävään ja ihon alle"},
+"korvarusto_R":{"tila":"kunnossa","jalki":"392f3c7f71","pvm":"2026-12-31","naytto":"ehjä levy, vain korvakäytävän aukko, istuu korvakäytävään ja ihon alle"},
 "kremaster_L":{"tila":"odottaa","jalki":"623a4d1600","pvm":"2026-12-31","syy":"fraatti muotoilee lihaksen koon, paikan ja muodon","issue":210},
 "kremaster_R":{"tila":"odottaa","jalki":"01a83a0481","pvm":"2026-12-31","syy":"fraatti muotoilee lihaksen koon, paikan ja muodon","issue":210},
 "peukalo_janneluu_kyynar_L":{"tila":"kunnossa","jalki":"a5d6b6c84b","pvm":"2026-12-31","naytto":"katsottu yksinään ja naapureineen, ehjä ja paikallaan"},
