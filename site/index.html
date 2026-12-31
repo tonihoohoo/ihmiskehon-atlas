@@ -21,7 +21,7 @@ var LEIMAT = {"alku.muoto.json": "1c5afc49", "elimet.muoto.json": "8ff59991", "e
   (f ? ['nainen.json', 'nainen.muoto.json'] : ['osat.json', 'alku.muoto.json']).forEach(function (n) {try {if (LEIMAT[n] && localStorage.getItem('atlas-tallessa') === LEIMAT[n]) return;} catch (e) {} var l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = ''; l.href = 'data/' + n + (LEIMAT[n] ? '?v=' + LEIMAT[n] : ''); document.head.appendChild(l);});})();
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
-<link rel="stylesheet" href="atlas.css?v=8eadb033">
+<link rel="stylesheet" href="atlas.css?v=1049fe3b">
 <link rel="stylesheet" href="mobiili.css?v=1f6489c9">
 <link rel="stylesheet" href="puu.css?v=cceca261">
 <link rel="preload" href="data/luusto.json?v=83329df9" as="fetch" crossorigin>
