@@ -2,12 +2,12 @@
 // Not in the CI: the pictures are for the one who made the change. Only one part is in a picture, so rule 9 of AGENTS.md holds.
 // KIRJASTOT=<node_modules with three> node testit/osakuvat.mjs [--pohja origin/main | kansio] [--vain "nimi tai tunnus,toinen"] [--ulos kansio] [--sivusto kansio] [--rivit 8]
 import fs from 'node:fs'; import http from 'node:http'; import os from 'node:os'; import path from 'node:path'; import {execFile, execFileSync} from 'node:child_process'; import {promisify} from 'node:util'; import {createRequire} from 'node:module';
-import {SITE, parts, opt} from './apu.mjs';
+import {SITE, parts, opt, before} from './apu.mjs';
 const HERE = import.meta.dirname, REPO = path.join(HERE, '..'), OUT = path.resolve(opt('--ulos', path.join(os.tmpdir(), 'atlas-osakuvat'))), run = promisify(execFile), W = 300, H = 260, ROWS = +opt('--rivit', 8), LIB = process.env.KIRJASTOT;
 if (!path.relative(REPO, OUT).startsWith('..')) {console.error('Kuvien kansio (--ulos) ei saa olla repossa.'); process.exit(1);}
 fs.mkdirSync(OUT, {recursive:true}); for (const f of fs.readdirSync(OUT)) if (/^osat-\d+\.png$/.test(f)) fs.rmSync(path.join(OUT, f)); const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-pohja-'));
 /* the model before: a folder, or a version in git */
-let base = opt('--pohja', 'origin/main'); if (!fs.existsSync(path.join(base, 'data', 'osat.json'))) {const tar = path.join(tmp, 'site.tar'); execFileSync('git', ['-C', REPO, 'archive', '-o', tar, base, 'site']); execFileSync('tar', ['-xf', tar, '-C', tmp]); base = path.join(tmp, 'site');}
+const base = before(opt('--pohja', 'origin/main'), tmp);
 const read = async (site, i) => {const f = path.join(tmp, i + '.json'); await run(process.execPath, [path.join(HERE, 'muoto.mjs'), '--sivusto', site, '--ulos', f], {maxBuffer:1e8}).catch(e => {if (!fs.existsSync(f)) throw e;}); return JSON.parse(fs.readFileSync(f));};
 const dump = `import {parts} from ${JSON.stringify('file://' + path.join(HERE, 'apu.mjs'))}; import fs from 'node:fs'; const {P} = await parts(p => p.s !== 'skin'); fs.writeFileSync(process.argv.at(-1), JSON.stringify(P.filter(p => p.tri).map(p => [p.id, [...p.x].map(v => Math.round(v*100)/100), [...p.tri]])));`;
 const old = async () => {const f = path.join(tmp, 'vanha.json'); await run(process.execPath, ['--input-type=module', '-e', dump, '--', 'x', '--sivusto', base, f]); return new Map(JSON.parse(fs.readFileSync(f)).map(([id, x, tri]) => [id, {x, tri}]));};

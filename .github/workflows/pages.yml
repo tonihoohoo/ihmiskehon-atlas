@@ -2,7 +2,7 @@ name: Sivu GitHub Pagesiin
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'testit/**', 'tyokalut/leima.py', '.github/workflows/pages.yml']
+    paths: ['site/**', 'muutokset/**', 'testit/**', 'tyokalut/**', '.github/workflows/pages.yml']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -11,7 +11,7 @@ permissions:
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || 'pages' }}
   cancel-in-progress: true
-# A pull request runs the tests only. On main the page goes out only when they have passed: the job sama looks whether the pull request has already run them on exactly the same files, and only if not are they run again. The marks of index.html are made anew in every job (tyokalut/leima.py), so that pull requests need not carry them. Changes of shapes in muutokset/ are put into the site before the tests of a pull request. The picture comparison (testit/kuvat.mjs) is slow and is run by hand before a push.
+# A pull request runs the tests only. On main the page goes out only when they have passed: the job sama looks whether the pull request has already run them on exactly the same files, and only if not are they run again. The marks of index.html are made anew in every job (tyokalut/leima.py), so that pull requests need not carry them. Changes of shapes in muutokset/ are put into the site before the tests and before the page goes out, so that they are on the page as soon as they are in main; the big files in the repository take them in later, many at a time. The picture comparison (testit/kuvat.mjs) is slow and is run by hand before a push.
 jobs:
   sama:
     name: Onko sama sisältö jo testattu
@@ -25,15 +25,14 @@ jobs:
     outputs:
       sama: ${{ steps.vertaa.outputs.sama }}
     steps:
-      # Same means: the tree of this commit is the tree of the pull request's last commit, and this workflow passed on that commit. Shapes in muutokset/ are put together only in a pull request, so with them the files differ. Any doubt or error: the tests are run.
+      # Same means: the tree of this commit is the tree of the pull request's last commit, and this workflow passed on that commit. Any doubt or error: the tests are run.
       - id: vertaa
         env:
           GH_TOKEN: ${{ github.token }}
           R: repos/${{ github.repository }}
         run: |
           testattu() {
-            local osat haara puu oma n
-            osat=$(gh api "$R/contents/muutokset?ref=$GITHUB_SHA" --jq '[.[] | select(.name | endswith(".json"))] | length') && [ "$osat" = 0 ] || { echo "kansiossa muutokset/ on osia"; return 1; }
+            local haara puu oma n
             haara=$(gh api "$R/commits/$GITHUB_SHA/pulls" --jq "[.[] | select(.merge_commit_sha == \"$GITHUB_SHA\")][0].head.sha // empty") && [ -n "$haara" ] || { echo "ei PR:ää"; return 1; }
             oma=$(gh api "$R/git/commits/$GITHUB_SHA" --jq .tree.sha) && puu=$(gh api "$R/git/commits/$haara" --jq .tree.sha) && [ -n "$puu" ] && [ "$oma" = "$puu" ] || { echo "sisältö on eri kuin PR:ssä"; return 1; }
             n=$(gh api "$R/actions/workflows/pages.yml/runs?head_sha=$haara&event=pull_request&status=success" --jq .total_count) && [ "$n" -gt 0 ] || { echo "PR:n testit eivät ole menneet läpi"; return 1; }
@@ -57,7 +56,7 @@ jobs:
         with:
           node-version: 22
       - name: Kokoa mallimuutokset osista
-        if: github.event_name == 'pull_request' && hashFiles('muutokset/*.json') != ''
+        if: hashFiles('muutokset/*.json') != ''
         run: npm install --no-save meshoptimizer@0.25 && node tyokalut/osamuutos.mjs kokoa
       - run: python3 tyokalut/leima.py site
       - name: Testit rinnakkain
@@ -79,7 +78,7 @@ jobs:
         with:
           node-version: 22
       - name: Kokoa mallimuutokset osista
-        if: github.event_name == 'pull_request' && hashFiles('muutokset/*.json') != ''
+        if: hashFiles('muutokset/*.json') != ''
         run: npm install --no-save meshoptimizer@0.25 && node tyokalut/osamuutos.mjs kokoa
       - run: python3 tyokalut/leima.py site
       - uses: actions/cache@v4
@@ -114,6 +113,12 @@ jobs:
       pages: write
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Kokoa mallimuutokset osista
+        if: hashFiles('muutokset/*.json') != ''
+        run: npm install --no-save meshoptimizer@0.25 && node tyokalut/osamuutos.mjs kokoa
       - run: python3 tyokalut/leima.py site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
