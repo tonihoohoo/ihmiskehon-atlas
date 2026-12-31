@@ -2,7 +2,7 @@
 export function sharing(A) {
   const {T, $, button, html, cam, ctl, gl, SYS} = A, HOME = 'https://tonihoohoo.github.io/ihmiskehon-atlas/', PL = ['', 'pysty', 'etu', 'poikki'], MARK = '-nakyma-';
   const n36 = (v, n) => Math.max(0, Math.min(36**n - 1, Math.round(v))).toString(36).padStart(n, '0'), pos = v => v.toArray().map(x => n36((x + 100)*2000, 4)).join('');
-  function pack() {const s = $('sev'), sev = !$('run').hidden && !$('sevl').hidden; return n36(SYS.length, 1) + pos(cam.position) + pos(ctl.target) + n36(A.ex()*1000, 2) + (PL.indexOf(A.plane() || '') + (A.fur() ? 0 : PL.length)) + n36($('cutpos').value*1000, 2) + SYS.map(y => A.mode[y.k]).join('') + (sev ? n36(s.value*100, 2) : 'zz') + '-' + n36(A.parts(), 3) + runs([...A.hidden]);}
+  function pack() {const s = $('sev'), sev = !$('run').hidden && !$('sevl').hidden; const [at, to] = A.goal(); return n36(SYS.length, 1) + pos(at) + pos(to) + n36(A.ex()*1000, 2) + (PL.indexOf(A.plane() || '') + (A.fur() ? 0 : PL.length)) + n36($('cutpos').value*1000, 2) + SYS.map(y => A.mode[y.k]).join('') + (sev ? n36(s.value*100, 2) : 'zz') + '-' + n36(A.parts(), 3) + runs([...A.hidden]);}
   // every hidden part, as lengths in turn: how many are shown, how many hidden, … Each length is in digits of 18, the last digit without the mark (+18)
   const small = v => {let s = (v%18).toString(36); while ((v = Math.floor(v/18))) s = (v%18 + 18).toString(36) + s; return s;};
   function runs(L) {L.sort((a, b) => a - b); let s = '', at = 0; for (let i = 0; i < L.length;) {let j = i; while (L[j+1] === L[j] + 1) j++; s += small(L[i] - at) + small(j - i + 1); at = L[j] + 1; i = j + 1;} return s;}
