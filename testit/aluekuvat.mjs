@@ -3,7 +3,7 @@
 // Without skin, fat, vessels and nerves. The genitals and the anus are never drawn (rule 9 of AGENTS.md). No browser needed, some seconds an area; not in the CI, as someone has to look.
 // node testit/aluekuvat.mjs --alue reisi[,lantio] [--pohja origin/main | kansio] [--ulos kansio] [--sivusto kansio]
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import {crc32, deflateSync} from 'node:zlib'; import {execFile, execFileSync} from 'node:child_process'; import {promisify} from 'node:util';
-import {SITE, parts, finish, opt, GENITAL} from './apu.mjs';
+import {SITE, parts, finish, opt, GENITAL, before} from './apu.mjs';
 const AREA = {paa:[1420, 1770], hartia:[1130, 1500], rinta:[1080, 1480], selka:[900, 1500], vatsa:[880, 1240], lantio:[720, 1090], olkavarsi:[1060, 1420, 1], kyynarvarsi:[760, 1140, 1], kasi:[560, 860, 1], reisi:[420, 960, 1], polvi:[360, 620, 1], saari:[50, 540, 1], jalka:[-10, 170, 1]}; // heights in mm, 1: a limb, a picture for each side
 const HERE = import.meta.dirname, REPO = path.join(HERE, '..'), want = opt('--alue', '').split(',').filter(Boolean), raw = opt('--raaka'), LAYER = new Set(['bone', 'tooth', 'cart', 'lig', 'muscle', 'digest', 'resp', 'heart', 'endo']), NO = -1e6, GAP = 6;
 if (!want.length || want.some(a => !AREA[a])) finish([`--alue: ${Object.keys(AREA).join(', ')}`]);
@@ -32,7 +32,7 @@ if (raw) {
 
 /* ---------- both models side by side ---------- */
 const OUT = path.resolve(opt('--ulos', path.join(os.tmpdir(), 'atlas-aluekuvat'))), run = promisify(execFile); if (!path.relative(REPO, OUT).startsWith('..')) finish(['Kuvien kansio (--ulos) ei saa olla repossa.']); fs.mkdirSync(OUT, {recursive:true}); const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-pohja-'));
-let base = opt('--pohja', 'origin/main'); if (!fs.existsSync(path.join(base, 'data', 'osat.json'))) {const tar = path.join(tmp, 'site.tar'); execFileSync('git', ['-C', REPO, 'archive', '-o', tar, base, 'site']); execFileSync('tar', ['-xf', tar, '-C', tmp]); base = path.join(tmp, 'site');}
+const base = before(opt('--pohja', 'origin/main'), tmp);
 const read = async (site, n) => {const f = path.join(tmp, n); await run(process.execPath, [import.meta.filename, '--alue', want.join(), '--raaka', f, '--sivusto', site]); const b = fs.readFileSync(f), L = []; for (let at = 0; at < b.length;) {const F = m => {const a = new Float32Array(b.buffer.slice(b.byteOffset + at, b.byteOffset + at + m*4)); at += m*4; return a;}, [W, H, step] = F(3); L.push({W, H, step, z:F(W*H), id:F(W*H)});} return L;};
 const [A, B] = await Promise.all([read(base, 'a'), read(SITE, 'b')]), COL = [[186, 74, 64], [232, 220, 188], [205, 200, 214], [206, 160, 120]], BACK = [51, 54, 60], files = [];
 const paint = (o, w) => {const {W, H, step, z, id} = o, C = new Uint8Array(W*H*3), R = Math.round(25/step), most = (a, n, by) => {const m = new Float32Array(a.length); for (let i = 0; i < a.length; i++) {const at = Math.floor(i/by) % n; let v = NO; for (let j = Math.max(-R, -at); j <= Math.min(R, n - 1 - at); j++) if (a[i + j*by] > v) v = a[i + j*by]; m[i] = v;} return m;}, near = most(most(z, W, 1), H, W); // the nearest surface within 25 mm

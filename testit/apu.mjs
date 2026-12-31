@@ -1,6 +1,6 @@
 // Shared by the tests: where the site is, the decoded body, and the comparison with the approved level.
 // A level only gets stricter: --paivita keeps the better of the old and the new value, and takes a worse one only with --pakota.
-import fs from 'node:fs'; import path from 'node:path'; import {pathToFileURL} from 'node:url'; import {gunzipSync} from 'node:zlib';
+import fs from 'node:fs'; import path from 'node:path'; import {pathToFileURL} from 'node:url'; import {gunzipSync} from 'node:zlib'; import {execFileSync} from 'node:child_process';
 const A = process.argv.slice(2); export const has = k => A.includes(k), opt = (k, d) => {const e = A.find(a => a.startsWith(k + '=')); if (e) return e.slice(k.length + 1); const i = A.indexOf(k); return i >= 0 && A[i+1] !== undefined && !A[i+1].startsWith('--') ? A[i+1] : d;};
 export const SITE = path.resolve(opt('--sivusto', path.join(import.meta.dirname, '..', 'site'))), json = f => JSON.parse(fs.readFileSync(path.join(SITE, 'data', f + '.json'))), text = f => fs.readFileSync(path.join(SITE, f), 'utf8'), load = f => import(pathToFileURL(path.join(SITE, f)).href);
 export const bytes = f => gunzipSync(Buffer.from(json(f + '.muoto').data, 'base64'));
@@ -18,6 +18,12 @@ export async function parts(only = () => true) {
       Object.assign(o, {u, x, w, tri:f, tri1:n});
     } catch (e) {bad.push(`${p.id} (${p.n}): muoto ei aukea: ${e.message}`);} return o;
   }); return {P, bad, m};
+}
+
+/* the model before: a folder, or a version in git put into the folder tmp, with the parts that wait in its muutokset/ (they are on the page too) */
+export function before(base, tmp) {
+  if (fs.existsSync(path.join(base, 'data', 'osat.json'))) return base; const repo = path.join(import.meta.dirname, '..'), tar = path.join(tmp, 'site.tar'), site = path.join(tmp, 'site'), wait = path.join(tmp, 'muutokset'); execFileSync('git', ['-C', repo, 'archive', '-o', tar, base, 'site', 'muutokset']); execFileSync('tar', ['-xf', tar, '-C', tmp]);
+  if (fs.readdirSync(wait).some(f => f.endsWith('.json'))) execFileSync(process.execPath, [path.join(repo, 'tyokalut', 'osamuutos.mjs'), 'kokoa', '--sivusto', site, '--kansio', wait], {stdio:['ignore', 'ignore', 'inherit']}); return site;
 }
 
 /* got: {thing: {measure: number}}; RULE: {measure: {raja: general limit, beyond it a reason is needed in viat.json, uusi: limit for a thing without an approved value, if not the same, vara: tolerance to the approved value, yks, nimi, alas: a small value is the bad one}} */

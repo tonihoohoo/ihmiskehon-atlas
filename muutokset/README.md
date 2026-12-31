@@ -1,6 +1,6 @@
 # Mallimuutokset osa kerrallaan
 
-Isoja muototiedostoja Git ei osaa yhdistää. Siksi mallimuutos tuodaan PR:ään tässä kansiossa niin, että jokainen muuttunut osa on oma pieni tiedostonsa. Kaksi tekijää voi muuttaa eri osia yhtä aikaa ilman ristiriitaa. Lupaa, issueta tai muotovarausta ei tarvita.
+Isoja muototiedostoja Git ei osaa yhdistää. Siksi mallimuutos tuodaan PR:ään tässä kansiossa niin, että jokainen muuttunut osa on oma pieni tiedostonsa. Kaksi tekijää voi muuttaa eri osia yhtä aikaa ilman ristiriitaa. Lupaa, issueta tai muotovarausta ei tarvita. Muutos näkyy sivulla heti, kun PR on yhdistetty: julkaisu kokoaa osat malliin.
 
 Tarvitset Node 22:n, Python 3:n ja paketin meshoptimizer:
 
@@ -12,7 +12,7 @@ git remote add atlas https://github.com/tonihoohoo/ihmiskehon-atlas && git fetch
 1. Tee haara uusimmasta mainista (`git checkout -b oma/aihe atlas/main`). Jos tässä kansiossa on jo `.json`-tiedostoja, aja ensin `node tyokalut/osamuutos.mjs kokoa`.
 2. Muuta muotoja kansiossa `site/`. Valmis asennin on `tyokalut/sukuelimet/asenna.mjs`. Uudet osat lisätään `osat.json`:n loppuun.
 3. Katso tulos sivulla ja aja testit ([AGENTS.md](../AGENTS.md), Muutoksen vaiheet). Kuvaa muuttuneet osat komennolla `node testit/osakuvat.mjs --pohja atlas/main`. Jos osan koko muuttui syystä, hyväksy se: `node testit/muoto.mjs --hyvaksy "osan nimi" --syy "…"`. Muuttunut osa palaa [tarkistusluettelossa](../AGENTS.md#tarkistusluettelo-onko-jokainen-osa-katsottu) tarkistamattomaksi. Voit merkitä katsomasi osat samassa PR:ssä, mutta se ei ole pakollista.
-4. Tee osien tiedostot. Komento palauttaa isot tiedostot ennalleen ja tulostaa taulukon muuttuneista osista:
+4. Tee osien tiedostot. Komento palauttaa isot tiedostot ennalleen ja tulostaa taulukon muuttuneista osista ja siitä, montako millimetriä kukin siirtyi. Osat, jotka odottavat kansiossa ennestään, pysyvät ennallaan:
 
 ```bash
 node tyokalut/osamuutos.mjs tee --pohja atlas/main
