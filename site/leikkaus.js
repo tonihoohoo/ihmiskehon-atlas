@@ -3,7 +3,7 @@
 // part that the point lies in. Parts that overlap in the model are drawn in different rounds (data/leikkaus, "kerros"), and where several hold a point the one with the highest rank wins.
 // The map changes only when the plane, the parts or the part of the plane in sight change, not when the body is turned.
 import * as T from 'three';
-import {EDGE, HEAD, U, Batch, MARKS} from './ydin.js';
+import {COLS, EDGE, HEAD, U, Batch, MARKS} from './ydin.js';
 import {whole} from './muoto.js';
 
 export const MUOTO = 2; // version of data/leikkaus.muoto.json that this file reads; the same number is written there by tee_data.sh
@@ -181,7 +181,7 @@ export class Cutface {
     for (const [t, x, y] of [[this.sum, sw, sh], [this.ids, sw, sh], [this.dist, sw + 1 >> 1, sh + 1 >> 1]]) {if (t.width < x || t.height < y) t.setSize(Math.max(t.width, Math.ceil(x/256)*256), Math.max(t.height, Math.ceil(y/256)*256)); t.viewport.set(0, 0, x, y); t.scissor.set(0, 0, x, y); t.scissorTest = true;}
     un.uWin.value.set((a.x0 + a.x1)/2, (a.y0 + a.y1)/2, (a.x1 - a.x0)/2, (a.y1 - a.y0)/2); un.uSize.value.set(sw, sh); un.uHalf.value.set(sw/2/this.dist.width, sh/2/this.dist.height); un.uMm.value = .01/((a.x1 - a.x0)/sw);
     const R = this.rounds ||= Array.from({length:ROUNDS + 1}, () => []); for (const r of R) r.length = 0; this.dots._multiDrawCount = 0;
-    for (let i = 0; i < L.length; i += 8) {const p = L[i], s = L[i + 1], o = p.k*4, l = core.pd[(p.k*12 + 8)*4 + 1], skin = p.en === 'skin'; if (!s && (!fat || p.s === 'fat' || (this.cores ||= new Set(this.core.P.filter(q => q.ham !== undefined).map(q => q.ham))).has(p.k))) continue; /* a tooth drawn as its layers is counted once */ /* a hidden fat layer leaves no hole: the field fills its place */ if (skin && !fat) continue;
+    for (let i = 0; i < L.length; i += 8) {const p = L[i], s = L[i + 1], o = p.k*4, l = core.pd[(p.k*COLS + 8)*4 + 1], skin = p.en === 'skin'; if (!s && (!fat || p.s === 'fat' || (this.cores ||= new Set(this.core.P.filter(q => q.ham !== undefined).map(q => q.ham))).has(p.k))) continue; /* a tooth drawn as its layers is counted once */ /* a hidden fat layer leaves no hole: the field fills its place */ if (skin && !fat) continue;
       if (p.vol === undefined) {const b = p.rbox;  p.vol = Math.log10(1 + (b.max.x - b.min.x)*(b.max.y - b.min.y)*(b.max.z - b.min.z)*1e3); p.lum = p.ont ? 0 : p.id === 'FMA67944' ? 6 : p.s === 'fat' || /ihonalainen rasva/i.test(p.n || '') || /subcutaneous (fat|adipose)/.test(p.en || '') ? 4 : p.s === 'resp' && /trachea|bronch/.test(p.en || '') ? 1 : /stomach|colon|duoden|jejun|ileum|rectum|esoph|appendix|caecum|cecum/.test(p.en || '') && p.s === 'digest' ? 2 : /urinary bladder|gallbladder/.test(p.en || '') ? 3 : 0;}
       q[o] = skin ? 0 : p.taso ?? clamp((p.s === 'resp' && /trachea|bronch/.test(p.en || '') ? 4 : RANK[p.s] ?? 1)*32 + 24*(1 - p.vol/7), 1, 255); q[o + 1] = (skin ? 2 : s === 2 && !p.glass && !(l > 15.5 && l < 19.5) ? 1 : 0) + p.kind*8; q[o + 2] = p.ont ? 0 : p.lum; q[o + 3] = p.dom; if (p.ont) {const z = o + this.half*4; const blood = p.s === 'artery' || p.s === 'vein'; q[z] = blood ? 114 : Math.max(1, q[o] - 1); /* the valves stay above the blood */ q[z + 1] = blood ? q[o + 1] : 0; q[z + 2] = blood ? 5 : 0; q[z + 3] = p.dom;} // the layers of the teeth are painted by their own surface
       R[skin ? 0 : clamp(p.lr, 1, ROUNDS)].push(p, Math.hypot(L[i+5] - L[i+2], L[i+6] - L[i+3], L[i+7] - L[i+4])*.5/a.t); if (s === 2 && p.kind === 1) this.dots.add(p, true);}

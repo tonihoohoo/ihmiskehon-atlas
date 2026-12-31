@@ -330,6 +330,11 @@
   },
   {
    "laji": "vika",
+   "kohde": "^FMA43883\\|FMA43884\\|paikka$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
    "kohde": "^FMA46110\\|FMA46111\\|paikka$",
    "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
   },
@@ -412,11 +417,6 @@
   },
   {
    "laji": "luonnollinen",
-   "kohde": "^lanneselan_peitinkalvo_L\\|selka_karki\\|puoli$",
-   "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
-  },
-  {
-   "laji": "luonnollinen",
    "kohde": "^FMA13507\\|FMA8531\\|puoli$",
    "syy": "Kylkiluun pään ja välilevyn väli vaihtelee luonnostaan. Niiden välissä on side, eikä kylkiluu nojaa välilevyyn kaikilla tasoilla (yleinen anatominen tieto, issue 185)"
   },
@@ -454,11 +454,6 @@
    "laji": "luonnollinen",
    "kohde": "^holkki4_A4_R\\|holkki4_C3_R\\|puoli$",
    "syy": "Jännetupen rengassiteiden ja naapurien väli vaihtelee luonnostaan. Siteen omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
-  },
-  {
-   "laji": "luonnollinen",
-   "kohde": "^FMA24441\\|kasi_jannekalvo_R\\|puoli$",
-   "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
   },
   {
    "laji": "luonnollinen",
@@ -729,6 +724,11 @@
    "laji": "luonnollinen",
    "kohde": "^jalka_poikittainen_pinta_L\\|varvas5_tyvi_ulko_L\\|puoli$",
    "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 226)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^Zc3020\\|polvi_poikki_R\\|puoli$",
+   "syy": "Side kulkee nivelkierukoiden etureunojen välissä eikä kiinnity nivelkapseliin, joten väli saa erota puolittain (issue 230)"
   }
  ],
  "muoto": []
