@@ -1054,7 +1054,7 @@
 "Z7ee8c":4.63,
 "Z7f3c8":1.74,
 "Z8007e":46.48,
-"Z80fe9":6.17,
+"Z80fe9":[5.69,"Litistynyt suoni piirrettiin uudelleen pyöreäksi (issue 189)"],
 "Z817dc":1.23,
 "Z819c6":0.18,
 "Z82236":[3.54,"Ohuessa siteessä oli reikiä, koska sen pinnat menivät ristiin. Side on nyt ehjä ja vähintään 0,7 mm paksu."],
