@@ -1,0 +1,13 @@
+// node vie.mjs <site> --tarkista : are the bones, ligaments and other fixed parts the same as when the muscles were fitted (pohja.json)?
+// Shapes of the site for siirto.py: node vie.mjs <site> <work folder>. Points in millimetres (z up), triangles, and which points move with the soft tissue.
+import fs from 'node:fs'; import path from 'node:path'; import {createHash} from 'node:crypto';
+const [,, SITE, W, ...r] = process.argv; process.argv.push('--sivusto', SITE); const {parts} = await import('../../testit/apu.mjs');
+const {P, bad} = await parts(); if (bad.length) throw Error(bad.join('\n'));
+const goal = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, (process.env.ALUE || 'reisi') === 'reisi' ? 'tavoite.json' : `tavoite-${process.env.ALUE}.json`))), soft = new Set(['muscle', 'artery', 'vein', 'nervep', 'lymf', 'fat']), M = [], X = [], T = []; let v0 = 0, f0 = 0;
+for (const p of P) {
+  if (!p.x || !p.f) continue; let lo = 1e9, hi = -1e9; for (let i = 2; i < p.x.length; i += 3) {lo = Math.min(lo, p.x[i]); hi = Math.max(hi, p.x[i]);} if (hi < goal.z[0] || lo > goal.z[1]) continue;
+  M.push({id:p.id, n:p.n, e:p.e || '', s:p.s, v0, v:p.v, f0, f:p.f/3, liikkuu:soft.has(p.s) || goal.liikkuvat_siteet.includes(p.n)}); X.push(Buffer.from(Float64Array.from(p.x).buffer)); T.push(Buffer.from(Uint32Array.from(p.tri).buffer)); v0 += p.v; f0 += p.f/3;
+}
+const F = path.join(import.meta.dirname, (process.env.ALUE || 'reisi') === 'reisi' ? 'pohja.json' : `pohja-${process.env.ALUE}.json`), fixed = Object.fromEntries(M.map((q, i) => [q, i]).filter(([q]) => !q.liikkuu).map(([q, i]) => [q.id, createHash('sha1').update(X[i]).digest('hex').slice(0, 10)]).sort());
+if (W === '--tarkista') {const was = JSON.parse(fs.readFileSync(F)), n = new Map(M.map(q => [q.id, `${q.n} ${q.e}`])), off = [...new Set([...Object.keys(was), ...Object.keys(fixed)])].filter(k => was[k] !== fixed[k]); console.log(off.length ? `Lihakset on sovitettu vanhoihin osiin, aja aja.sh uudelleen. Muuttunut: ${off.map(k => n.get(k) || k).join(', ')}` : 'Luut, siteet ja muut paikallaan pysyvät osat ovat samat kuin sovituksessa.'); process.exit(off.length ? 1 : 0);}
+fs.writeFileSync(F, JSON.stringify(fixed, null, 0).replaceAll(',', ',\n') + '\n'); fs.mkdirSync(W, {recursive:true}); fs.writeFileSync(path.join(W, 'x'), Buffer.concat(X)); fs.writeFileSync(path.join(W, 'w'), Buffer.concat(M.map(q => Buffer.from(P.find(p => p.id === q.id).w)))); fs.writeFileSync(path.join(W, 't'), Buffer.concat(T)); fs.writeFileSync(path.join(W, 'osat.json'), JSON.stringify(M)); console.log(M.length, 'osaa,', v0, 'pistettä');

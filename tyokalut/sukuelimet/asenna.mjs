@@ -20,8 +20,8 @@ for (const z of list) {
   if (old === undefined) {num.set(z.id, P.length); P.push(p); segs.push(s); fresh.add(z.id);} else segs[old] = s; if (z.c) wait.push([p, z.c]);
 }
 for (const [p, c] of wait) { // contacts by id, both ways
-  const me = num.get(p.id), mine = c.filter(q => num.has(q[0])).map(([i, ...x]) => [num.get(i), ...x]); if (P.indexOf(p) < N0 && !process.argv.includes('--kosk') && p.c.length) for (const q of p.c) if (!mine.some(o => o[0] === q[0])) mine.push(q); p.c = mine;
-  for (const [k, ...x] of mine) if (!P[k].c.some(o => (Array.isArray(o) ? o[0] : o) === me)) P[k].c.push([me, ...x]);
+  const was = new Map(p.c.map(q => [Array.isArray(q) ? q[0] : q, q])), me = num.get(p.id), mine = c.filter(q => num.has(q[0])).map(([i, ...x]) => [num.get(i), ...x]); if (P.indexOf(p) < N0 && !process.argv.includes('--kosk') && p.c.length) for (const q of p.c) if (!mine.some(o => o[0] === q[0])) mine.push(q); p.c = mine;
+  for (const [k, ...x] of mine) {const o = P[k].c.find(o => (Array.isArray(o) ? o[0] : o) === me), w = was.get(k); if (!o) P[k].c.push([me, ...x]); else if (Array.isArray(o) && Array.isArray(w) && x.length && String(o.slice(1)) === String(w.slice(1))) o.splice(1, 3, ...x);} // a place that was the same on both sides stays the same
 }
 const out = CH.map(() => []), pos = CH.map(() => 0); P.forEach((p, i) => {p.o = pos[p.g]; for (const s of segs[i]) {out[p.g].push(s); pos[p.g] += s.length;}}); CH.forEach((f, g) => {const b = Buffer.concat(out[g]); m.chunks[g].n = b.length; if (!b.equals(data[g])) {console.log(f, data[g].length, '->', b.length); shut(f, b);}});
 {const {parts, ...h} = m, t = JSON.stringify(h).slice(0, -1) + ',"parts":[\n' + P.map(x => JSON.stringify(x)).join(',\n') + '\n]}'; if (t !== src) fs.writeFileSync(file('osat.json'), t);}

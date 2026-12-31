@@ -8,6 +8,8 @@
 - **Visible Human Female**, U.S. National Library of Medicine. Courtesy of the U.S. National Library of Medicine. Aineisto ei välttämättä ole uusin versio, eikä NLM ole hyväksynyt tätä työtä. https://www.nlm.nih.gov/research/visible/visible_human.html
 - **VHP-WholeBody-Volumes** (Fedorov, Imaging Data Commons), CC BY 4.0. https://doi.org/10.5281/zenodo.24544425
 - **Andreassen ym. 2023**, University of Denver, naisen luut ja lihakset, CC BY 4.0, kevennetty ja siirretty. https://doi.org/10.1038/s41597-022-01905-2, aineisto https://doi.org/10.56902/COB.vh.2022.0
+- **Andreassen ym. 2023**, miehen ja naisen reisien lihakset ja reisiluut, CC BY 4.0, kevennetty. Reiden lihasten paikka ja muoto on sovitettu niiden mukaan, ja ne ovat kansiossa `tyokalut/lihaskoot/`. Samat osoitteet kuin edellä.
+- **CT COLONOGRAPHY** (ACRIN 6664), Smith ym. 2015, The Cancer Imaging Archive, viiden miehen pakaralihakset selällään ja vatsallaan, CC BY 3.0, rajattu kuvista ja keskiarvoistettu. Pakaralihasten muoto on sovitettu niiden mukaan. https://doi.org/10.7937/K9/TCIA.2015.NWTESAY1
 - **HuBMAP Human Reference Atlas**, naisen elimiä, CC BY 4.0, siirretty. https://humanatlas.io
 - **Neljän hampaan mikrotomografia** (ds-uct-002), Pereira, Tonelli, Antunes, Miranda ja Silveira 2020, alaetuhampaiden kerrokset, CC BY 4.0, rajattu kuvista, kevennetty ja muovattu. https://doi.org/10.5281/zenodo.3877625
 - **Viisaudenhampaan mikrotomografia**, Sender ja Strait, alaleuan 2. poskihampaan kerrokset, CC0. https://doi.org/10.5281/zenodo.8111165
