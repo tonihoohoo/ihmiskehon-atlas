@@ -387,6 +387,21 @@
  "raot": [
   {
    "laji": "luonnollinen",
+   "kohde": "^Z757fd\\|lonkka_hapy_L\\|puoli$",
+   "syy": "Reisiluun pään side ja häpyluu-reisiluuside eivät kiinnity toisiinsa, joten väli saa erota puolittain. Siteen reiät täytettiin, jolloin väli tuli mitattavaksi (issue 230)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^Z71f55\\|lonkka_hapy_L\\|puoli$",
+   "syy": "Peittyneen aukon kalvo ja häpyluu-reisiluuside eivät kiinnity toisiinsa, joten väli saa erota puolittain (issue 230)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^jalka_tela_kanta_sisa_R\\|nivelrusto_alanilkka_R\\|puoli$",
+   "syy": "Side kiinnittyy luuhun eikä rustoon, joten väli saa erota puolittain. Ruston irralliset palat poistettiin (issue 230)"
+  },
+  {
+   "laji": "luonnollinen",
    "kohde": "^FMA13505\\|FMA8391\\|puoli$",
    "syy": "Kylkiluun pään ja välilevyn väli vaihtelee luonnostaan. Niiden välissä on side, eikä kylkiluu nojaa välilevyyn kaikilla tasoilla (yleinen anatominen tieto, issue 185)"
   },

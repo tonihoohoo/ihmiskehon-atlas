@@ -10,7 +10,7 @@ if __name__ == '__main__':
     out = sys.argv[1]; A, C = bone('Lonkkaluu R'), bone('Lonkkaluu L'); lo = np.array([-24, -158, 768.]); n = np.ceil(np.array([48, 62, 62])/H).astype(int) + 1
     P = np.stack(np.meshgrid(*[lo[k] + np.arange(n[k])*H for k in range(3)], indexing='ij'), -1); a, c = [np.clip(sd(P.reshape(-1, 3), *b), -5, 30).reshape(n) for b in (A, C)]
     s = np.maximum(a, 0) + np.maximum(c, 0); z = lo[2] + np.arange(n[2])*H; free = np.where((a > 0) & (c > 0), s, 99); g = free.min((0, 1)); print('raon leveys korkeuksittain', [(int(z[k]), round(float(g[k]), 1)) for k in range(0, n[2], 10)])
-    g = nd.gaussian_filter1d(np.minimum(g, 13), 5/H, mode='nearest'); top, low = 816., 784.; print('korkeus', low, top)
+    g = nd.gaussian_filter1d(np.minimum(g, 13), 5/H, mode='nearest'); top, low = 815., 788.; print('korkeus', low, top)
     f = (g[None, None] + EDGE - s)/1.4; f = np.minimum(f, np.minimum(a, c) + .2); f = nd.gaussian_filter(f, 1./H); f = np.minimum(f, np.minimum(a, c) + .35); q = np.minimum(top - z, z - low)[None, None]; k = 3.; h = np.clip(.5 + .5*(q - f)/k, 0, 1); f = q*(1 - h) + f*h - k*h*(1 - h)
     V = nd.gaussian_filter(f, .4/H); Y, F = igl.marching_cubes(V.transpose(2, 1, 0).ravel(), P.transpose(2, 1, 0, 3).reshape(-1, 3), int(n[0]), int(n[1]), int(n[2]), 0.)[:2]; Y, F = np.ascontiguousarray(Y, float), np.ascontiguousarray(F, np.int64)
     if np.einsum('ij,ij->', np.cross(Y[F[:, 0]], Y[F[:, 1]]), Y[F[:, 2]]) < 0: F = F[:, ::-1]
