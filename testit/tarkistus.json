@@ -388,6 +388,8 @@
 "ischiocavernosus_L":{"tila":"odottaa","jalki":"4cf49dd777","pvm":"2026-12-31","syy":"fraatti muotoilee lihaksen koon, paikan ja muodon","issue":210},
 "ischiocavernosus_R":{"tila":"odottaa","jalki":"d37bd524b6","pvm":"2026-12-31","syy":"fraatti muotoilee lihaksen koon, paikan ja muodon","issue":210},
 "kasi_jannekalvo_R":{"tila":"korjattava","jalki":"40463f1194","pvm":"2026-12-31","syy":"reuna on sormien puolella epätasainen, ja pikkusormen puolella on irrallisia liuskoja","issue":230},
+"korvarusto_L":{"tila":"kunnossa","jalki":"6cf60a5f0e","pvm":"2026-12-31","naytto":"ehjä levy, vain korvakäytävän aukko, istuu korvakäytävään ja ihon alle"},
+"korvarusto_R":{"tila":"kunnossa","jalki":"392f3c7f71","pvm":"2026-12-31","naytto":"ehjä levy, vain korvakäytävän aukko, istuu korvakäytävään ja ihon alle"},
 "kremaster_L":{"tila":"odottaa","jalki":"623a4d1600","pvm":"2026-12-31","syy":"fraatti muotoilee lihaksen koon, paikan ja muodon","issue":210},
 "kremaster_R":{"tila":"odottaa","jalki":"01a83a0481","pvm":"2026-12-31","syy":"fraatti muotoilee lihaksen koon, paikan ja muodon","issue":210},
 "peukalo_karki_kapseli_L":{"tila":"odottaa","jalki":"5f9a07f71b","pvm":"2026-12-31","syy":"fraatti muotoilee sormien ja varpaiden nivelkapselit","issue":226},
