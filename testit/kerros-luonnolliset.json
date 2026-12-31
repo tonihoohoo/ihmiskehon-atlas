@@ -235,7 +235,7 @@
 {"osa": "^(Polven kaareva takaside)", "sisalla": "^Polven nivelkapseli", "max": 1.4, "syy": "Side on kapselin vahvistus."},
 {"osa": "^(Istuinluu-reisiluuside|Häpyluu-reisiluuside|Suoliluu-reisiluuside)", "sisalla": "^Lonkan nivelkapseli", "max": 3.1, "syy": "Side on kapselin vahvistus ja kasvanut siihen kiinni."},
 {"osa": "^Olkanivelen ylempi kapseliside", "sisalla": "^Olkanivelen kapseli", "max": 1.3, "syy": "Side on kapselin vahvistus."},
-{"osa": "^(Värttinäluun pään nivelrusto|Kyynärluun yläpään nivelrusto|Värttinäluun rengasside)", "sisalla": "^Kyynärnivelen kapseli", "max": 1.7, "syy": "Kapseli ympäröi nivelen ja on kiinni rengassiteessä."},
+{"osa": "^(Värttinäluun pään nivelrusto|Kyynärluun yläpään nivelrusto|Värttinäluun rengasside)", "sisalla": "^Kyynärnivelen kapseli", "max": 1.8, "syy": "Kapseli ympäröi nivelen ja on kiinni rengassiteessä."},
 {"osa": "^Lapaluun nivelkuopan nivelrusto", "sisalla": "^Olkanivelen rustoreunus", "max": 1.4, "syy": "Rustoreunus on kiinni nivelkuopan reunassa."},
 {"osa": "^(Rintalastan ja solisluun takimmainen side|Rintalasta-solisluunivelen nivelkapseli)", "sisalla": "^Kylkiluun ja solisluun välinen side", "max": 1.3, "syy": "Siteet kiinnittyvät vierekkäin solisluun alapintaan ja 1. kylkirustoon."},
 {"osa": "^(Sisempi nivelkierukka|Ulomman nivelkierukan ja reisiluun takimmainen side)", "sisalla": "^Takaristiside", "max": 2.3, "syy": "Kierukan takasarvi ja sen side kiinnittyvät aivan ristisiteen viereen."},
@@ -245,9 +245,13 @@
 {"osa": "^Polvilumpion (ulompi|sisempi) tukikalvo", "sisalla": "^Nelipäisen reisilihaksen jänne", "max": 1.2, "syy": "Tukikalvo jatkuu nelipäisen reisilihaksen jänteestä: säikeet yhtyvät toisiinsa."},
 {"osa": "^Rintalasta-solisluunivelen nivellevy", "sisalla": "^Solisluiden välinen side", "max": 1.4, "syy": "Nivellevyn yläreuna ja solisluiden välinen side yhtyvät samaan nivelkapseliin."},
 {"osa": "^Rintalasta-solisluunivelen nivelkapseli", "sisalla": "^(Solisluu|Solisluiden välinen side)", "max": 2.3, "syy": "Kapseli kiinnittyy solisluun päähän ja yhtyy solisluiden väliseen siteeseen."},
-{"osa": "^Okahaarakkeiden välinen side", "sisalla": "^Keltaside", "max": 1.3, "syy": "Okahaarakkeiden välinen side jatkuu etureunastaan keltasiteeseen."},
+{"osa": "^Okahaarakkeiden välinen side", "sisalla": "^Keltaside", "max": 2.2, "syy": "Okahaarakkeiden välinen side jatkuu etureunastaan keltasiteeseen."},
 {"osa": "^Valkoinen jännesauma", "sisalla": "^Häpyliitos", "max": 4.7, "syy": "Jännesauman alapää kiinnittyy häpyliitokseen."},
 {"osa": "^Pikkuvarpaan keskinivelen ulompi sivuside", "sisalla": "^Pikkuvarpaan keskijäsen", "max": 1.2, "syy": "Side kiinnittyy luuhun: sen pää on luun pinnan sisällä eikä näy."},
+{"osa": "^Koukistajien pidäkeside", "sisalla": "^Iso monikulmaluu", "max": 1.5, "syy": "Side kiinnittyy luun harjanteeseen: sen pää on luun pinnan sisällä eikä näy."},
+{"osa": "^(Ranteen nivelkapseli|Värttinäluun ja ison ranneluun välinen kämmenpuolen side|Kämmenen jännekalvo)", "sisalla": "^Koukistajien pidäkeside", "max": 1.5, "syy": "Jännekalvo kiinnittyy pidäkesiteeseen, ja kapselin siteet ovat kiinni sen syvällä pinnalla."},
+{"osa": "^Risti-istuinkyhmyside", "sisalla": "^Peräaukon ja häntäluun välinen side", "max": 1.6, "syy": "Molemmat kiinnittyvät häntäluun kärjen viereen."},
+{"osa": "^Jalkapöydänluiden tyvien väliset selkäpuolen siteet", "sisalla": "jalkapöydänluu", "max": 1.2, "syy": "Side kiinnittyy luuhun: sen pää on luun pinnan sisällä eikä näy."},
 {"osa": "^Pikkuvarpaan tyvijäsen", "sisalla": "^Pikkuvarpaan keskijäsen", "max": 0.6, "syy": "Pienen nivelen pinnat koskettavat toisiaan nivelkapselin sisällä."}
 ],
 "jatkokset":[

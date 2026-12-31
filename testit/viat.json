@@ -417,11 +417,6 @@
   },
   {
    "laji": "luonnollinen",
-   "kohde": "^FMA13323\\|sc_levy_L\\|puoli$",
-   "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
-  },
-  {
-   "laji": "luonnollinen",
    "kohde": "^Z1c2b4\\|lanneselan_peitinkalvo_L\\|puoli$",
    "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
   },
@@ -438,11 +433,6 @@
   {
    "laji": "luonnollinen",
    "kohde": "^FMA46442\\|Z71f55\\|puoli$",
-   "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
-  },
-  {
-   "laji": "luonnollinen",
-   "kohde": "^varvas5_keski_pohja_L\\|varvas5_keski_ulko_L\\|puoli$",
    "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
   },
   {
@@ -468,11 +458,6 @@
   {
    "laji": "luonnollinen",
    "kohde": "^holkki2_A2_R\\|holkki2_C1_R\\|puoli$",
-   "syy": "Jännetupen rengassiteiden ja naapurien väli vaihtelee luonnostaan. Siteen omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
-  },
-  {
-   "laji": "luonnollinen",
-   "kohde": "^holkki2_A2_R\\|sormi2_tyvi_sade_R\\|puoli$",
    "syy": "Jännetupen rengassiteiden ja naapurien väli vaihtelee luonnostaan. Siteen omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
   },
   {
@@ -513,11 +498,6 @@
   {
    "laji": "luonnollinen",
    "kohde": "^jalka_tela_kanta_etu_L\\|nivelrusto_kantakuutio_L\\|puoli$",
-   "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
-  },
-  {
-   "laji": "luonnollinen",
-   "kohde": "^FMA24512\\|varvas2_tyvi_ulko_L\\|puoli$",
    "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
   },
   {
@@ -749,6 +729,11 @@
    "laji": "vika",
    "kohde": "^varvas5_tyvi_kapseli_[LR]\\|reuna$",
    "syy": "Kapselin reuna on irti luusta kuin kupin reuna. Kapselit korjataan nivel kerrallaan (issue 226)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^Z1c2b4\\|risti_hanta_pinta\\|puoli$",
+   "syy": "Side kulkee keskiviivassa ristiluun aukon yli eikä kiinnity ristiluun ja suoliluun väliseen siteeseen, joten väli saa erota puolittain (issue 230)"
   }
  ],
  "muoto": []
