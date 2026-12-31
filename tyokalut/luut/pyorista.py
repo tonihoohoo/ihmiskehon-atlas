@@ -6,7 +6,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components, dijkstra, minimum_spanning_tree
 from scipy.spatial import cKDTree
 from vaista import K, mesh
-STEP, SIDES, LEAST, SLIM, MOST = 1.2, 12, .35, .65, float(os.environ.get('RMAX', 12)) # mm between the points of the middle line, corners of a ring, least radius, share of the girth left for a wholly flat vessel, greatest radius
+STEP, SIDES, LEAST, SLIM, MOST = 1.2, int(os.environ.get('KULMIA', 12)), .35, .65, float(os.environ.get('RMAX', 12)) # mm between the points of the middle line, corners of a ring, least radius, share of the girth left for a wholly flat vessel, greatest radius
 def edges(F): return np.unique(np.sort(np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1), axis=0)
 def graph(X, F):
     e = edges(F); w = np.maximum(np.linalg.norm(X[e[:, 0]] - X[e[:, 1]], axis=1), 1e-6); return coo_matrix((np.r_[w, w], (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), shape=(len(X),)*2).tocsr()
