@@ -54,6 +54,19 @@ try {
   await does('Kaula', 'Korosta'); assert.equal(await st('Iho', 'Kieliluu', 'Maksa'), '021'); await tree.locator('.alas button').last().click();
   await name('Kaula'); await name('Kaula'); await does('Kaula', 'Haalea'); await does('Kaula', 'Kokonaan'); const before = await snap(); for (const a of ['Pää', 'Kädet']) {await eye(a); assert.notEqual(await snap(), before); await eye(a); assert.equal(await snap(), before, a + ': piilotus ja palautus');}
 
+  /* the eye of a group that is partly on show brings all of it, solid; the next press puts it away. It once went round between nothing and the part that was there, and the rest stayed hidden or an outline */
+  const whole = () => tree.locator('.alas button').last().click(), eyeOf = t => row(t).locator('.silma').first(), told = t => eyeOf(t).getAttribute('title');
+  const legs = () => page.evaluate(async () => {const {sort} = await import('./alueet.js'), L = sort(atlas.P.filter(p => p.m), p => ({z0:p.rbox.min.y*100, z1:p.rbox.max.y*100, r:p.r})).get('alaraaja').parts; return [...new Set(L.map(p => atlas.st(p)))].sort().join('');});
+  await whole(); await name('Jalat'); await name('Polvi'); await does('Polvi', 'Vain tämä'); assert.equal(await legs(), '02'); assert.equal(await told('Jalat'), 'Näytä kokonaan');
+  for (const want of ['2', '0', '2']) {await eye('Jalat'); assert.equal(await legs(), want, 'Vain tämä: Polvi, sitten Jalat-silmä');}
+  await whole(); await name('Kaula'); await name('Kaula'); await does('Kaula', 'Korosta'); await eye('Reisi'); assert.equal(await legs(), '12');
+  for (const want of ['2', '0', '2']) {await eye('Jalat'); assert.equal(await legs(), want, 'Korosta: Kaula, sitten Jalat-silmä');}
+  /* a cut tooth has its layers in place of it: the group can still be put away */
+  await whole(); await page.evaluate(() => atlas.setPlane('pysty')); await eye('Pää'); if (await told('Pää') !== 'Näytä') await eye('Pää'); assert.equal(await told('Pää'), 'Näytä', 'pään saa piiloon leikattunakin'); await page.evaluate(() => atlas.setPlane(null));
+  /* the fat comes when it is asked for, also into a view of one area, and undo takes it away */
+  await does('Kaula', 'Vain tämä'); await by('sys'); const fat = () => page.evaluate(() => atlas.P.filter(p => p.s === 'fat').map(p => atlas.st(p)).join('')); assert.match(await fat(), /^0+$/);
+  await eye('Ihonalainen rasva'); assert.match(await fat(), /^2+$/, 'rasva rajattuun näkymään'); await tree.locator('.alas button').first().click(); assert.match(await fat(), /^0+$/, 'rasvan kumoaminen'); await by('alue'); await whole();
+
   /* the button that folds the panel away is within reach on every tab */
   const cover = () => {const r = document.getElementById('sivuun').getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width/2, r.y + r.height/2); return e?.closest('button')?.id === 'sivuun' ? '' : `${e?.tagName} ${e?.id || e?.parentElement?.id} (${Math.round(r.x)}, ${Math.round(r.y)})`;};
   for (const t of ['vaivat', 'keho', 'liike']) {await page.evaluate(t => atlas.F.go(t), t); if (t === 'vaivat') await page.locator('#ymp').waitFor(); await page.waitForFunction(`atlas.F.tab === '${t}' && !(${cover})()`, null, {timeout:20000}).catch(async () => assert.fail(`${t}: paneelin sulkunapin päällä on ${await page.evaluate(cover)}`));}

@@ -24,7 +24,7 @@ body[data-tab=rakenne] #views,#t-rakenne>:is(#sys,#unhide,#reset){display:none}
 #puu .nuoli{width:16px!important;height:16px!important;flex:none;color:var(--dim);transition:transform .15s}#puu .auki>.rivi .nuoli{transform:rotate(90deg)}
 #puu .lehti .nimi{padding-left:calc(28px + var(--t)*16px)}#puu .lista>.oksa>.rivi .nimi{font-weight:500}#puu .lista>.lehti>.rivi .nimi{padding-left:10px}
 #puu .silma{width:42px;padding:0;display:grid;place-items:center;color:var(--ink)}#puu .silma:hover{color:var(--hot)}
-#puu [data-v="0"]>.rivi>.nimi>span{color:var(--dim)}#puu [data-v="0"]>.rivi>.silma,#puu [data-v="1"]>.rivi>.silma{color:var(--dim)}#puu [data-v="3"]>.rivi>.silma{opacity:.55}
+#puu [data-v="0"]>.rivi>.nimi>span{color:var(--dim)}#puu [data-v="0"]>.rivi>.silma,#puu [data-v="1"]>.rivi>.silma{color:var(--dim)}
 #puu .valittu>.rivi{background:color-mix(in srgb,var(--hot) 22%,transparent)}#puu .valittu>.rivi .nimi>span{font-weight:600}
 #puu .teot{display:flex;flex-wrap:wrap;gap:6px;padding:4px 8px 10px calc(28px + var(--t)*16px)}#puu .lista>.lehti>.teot{padding-left:10px}
 #puu .teot button{min-height:30px;padding:0 10px;font-size:14px;border:1px solid var(--line)}#puu .teot hr{flex:1 1 100%;border:0;margin:0}#puu .teot .puoli{border-color:transparent;color:var(--dim)}#puu .teot .puoli[aria-pressed=true]{color:var(--ink);background:color-mix(in srgb,var(--ink) 12%,transparent)}

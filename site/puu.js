@@ -4,7 +4,7 @@ import {AREAS, KINDS as SORTS, DIGITS, HOMES, all, homes} from './alueet.js';
 const KINDS = {bone:'Luut', tooth:'Hampaat', heart:'Sydän', artery:'Valtimot', nerve:'Aivot ja selkäydin', nervep:'Hermot'};
 const IMAGES = ['rontgen', 'magneetti'], MANY = 24; // a group with more rows than this is divided by the area of the body
 const SVG = (p, c = '') => `<svg viewBox="0 0 20 20" aria-hidden="true" class="${c}">${p}</svg>`, LID = '<path d="M2 10q8-10.5 16 0-8 10.5-16 0z"/>';
-const EYE = {2:SVG(LID + '<circle cx="10" cy="10" r="2.7" fill="currentColor"/>'), 1:SVG(LID.replace('/>', ' stroke-dasharray="2.2 2"/>') + '<circle cx="10" cy="10" r="2.2"/>'), 0:SVG('<path d="M2.5 9q7.5 7 15 0M5 11.800l-1.6 2.300M10 13v2.800M15 11.800l1.6 2.3"/>')};
+const EYE = {2:SVG(LID + '<circle cx="10" cy="10" r="2.7" fill="currentColor"/>'), 3:SVG(LID + '<path d="M10 4.750q-4 0-8 5.250 4 5.250 8 5.250z" fill="currentColor"/>'), 1:SVG(LID.replace('/>', ' stroke-dasharray="2.2 2"/>') + '<circle cx="10" cy="10" r="2.2"/>'), 0:SVG('<path d="M2.5 9q7.5 7 15 0M5 11.800l-1.6 2.300M10 13v2.800M15 11.800l1.6 2.3"/>')};
 const ARROW = SVG('<path d="M7.5 5l5 5-5 5"/>', 'nuoli'), UNDO = SVG('<path d="M7.5 4L3.5 8l4 4M4 8h7.500a4.5 4.5 0 0 1 0 9H8"/>'), SUN = SVG('<circle cx="10" cy="10" r="3.4"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.300l1.5 1.500M14.2 14.200l1.5 1.500M4.3 15.700l1.5-1.500M14.2 5.800l1.5-1.5"/>'), MOON = SVG('<path d="M16.5 12.200A7 7 0 0 1 7.8 3.500a7 7 0 1 0 8.7 8.700z"/>');
 
 export function theme({store, html, nudge}) { // light or dark: as the device, until chosen
@@ -26,7 +26,7 @@ export function tree(A) {
   const shut = A.button('×', () => $('sheetx').click(), 'sulje'); shut.setAttribute('aria-label', 'Sulje'); top.append(q, shut, ways, chips);
 
   /* ---------- the nodes ---------- */
-  const aside = p => p.ham !== undefined || p.taso === 103 || p.taso === 104 || p.kuori || A.auricle(p); // shown only in a cut or by themselves: they do not count when a group is on or off
+  const aside = p => p.ham !== undefined || p.taso === 103 || p.taso === 104 || p.kuori || A.auricle(p) || A.swapped(p); // shown only in a cut or by themselves: they do not count when a group is on or off
   const colour = new Map(SYS.flatMap(y => y.s.map(s => [s, y]))), cmp = (a, b) => a.n.localeCompare(b.n, 'fi', {numeric:true});
   const leaves = (L, id) => { // the left and the right one of a pair share a row
     const m = new Map(); for (const p of L) {const k = p.n + '|' + p.l + '|' + p.s + '|' + (p.e ? '' : p.k); const o = m.get(k); if (o && !o.parts.some(r => r.e === p.e)) o.parts.push(p); else m.set(o ? k + p.k : k, {id:id + '/' + p.id, n:p.n, c:A.rowOf(p).c, parts:[p], leaf:true});}
@@ -51,11 +51,11 @@ export function tree(A) {
   /* ---------- rows ---------- */
   const state = L => {let a = 0, g = 0, n = 0; const M = L.some(p => !aside(p)) ? L.filter(p => !aside(p)) : L; for (const p of M) {const v = A.st(p); n++; if (v === 2) a++; else if (v) g++;} return !a && !g ? 0 : a === n ? 2 : !a ? 1 : 3;}; // 3: some of them
   const TELL = {2:'näkyvissä', 1:'haalea', 0:'piilossa', 3:'osa näkyvissä'};
-  function paint(r) {const v = state(r.g.parts); if (r.v !== v) {r.v = v; r.eye.innerHTML = EYE[v === 3 ? 2 : v]; r.e.dataset.v = v; r.eye.title = v === 1 ? 'Näytä kokonaan' : v ? 'Piilota' : 'Näytä'; /* an outline becomes solid first, so that all three are within reach of the eye */ r.eye.setAttribute('aria-label', `${r.g.n}: ${TELL[v]}. ${r.eye.title}`);} r.e.classList.toggle('valittu', !!A.sel() && r.g.leaf === true && r.g.parts.includes(A.sel())); r.act?.();}
+  function paint(r) {const v = state(r.g.parts); if (r.v !== v) {r.v = v; r.eye.innerHTML = EYE[v]; r.e.dataset.v = v; r.eye.title = v === 2 ? 'Piilota' : v ? 'Näytä kokonaan' : 'Näytä'; r.eye.setAttribute('aria-label', `${r.g.n}: ${TELL[v]}. ${r.eye.title}`);} r.e.classList.toggle('valittu', !!A.sel() && r.g.leaf === true && r.g.parts.includes(A.sel())); r.act?.();}
   // The areas are places under the skin: whatever is done to one of them, the skin and the fat step aside. They are in the list of layers.
-  const does = Object.fromEntries(['set', 'bring', 'only', 'dim', 'choose', 'view'].map(k => [k, (...a) => {if (by === 'alue') A.peel(); A[k](...a);}]));
+  const does = Object.fromEntries(['set', 'only', 'dim', 'choose', 'view'].map(k => [k, (...a) => {if (by === 'alue') A.peel(); A[k](...a);}]));
   function row(g, level, into) {
-    const e = html('div'), line = html('div'), name = words('', () => press(g)), eye = words('', () => {const v = state(g.parts); if (v === 1) does.set(g.parts, 2); else if (v) does.set(g.parts, 0); else does.bring(g.parts);}), n = html('span'), kids = g.leaf ? null : html('div'), r = {g, e, eye, kids, level};
+    const e = html('div'), line = html('div'), name = words('', () => press(g)), eye = words('', () => does.set(g.parts, state(g.parts) === 2 ? 0 : 2) /* only what is wholly on show is put away: showing a group always brings all of it, solid */), n = html('span'), kids = g.leaf ? null : html('div'), r = {g, e, eye, kids, level};
     e.className = 'oksa' + (g.leaf ? ' lehti' : ''); line.className = 'rivi'; name.className = 'nimi'; eye.className = 'silma'; e.style.setProperty('--t', level); if (g.c) e.style.setProperty('--c', g.c); else e.classList.add('alue'); e.setAttribute('role', 'treeitem'); e.setAttribute('aria-level', level + 1);
     n.textContent = g.n; name.innerHTML = g.leaf ? '' : ARROW; if (g.c && !level) name.append(html('i')); name.append(n);
     if (g.leaf ? g.parts.length > 1 : true) {const c = html('small'), pair = g.leaf && g.parts[0].e; c.textContent = g.leaf ? pair ? 'V + O' : '' : g.parts.length; if (pair) c.title = 'Vasen ja oikea'; name.append(c);}

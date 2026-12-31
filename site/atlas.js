@@ -272,7 +272,8 @@ const peel = () => {
   const on = !nainen.on && !joint && (ex > 0 || exNow > .02) && !(scope && shelled()) && P.some(p => p.m && !rides(p) && st(p) === 2); if (on === shed) return; shed = on; const d = dis.iho;
   if (!scope && mode.iho === 2) d.value = calm ? +on : on ? Math.max(d.value, .001) : Math.min(d.value || .999, .999); if (calm && !on) d.value = 0; apply();
 };
-const st = p => hidden.has(p.k) || shed && rides(p) || p.kind === 4 && bald() && !(scope?.size < 12 && scope.has(p.k)) || p.s === 'fat' && !nainen.on && scope && !((scope.size < 12 || F?.rasva) && scope.has(p.k)) /* the fat shows when it is asked for, not in every view of the body */ || (p.taso === 103 || p.taso === 104 || p.kuori) && !plane && !(scope?.size < 12 && scope.has(p.k)) /* a covering sheet would hide what it covers: it shows in a cut or when chosen */ || p.ham !== undefined && !layered(p) || CUTTEETH.has(p.k) && layered(p) || !scope && auricle(p) ? 0 : scope ? (scope.has(p.k) ? (faint.has(p.k) ? 1 : 2) : F?.ghosts.has(p.k) ? 1 : inside(p) && filled() ? 2 : 0) : exNow > .05 && p.s === 'skin' && mode.iho === 1 ? 0 : coated(p) && mode.iho === 1 ? 0 /* the outline of the skin has them */ : faint.has(p.k) ? Math.min(1, mode[rowOf(p).k]) : mode[rowOf(p).k]; // the outline of the skin does not stay round an exploded body
+const fatted = new WeakSet(); // the selections to which the fat was added from the list
+const st = p => hidden.has(p.k) || shed && rides(p) || p.kind === 4 && bald() && !(scope?.size < 12 && scope.has(p.k)) || p.s === 'fat' && !nainen.on && scope && !((scope.size < 12 || F?.rasva || fatted.has(scope)) && scope.has(p.k)) /* the fat shows when it is asked for, not in every view of the body */ || (p.taso === 103 || p.taso === 104 || p.kuori) && !plane && !(scope?.size < 12 && scope.has(p.k)) /* a covering sheet would hide what it covers: it shows in a cut or when chosen */ || p.ham !== undefined && !layered(p) || CUTTEETH.has(p.k) && layered(p) || !scope && auricle(p) ? 0 : scope ? (scope.has(p.k) ? (faint.has(p.k) ? 1 : 2) : F?.ghosts.has(p.k) ? 1 : inside(p) && filled() ? 2 : 0) : exNow > .05 && p.s === 'skin' && mode.iho === 1 ? 0 : coated(p) && mode.iho === 1 ? 0 /* the outline of the skin has them */ : faint.has(p.k) ? Math.min(1, mode[rowOf(p).k]) : mode[rowOf(p).k]; // the outline of the skin does not stay round an exploded body
 const live = () => P.filter(p => p.m && st(p) === 2);
 let frameNo = 0, onAt = -1; const onL = [], onShow = () => {if (onAt !== frameNo) {onAt = frameNo; let n = 0; for (let i = 0; i < P.length; i++) if (P[i].m && st(P[i]) === 2) onL[n++] = P[i]; onL.length = n;} return onL;}; // the same for one picture, without a new list
 
@@ -611,7 +612,7 @@ function setParts(L, v) { // 2 solid, 1 faint, 0 hidden: the parts themselves, i
   if (!v && onlyHair(L)) {fur = false; if (sel && !st(sel)) select(null, 1); return apply();}
   if (v && L.some(p => p.kind === 4)) fur = true; L = skinned(L);
   if (!v) {for (const p of L) hidden.add(p.k); if (sel && !st(sel)) select(null, 1); return apply();}
-  if (scope && v) scope = new Set([...scope, ...L.map(p => p.k)]);
+  if (scope && v) {const fat = fatted.has(scope) || L.some(p => p.s === 'fat'); scope = new Set([...scope, ...L.map(p => p.k)]); if (fat) fatted.add(scope);}
   for (const y of SYS) {
     const own = L.filter(p => rowOf(p) === y); if (!own.length) continue; dis[y.k].value = 0;
     if (!scope && v && mode[y.k] < 2) {const was = mode[y.k]; mode[y.k] = 2; for (const p of P) if (rowOf(p) === y) (was ? faint : hidden).add(p.k);} // the rest of the layer stays as it was
@@ -623,17 +624,14 @@ let peeled = false;
 function stripSkin() { // the skin and the fat out of the way; the change is drawn with the one that follows it
   const s = P.find(p => p.en === 'skin'), L = nainen.on ? [] : P.filter(p => rides(p) ? s && st(s) : p.s === 'fat' && st(p)); for (const p of L) hidden.add(p.k); peeled = L.length > 0; if (sel && !st(sel)) select(null, 1);
 }
-function bringParts(L) { // what was put away comes back as it was: solid, faint or left out. What was not put away but is out of sight is brought in solid
-  if (onlyHair(L)) return setParts(L, 2); L = skinned(L); const away = L.filter(p => hidden.has(p.k)); for (const p of away) hidden.delete(p.k); if (away.some(p => st(p))) return apply(); setParts(L, 2);
-}
 function onlyParts(L) {
   if (!L.length) return; if (L.some(p => p.kind === 4 && rides(p))) fur = true; L = skinned(L); keepBefore(); $('korva').hidden = true; joint = false; view = null; scope = new Set(L.map(p => p.k)); show(); if (F?.tab === 'rakenne') F.ghosts.clear(); spreadFrom = null; near.clear(); setPlane(null); setEx(0); if (sel && !scope.has(sel.k)) select(null, 1); apply(); if (live().length) frame(live(), null, 1);
 }
 function dimOthers(L) {L = skinned(L); const S = new Set(L.map(p => p.k)); setParts(L, 2); for (const p of P) if (!S.has(p.k) && st(p) === 2) faint.add(p.k); apply(); frameWide(L);}
 function frameWide(L) {frame(L, null, 1); if (fly) fly.r1 *= T.MathUtils.clamp(3.2 - centre(L).getSize(new T.Vector3()).length()*.45, 1.15, 3);} // with what is around it, around a small part more
-const partsTree = () => tree({$, html, button, SYS, VIEWS, P:() => P, st, rowOf, fold, auricle, rides, sel:() => sel, phone:() => innerWidth <= 1000, set:setParts, bring:bringParts, only:onlyParts, dim:dimOthers, view:(k, side) => setView(k, 0, side), side:() => limbSide, at:() => view, zones:zonesNow, whole:() => $('reset').onclick(), find:lookup, away:o => {sheet(false); o.go();}, tell:() => sheet(false),
+const partsTree = () => tree({$, html, button, SYS, VIEWS, P:() => P, st, rowOf, fold, auricle, rides, sel:() => sel, phone:() => innerWidth <= 1000, set:setParts, swapped:p => CUTTEETH.has(p.k) && layered(p), only:onlyParts, dim:dimOthers, view:(k, side) => setView(k, 0, side), side:() => limbSide, at:() => view, zones:zonesNow, whole:() => $('reset').onclick(), find:lookup, away:o => {sheet(false); o.go();}, tell:() => sheet(false),
   peel:stripSkin, choose(p) {if (!st(p)) setParts([p], 2); else if (peeled) apply(); peeled = false; select(p); frameWide([p]);},
-  snap() {return {key:[view, plane, fur, SYS.map(y => mode[y.k]).join(''), [...hidden].sort().join(), [...faint].sort().join(), scope ? [...scope].sort().join() : '-'].join('|'), view, scope, hidden:new Set(hidden), faint:new Set(faint), mode:{...mode}, fur};},
+  snap() {return {key:[view, plane, fur, SYS.map(y => mode[y.k]).join(''), [...hidden].sort().join(), [...faint].sort().join(), scope ? [...scope].sort().join() : '-', !!scope && fatted.has(scope)].join('|'), view, scope, hidden:new Set(hidden), faint:new Set(faint), mode:{...mode}, fur};},
   back(o) {const moved = o.scope !== scope && (view !== o.view || !o.scope !== !scope); fur = o.fur; view = o.view; scope = o.scope; joint = false; hidden = new Set(o.hidden); faint = new Set(o.faint); Object.assign(mode, o.mode); SYS.forEach(y => {dis[y.k].value = 0;}); if (sel && !st(sel)) select(null, 1); apply(); if (moved) frame(live(), null, 1);}
 });
 let browser = null;
