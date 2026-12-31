@@ -51,7 +51,6 @@
    "n": "Mistä keho on tehty",
    "t": [
     "Kehon muodot tulevat avoimista anatomian aineistoista. Perusta on japanilainen BodyParts3D, joka on tehty aikuisen miehen kuvantamisaineistosta. Sitä on täydennetty Anatomo- ja Z-Anatomy-aineistoilla.",
-    "Reiden ja pakaran lihasten koko, paikka ja muoto on sovitettu mitattuihin ihmisiin. Koot ovat samassa suhteessa kuin 49 miehellä. Reiden lihasten muoto tulee yhden miehen ja yhden naisen leikekuvista ja pakaran viiden miehen tietokonekuvista.",
     "Kaikki ei ole samasta ihmisestä. Korvakäytävä, välikorva ja sisäkorva on mitattu toisen ihmisen ohimoluusta. Niiden paikka on noin 2–3 millimetrin tarkkuudella oikea. Korvakäytävän ontelo on mitattu, mutta sen seinämä on mallinnettu, ja ohimoluun aukko on avarrettu sen mukaan. Kaikkien 28 hampaan sisäkerrokset on mitattu toisten ihmisten hampaista ja muovattu tämän kehon hampaisiin. Kilpirauhanen on toisen miehen tietokonetomografiakuvasta.",
     "Korvalehti on mitattu pintaskannerilla toisen aikuiskokoisen ihmisen korvasta. Aineistossa ei kerrota hänen sukupuoltaan eikä ikäänsä. Korva on 70 mm pitkä, ja 329 miehen mittauksissa keskiarvo oli 69 mm. Takapinta, paksuus ja korvakäytävän suu on mallinnettu. Sama korva on liitetty ihoon. Liitoskohta on muotoiltu käsin, ja oikea korva on vasemman peilikuva.",
     "Ihon hienompi pinta ja vanhenemisen muodot on tehty MakeHuman-aineistosta. Se on yleinen ihmismalli eikä kenenkään kuva.",
@@ -1493,7 +1492,7 @@
    "n": "Mitä mallissa on vielä puutteellista",
    "t": [
     "Mallin osat tulevat eri lähteistä, ja osa niistä menee vielä toistensa sisään. Luut, rustot, nivelsiteet, aivot ja useimmat sisäelimet on käyty läpi, mutta osa niistäkin tarkistetaan uudelleen, koska korjaus jätti joihinkin ohuisiin osiin epätasaisia reunoja. Eniten virheitä on lihaksissa sekä raajojen ja lantion suonissa ja hermoissa. Osa suonista ja hermoista loppuu kesken tai on hieman irti rungostaan.",
-    "Lihasten keskinäiset koot eivät ole vielä kaikkialla oikein. Reisi ja pakara on korjattu. Kun mallia verrattiin 49 miehen magneettikuviin, iso rintalihas oli liian iso ja syvät selkälihakset olivat liian pieniä. Lihaksia korjataan alue kerrallaan.",
+    "Lihasten keskinäiset koot eivät ole oikein. Kun mallia verrattiin 49 miehen magneettikuviin, takareiden kaksipäinen reisilihas ja iso rintalihas olivat liian isoja. Iso pakaralihas ja syvät selkälihakset olivat liian pieniä. Lihaksia korjataan alue kerrallaan.",
     "Nivelrusto on raajojen suurissa nivelissä, käden ja ranteen nivelissä, leukanivelessä, jalkaterän takaosan ja keskiosan nivelissä sekä kaularangan ja lannerangan pikkunivelissä. Se on paikoin mitattua ohuempi, koska mallin nivelraot ovat ahtaita. Rintarangan pikkunivelistä ja isovarpaan tyvinivelestä se puuttuu, koska paksuudesta ei löytynyt mittausta. Solisluun nivelistä, muista varpaiden nivelistä ja osasta ranneluiden välejä se puuttuu, koska mallin nivelraot ovat niissä liian kapeita. Raajojen ja lantion nivelsiteet ovat erillisiä osia. Sormien sagittaalisiteiden leveydelle ei löytynyt mittausta, joten ne ovat kämmenlevyn pituisia. Peukalon jännetupen rengasside A0 puuttuu, koska sen mittoja ei löytynyt. Ranteen ojentajajänteiden lokeroiden 4–5 ja 5–6 väliset seinät puuttuvat, koska niiden mittoja tai kiinnityskohtaa ei voitu varmistaa. Oikea korva on peilikuva vasemmasta.",
     "Hampaiden sisus on mitattu toisten ihmisten hampaista ja sovitettu tämän kehon hampaisiin. Ohuimpien juurikanavien päät on mallinnettu.",
     "Kun keho liikkuu, osat voivat mennä enemmän toistensa sisään kuin paikallaan. Joissakin asennoissa ihon läpi voi vilkkua pieni kohta lihasta, suonta tai nivelkapselia, esimerkiksi kainalossa ja olkapäässä. Nämä ovat mallin virheitä, eivät anatomiaa.",
@@ -1576,20 +1575,8 @@
      "u": "https://doi.org/10.1038/s41597-022-01905-2"
     },
     {
-     "t": "Andreassen ym. 2023, reiden lihasten paikka ja muoto miehen ja naisen mukaan, CC BY 4.0",
-     "u": "https://doi.org/10.1038/s41597-022-01905-2"
-    },
-    {
      "t": "Andreassen ym. 2023, aineisto",
      "u": "https://doi.org/10.56902/COB.vh.2022.0"
-    },
-    {
-     "t": "CT COLONOGRAPHY (ACRIN 6664), The Cancer Imaging Archive, pakaralihasten muoto viiden miehen mukaan, CC BY 3.0",
-     "u": "https://doi.org/10.7937/K9/TCIA.2015.NWTESAY1"
-    },
-    {
-     "t": "Riem ym. 2026, reiden ja pakaran lihasten koot, 49 miestä",
-     "u": "https://doi.org/10.1152/japplphysiol.00772.2025"
     },
     {
      "t": "HuBMAP Human Reference Atlas, naisen elimiä, CC BY 4.0, siirretty",

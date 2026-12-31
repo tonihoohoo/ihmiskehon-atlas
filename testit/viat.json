@@ -330,6 +330,11 @@
   },
   {
    "laji": "vika",
+   "kohde": "^FMA43883\\|FMA43884\\|paikka$",
+   "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
+  },
+  {
+   "laji": "vika",
    "kohde": "^FMA46110\\|FMA46111\\|paikka$",
    "syy": "Puoliero mitattu 30.12.2026, tarkistetaan osan kerroksessa (issue 182)"
   },
