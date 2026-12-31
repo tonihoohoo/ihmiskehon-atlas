@@ -205,7 +205,22 @@
 {"osa":"^Kainalolaskimo","sisalla":"^Solislaskimo","max":3.5,"syy":"Haara lähtee rungosta, ja sen tyvi alkaa rungon sisältä."},
 {"osa":"väliseinähaarat","sisalla":"nystylihas","max":3,"syy":"Sepelvaltimon haarat kulkevat sydänlihaksessa."},
 {"osa":"^Vatsanseinämävaltimot","sisalla":"^Pallea","max":3,"syy":"Ylempi vatsanseinämävaltimo kulkee pallean rintalasta- ja kylkiosan välistä."},
-{"osa":"^Lisämunuaisvaltimot","sisalla":"^Lisämunuainen","max":2,"syy":"Valtimot haarautuvat lisämunuaisen pintaan."}
+{"osa":"^Lisämunuaisvaltimot","sisalla":"^Lisämunuainen","max":2,"syy":"Valtimot haarautuvat lisämunuaisen pintaan."},
+{"osa": "aivovaltimo haaroineen", "sisalla": "AIVO", "max": 5, "syy": "Aivovaltimo kulkee aivouurteessa ja haarautuu aivojen sisään. Uurteet ovat mallissa osin umpinaisia."},
+{"osa": "AIVO", "sisalla": "aivovaltimo haaroineen", "max": 5, "syy": "Aivovaltimo kulkee aivouurteessa ja haarautuu aivojen sisään. Uurteet ovat mallissa osin umpinaisia."},
+{"osa": "^Pikkuaivovaltimot|^Kallonpohjavaltimo", "sisalla": "AIVO", "max": 2.6, "syy": "Valtimo kulkee aivorungon ja pikkuaivojen pintauurteessa."},
+{"osa": "AIVO", "sisalla": "^Pikkuaivovaltimot|^Kallonpohjavaltimo", "max": 2.6, "syy": "Valtimo kulkee aivorungon ja pikkuaivojen pintauurteessa."},
+{"osa": "^(Ulompi kaulalaskimo|Korvantakavaltimo|Kasvolaskimo)", "sisalla": "^Korvasylkirauhanen", "max": 6, "syy": "Suoni alkaa korvasylkirauhasen sisältä tai kulkee sen läpi."},
+{"osa": "^Yhteinen kaulavaltimo", "sisalla": "^Käsivarren ja pään valtimorunko", "max": 5, "syy": "Valtimon tai laskimon haara alkaa rungosta."},
+{"osa": "^Käsivarren ja pään valtimorunko", "sisalla": "^Yhteinen kaulavaltimo", "max": 5, "syy": "Valtimon tai laskimon haara alkaa rungosta."},
+{"osa": "^Sisempi kaulalaskimo", "sisalla": "^Käsivarren ja pään laskimo", "max": 5, "syy": "Valtimon tai laskimon haara alkaa rungosta."},
+{"osa": "^Käsivarren ja pään laskimo", "sisalla": "^Sisempi kaulalaskimo", "max": 5, "syy": "Valtimon tai laskimon haara alkaa rungosta."},
+{"osa": "^Nikamavaltimo", "sisalla": "^Solisvaltimo", "max": 3, "syy": "Valtimon tai laskimon haara alkaa rungosta."},
+{"osa": "^Solisvaltimo", "sisalla": "^Nikamavaltimo", "max": 3, "syy": "Valtimon tai laskimon haara alkaa rungosta."},
+{"osa": "^Ulompi kaulavaltimo", "sisalla": "^Sisempi kaulavaltimo", "max": 3, "syy": "Valtimon tai laskimon haara alkaa rungosta."},
+{"osa": "^Sisempi kaulavaltimo", "sisalla": "^Ulompi kaulavaltimo", "max": 3, "syy": "Valtimon tai laskimon haara alkaa rungosta."},
+{"osa": "^Kielen liikehermo", "sisalla": "^(Kieli|Leuka-kielilihas|Kielen)", "max": 4, "syy": "Hermo haarautuu kielen lihasten sisään."},
+{"osa": "^Kallonsisäiset veriviemärit", "sisalla": "^(Pikkuaivot|Tursopoimu)", "max": 3, "syy": "Veriviemäri painaa aivojen pintaan uurteen ja saa sieltä laskimoita."}
 ],
 "jatkokset":[
 {"osa": "^Kiveksen laskimopunos", "syy": "Mutkitteleva laskimopunos, jonka haarat kulkevat vierekkäin."}
