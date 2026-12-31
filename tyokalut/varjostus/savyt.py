@@ -1,5 +1,6 @@
 """Computes the stored shade of a part again (issue #89): how open each point is to its surroundings, by the part itself and by the organs around it, as in ../bake.py. The shape does not change.
-ATLAS_TYO = work folder with raw/ made by ../sukuelimet/pura.mjs --kaikki; writes ulos/<part>.json for ../sukuelimet/asenna.mjs. python3 savyt.py [part id ...]"""
+ATLAS_TYO = work folder with raw/ made by ../sukuelimet/pura.mjs --kaikki; writes ulos/<part>.json for ../sukuelimet/asenna.mjs. python3 savyt.py [--lihakset] [part id ...]
+With --lihakset the surroundings are the muscles and the ligaments, as they are for these parts in ../bake.py: run it for the muscles that changed and for those beside them."""
 import json, os, sys, numpy as np, trimesh
 from scipy.sparse import coo_matrix, diags
 from scipy.spatial import cKDTree
@@ -7,7 +8,7 @@ from trimesh.ray.ray_pyembree import RayMeshIntersector
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sukuelimet'))
 from kirjasto import Keho, TYO
 
-PARTS = sys.argv[1:] or ['FMA7207', 'FMA7208'] # jejunum and ileum
+MUSCLES = '--lihakset' in sys.argv; PARTS = [a for a in sys.argv[1:] if a[:2] != '--'] or ['FMA7207', 'FMA7208'] # jejunum and ileum
 OTHER = {'bone', 'cart', 'tooth', 'lig', 'muscle', 'nerve', 'nervep', 'skin', 'sense', 'fat'} # families of their own in bake.py; the fat under the skin lies in front of everything
 WALL = (120, 255) # the inner wall has one fixed shade, only the cut shows it
 RAYS = 128; K = Keho(); S = np.random.default_rng(1).normal(size=(4000, 3)); S /= np.linalg.norm(S, axis=1, keepdims=True)
@@ -23,9 +24,9 @@ def rays(ids):
     for i in ids: V.append(K.v(i)); F.append(K.f(i) + n); n += len(V[-1])
     return RayMeshIntersector(trimesh.Trimesh(np.concatenate(V), np.concatenate(F), process=False))
 
-os.makedirs(TYO + 'ulos', exist_ok=True); organs = rays([i for i, p in K.P.items() if p['s'] not in OTHER and p['f']])
+os.makedirs(TYO + 'ulos', exist_ok=True); organs = rays([i for i, p in K.P.items() if (p['s'] in ('lig', 'muscle') if MUSCLES else p['s'] not in OTHER) and p['f']])
 for i in PARTS:
-    V, F, G, raw = K.v(i), K.f(i), K.j(i), K.r(i).copy(); wall = (raw[:, 6:8] == WALL).all(1)
+    V, F, G, raw = K.v(i), K.f(i), K.j(i), K.r(i).copy(); wall = (raw[:, 6:8] == WALL).all(1) & (not MUSCLES)
     fine = np.unique(F); X, back = np.unique(V[fine].round(3), axis=0, return_inverse=True); back = back.reshape(-1); at = np.zeros(len(V), int); at[fine] = back; T = at[F]; m = trimesh.Trimesh(X, T, process=False)
     N = np.array(m.vertex_normals); own = np.zeros((len(X), 3)); np.add.at(own, back, raw[fine, 8:11].view(np.int8)/127.); N *= np.where((N*own).sum(1) < 0, -1, 1)[:, None]
     A = np.stack([shade(rays([i]), X, N, min(60, max(6, np.ptp(V, axis=0).max()*.5))), shade(organs, X, N, 45)], 1)
