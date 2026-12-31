@@ -18,7 +18,7 @@
 - **Open Knee(s)**, polvi oks009, Erdemir ym. (Cleveland Clinic), polven nivelrustot, CC BY 4.0 (lisenssi muuttui 16.5.2018), muovattu tämän mallin luihin. https://simtk.org/projects/openknee, lisenssi https://simtk.org/plugins/moinmoin/openknee/Licensing
 - **NHANES 2011–2018**, osien koostumus ja olkavarren ympärys, CC BY 4.0, yhteydet laskettu miehistä. https://doi.org/10.5281/zenodo.7661039
 - **OpenEar**, Sieber ym. 2019, korvakäytävä, välikorva, sisäkorva ja ohimoluun hermot, CC BY 4.0, kevennetty, jaettu osiin ja sovitettu. https://doi.org/10.1038/sdata.2018.297, aineisto https://zenodo.org/records/1473724
-- **AudioEar3D** v1.1, Huang, Wang, Liu, Ni, Zhang, Liu ja Li 2023, korvalehti (näyte 024), CC BY 4.0, siistitty, täydennetty mallinnetulla takapinnalla ja korvakäytävän suulla, kevennetty, sovitettu ja peilattu oikealle. https://doi.org/10.5281/zenodo.7592895
+- **AudioEar3D** v1.1, Huang, Wang, Liu, Ni, Zhang, Liu ja Li 2023, korvalehti (näyte 024), CC BY 4.0, siistitty, täydennetty mallinnetulla takapinnalla ja korvakäytävän suulla, kevennetty, sovitettu ja peilattu oikealle. Myös korvalehden rusto on johdettu tästä pinnasta. https://doi.org/10.5281/zenodo.7592895
 - **Röntgen-, magneetti- ja tietokonetomografiakuvat**, 60 kuvaa avoimista artikkeleista, CC BY. Tekijät ja lisenssit kuvittain: [KUVALAHTEET.md](KUVALAHTEET.md)
 - **MyoSim**, Apache-2.0. https://github.com/MyoHub/myo_sim
 - **OpenSim Gait2392**, malli CC BY 3.0, ja sen esimerkkiaineisto subject01 (kävely). Aineiston sivulla ei ole lisenssiä, ja lupa on varmistamatta. https://github.com/opensim-org/opensim-models

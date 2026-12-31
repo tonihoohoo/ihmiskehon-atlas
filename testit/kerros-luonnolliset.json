@@ -99,6 +99,8 @@
 {"osa": "^Kurkunpään lihakset", "sisalla": "^Nielun kurojalihakset", "syy": "Nielun alempi kurojalihas lähtee kurkunpään rustoista lihasten vierestä.", "max": 1.5},
 {"osa": "^Päännyökkääjälihas", "sisalla": "^Leveä kaulalihas", "syy": "Ohut leveä kaulalihas kulkee aivan päännyökkääjän päällä, ja leikkaus veisi päännyökkääjän pinnan säikeet.", "max": 1.2},
 {"osa": "^(Kaulan ohjaslihas|Kaulan okahaarakevälilihakset|Alempi takimmainen sahalihas)", "sisalla": "^(Pään ohjaslihas|Alempi takimmainen sahalihas)", "syy": "Lihakset lähtevät vierekkäin samoista okahaarakkeista keskiviivalla.", "max": 0.6},
+{"osa": "^Korvalehden rusto", "sisalla": "^(Korvat|Korvalehti)", "syy": "Rustolevy on korvalehden sisällä, ihon alla molemmin puolin.", "max": 2.5},
+{"osa": "^Korvalehden rusto", "sisalla": "^(Ohimo-päälakilihas|Ohimoluu|Korvasylkirauhanen|Ulompi korvak)", "syy": "Ruston tyvi on kiinni päässä ja jatkuu korvakäytävään.", "max": 1.2},
 {"osa": "^Korvat|^Korvalehti", "sisalla": "^Ohimo-päälakilihas|^Korv|^Ohimoluu", "syy": "Korvan tyvi on kiinni päässä: rusto, ohimolihaksen kalvo ja ohimoluu koskettavat toisiaan.", "max": 3.6},
 {"osa": "^Ohimo-päälakilihas", "sisalla": "^Korv", "syy": "Korvan tyvi on kiinni päässä: rusto, ohimolihaksen kalvo ja ohimoluu koskettavat toisiaan.", "max": 3.6},
 {"osa": "^Ohimoluu", "sisalla": "^Korv", "syy": "Korvan tyvi on kiinni päässä: rusto, ohimolihaksen kalvo ja ohimoluu koskettavat toisiaan.", "max": 3.6},
