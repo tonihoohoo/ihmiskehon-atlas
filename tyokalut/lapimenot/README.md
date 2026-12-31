@@ -20,3 +20,13 @@ Työkansio on `/tmp/ty`, ja muodot puretaan sinne: `node tyokalut/sukuelimet/pur
 | Vienti ja asennus | `python3 vie.py loppu.npz ulos/`, sitten `node tyokalut/sukuelimet/asenna.mjs site ulos/` | 1 min |
 
 Asennuksen jälkeen aja `tyokalut/laskenta/laske.sh`. Tarkistukseen: `lista.py` (viat asennetuista muodoista), `tila.py` (vikojen määrä siirron jälkeen), `uudet.py` (kohdat, jotka ovat alkuperäistä huonompia), `ero.py` (kahden siirron ero) ja `kuvat.py` (kuvaparit ennen ja jälkeen; sukupuolielimiä ei piirretä).
+
+## Lihas irti luusta tai elimestä leikkaamatta
+
+`siirra_ehjana.py` siirtää lihasta kokonaisena sileällä siirrolla, joten paksuus, tilavuus ja reunat säilyvät (issue 276). Se liikuttaa vain läpimenojen ympäristöä (`SADE`, 40 mm) eikä anna muiden naapurien läpimenojen syventyä paljon.
+
+`parit.json`: `{"lihaksen tunnus": {"naapurin tunnus": 0.35}}`. Aja repon juuressa: `RAW=/tmp/ty/raw/ JAYKKYYS=.6 TILAVUUS=20 VENYMA=1 python3 tyokalut/lapimenot/siirra_ehjana.py parit.json ulos/`, sitten `node tyokalut/sukuelimet/asenna.mjs site ulos/`. Yksi lihas kestää noin 15 s, pallea 4 min.
+
+- `KATTO`: syvin sallittu läpimeno korjattaville pareille (mm). `VERKKO`: siirtokentän ruudun koko (mm).
+- `IHO=9` pitää lihaksen yhtä syvällä ihon alla kuin ennen. Käytä sitä jalkaterässä ja kädessä, muuten lihas voi tulla ihon läpi liikkeessä (`lapi.mjs`).
+- Jos lihas on naapurin sisällä lähes kokonaan (kielen ulkoiset lihakset) tai kahden osan puristuksessa (poikittainen vatsalihas keuhkon ja kylkiluiden välissä), siirto ei riitä.
