@@ -98,7 +98,21 @@
 {"osa": "^Pallea", "sisalla": "^Välilevy L|kylkiluu|kylkirustot", "syy": "Pallea lähtee alimmista kylkiluista, niiden rustoista ja lannerangan etupinnasta.", "max": 3.6},
 {"osa": "^Kurkunpään lihakset", "sisalla": "^Nielun kurojalihakset", "syy": "Nielun alempi kurojalihas lähtee kurkunpään rustoista lihasten vierestä.", "max": 1.5},
 {"osa": "^Päännyökkääjälihas", "sisalla": "^Leveä kaulalihas", "syy": "Ohut leveä kaulalihas kulkee aivan päännyökkääjän päällä, ja leikkaus veisi päännyökkääjän pinnan säikeet.", "max": 1.2},
-{"osa": "^(Kaulan ohjaslihas|Kaulan okahaarakevälilihakset|Alempi takimmainen sahalihas)", "sisalla": "^(Pään ohjaslihas|Alempi takimmainen sahalihas)", "syy": "Lihakset lähtevät vierekkäin samoista okahaarakkeista keskiviivalla.", "max": 0.6}
+{"osa": "^(Kaulan ohjaslihas|Kaulan okahaarakevälilihakset|Alempi takimmainen sahalihas)", "sisalla": "^(Pään ohjaslihas|Alempi takimmainen sahalihas)", "syy": "Lihakset lähtevät vierekkäin samoista okahaarakkeista keskiviivalla.", "max": 0.6},
+{"osa": "^Korvat|^Korvalehti", "sisalla": "^Ohimo-päälakilihas|^Korv|^Ohimoluu", "syy": "Korvan tyvi on kiinni päässä: rusto, ohimolihaksen kalvo ja ohimoluu koskettavat toisiaan.", "max": 3.6},
+{"osa": "^Ohimo-päälakilihas", "sisalla": "^Korv", "syy": "Korvan tyvi on kiinni päässä: rusto, ohimolihaksen kalvo ja ohimoluu koskettavat toisiaan.", "max": 3.6},
+{"osa": "^Ohimoluu", "sisalla": "^Korv", "syy": "Korvan tyvi on kiinni päässä: rusto, ohimolihaksen kalvo ja ohimoluu koskettavat toisiaan.", "max": 3.6},
+{"osa": "^(Päätejuoste|Näköjuoste|Näköhermoristi|Aivokaari|Etummainen aivoliitos|Alakukkulan varsi|Yläkukkulan varsi|Talamuksen ydinjuoste|Sisäkotelon etuhaara)", "sisalla": "^(Mantelitumake|Hypotalamus|Häntätumake|Näköhermoristi|Näköjuoste|Ulompi polvekenysty|Sisempi polvekenysty|Alakukkula|Yläkukkula|Sivukammio|Kolmas aivokammio|Sisäkotelon etuhaara|Isoaivovarsi)", "syy": "Hermorata alkaa tumakkeesta, päättyy siihen tai kulkee sen läpi tai kammion reunalla.", "max": 3},
+{"osa": "^(Mantelitumake|Hypotalamus|Häntätumake|Näköhermoristi|Näköjuoste|Ulompi polvekenysty|Sisempi polvekenysty|Alakukkula|Yläkukkula|Sivukammio|Sisäkotelon etuhaara|Isoaivovarsi)", "sisalla": "^(Päätejuoste|Näköjuoste|Näköhermoristi|Aivokaari|Etummainen aivoliitos|Alakukkulan varsi|Yläkukkulan varsi|Talamuksen ydinjuoste|Sisäkotelon etuhaara)", "syy": "Hermorata alkaa tumakkeesta, päättyy siihen tai kulkee sen läpi tai kammion reunalla.", "max": 3},
+{"osa": "^(Kammioiden välinen aukko|Sivukammio|Kolmas aivokammio)", "sisalla": "^(Kammioiden välinen aukko|Sivukammio|Kolmas aivokammio)", "syy": "Aivokammiot ovat yhteydessä toisiinsa.", "max": 3},
+{"osa": "^(Pihtipoimu|Takaraivolohko)", "sisalla": "^Sivukammio", "syy": "Valkea aine ja aivokammio työntyvät poimujen ja tumakkeiden sisään.", "max": 3},
+{"osa": "^Aivojen kovakalvo", "sisalla": "luu$|^Silmän liikelihakset|^Ohimolihas", "syy": "Kovakalvo on kiinni kallon sisäpinnassa, ja silmän lihakset lähtevät sen viereltä näköhermokanavan suulta.", "max": 1.2},
+{"osa": "luu$|^Silmän liikelihakset|^Ohimolihas", "sisalla": "^Aivojen kovakalvo", "syy": "Kovakalvo on kiinni kallon sisäpinnassa, ja silmän lihakset lähtevät sen viereltä näköhermokanavan suulta.", "max": 1.2},
+{"osa": "^Kovakalvo \\(silmä\\)", "sisalla": "^Silmän liikelihakset", "syy": "Silmän liikelihakset kiinnittyvät silmän kovakalvoon.", "max": 1},
+{"osa": "^Silmän liikelihakset", "sisalla": "^Kovakalvo \\(silmä\\)", "syy": "Silmän liikelihakset kiinnittyvät silmän kovakalvoon.", "max": 1},
+{"osa": "^(Kyyneltiet|Silmän kehälihas, silmäkuoppaosa)", "sisalla": "^(Kyyneltiet|Silmän kehälihas, silmäkuoppaosa)", "syy": "Silmän kehälihaksen säikeet ympäröivät kyynelpussia.", "max": 1},
+{"osa": "^(Kyynelrauhanen|Yläluomen kohottaja)", "sisalla": "^(Kyynelrauhanen|Yläluomen kohottaja)", "syy": "Yläluomen kohottajan jännekalvo jakaa kyynelrauhasen kahteen lohkoon.", "max": 2.2},
+{"osa": "^Aivoturso|^Sukkulapoimu", "sisalla": "^Aivoturso|^Sukkulapoimu|^Tursopoimu", "syy": "Aivoturso on ohimolohkon poimun sisällä.", "max": 1.8}
 ],
 "jatkokset":[
 {"osa": "^Kiveksen laskimopunos", "syy": "Mutkitteleva laskimopunos, jonka haarat kulkevat vierekkäin."}
