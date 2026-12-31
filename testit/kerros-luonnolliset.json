@@ -79,7 +79,16 @@
 {"osa": "^Ulompi siipilihas", "sisalla": "^Ulompi siipilihas", "syy": "Ulomman siipilihaksen päät yhtyvät samaan kiinnityskohtaan.", "max": 2},
 {"osa": "^Pitkä kaulalihas", "sisalla": "^Pitkä kaulalihas", "syy": "Saman lihaksen osat yhtyvät toisiinsa.", "max": 1},
 {"osa": "^Kaksirunkoinen leukalihas", "sisalla": "^Kaksirunkoinen leukalihas", "syy": "Lihaksen rungot yhdistää välijänne.", "max": 1},
-{"osa": "^(Ohimolihas|Ohimo-päälakilihas|Otsalihas)", "sisalla": "^(Ohimolihas|Ohimo-päälakilihas|Otsalihas)", "syy": "Ohuet lihakset ja niiden kalvot ovat ohimolla kiinni toisissaan.", "max": 1}
+{"osa": "^(Ohimolihas|Ohimo-päälakilihas|Otsalihas)", "sisalla": "^(Ohimolihas|Ohimo-päälakilihas|Otsalihas)", "syy": "Ohuet lihakset ja niiden kalvot ovat ohimolla kiinni toisissaan.", "max": 1},
+{"osa": "^(Kyynärvarren luuvälikalvo|Kyynärnivelen|Värttinäluun rengasside)", "sisalla": "^(Sormien (syvä|pinnallinen) koukistaja|Liereä sisäänkiertäjä|Uloskiertäjälihas)", "syy": "Kyynärvarren lihas lähtee luuvälikalvosta tai kyynärnivelen siteestä.", "max": 4},
+{"osa": "jalkapohja|jalkapohjaside", "sisalla": "^(Nelikulmainen jalkapohjalihas|Isovarpaan (lähentäjä|lyhyt koukistaja))", "syy": "Jalkapohjan lihas lähtee jalkapohjan siteistä.", "max": 4},
+{"osa": "^(Haarautuva side|Telaluun|Kantaluun|Vaajaluiden)", "sisalla": "^Isovarpaan lyhyt ojentaja", "syy": "Lihas lähtee kantaluusta ja kulkee aivan näiden siteiden ja nivelten päällä.", "max": 4},
+{"osa": "^Peukalon (vasta-asettaja|lyhyt loitontaja|lyhyt koukistaja)", "sisalla": "^Peukalon (vasta-asettaja|lyhyt loitontaja|lyhyt koukistaja)", "syy": "Peukalonpallon lihakset lähtevät samasta paikasta, ja niiden säikeet yhtyvät.", "max": 1.5},
+{"osa": "^(Käden käämilihakset|Käden selänpuoleiset luuvälilihakset|Kämmenenpuoleiset luuvälilihakset)", "sisalla": "^Sormien ojentaja", "syy": "Lihaksen jänne liittyy ojentajan jänteeseen sormen selkäpuolella.", "max": 1.5},
+{"osa": "^Pikkuvarpaan loitontaja", "sisalla": "^Nelikulmainen jalkapohjalihas", "syy": "Lihakset lähtevät kantaluusta vierekkäin.", "max": 0.8},
+{"osa": "^Jalkapöydänluiden tyvien väliset", "sisalla": "^Jalan selänpuoleiset luuvälilihakset", "syy": "Luuvälilihas lähtee jalkapöydänluiden tyvistä siteiden vierestä.", "max": 2.5},
+{"osa": "^Isovarpaan loitontaja", "sisalla": "^Isovarpaan lyhyt koukistaja", "syy": "Lihakset lähtevät vierekkäin jalan sisäreunalta; leikkaus jättäisi lyhyen koukistajan päähän ohuen koukun.", "max": 2.2},
+{"osa": "^Isovarpaan lyhyt koukistaja", "sisalla": "^Isovarpaan loitontaja", "syy": "Lihakset lähtevät vierekkäin jalan sisäreunalta; leikkaus jättäisi lyhyen koukistajan päähän ohuen koukun.", "max": 2.2}
 ],
 "jatkokset":[
 {"osa": "^Kiveksen laskimopunos", "syy": "Mutkitteleva laskimopunos, jonka haarat kulkevat vierekkäin."}

@@ -117,10 +117,16 @@ def mend(V, F, log): # small holes, flaps and turned triangles; if that is not e
     A, B = igl.marching_cubes(d, g, int(n[0]), int(n[1]), int(n[2]), 0.)[:2]; m = solid(A, B)
     if m is not None: log.append('kuori tehty uudelleen'); m = m.simplify(.08)
     return m
-def core(Q, lo, hi, tree, reach, sink, film): # the inside of the parts Q taken as one body, sink mm under its surface, within a box
+def core(Q, lo, hi, tree, reach, sink, film, body=None): # the inside of the parts Q taken as one body, sink mm under its surface, within a box
     Q = [weld(q) for q in Q]; Q = [q for q in Q if (q[0].min(0) < hi).all() and (q[0].max(0) > lo).all()]
     if not Q: return None
     a, b = np.maximum(lo, np.min([q[0].min(0) for q in Q], 0)) - 1, np.minimum(hi, np.max([q[0].max(0) for q in Q], 0)) + 1; n = np.maximum(((b - a)/VOXEL).astype(int) + 2, 3); g = np.stack(np.meshgrid(*[a[c] + VOXEL*np.arange(n[c]) for c in (2, 1, 0)], indexing='ij'), -1)[..., ::-1].reshape(-1, 3); near = np.flatnonzero(np.isfinite(tree.query(g, distance_upper_bound=reach)[0])); d = np.full(len(g), -1.) # only the surroundings of the ligament
+    if body is not None and len(near) > 3e5: # and of a long muscle only the places where it is in or beside the parts Q: looked for on a coarse grid first
+        c = g[near][(np.round((g[near] - a)/VOXEL).astype(int)%4 == 0).all(1)]; e = np.full(len(c), -9.)
+        for W, G in Q: e = np.maximum(e, inside(c, W.astype(float), G.astype(np.int64))[0])
+        k = e > -2.6; c = c[k]; c = c[inside(c, *body)[0] > -2.6]
+        if not len(c): return None
+        near = near[np.isfinite(cKDTree(c).query(g[near], distance_upper_bound=3)[0])]
     for W, G in Q:
         k = near[((g[near] > W.min(0) - 1) & (g[near] < W.max(0) + 1)).all(1)]
         if len(k): d[k] = np.maximum(d[k], inside(g[k], W.astype(float), G.astype(np.int64))[0])
@@ -159,7 +165,7 @@ def part(a):
         v0 = B.volume()
         hard = [q for q in cut if K.P[q]['s'] == 'bone' or 'rusto' in K.P[q]['n']]; 
         for q in ([hard] if hard else []) + [[q] for q in cut if q not in hard]:
-            c = core(q, *box, 14 if v0 > 8000 else 6, -.3 if up and i == up[1] and q is not hard or q[0] in clear else deep[0] if deep and q is hard else deep[1] if deep and K.P[q[0]]['s'] == 'lig' else SINK, q is hard and any('nivelrusto' in j for j in q)) # a capsule stays clear of the ligaments on it
+            c = core(q, *box, 14 if v0 > 8000 else 6, -.3 if up and i == up[1] and q is not hard or q[0] in clear else deep[0] if deep and q is hard else deep[1] if deep and K.P[q[0]]['s'] == 'lig' else SINK, q is hard and any('nivelrusto' in j for j in q), (X, F)) # a capsule stays clear of the ligaments on it
             if c is None: continue
             v = B.volume(); B = B - c
             if v - B.volume() > .02*v0: log.append('%s -%.0f %%' % (K.P[q[0]]['n'] + (' ym.' if len(q) > 1 else ''), 100*(v - B.volume())/v0))
