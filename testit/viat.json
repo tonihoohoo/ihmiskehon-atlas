@@ -724,6 +724,21 @@
    "laji": "luonnollinen",
    "kohde": "^Z90f64\\|Zad4a2\\|puoli$",
    "syy": "Tukikalvon ja polvilumpion jänteen reunat kulkevat vierekkäin, mutta kiinnittyvät erikseen polvilumpioon ja sääriluuhun (yleinen anatominen tieto, issue 230)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^varvas3_tyvi_kapseli_[LR]\\|reuna$",
+   "syy": "Kapselin reuna on irti luusta kuin kupin reuna. Kapselit korjataan nivel kerrallaan (issue 226)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^varvas4_tyvi_kapseli_[LR]\\|reuna$",
+   "syy": "Kapselin reuna on irti luusta kuin kupin reuna. Kapselit korjataan nivel kerrallaan (issue 226)"
+  },
+  {
+   "laji": "vika",
+   "kohde": "^varvas5_tyvi_kapseli_[LR]\\|reuna$",
+   "syy": "Kapselin reuna on irti luusta kuin kupin reuna. Kapselit korjataan nivel kerrallaan (issue 226)"
   }
  ],
  "muoto": []
