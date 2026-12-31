@@ -97,7 +97,7 @@ Merkinnät ovat tiedostossa `testit/tarkistus.json`, yksi osa rivillä. Komento 
 
 ## Versiot
 
-Versio on tiedoston `site/data/tietoa.json` kohdassa `versio`. Kun kokonaisuus valmistuu, yhdistäjä nostaa numeron ja kirjoittaa muutokset tiedostoon `MUUTOKSET.md` omassa PR:ssään. CI tekee tagin (`v0.9.0`). Pikkukorjauksia ei tarvitse numeroida erikseen.
+Versio on tiedoston `site/data/tietoa.json` kohdassa `versio`. `MUUTOKSET.md`:n luku Seuraava versio pidetään ajan tasalla numerosta riippumatta, katso [Versio ja muutosluettelo](#versio-ja-muutosluettelo). Numero nostetaan omistajan luvalla: luku Seuraava versio saa numeron ja päivän, ja CI tekee tagin (`v0.9.0`). Pikkukorjauksia ei tarvitse numeroida erikseen.
 
 ## CI
 
@@ -188,7 +188,7 @@ Git ei osaa yhdistää näitä tiedostoja: `site/data/*.muoto.json`, `site/data/
 
 ### Versio ja muutosluettelo
 
-Älä muuta PR:ssä versionumeroa, `MUUTOKSET.md`:tä tai `tietoa.json`:n kohtaa `versio`, koska ne menisivät ristiin joka kerta. Yhdistäjä tekee yhdestä tai useammasta yhdistetyn PR:n kuvauksesta version omana PR:nään, johon tulee vain numero ja muutokset.
+Älä muuta PR:ssä versionumeroa, `MUUTOKSET.md`:tä tai `tietoa.json`:n kohtaa `versio`, koska ne menisivät ristiin joka kerta. Kun kerros tai muu kokonaisuus on yhdistetty, yhdistäjä lisää sen muutokset PR:ien kuvauksista `MUUTOKSET.md`:n lukuun Seuraava versio omana PR:nään. Mukaan tulee vain se, minkä käyttäjä huomaa, lyhyesti. Jos lukua ei ole, tee se luettelon alkuun.
 
 ### Kun PR:t menevät ristiin
 
