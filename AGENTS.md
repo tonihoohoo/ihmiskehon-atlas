@@ -183,6 +183,7 @@ Git ei osaa yhdistää näitä tiedostoja: `site/data/*.muoto.json`, `site/data/
 | Tiedosto | Milloin tehdään | Millä |
 |---|---|---|
 | `site/index.html`:n tiivisteet ja `laskuri.js`:n leima | CI tekee ne aina. Paikallisesti ennen testejä. Jos ne menevät ristiin, ota jompikumpi ja aja uudelleen. | `python3 tyokalut/leima.py site` |
+| Sivun Tietoa mallista luvut, `site/data/tietoa.json` | Samalla kuin leimat. Osien, liikkeiden, sairauksien ja kuvien määrät lasketaan mallista, joten niitä ei muuteta käsin. | `tyokalut/tietoluvut.py`, jonka `leima.py` ajaa |
 | `site/data/alku.muoto.json`, `leikkaus.muoto.json`, `nakyvat.json` | muotovarauksen haltija, kun muoto muuttui | `KIRJASTOT=<node_modules> bash tyokalut/laskenta/laske.sh site`, katso [ohje](tyokalut/laskenta/README.md). Tekee myös leimat. |
 
 ### Versio ja muutosluettelo
