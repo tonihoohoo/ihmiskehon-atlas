@@ -1,6 +1,8 @@
 # leima.py <julkaisu>: marks every script, style sheet and data file with its content in index.html, so that a browser never puts an old file together with a new one. Can be run again.
 import hashlib,json,os,re,sys
+import tietoluvut
 J=sys.argv[1].rstrip('/')+'/';H=lambda f:hashlib.sha1(open(J+f,'rb').read()).hexdigest()[:8]
+tietoluvut.kirjoita(J)  # the numbers on the page Tietoa mallista, before its file is marked
 # the worker does not see the import map: the mark goes into its own file
 w=open(J+'laskuri.js',encoding='utf8').read();n=re.sub(r"from '\./liike\.js(?:\?v=\w+)?'",f"from './liike.js?v={H('liike.js')}'",w);assert './liike.js?v=' in n
 if n!=w:open(J+'laskuri.js','w',encoding='utf8').write(n)
