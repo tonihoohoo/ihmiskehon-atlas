@@ -2,6 +2,57 @@
 
 Numerointi: ensimmäinen numero on 1, kun [milestone 1.0](https://github.com/tonihoohoo/ihmiskehon-atlas/milestone/1) on valmis. Keskimmäinen kasvaa uusista ominaisuuksista ja viimeinen korjauksista. Avoinna oleva versio näkyy sivun kohdassa Tietoa mallista.
 
+## Seuraava versio
+
+Nämä muutokset ovat jo sivulla. Ne saavat versionumeron, kun kokonaisuus julkaistaan. Mukana on versiosta 0.46.0 lähtien tehty työ 31.12.2026 asti.
+
+**Lisätty**
+- Rakenteen osat ovat puumaisessa luettelossa kerroksittain ja alueittain. Osia voi hakea, suodattaa, piilottaa ja haalentaa, ja valinnan voi kumota.
+- Tumma ja vaalea ulkoasu laitteen asetuksen mukaan. Sen voi vaihtaa myös napista.
+- Suurennetut leikkausmallit: kynnen, hampaan, luun ja lihaksen rakenne. Lihaksen supistumista voi säätää.
+- Nenäontelo: sieraimista pääsee nenänieluun asti.
+- Napa on oikea kuoppa, ja siihen tulevat siteet ovat omia osiaan.
+- Liikkeessä saa näkyviin suonet ja lihasten rajat ihon läpi.
+- Sukupuolielinten ja peräaukon alue on oletuksena sumennettu, myös tallennetussa kuvassa. Sumennuksen saa pois kytkimellä.
+- Hiukset ja karvat voi piilottaa erikseen.
+
+**Parannettu**
+- Mallia käydään läpi kerros kerrallaan. Luut, rustot, nivelsiteet, aivot, sisäelimet sekä osa lihaksista ja suonista sopivat paremmin naapureihinsa eivätkä mene yhtä paljon toistensa sisään.
+- Jänteet, siteet ja nivelkapselit ovat ehjempiä ja kiinni luissaan, muun muassa akillesjänne, jalkapohjan jännekalvo sekä varpaiden nivelet.
+- Hermot ja suonet kulkevat lihasten välistä eivätkä niiden läpi.
+- Imusolmukkeet ovat oikeilla paikoillaan ja pavun muotoisia.
+- Iho: kasvojen sävyt ja valo, nenä ja sieraimet, korvan liitos päähän, jalkaterät, varpaat ja kynnet näyttävät luonnollisemmilta. Vartalon karvat ovat vaaleampia.
+- Pintasuonet näkyvät himmeinä koko kehossa, myös jalkaterissä.
+- Liikkeet: kädet pitävät kiinni palloista ja laatikoista, pallot lentävät ja pomppivat luonnollisesti, eikä kyynärvarsi ohene, kun kämmen kääntyy.
+- Vapaa asento: käsi pysähtyy vartaloon, tanko kulkee otteen suuntaisesti, ja paino on nilkkojen edessä kuten seisovalla ihmisellä.
+- Virtsan esittely: rakko täyttyy ja tyhjenee määrän mukaan, ja virtsa näkyy virtsanjohtimissa.
+- Kahdellatoista rakenteella on yleisemmin käytetty suomenkielinen nimi.
+- Tietoa mallista kertoo nykyisen tilan ja puutteet, ja sen luvut lasketaan mallista.
+
+**Nopeampi**
+- Mallin pyöritys, liikkeet ja lähikuvat ovat kevyempiä. Kuvan tarkkuus ei enää putoa turhaan latauksen aikana tai näytön tahdin vaihtuessa.
+- Ladatut muodot säilyvät laitteella. Päivityksen jälkeen haetaan vain muuttuneet tiedostot.
+
+**Korjattu**
+- Leikkaus: aivot ja elinten välit eivät ole enää onttoja, ja leikattu iho näyttää kehon sisuksen.
+- Klikkaus valitsee sen osan, joka kuvassa näkyy.
+- Karvat ja silmät eivät enää katoa puhelimessa, eikä vasen silmä katoa mallia liikutettaessa.
+- Keskeneräistä mallia ei näytetä latauksen aikana.
+- Varjot eivät väpätä, kun malli pysähtyy.
+- Jalkapohja ei repeä lattian lähellä, ja lihakset pysyvät paremmin ihon alla kyykyssä, maastavedossa ja kehonkoostumuksessa.
+- Rinta ei pullistu liikaa, kun lihasmassaa lisätään.
+- Räjäytyksessä iho häipyy pois eikä jää kehon eteen.
+- Vammat ja sairaudet: puuttuvat suonet ja välilevyt on lisätty, ja merkit osuvat oikeisiin kohtiin.
+- Röntgenkuvassa molemmat silmäkuopat näkyvät samanlaisina.
+- Keho palaa paikalleen, kun Rakenne-välilehdelle palataan.
+
+**Poistettu**
+- Visa, kipukartta, esittelyt ja kameran automaattinen kierto.
+
+**Lisenssit**
+- Ohjelmakoodin lisenssi on PolyForm Noncommercial 1.0.0. Malli on edelleen CC BY-SA 4.0.
+- Lähdeluettelo vastaa aineistojen nykyisiä ehtoja. Kävelyn, juoksun ja takakyykyn mittausaineistojen lisenssi on varmistamatta.
+
 ## 0.46.0, 28.12.2026
 
 **Parannettu**
