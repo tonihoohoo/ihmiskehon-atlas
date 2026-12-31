@@ -19,6 +19,8 @@ for i in sys.argv[4:]:
     if R:
         N = T.query_ball_point(X, 2*R); d = np.array([(d[k]*(w := np.exp(-((X[k] - X[j])**2).sum(1)/(R*R)))[:, None]).sum(0)/w.sum() for j, k in enumerate(N)])
     d *= float(os.environ.get('OSUUS', 1))
+    e = np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); l0, l1 = (np.linalg.norm(q[e[:, 0]] - q[e[:, 1]], axis=1) for q in (X, X + (Z - V)[np.unique(bb, return_index=True)[1]]))
+    if np.median(l1/np.maximum(l0, 1e-6)) > 1.3: print(i, 'kulmat ovat eri järjestyksessä kuin RAW:ssa, ohitetaan'); continue
     if np.linalg.norm(d, axis=1).max() > 12: print(i, 'siirto yli 12 mm: onko RAW oikea?'); continue
     if i in A: s = np.clip((cKDTree(np.vstack(A[i])).query(X)[0] - 2)/10, 0, 1); d *= (s*s*(3 - 2*s))[:, None]
     Y = X + d; r = K.r(i).copy(); Z = Y[bb]; r[:, :6] = np.round((Z - K.lo)/K.sc*65535).astype('<u2').view(np.uint8).reshape(-1, 6); a, c = (np.array(igl.per_vertex_normals(p, F.astype(np.int64))) for p in (X, Y)); g = r[:, 8:11].copy().view(np.int8)/127. + np.nan_to_num(c - a)[bb]; g /= np.maximum(np.linalg.norm(g, axis=1), 1e-9)[:, None]; r[:, 8:11] = np.round(g*127).astype(np.int8).view(np.uint8)

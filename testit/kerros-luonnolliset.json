@@ -237,7 +237,9 @@
 {"osa": "^Lapaluun nivelkuopan nivelrusto", "sisalla": "^Olkanivelen rustoreunus", "max": 1.4, "syy": "Rustoreunus on kiinni nivelkuopan reunassa."},
 {"osa": "^(Rintalastan ja solisluun takimmainen side|Rintalasta-solisluunivelen nivelkapseli)", "sisalla": "^Kylkiluun ja solisluun välinen side", "max": 1.3, "syy": "Siteet kiinnittyvät vierekkäin solisluun alapintaan ja 1. kylkirustoon."},
 {"osa": "^(Sisempi nivelkierukka|Ulomman nivelkierukan ja reisiluun takimmainen side)", "sisalla": "^Takaristiside", "max": 1.9, "syy": "Kierukan takasarvi ja sen side kiinnittyvät aivan ristisiteen viereen."},
-{"osa": "^Risti-istuinkyhmyside", "sisalla": "^Risti-istuinkyhmyside", "max": 3, "syy": "Vasemman ja oikean siteen säikeet kohtaavat ristiluun takapinnalla."}
+{"osa": "^Risti-istuinkyhmyside", "sisalla": "^Risti-istuinkyhmyside", "max": 3, "syy": "Vasemman ja oikean siteen säikeet kohtaavat ristiluun takapinnalla."},
+{"osa": "^Vaajaluiden ja veneluun väliset selkäpuolen siteet", "sisalla": "^(Veneluu|Sisempi vaajaluu)", "max": 1.5, "syy": "Side kiinnittyy luiden pintaan."},
+{"osa": "^Rintalasta-solisluunivelen nivelkapseli", "sisalla": "^(Solisluu|Solisluiden välinen side)", "max": 1.9, "syy": "Kapseli kiinnittyy solisluun päähän ja yhtyy solisluiden väliseen siteeseen."}
 ],
 "jatkokset":[
 {"osa": "^Kiveksen laskimopunos", "syy": "Mutkitteleva laskimopunos, jonka haarat kulkevat vierekkäin."}
@@ -253,6 +255,8 @@
 {"osa": "^(Keskimmäinen napaside|Sivumpi napaside|Napalaskimojänne|Navan arpikudos)", "syy": "Sikiöaikaisen suonen tai virtsatiehyen jäänne vatsan seinämässä, ei luiden välinen side."},
 {"osa": "^(Välilihan keskus|Peräaukon ja häntäluun välinen side)", "syy": "Pää kiinnittyy lantionpohjan ja peräaukon lihaksiin."},
 {"osa": "^Häpyliitos", "syy": "Rustolevy, joka on kiinni häpyluissa sivuiltaan."},
-{"osa": "^Siittimen ripustinside", "syy": "Leveä levy, joka on kiinni häpyliitoksessa ja jännesaumassa keskeltä. Mitatut päät ovat sen sivureunat."}
+{"osa": "^Siittimen ripustinside", "syy": "Leveä levy, joka on kiinni häpyliitoksessa ja jännesaumassa keskeltä. Mitatut päät ovat sen sivureunat."},
+{"osa": "^Risti-istuinkyhmyside R", "syy": "Mitattu pää on siteen sirppimäinen jatke istuinkyhmyn sisäreunalla."},
+{"osa": "^Vaajaluiden ja veneluun väliset selkäpuolen siteet L", "syy": "Leveän levyn kulmat kaareutuvat luiden reunan yli. Levy on kiinni luissa keskeltä."}
 ]
 }
