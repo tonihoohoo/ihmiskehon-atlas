@@ -227,7 +227,7 @@ function outfit(p) {
 /* ---------- views ---------- */
 const skull = p => p.s === 'tooth' || (p.s === 'bone' && (p.r === 'paa' || /mandible|maxilla/.test(p.en)));
 const heartish = p => p.s === 'heart' || /coronary|cardiac|veins of left ventricle/.test(p.en) || /^(Nouseva aortta|Aortan kaari|Yläonttolaskimo|Keuhkovaltimorunko)/.test(p.n);
-// The measured auricle is true to size and stands apart from the skin, which has an ear of its own: it is shown in the ear view and when looked at alone
+// The measured auricle is true to size and stands apart from the skin, which has an ear of its own: it is shown in the ear view, in the list and when looked at alone
 const auricle = p => p.id.startsWith('korvalehti_'), EAR = [["Helix",87.2,-89.8,1544.1],["Antihelix",78.8,-81.5,1519.3],["Scapha",85.3,-78.4,1526.6],["Fossa triangularis",72.8,-90.8,1536.7],["Cymba conchae",69.5,-83.2,1523.7],["Cavum conchae",65.1,-84.5,1510.2],["Tragus",67.3,-98.4,1512.5],["Incisura intertragica",66.1,-97.2,1504.5],["Antitragus",71.4,-90.6,1507.8],["Korvannipukka",75.9,-95.2,1495.4]]; // names on it, mm
 let earMode = 2;
 const VIEWS = {
@@ -520,6 +520,7 @@ function setView(k, quiet, side = 'L') {
   const limb = !zone && /^kasi$|^kasisiteet$|^jalkatera$|^jalkasiteet$/.test(k); if (limb || k === 'kasi') for (const p of P) if (p.id.startsWith('kasi_jannekalvo')) faint.add(p.k); if (limb) for (const p of P) if (p.m && f(p) && p.rbox.max.y - p.rbox.min.y > (k[0] === 'j' ? 3 : 1.9)) faint.add(p.k); // what reaches far up the limb is only an outline
   if (k === 'hammas') for (const p of P) if (p.en === 'mandible') faint.add(p.k);
   if (k === 'korva') for (const p of P) if (auricle(p)) {if (earMode === 1) faint.add(p.k); else if (!earMode) hidden.add(p.k);} // whole, as an outline round the small parts, or off
+  if (k === 'paa') for (const p of P) if (auricle(p)) hidden.add(p.k); // the skin is off, so the ear is its cartilage; the auricle comes back from the list
   $('korva').hidden = k !== 'korva';
   if (!quiet) hint(); if (plane) $('cutpos').value = .5; setEx(k === 'hammas' ? .7 : f ? 0 : ex > .02 && !quiet ? 0 : ex); apply(); const near = zone && (k !== 'korva' || earMode > 1) ? of(zone.focus) : limb ? live().filter(p => p.s === 'bone') : nainen.on ? nainen.near(k, live()) : k === 'korva' && earMode < 2 ? [...live(), ...earMode ? P.filter(p => p.m && p.e === 'L' && auricle(p)) : []].filter(p => /cochlea|semicirc|malleus|incus|stapes|tympanic/.test(p.en) || auricle(p)) /* an outline is not among the live ones, but it must fit in the picture */ : k === 'hammas' ? live().filter(p => p.ham !== undefined) : k === 'polvi' ? live().filter(p => /patella/.test(p.en) || p.s === 'lig' && p.rbox.max.y - p.rbox.min.y < 1.5) : []; frame(near.length ? near : nainen.on && !f ? P.filter(p => p.m && st(p)) : live(), plane ? CUTDIR[plane] : k === 'korva' && earMode < 2 ? [.18,.22,1] : zone ? zone.puoli && limbSide === 'R' ? [-zone.suunta[0], zone.suunta[1], zone.suunta[2]] : zone.suunta : DIR[k] || DIR.koko); F?.kuvaView?.(k);
   if (!quiet) link(k === 'koko' ? '' : k);
@@ -650,7 +651,7 @@ const backTo = () => 'Takaisin: ' + VIEWS[before.view][0];
 function putAway() {
   if (browser) {const far = apart() && !sel, can = hidden.size > 0; gone.hidden = !far && !can; goneL.hidden = true; goneR.replaceChildren(...(can ? [button('Kumoa piilotus', () => browser.undo())] : []), ...(far ? [button(backTo(), () => goBack())] : [])); return;}
   const far = apart() && !sel;
-  const L = [...hidden].map(k => P[k]).filter(p => p && !(view === 'korva' && auricle(p))).reverse(); gone.hidden = !L.length && !far; if (L.length < 2) goneL.hidden = true; goneR.replaceChildren(...(far ? [button(backTo(), () => goBack())] : [])); if (!L.length) return;
+  const L = [...hidden].map(k => P[k]).filter(p => p && !((view === 'korva' || view === 'paa') && auricle(p))).reverse(); gone.hidden = !L.length && !far; if (L.length < 2) goneL.hidden = true; goneR.replaceChildren(...(far ? [button(backTo(), () => goBack())] : [])); if (!L.length) return;
   const last = button('Palauta ' + nameOf(L[0])[0].toLowerCase() + nameOf(L[0]).slice(1), () => bring([L[0]])); last.className = 'eka'; goneR.append(last);
   if (L.length > 1) {const n = button(`Piilotetut (${L.length})`, () => {goneL.hidden = !goneL.hidden; putAway();}); n.setAttribute('aria-expanded', !goneL.hidden); goneR.append(n);}
   if (goneL.hidden) return; const y = goneL.querySelector('ul')?.scrollTop || 0, u = html('ul'); for (const p of L) {const li = html('li'), s = html('span'), b = button('Palauta', () => bring([p])); s.textContent = nameOf(p); b.setAttribute('aria-label', 'Palauta ' + nameOf(p)); li.append(s, b); u.append(li);}

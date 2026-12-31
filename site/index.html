@@ -118,6 +118,6 @@ var vaihe = (function () {
 function loadFail(t, f) {var p = document.getElementById('loadt'); if (!p) return; p.textContent = t; document.getElementById('load').className = 'vika'; document.getElementById('loadp').hidden = true; vaihe.all(); var r = document.getElementById('retry'); r.hidden = false; if (f) r.onclick = f;}
 addEventListener('error', function (e) {if (e.target.id === 'main') loadFail('Lataus epäonnistui. Tarkista verkkoyhteys.'); else if (/webgl/i.test(e.message || '')) loadFail('Selain ei pysty näyttämään kolmiulotteista kuvaa. Kokeile toista selainta tai laitetta.');}, true);
 </script>
-<script type="module" id="main" src="atlas.js?v=97f65030"></script>
+<script type="module" id="main" src="atlas.js?v=f388021d"></script>
 </body>
 </html>
