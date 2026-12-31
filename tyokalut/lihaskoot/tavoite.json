@@ -1,0 +1,27 @@
+{
+ "alue": "reisi ja pakara",
+ "selite": "Lihasten tavoitekoot yhdellä puolella, cm³. Mallin lihasten yhteiskoko on jaettu samassa suhteessa kuin 49 mitatulla miehellä (Riem ym. 2026, https://doi.org/10.1152/japplphysiol.00772.2025). Luvut ovat omia vertailulukuja, eivät artikkelin taulukosta. Saman ryhmän lihakset kasvavat samassa suhteessa.",
+ "z": [330, 1062],
+ "ryhmat": {
+  "Iso pakaralihas": [["Iso pakaralihas"], 722],
+  "Pieni pakaralihas": [["Pieni pakaralihas"], 83],
+  "Räätälinlihas": [["Räätälinlihas"], 128],
+  "Suora reisilihas": [["Suora reisilihas"], 213],
+  "Ulompi ja keskimmäinen reisilihas": [["Ulompi reisilihas", "Keskimmäinen reisilihas"], 966],
+  "Sisempi reisilihas": [["Sisempi reisilihas"], 389],
+  "Kaksipäinen reisilihas, pitkä pää": [["Kaksipäinen reisilihas, pitkä pää"], 177],
+  "Kaksipäinen reisilihas, lyhyt pää": [["Kaksipäinen reisilihas, lyhyt pää"], 89],
+  "Puolikalvoinen lihas": [["Puolikalvoinen lihas"], 209],
+  "Puolijänteinen lihas": [["Puolijänteinen lihas"], 168],
+  "Iso ja pienin lähentäjälihas": [["Iso lähentäjälihas", "Pienin lähentäjälihas"], 485],
+  "Pitkä lähentäjälihas": [["Pitkä lähentäjälihas"], 136],
+  "Lyhyt lähentäjälihas": [["Lyhyt lähentäjälihas"], 78],
+  "Hoikkalihas": [["Hoikkalihas"], 83],
+  "Harjannelihas": [["Harjannelihas"], 53],
+  "Keskimmäinen pakaralihas": [["Keskimmäinen pakaralihas"], 267],
+  "Leveän peitinkalvon jännittäjä": [["Leveän peitinkalvon jännittäjä"], 60]
+ },
+ "pyoristys": {"Kaksipäinen reisilihas, pitkä pää": 45, "Puolikalvoinen lihas": 30, "Suora reisilihas": 30, "Hoikkalihas": 30},
+ "pyoristyksen_sade": 4,
+ "liikkuvat_siteet": ["Suoliluu-sääriside", "Nelipäisen reisilihaksen jänne"]
+}
