@@ -1,12 +1,12 @@
 # Flattened or twisted vessels are drawn again as round tubes (issue 189): RAW=raw/ python3 tyokalut/luut/pyorista.py ulos/ id …
-# The middle line comes from the old surface: it is cut into bands by the distance from one end, each band gives a point, and the girth of the band gives the radius, so that a flat vessel becomes a round one of the same girth. The tubes are swept along the line and joined at the forks.
+# The middle line comes from the old surface: it is cut into bands by the distance from one end, each band gives a point, and the girth of the band gives the radius, a little less where it is flat. The tubes are swept along the line and joined at the forks.
 # Computed from the model itself, nothing is measured from people. Look at each part afterwards; joints with the next vessel are made with suonten_paat.py.
 import sys, os, json, numpy as np, igl, manifold3d as m3
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components, dijkstra, minimum_spanning_tree
 from scipy.spatial import cKDTree
 from vaista import K, mesh
-STEP, SIDES, LEAST, MOST = 1.2, 12, .35, float(os.environ.get('RMAX', 12)) # mm between the points of the middle line, corners of a ring, least and greatest radius
+STEP, SIDES, LEAST, SLIM, MOST = 1.2, int(os.environ.get('KULMIA', 12)), .35, .65, float(os.environ.get('RMAX', 12)) # mm between the points of the middle line, corners of a ring, least radius, share of the girth left for a wholly flat vessel, greatest radius
 def edges(F): return np.unique(np.sort(np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1), axis=0)
 def graph(X, F):
     e = edges(F); w = np.maximum(np.linalg.norm(X[e[:, 0]] - X[e[:, 1]], axis=1), 1e-6); return coo_matrix((np.r_[w, w], (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), shape=(len(X),)*2).tocsr()
@@ -23,8 +23,11 @@ def line(X, F): # points, radii and links of the middle line of one piece
     g = graph(X, F); s = int(dijkstra(g, indices=0).argmax()); D = dijkstra(g, indices=s); t = D[F].mean(1); n = max(2, int(round(D.max()/STEP))); h = D.max()/n; b = np.minimum((t/h).astype(int), n - 1)
     e = np.sort(np.stack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]], 1).reshape(-1, 2), 1); f = np.repeat(np.arange(len(F)), 3); o = np.lexsort(e.T); e, f = e[o], f[o]; same = (e[1:] == e[:-1]).all(1); a, c = f[:-1][same], f[1:][same]; ok = b[a] == b[c]
     N, C = connected_components(coo_matrix((np.ones(ok.sum()), (a[ok], c[ok])), shape=(len(F),)*2), directed=False); T = X[F]; A = np.linalg.norm(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]), axis=1)/2 + 1e-9; S = np.bincount(C, A, N); P = np.stack([np.bincount(C, A*T.mean(1)[:, k], N)/S for k in range(3)], 1)
-    L = np.unique(np.sort(np.stack([C[a[~ok]], C[c[~ok]]], 1), 1), axis=0); grad = np.zeros(N) # how fast the distance grows over the band: its true height
-    lo = np.full(N, np.inf); hi = np.full(N, -np.inf); np.minimum.at(lo, C, D[F].min(1)); np.maximum.at(hi, C, D[F].max(1)); return P, S/(2*np.pi*np.minimum(h, np.maximum(hi - lo, .3*h))), L[L[:, 0] != L[:, 1]], S
+    L = np.unique(np.sort(np.stack([C[a[~ok]], C[c[~ok]]], 1), 1), axis=0); m = T.mean(1) - P[C]; cov = np.zeros((N, 3, 3)); np.add.at(cov, C, (A[:, None, None]*(m[:, :, None]*m[:, None, :] + (np.einsum('nki,nkj->nij', T, T)/3 - T.mean(1)[:, :, None]*T.mean(1)[:, None, :])/4)))
+    own = connected_components(coo_matrix((np.ones(len(L)), (L[:, 0], L[:, 1])), shape=(N, N)), directed=False)[1]; o = np.argsort(F.ravel(), kind='stable'); v, c = F.ravel()[o], np.repeat(C, 3)[o]; k = np.flatnonzero((v[1:] == v[:-1]) & (own[c[1:]] != own[c[:-1]])); u = {} # stretches that hang together by one corner only
+    for q in k: u.setdefault(tuple(sorted((own[c[q]], own[c[q + 1]]))), (c[q], c[q + 1]))
+    if u: L = np.vstack([L, np.array(list(u.values()))])
+    lo = np.full(N, np.inf); hi = np.full(N, -np.inf); np.minimum.at(lo, C, D[F].min(1)); np.maximum.at(hi, C, D[F].max(1)); return P, S/(2*np.pi*np.minimum(h, np.maximum(hi - lo, .3*h))), L[L[:, 0] != L[:, 1]], cov
 def ways(n, L): # the line as ways from fork to fork
     nb = [[] for _ in range(n)]
     for a, b in L: nb[a].append(b); nb[b].append(a)
@@ -40,9 +43,10 @@ def ways(n, L): # the line as ways from fork to fork
             out.append(w)
     return out, nb
 def tree(P, r, L): # small loops are opened, bumps of the old surface that are no branches are left out
-    n = len(P); T = minimum_spanning_tree(coo_matrix((np.linalg.norm(P[L[:, 0]] - P[L[:, 1]], axis=1) + 1e-6, (L[:, 0], L[:, 1])), shape=(n, n))).tocoo(); L = np.stack([T.row, T.col], 1)
+    n = len(P); T = minimum_spanning_tree(coo_matrix((np.linalg.norm(P[L[:, 0]] - P[L[:, 1]], axis=1) + 1e-6, (L[:, 0], L[:, 1])), shape=(n, n))).tocoo(); M = np.stack([T.row, T.col], 1); G = coo_matrix((np.r_[T.data, T.data], (np.r_[T.row, T.col], np.r_[T.col, T.row])), shape=(n, n)).tocsr(); have = {tuple(sorted(q)) for q in M}; more = [q for q in L if tuple(sorted(q)) not in have]
+    L = np.array(list(M) + [q for q in more if dijkstra(G, indices=q[0])[q[1]] > 3 + 3*min(r[q[0]], r[q[1]])]) # a wide loop is an arcade of the vessel and stays
     while True:
-        W, nb = ways(n, L); deg = np.array([len(q) for q in nb]); far = [(np.linalg.norm(np.diff(P[w], axis=0), axis=1).sum()/max(4., 2.5*r[w[0] if deg[w[0]] > 1 else w[-1]]), k) for k, w in enumerate(W) if (deg[w[0]] < 2) != (deg[w[-1]] < 2)]
+        W, nb = ways(n, L); deg = np.array([len(q) for q in nb]); far = [(np.linalg.norm(np.diff(P[w], axis=0), axis=1).sum()/max(2., 2.2*r[w[0] if deg[w[0]] > 1 else w[-1]]), k) for k, w in enumerate(W) if (deg[w[0]] < 2) != (deg[w[-1]] < 2)]
         if not far or min(far)[0] >= 1: return W, deg
         w = W[min(far)[1]]; off = {tuple(sorted(q)) for q in zip(w[:-1], w[1:])}; L = np.array([q for q in L if tuple(sorted(q)) not in off])
 def tube(P, r):
@@ -58,23 +62,32 @@ def part(X, F):
     for c in np.unique(C[F[:, 0]]):
         f = F[C[F[:, 0]] == c]; u, k = np.unique(f, return_inverse=True)
         if len(u) < 12: continue
-        x, f = X[u], k.reshape(-1, 3); P, r, L, S = line(x, f); W, deg = tree(P, r, L); Q = P.copy()
+        x, f = X[u], k.reshape(-1, 3); P, r, L, cov = line(x, f); W, deg = tree(P, r, L); Q = P.copy(); knot = {}
         for w in W:
             if len(w) > 2: Q[w] = smooth(P[w].copy(), 6)
+        at = {}
+        for w in W:
+            for v, h in ((w[0], w[1:9]), (w[-1], w[-9:-1])): at.setdefault(v, []).append(float(np.median(r[h])))
+        top = {v: 1.05*sorted(q)[-2] for v, q in at.items() if len(q) > 1} # no way is wider at a fork than the second widest there
         for w in W:
             tip = [deg[w[0]] < 2, deg[w[-1]] < 2]; rr = r[w].copy()
+            if len(w) > 2: # a flat vessel has less in it than its girth tells: the round one is between the two
+                t = np.gradient(Q[w], axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-9; J = np.eye(3) - t[:, :, None]*t[:, None, :]; ev = np.linalg.eigvalsh(J @ cov[w] @ J); rr *= SLIM + (1 - SLIM)*np.sqrt(np.clip(ev[:, 1]/np.maximum(ev[:, 2], 1e-12), 0, 1))
             if len(w) > 2: rr[0], rr[-1] = rr[1], rr[-2]
             if len(w) > 4: rr[:2] = min(rr[0], rr[2]); rr[-2:] = min(rr[-1], rr[-3]); rr = np.array([np.median(rr[max(0, i - 3):i + 4]) for i in range(len(rr))]); rr = np.minimum(rr, [1.2*np.median(rr[max(0, i - 12):i + 13]) for i in range(len(rr))])
-            rr = smooth(np.clip(rr, LEAST, MOST), 16); p = Q[w]; o = [p, rr]
+            n0 = 4 if len(rr) > 8 else len(rr); rr[:n0] = np.minimum(rr[:n0], top.get(w[0], 99)); rr[-n0:] = np.minimum(rr[-n0:], top.get(w[-1], 99)); rr = np.clip(rr, LEAST, MOST); rr[:4], rr[-4:] = np.minimum(rr[:4], 1.15*np.median(rr)), np.minimum(rr[-4:], 1.15*np.median(rr)); rr = smooth(rr, 16); p = Q[w]; far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; k = ~(tip[0] & (far < 1.2*rr[0]*(1 + (rr[0] > 2))) | tip[1] & (far[-1] - far < 1.2*rr[-1]*(1 + (rr[-1] > 2)))) # the slanting end of the old surface would bend the line
+            if k.sum() > 3: p, rr = p[k], rr[k]
+            o = [p, rr]
             for e in (0, 1): # a free end reaches as far as the old one did
-                if tip[e]: i = 0 if e == 0 else -1; d = p[i] - p[1 if e == 0 else -2]; d /= np.linalg.norm(d) + 1e-9; z = x[np.linalg.norm(x - p[i], axis=1) < 2*STEP + 2*rr[i]]; g = max(0, ((z - p[i]) @ d).max()) if len(z) else 0; o = [np.vstack([p[0] + d*g, o[0]]), np.r_[rr[0], o[1]]] if e == 0 else [np.vstack([o[0], p[-1] + d*g]), np.r_[o[1], rr[-1]]]
+                if tip[e]: i = 0 if e == 0 else -1; d = p[i] - p[1 if e == 0 else -2]; d /= np.linalg.norm(d) + 1e-9; z = x[np.linalg.norm(x - p[i], axis=1) < 2*STEP + 3*rr[i]]; g = max(0, ((z - p[i]) @ d).max()) if len(z) else 0; o = [np.vstack([p[0] + d*g, o[0]]), np.r_[rr[0], o[1]]] if e == 0 else [np.vstack([o[0], p[-1] + d*g]), np.r_[o[1], rr[-1]]]
             keep = np.r_[True, np.linalg.norm(np.diff(o[0], axis=0), axis=1) > .15]
             if keep.sum() < 2: continue
             p, q = o[0][keep], o[1][keep]; M = tube(p, q)
             if M.is_empty(): print('  tyhjä putki', len(p))
             out.append(M)
             for e, i in ((0, 0), (1, -1)):
-                if not tip[e]: out.append(m3.Manifold.sphere(float(q[i]), SIDES).translate(tuple(float(v) for v in p[i])))
+                if not tip[e]: knot.setdefault(w[i], []).append((float(q[i]), p[i]))
+        for q in knot.values(): r1 = sorted(v[0] for v in q)[-2:][0]; out.append(m3.Manifold.sphere(r1, SIDES).translate(tuple(float(v) for v in q[0][1]))) # as wide as the wider way going on
     M = m3.Manifold.batch_boolean(out, m3.OpType.Add).to_mesh(); return np.array(M.vert_properties)[:, :3].astype(float), np.array(M.tri_verts).astype(np.int64)
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)

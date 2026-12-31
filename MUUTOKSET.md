@@ -19,6 +19,7 @@ Numerointi: ensimmäinen numero on 1, kun [milestone 1.0](https://github.com/ton
 - Mallia käydään läpi kerros kerrallaan. Luut, rustot, nivelsiteet, aivot, sisäelimet sekä osa lihaksista ja suonista sopivat paremmin naapureihinsa eivätkä mene yhtä paljon toistensa sisään.
 - Jänteet, siteet ja nivelkapselit ovat ehjempiä ja kiinni luissaan, muun muassa akillesjänne, jalkapohjan jännekalvo sekä varpaiden nivelet.
 - Hermot ja suonet kulkevat lihasten välistä eivätkä niiden läpi.
+- Rinnan ja vatsan suonet ovat sileitä ja pyöreitä putkia. Aiemmin osa niistä oli litteitä ja ryppyisiä.
 - Imusolmukkeet ovat oikeilla paikoillaan ja pavun muotoisia.
 - Iho: kasvojen sävyt ja valo, nenä ja sieraimet, korvan liitos päähän, jalkaterät, varpaat ja kynnet näyttävät luonnollisemmilta. Vartalon karvat ovat vaaleampia.
 - Pintasuonet näkyvät himmeinä koko kehossa, myös jalkaterissä.

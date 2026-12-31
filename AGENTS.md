@@ -55,6 +55,7 @@ Sukupuolielinten alueella sääntö 9 menee näiden vaiheiden edelle.
    - **Muoto:** onko osa oikean mallinen, vai onko siinä ryppyjä, piikkejä, portaita, litistymiä tai reikiä? Katso muuttunut osa myös yksinään, päällä olevat osat piilotettuina.
    - **Liittyvät osat:** sopiiko osa myös niihin osiin, jotka koskettavat sitä mutta joita ei muutettu (rusto, nivelside, jänne, lihas, hammas, suoni, hermo)? `python3 tyokalut/luut/liittymat.py` luettelee osat, jotka irtosivat siirretystä osasta tai painuivat siihen. Jos kohtaa ei korjata samassa työssä, kirjaa se issueen.
    - Epäilyttävä kohta mitataan ja korjataan tai kirjataan syineen. Sitä ei ohiteta sillä, että testi menee läpi.
+   - **Jokainen kuvassa näkyvä vika kirjataan heti**, vaikka se ei kuuluisi käsillä olevaan työhön: sen osan tai kerroksen avoimeen issueen (kerrokset luettelee #182), ja jos sellaista ei ole, omaan issueen. Kirjaa osan nimi, puoli, tunnus ja paikka. Sama koskee omistajan lähettämiä kuvia. Issue on valmis vasta, kun siihen kirjatut viat on korjattu tai siirretty syineen toiseen issueen.
 6. Kirjoita issueen tai PR:ään, miten valmis työ tarkistettiin, ja päivitä tarvittaessa README, lisenssit ja puutelista (`site/data/tietoa.json`).
 
 Mittaustulos ilman kuvaa ei riitä, eikä kuva ilman mittausta, kun kyse on liikkeestä tai nopeudesta. Kerro myös, mitä jäi tarkistamatta.
