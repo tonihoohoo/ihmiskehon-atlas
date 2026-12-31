@@ -750,5 +750,6 @@
    "kohde": "^Z230d6\\|peukalo_tyvi_kyynar_R\\|puoli$",
    "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
   }
- ]
+ ],
+ "muoto": []
 }
