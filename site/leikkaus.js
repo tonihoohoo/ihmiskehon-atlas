@@ -3,7 +3,7 @@
 // part that the point lies in. Parts that overlap in the model are drawn in different rounds (data/leikkaus, "kerros"), and where several hold a point the one with the highest rank wins.
 // The map changes only when the plane, the parts or the part of the plane in sight change, not when the body is turned.
 import * as T from 'three';
-import {HEAD, U, Batch, MARKS} from './ydin.js';
+import {EDGE, HEAD, U, Batch, MARKS} from './ydin.js';
 import {whole} from './muoto.js';
 
 export const MUOTO = 2; // version of data/leikkaus.muoto.json that this file reads; the same number is written there by tee_data.sh
@@ -33,13 +33,13 @@ vec3 cells(vec2 x){vec2 n=floor(x),f=x-n,mr=vec2(0.),id=vec2(0.);float md=9.;for
 const PLACE = `varying vec3 vP;uniform vec3 uU,uV;uniform vec4 uWin;void main(){vP=uPl.xyz*uPl.w+uU*(uWin.x+position.x*uWin.z)+uV*(uWin.y+position.y*uWin.w);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
 const LOOKUP = `varying vec3 vP;uniform vec3 uU,uV,uFat;uniform vec4 uWin,uPl;uniform highp sampler2D tI,tP,tQ,tB;uniform float uRest;uniform vec2 uSize;uniform highp sampler3D tF;uniform vec3 uF0,uF1;
 ${NUM}
-uniform float uHole;vec4 PG(float k,int c){return texelFetch(tP,ivec2(c,int((k>uHole?k-uHole:k)-.5)),0);} // k: number of the part + 1
+${EDGE}uniform float uHole;vec4 PG(float k,int c){return texelFetch(tP,ivec2(c,int((k>uHole?k-uHole:k)-.5)),0);} // k: number of the part + 1
 vec4 Q(float k){int i=int(k-.5);return texelFetch(tQ,ivec2(i&63,i>>6),0)*255.;}
 vec3 back(vec3 x,int g){vec4 a=texelFetch(tB,ivec2(g*3,0),0),b=texelFetch(tB,ivec2(g*3+1,0),0),c=texelFetch(tB,ivec2(g*3+2,0),0);x-=vec3(a.w,b.w,c.w);return a.xyz*x.x+b.xyz*x.y+c.xyz*x.z;} // from the pose back to the scanned body with bone g
 vec3 rest(float k,float fl){vec3 x=vP-PG(k,0).xyz;return (uRest>.5||fl>1.5?x:back(x,int(Q(k).w+.5)))*100.;}
 vec2 field(vec3 R){if(uRest<.5){int g[5]=int[5](8,7,6,3,0);float z[6]=float[6](1720.,1440.,1385.,1130.,950.,780.);bool ok=false;for(int i=0;i<5;i++){vec3 q=back(R*.01,g[i])*100.;if(q.y<=z[i]&&q.y>z[i+1]&&abs(q.x)<185.&&q.z>-60.&&q.z<240.){R=q;ok=true;break;}}if(!ok)return vec2(0.);} // the open spaces are all in the head and the trunk, which move with their bones
   return textureLod(tF,(vec3(R.x,-R.z,R.y)-uF0)*uF1,0.).rg;} // x: a space that stays open, y: fat among the organs and muscles
-bool bare(float k,float fl,vec3 R){if(k<.5||fl<.5)return true;if(fl<1.5)return false;vec2 f=field(R);return f.x>.5||(f.y>.5?uFat.y:uFat.x)<.5;}
+bool bare(float k,float fl,vec3 R){if(k<.5||fl<.5)return true;if(fl<1.5)return uRaj.x>.5&&past(PG(k,12),R.y,28.);vec2 f=field(R);return f.x>.5||(f.y>.5?uFat.y:uFat.x)<.5;}
 `;
 // the cerebellum: fissures between its leaves and the fine folds at the edge. The leaves are the same as in its white matter mesh (kaavamainen)
 const FOLIA = `vec3 folia(vec3 R,float dp,vec3 cc){float X=min(abs(R.x),46.),y=-R.z-((-60.0584)*1.+(-0.0568737)*X+(0.0021405)*X*X+(-8.86161e-06)*X*X*X),z=R.y-((1525.37)*1.+(-0.480796)*X+(0.00503053)*X*X+(7.44358e-05)*X*X*X),Rl=max(6.,(20.5496)*1.+(0.17525)*X+(-0.0108656)*X*X+(3.92284e-05)*X*X*X),r=length(vec2(y,z))+1e-4,t=atan(z,y),px=length(fwidth(R)),wob=.10*sin(r/5.+(R.x-(-53.36367889121387))/13.),dw=99.,df=99.,q0=0.;float th[10]=float[10](-2.648,-2.267,-1.507,-0.945,-0.328,0.295,0.816,1.516,2.096,2.916);

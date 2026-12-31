@@ -6,7 +6,7 @@ import {RUN, unpack, gauge} from './avaus.js';
 import {bounds, upTo} from './karvaryhmat.js';
 import {KIERRE, turns} from './kierre.js';
 
-export const KINDS = 5, MARKS = 12, COLS = 12; // column 8: bump strength, surface type, subsurface softness, slenderness (see SURF in atlas.js); 9-11: how a disease changes the whole part (paint in toiminnot.js): tint and its strength | swelling mm, height and width of nodules mm, opacity when see-through | from-to along the vessel or gut, winding mm, softness of the ends
+export const KINDS = 5, MARKS = 12, COLS = 13; // column 8: bump strength, surface type, subsurface softness, slenderness (see SURF in atlas.js); 9-11: how a disease changes the whole part (paint in toiminnot.js): tint and its strength | swelling mm, height and width of nodules mm, opacity when see-through | from-to along the vessel or gut, winding mm, softness of the ends
 export function noiseTable() { // 64^3 random lattice. Each texel also holds its y and z neighbours, so two fetches give all eight corners of a cell.
   const n = 64, h = new Uint8Array(n*n*n), d = new Uint8Array(n*n*n*4), f = v => {v = v*.3183099; return v - Math.floor(v);}; let i = 0;
   for (let z = 0; z < n; z++) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {const a = f(x + 2.2305)*17, b = f(y + .355)*17, c = f(z + 1.3163)*17, v = a*b*c*(a+b+c); h[i++] = (v - Math.floor(v))*255.99;}
@@ -23,15 +23,17 @@ function slopes(h, n) { // 128^3: the same lattice with a texel at every corner 
         d[i++] = (p + q) >> 3; d[i++] = 128.5 + (q - p)*k; d[i++] = 128.5 + (gy + hy)*.5*k; d[i++] = 128.5 + (gz + hz)*.5*k;}}}
   const t = new T.Data3DTexture(d, m, m, m); t.wrapS = t.wrapT = t.wrapR = T.RepeatWrapping; t.minFilter = t.magFilter = T.LinearFilter; t.needsUpdate = true; t.onUpdate = () => {t.image.data = null;}; /* 8 MB that is not needed twice */ return t;
 }
+export const EDGE = 'uniform vec2 uRaj;bool past(vec4 l,float y,float w){float r=(fract(52.9829189*fract(dot(floor(gl_FragCoord.xy)+uRaj.y*5.588238,vec2(.06711056,.00583715))))-.5)*w;return l.z>.5&&(y+r<l.x||y+r>l.y);}\n'; // y: height in the scanned pose, w: width of the edge in mm
 export const U = { // shared uniforms
   tP:{value:null}, tB:{value:null}, uElo:{value:1}, uKie:{value:new T.Vector2()}, tG:{value:null}, tN:{value:null}, tD:{value:null}, uRest:{value:1}, uLo:{value:new T.Vector3()}, uSc:{value:1}, uGrp:{value:1}, uCut:{value:0}, uFront:{value:0}, uPl:{value:new T.Vector4()}, uDis:{value:new Float32Array(16)},
   uGl:{value:new T.Vector2(1185,0)}, /* the surface of what is in the stomach: height mm, and how much the squeezing lifts it towards the pylorus, 0..1 */ uBr:{value:0}, uLev:{value:new T.Vector4(1,1,0,0)}, /* uLev: share of the full swing of the ribs and of the belly, closing of the eyelids */ uHb:{value:new T.Vector4(0,0,0,0)}, uTau:{value:new T.Vector4(9,9,0,0)}, uFx:{value:new T.Vector4(0,0,0,0)}, uFlow:{value:new T.Vector4(0,0,0,0)}, uAir:{value:new T.Vector4(0,0,0,0)}, uRak:{value:new T.Vector4(0,0,0,0)}, /* uRak: how far the bladder is from its scanned size (rakko.js), urine seen in it, urine in the urethra, travelled mm of the waves in the ureters */
   uMk:{value:Array.from({length:MARKS}, () => new T.Vector4(0,0,0,1))}, uMc:{value:Array.from({length:MARKS}, () => new T.Vector4(0,0,0,0))}, uSev:{value:0}, uHeat:{value:0},
   uKeh:{value:new T.Vector4(0,0,0,0)}, uKel:{value:new T.Vector4(0,0,0,10)}, uKen:{value:new T.Vector3(1,1,1)}, tK:{value:(t => {t.needsUpdate = true; return t;})(new T.Data3DTexture(new Uint8Array(4), 1, 1, 1))},
   uRel:{value:new T.Vector4(0,0,0,0)}, uRc:{value:Array.from({length:12}, () => new T.Vector4(0,0,0,1))}, tR:{value:null}, tF:{value:null},
-  uAge:{value:new T.Vector4(0,0,0,0)}, uAge2:{value:new T.Vector4(0,0,0,0)}, uAgeW:{value:new T.Vector2()}, tA:{value:null}, uAn:{value:new T.Vector2()}, uKal:{value:new T.Vector4(0,0,0,0)}, uKar:{value:0}, uSat:{value:new T.Vector4(0,0,0,0)}, tC:{value:null}, uTo:{value:new T.Vector4(-99,0,0,0)}, uRo:{value:Array.from({length:4}, () => new T.Vector4())}, uBx:{value:Array.from({length:3}, () => new T.Vector4())}, uHou:{value:0}, uHuu:{value:-9}, uNen:{value:new T.Vector2(-9,-9)}, uHam:{value:new T.Vector4()}, uHe:{value:new T.Vector4()}, uHa:{value:new T.Vector3()}, uHd:{value:new T.Vector3(0,-1,0)},
+  uRaj:{value:new T.Vector2()}, uAge:{value:new T.Vector4(0,0,0,0)}, uAge2:{value:new T.Vector4(0,0,0,0)}, uAgeW:{value:new T.Vector2()}, tA:{value:null}, uAn:{value:new T.Vector2()}, uKal:{value:new T.Vector4(0,0,0,0)}, uKar:{value:0}, uSat:{value:new T.Vector4(0,0,0,0)}, tC:{value:null}, uTo:{value:new T.Vector4(-99,0,0,0)}, uRo:{value:Array.from({length:4}, () => new T.Vector4())}, uBx:{value:Array.from({length:3}, () => new T.Vector4())}, uHou:{value:0}, uHuu:{value:-9}, uNen:{value:new T.Vector2(-9,-9)}, uHam:{value:new T.Vector4()}, uHe:{value:new T.Vector4()}, uHa:{value:new T.Vector3()}, uHd:{value:new T.Vector3(0,-1,0)},
 };
 /* uTo: contacts of the body (painauma.js): height under which something may touch, number of bars, 1 when there is a box or a ball, how deep these press in mm; tC: per bone the height of the surface, how deep it presses, and the middle of the contact times that depth */
+/* uRaj: 1 when parts fade away at the edge of an area (column 12: from, to, on), number of the picture at rest, so that the grain of the edge evens out */
 /* uHou: shorts of the movement tab (housut.js): 1 the skin under them is not drawn, 2 nor is anything else there */
 /* uKal: male-pattern hair loss shown as a condition, hair falls out inside the marks (alopecia areata), body hair is gone inside the marks (burn), 1 when hair is drawn as strands (karvat.js) and 0 before that, when it is painted on the skin. uKar: 1 when the layer of hair is off */
 /* uKeh: body composition (koostumuskuva.js): 1 when the fields of tK move the parts; uKel: corner of the grid and its step in mm; uKen: its size. tK: millimetres, the skin in the first half, all under it in the second */
@@ -269,7 +271,7 @@ ${NOR}
 float kalju(){return uKal.x<0.?-uKal.x:uKal.x*(.2+.8*uSev);}
 #endif
 vec4 PF(int k){return texelFetch(tP,ivec2(k,int(vPid+.5)),0);}
-float h3(vec3 p){p=fract(p*.3183099+vec3(.71,.113,.419));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+${EDGE}float h3(vec3 p){p=fract(p*.3183099+vec3(.71,.113,.419));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float vn(vec3 x){vec3 i=floor(x),f=x-i;return textureLod(tN,(i+f*f*(3.-2.*f)+.5)/64.,0.).r;}
 // Noise with its slope. The numbers bring the spread of the value and of the slope to what the eight-corner sum has (measured over 10^6 points).
 vec4 vr(vec3 x){return textureLod(tD,x/64.+.00390625,0.);}
@@ -303,6 +305,11 @@ vec3 flowGlow(float ty,float f,float hotm){vec3 o=vec3(0.);
  return o;}`;
 const DISC = `
  if(insat(vW))discard;
+#ifdef VALINTA
+ if(uRaj.x>.5&&past(PF(12),vRest.y,0.))discard;
+#else
+ if(uRaj.x>.5&&past(PF(12),vRest.y,28.))discard;
+#endif
 #if !defined(RAUHA)||KIND==3
  if(uHou>0.&&vEx<-1.&&hou(vRest)>16.&&(uCut<.5||uCut>1.5||gl_FrontFacing||dot(cameraPosition,uPl.xyz)<uPl.w))discard; /* in a cut the far side stays: the cut face is painted on it */ // 16 mm of skin goes in under the edges of the shorts
 #endif
@@ -905,6 +912,10 @@ export class Core {
     return sum;
   }
   put(p, col, a, b, c, d) {const o = (p.k*COLS + col)*4, t = this.pd; t[o] = a; t[o+1] = b; t[o+2] = c; if (d !== undefined) t[o+3] = d; this.tp.needsUpdate = true;}
+  edge(e) { // e: {lo, hi, own}: of the parts own, those that go past these heights fade away there; null: none
+    if (e === this.edged) return; this.edged = e; let any = 0; for (const p of this.P) {const on = e && p.rbox && e.own.has(p.k) && (p.rbox.min.y*100 < e.lo - 14 || p.rbox.max.y*100 > e.hi + 14) ? 1 : 0; any |= on; this.put(p, 12, on && e.lo, on && e.hi, on);} U.uRaj.value.x = any;
+  }
+  span(p) {const o = (p.k*COLS + 12)*4; return this.pd[o+2] ? [this.pd[o]*.01, this.pd[o+1]*.01] : null;} // the heights between which the part shows, in the scale of the scene
   set1(p, col, i, v) {if (col === 5 && i === 2 && v) this.elo = true; const o = (p.k*COLS + col)*4 + i; v = Math.fround(v); if (this.pd[o] === v) return; this.pd[o] = v; this.tp.needsUpdate = true;}
   start() { // the batches that draw it
     const g = this.geo;
@@ -932,7 +943,7 @@ export class Core {
     const g = this.gl, was = g.getRenderTarget(); g.setRenderTarget(to); const p = g.compileAsync(o, cam, scene); g.setRenderTarget(was); await p; await new Promise(r => setTimeout(r)); g.properties.get(o.material).currentProgram?.getUniforms(); await new Promise(r => setTimeout(r));
   }
   look(b, k) { // picks the surface of batch b, kind k; a cut or a fading layer needs the variant that can leave something out
-    const m = this.surf(b, k); if (b.material !== m) b.material = m; b.customDepthMaterial = m === b.calm && !U.uCut.value && k !== 4 && !(k === 3 && U.uHou.value) ? b.dr : b.dm;
+    const m = this.surf(b, k); if (b.material !== m) b.material = m; b.customDepthMaterial = m === b.calm && !U.uCut.value && !U.uRaj.value.x && k !== 4 && !(k === 3 && U.uHou.value) ? b.dr : b.dm;
   }
   async rest(cam) { // the full surfaces, one at a time while nothing is waiting for them
     for (const [b, k] of [...this.solid.map((b, k) => [b, k]), ...(this.sl || []).map((b, k) => [b, k%5])]) {

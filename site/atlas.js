@@ -272,6 +272,7 @@ const peel = () => {
   const on = !nainen.on && !joint && (ex > 0 || exNow > .02) && !(scope && shelled()) && P.some(p => p.m && !rides(p) && st(p) === 2); if (on === shed) return; shed = on; const d = dis.iho;
   if (!scope && mode.iho === 2) d.value = calm ? +on : on ? Math.max(d.value, .001) : Math.min(d.value || .999, .999); if (calm && !on) d.value = 0; apply();
 };
+const edges = new WeakMap(); // the selections that show one area, with its edge (core.edge). Another selection has none, and undo brings back both
 const fatted = new WeakSet(); // the selections to which the fat was added from the list
 const st = p => hidden.has(p.k) || shed && rides(p) || p.kind === 4 && bald() && !(scope?.size < 12 && scope.has(p.k)) || p.s === 'fat' && !nainen.on && scope && !((scope.size < 12 || F?.rasva || fatted.has(scope)) && scope.has(p.k)) /* the fat shows when it is asked for, not in every view of the body */ || (p.taso === 103 || p.taso === 104 || p.kuori) && !plane && !(scope?.size < 12 && scope.has(p.k)) /* a covering sheet would hide what it covers: it shows in a cut or when chosen */ || p.ham !== undefined && !layered(p) || CUTTEETH.has(p.k) && layered(p) || !scope && auricle(p) ? 0 : scope ? (scope.has(p.k) ? (faint.has(p.k) ? 1 : 2) : F?.ghosts.has(p.k) ? 1 : inside(p) && filled() ? 2 : 0) : exNow > .05 && p.s === 'skin' && mode.iho === 1 ? 0 : coated(p) && mode.iho === 1 ? 0 /* the outline of the skin has them */ : faint.has(p.k) ? Math.min(1, mode[rowOf(p).k]) : mode[rowOf(p).k]; // the outline of the skin does not stay round an exploded body
 const live = () => P.filter(p => p.m && st(p) === 2);
@@ -280,7 +281,7 @@ let frameNo = 0, onAt = -1; const onL = [], onShow = () => {if (onAt !== frameNo
 function apply() { // recompute the exploded layout after a visibility change
   for (const y of SYS) if (scope) dis[y.k].value = 0;
   for (const p of P) if (p.m && /^Mykiö/.test(p.n)) {const i = P.find(q => q.m && /^Värikalvo/.test(q.n) && q.rc.x*p.rc.x > 0); core.set1(p, 8, 1, i && st(i) === 2 ? 15 : 13);}
-  layout(); ui(); if (plane) cutAt(); if (ready) {const L = live(); $('ex').disabled = (joint || nainen.on ? L : scope && shelled() ? [] : L.filter(p => !rides(p))).length < 2;} wish(); wake(1);
+  core?.edge(scope && edges.get(scope) || null); layout(); ui(); if (plane) cutAt(); if (ready) {const L = live(); $('ex').disabled = (joint || nainen.on ? L : scope && shelled() ? [] : L.filter(p => !rides(p))).length < 2;} wish(); wake(1);
 }
 const surface = p => p.out ??= p.s === 'skin' || !nainen.on && (p.en === 'ear' || auricle(p) || /^(Värikalvo|Kovakalvo \(s|Sarveiskalvo|Mykiö|Kyynelnysty|Puolikuupoimu|Huulet|Nenäontelon)/.test(p.n) || p.s === 'uro' && p.rbox.max.y < 8.2);
 const fading = p => off(rowOf(p).k) && dis[rowOf(p).k].value > 0 && dis[rowOf(p).k].value < 1 && !hidden.has(p.k) && !calm;
@@ -356,9 +357,10 @@ function pads() { // room taken by panels, so that the subject sits in the free 
   if (note?.width) {if (note.width > w*.6) b = Math.max(b, h - note.top + 8); else r = w - note.left + 16;}
   return {l, r, t, b, ob:['menu', 'keho', 'korva', 'piilot', 'jaa', 'vainm', 'kam'].map(box).filter(Boolean)};
 }
+const reachV = new T.Vector3(), reach = (b, p, o) => {const [lo, hi] = !core.posed && core.span(p) || [-1e9, 1e9]; for (const c of [p.box.min, p.box.max]) {reachV.copy(c); reachV.y = T.MathUtils.clamp(c.y, lo, hi); b.expandByPoint(reachV.add(o));}}; // the box grows to the part, moved by o, only as far as the part shows
 function frame(L, dir, keep) {
   if (!L.length) return; framed = L; touched = false; const b = new T.Box3(), t = new T.Vector3();
-  for (const p of L) {const o = turned(p, Rd.copy(p.to)).multiplyScalar(ex); b.expandByPoint(t.copy(p.box.min).add(o)); b.expandByPoint(t.copy(p.box.max).add(o));}
+  for (const p of L) {const o = turned(p, Rd.copy(p.to)).multiplyScalar(ex); reach(b, p, o);}
   const C = home = b.getCenter(new T.Vector3()), d = keep ? cam.position.clone().sub(ctl.target).normalize() : new T.Vector3(...dir).normalize();
   const right = new T.Vector3(0,1,0).cross(d).normalize(), up = d.clone().cross(right); let w = 0, h = 0, dp = 0;
   for (let i = 0; i < 8; i++) {t.set(i&1?b.max.x:b.min.x, i&2?b.max.y:b.min.y, i&4?b.max.z:b.min.z).sub(C); w = Math.max(w, Math.abs(t.dot(right))); h = Math.max(h, Math.abs(t.dot(up))); dp = Math.max(dp, t.dot(d));}
@@ -449,6 +451,7 @@ function inSight(o) { // the middle of a large part is covered: some other place
   const b = o.p.box, v = new T.Vector3(), q = roomy(); let a = 1e9, c = -1e9, d = 1e9, e = -1e9; for (let i = 0; i < 8; i++) {v.set(i&1 ? b.max.x : b.min.x, i&2 ? b.max.y : b.min.y, i&4 ? b.max.z : b.min.z).add(o.p.off).project(cam); const x = (v.x+1)/2*innerWidth, y = (1-v.y)/2*innerHeight; a = Math.min(a, x); c = Math.max(c, x); d = Math.min(d, y); e = Math.max(e, y);}
   if (Math.min(c - a, e - d) < 50) return null; for (const [i, j] of [[.3,.35],[.7,.35],[.5,.25],[.3,.65],[.7,.65],[.5,.75],[.2,.5],[.8,.5]]) {const x = a + (c-a)*i, y = d + (e-d)*j; if (x > q.l && x < innerWidth - q.r && y > q.t && y < innerHeight - q.b && touch1(x, y, o.p)) return aside.get(o.p.k).v;} return null;
 }
+const beyond = p => {const s = !aside.has(p.k) && core.span(p), y = s && (p.near || p.rc).y; return !!s && (y < s[0] || y > s[1]);}; // the middle of the part is outside the area on show
 let turn = 0, tags = [], late = false, sig = ''; const was = new Set(), held = new Set(); // was: names in sight before the last movement; held: names on the screen now
 function afresh() {turn++; was.clear(); for (const k of held) if (!masked.has(k)) was.add(k); masked.clear(); clear.clear(); look = rounds = 0; again = false; late = false;}
 function settle() {if (late && performance.now() - moveAt > (ctl.state === -1 ? 120 : 500)) {afresh(); labels(1);}} // the picture came to rest: only now are names given new places
@@ -501,7 +504,7 @@ function labels(rest) {
     const q = roomy(), limit = F?.tab !== 'rakenne' ? 9 : small ? 12 : nainen.on && !scope && exNow > .5 ? 12 : 22;
     const sx = cam.position.x - ctl.target.x, side = exNow < .3 && Math.abs(sx) > .5*cam.position.distanceTo(ctl.target) ? Math.sign(sx) : 0; // seen from the side, the far one of a pair is behind the near one: only the near one is named
     const far = p => side && p !== sel && p.e && p.c.x*side < 0 && st(P[p.twin ??= P.find(o => o.n === p.n && o.e && o.e !== p.e && o.s === p.s)?.k ?? p.k]) === 2 && P[p.twin] !== p;
-    const c = L.filter(p => !masked.has(p.k) && !far(p)).map(p => {anchor(p, v); const depth = v.distanceTo(cam.position), size = p.box.getSize(v.clone()).length()/depth*(p === sel ? 1 : THIN[p.s] || 1)*(prev.has(p.k) ? 1.6 : 1); anchor(p, v).project(cam); return {p, x:(v.x+1)/2*w, y:(1-v.y)/2*h, z:v.z, s:size + (near?.has(p.k) ? 10 : 0) + (p === sel || F?.tab === 'vaivat' && F.hot?.has(p.id) ? 10 : 0)};})
+    const c = L.filter(p => !masked.has(p.k) && !far(p) && !beyond(p)).map(p => {anchor(p, v); const depth = v.distanceTo(cam.position), size = p.box.getSize(v.clone()).length()/depth*(p === sel ? 1 : THIN[p.s] || 1)*(prev.has(p.k) ? 1.6 : 1); anchor(p, v).project(cam); return {p, x:(v.x+1)/2*w, y:(1-v.y)/2*h, z:v.z, s:size + (near?.has(p.k) ? 10 : 0) + (p === sel || F?.tab === 'vaivat' && F.hot?.has(p.id) ? 10 : 0)};})
       .filter(o => o.z < 1 && !(plane && U.uPl.value.x*(o.p.c.x+o.p.off.x) + U.uPl.value.y*(o.p.c.y+o.p.off.y) + U.uPl.value.z*(o.p.c.z+o.p.off.z) > U.uPl.value.w) && o.x > q.l && o.x < w - q.r && o.y > q.t && o.y < h - q.b && (p => p === sel || F?.tab === 'vaivat' && F.hot?.has(p.id) || near?.has(p.k) && joint || all && o.s > .05*(THIN[o.p.s] || 1))(o.p)).sort((a,b) => b.s - a.s);
     for (const o of c) {
       if (n >= limit) break; const e = put(n, view === 'hammas' || o.p.ham !== undefined && F?.tab === 'vaivat' ? o.p.n.split(',')[0] : o.p.lab, o.x, o.y, used, q, o.p === sel, false, o.p); if (!e) continue; held.add(o.p.k); if (o.p === sel) e.style.color = 'var(--hot)'; if (F?.tab === 'rakenne' && o.p !== sel && !clear.has(o.p.k) && !was.has(o.p.k)) {e.hidden = true; held.delete(o.p.k);} shown[n] = {e, p:o.p, x:o.x, y:o.y}; tag(e, o.p, v => anchor(o.p, v)); n++; // at rest a new name waits until its part is seen to be in sight
@@ -515,7 +518,7 @@ function labels(rest) {
 const CUTDIR = {pysty:[1,.1,.35], etu:[.2,.1,1], poikki:[.2,1,.6]}; // look at the cut face
 function setView(k, quiet, side = 'L') {
   limbSide = side; if (!nainen.on && OLDVIEW[k]) k = OLDVIEW[k]; const zone = !nainen.on && ZONE.get(k) && zonesNow().get(k), of = L => sided(L, zone); before = null; if (!VIEWS[k]) k = 'koko'; if (plane && view !== k) setPlane(null); view = k; const f = VIEWS[k][1]; show(); joint = false; select(null, 1); // a cut belongs to the view it was made in
-  scope = zone ? new Set(of([...zone.parts, ...zone.side, ...zone.mukana ? P.filter(p => p.m && zone.mukana(p)) : []]).map(p => p.k)) : f ? new Set(P.filter(p => p.m && f(p)).map(p => p.k)) : null; if (zone) for (const p of of([...zone.long, ...zone.side])) faint.add(p.k); // what runs on past the area, and the bones beside it, are outlines
+  scope = zone ? new Set(of([...zone.parts, ...zone.mukana ? P.filter(p => p.m && zone.mukana(p)) : []]).map(p => p.k)) : f ? new Set(P.filter(p => p.m && f(p)).map(p => p.k)) : null; if (zone?.raja) edges.set(scope, {lo:zone.raja[0], hi:zone.raja[1], own:new Set(zone.parts.map(p => p.k))}); // what runs on past the area fades away at its edge
   if (!f) SYS.forEach(y => {mode[y.k] = y.off ? 0 : y.k === 'iho' ? 1 : 2; dis[y.k].value = 0;});
   if (nainen.on) {nainen.dim(k, P, faint); nainen.cutting(k, plane, P, faint);}
   const limb = !zone && /^kasi$|^kasisiteet$|^jalkatera$|^jalkasiteet$/.test(k); if (limb || k === 'kasi') for (const p of P) if (p.id.startsWith('kasi_jannekalvo')) faint.add(p.k); if (limb) for (const p of P) if (p.m && f(p) && p.rbox.max.y - p.rbox.min.y > (k[0] === 'j' ? 3 : 1.9)) faint.add(p.k); // what reaches far up the limb is only an outline
@@ -523,7 +526,7 @@ function setView(k, quiet, side = 'L') {
   if (k === 'korva') for (const p of P) if (auricle(p)) {if (earMode === 1) faint.add(p.k); else if (!earMode) hidden.add(p.k);} // whole, as an outline round the small parts, or off
   if (k === 'paa') for (const p of P) if (auricle(p)) hidden.add(p.k); // the skin is off, so the ear is its cartilage; the auricle comes back from the list
   $('korva').hidden = k !== 'korva';
-  if (!quiet) hint(); if (plane) $('cutpos').value = .5; setEx(k === 'hammas' ? .7 : f ? 0 : ex > .02 && !quiet ? 0 : ex); apply(); const near = zone && (k !== 'korva' || earMode > 1) ? of(zone.focus) : limb ? live().filter(p => p.s === 'bone') : nainen.on ? nainen.near(k, live()) : k === 'korva' && earMode < 2 ? [...live(), ...earMode ? P.filter(p => p.m && p.e === 'L' && auricle(p)) : []].filter(p => /cochlea|semicirc|malleus|incus|stapes|tympanic/.test(p.en) || auricle(p)) /* an outline is not among the live ones, but it must fit in the picture */ : k === 'hammas' ? live().filter(p => p.ham !== undefined) : k === 'polvi' ? live().filter(p => /patella/.test(p.en) || p.s === 'lig' && p.rbox.max.y - p.rbox.min.y < 1.5) : []; frame(near.length ? near : nainen.on && !f ? P.filter(p => p.m && st(p)) : live(), plane ? CUTDIR[plane] : k === 'korva' && earMode < 2 ? [.18,.22,1] : zone ? zone.puoli && limbSide === 'R' ? [-zone.suunta[0], zone.suunta[1], zone.suunta[2]] : zone.suunta : DIR[k] || DIR.koko); F?.kuvaView?.(k);
+  if (!quiet) hint(); if (plane) $('cutpos').value = .5; setEx(k === 'hammas' ? .7 : f ? 0 : ex > .02 && !quiet ? 0 : ex); apply(); const near = zone && (k !== 'korva' || earMode > 1) ? of(zone.parts.filter(p => !zone.long.has(p))) : limb ? live().filter(p => p.s === 'bone') : nainen.on ? nainen.near(k, live()) : k === 'korva' && earMode < 2 ? [...live(), ...earMode ? P.filter(p => p.m && p.e === 'L' && auricle(p)) : []].filter(p => /cochlea|semicirc|malleus|incus|stapes|tympanic/.test(p.en) || auricle(p)) /* an outline is not among the live ones, but it must fit in the picture */ : k === 'hammas' ? live().filter(p => p.ham !== undefined) : k === 'polvi' ? live().filter(p => /patella/.test(p.en) || p.s === 'lig' && p.rbox.max.y - p.rbox.min.y < 1.5) : []; frame(near.length ? near : nainen.on && !f ? P.filter(p => p.m && st(p)) : live(), plane ? CUTDIR[plane] : k === 'korva' && earMode < 2 ? [.18,.22,1] : zone ? zone.puoli && limbSide === 'R' ? [-zone.suunta[0], zone.suunta[1], zone.suunta[2]] : zone.suunta : DIR[k] || DIR.koko); F?.kuvaView?.(k);
   if (!quiet) link(k === 'koko' ? '' : k);
 }
 function select(p, quiet) {
@@ -576,7 +579,7 @@ function cutAt() {
   if (fixed) {U.uPl.value.copy(fixed()); U.uCut.value = 2; wake(2); return;}
   const v = +$('cutpos').value, edge = F?.tab === 'liike' ? .4 : .001; /* hair and moving limbs reach past the boxes */ $('cutpos').style.setProperty('--p', v*100 + '%');
   const k = plane === 'pysty' ? v : 1 - v; uncut = !!plane && k >= 1; if (plane) U.uCut.value = uncut ? 0 : 1; // at the end of the slider the body is whole, also when it moves past the box it had when the plane was set
-  if (plane) {const b = new T.Box3(), t = new T.Vector3(); for (const p of live()) {b.expandByPoint(t.copy(p.box.min).add(p.off)); b.expandByPoint(t.copy(p.box.max).add(p.off));}
+  if (plane) {const b = new T.Box3(); for (const p of live()) reach(b, p, p.off);
     const n = {pysty:[1,0,0,'x'], etu:[0,0,1,'z'], poikki:[0,1,0,'y']}[plane], a = n[3]; U.uPl.value.set(n[0], n[1], n[2], k <= 0 ? -1e3 : uncut ? 1e3 : T.MathUtils.lerp(b.min[a] - edge, b.max[a] + edge, k));
     const MID = -.0065; if (plane === 'pysty' && k > 0 && !uncut && !nainen.on && exNow < .02 && F?.tab === 'rakenne' && Math.abs(U.uPl.value.w - MID) < .03 && brain()) U.uPl.value.w = MID;} /* near the middle the plane stops exactly between the halves of the brain, or it would shave islands off their inner faces */ else U.uPl.value.w = 1e3;
   wake();
@@ -612,7 +615,7 @@ function setParts(L, v) { // 2 solid, 1 faint, 0 hidden: the parts themselves, i
   if (!v && onlyHair(L)) {fur = false; if (sel && !st(sel)) select(null, 1); return apply();}
   if (v && L.some(p => p.kind === 4)) fur = true; L = skinned(L);
   if (!v) {for (const p of L) hidden.add(p.k); if (sel && !st(sel)) select(null, 1); return apply();}
-  if (scope && v) {const fat = fatted.has(scope) || L.some(p => p.s === 'fat'); scope = new Set([...scope, ...L.map(p => p.k)]); if (fat) fatted.add(scope);}
+  if (scope && v) {const cut = edges.get(scope), fat = fatted.has(scope) || L.some(p => p.s === 'fat'); scope = new Set([...scope, ...L.map(p => p.k)]); if (fat) fatted.add(scope); if (cut) edges.set(scope, L.every(p => cut.own.has(p.k)) ? cut : {...cut, own:new Set([...cut.own].filter(k => !L.some(p => p.k === k)))});} // what is brought in as a part of something else is shown whole
   for (const y of SYS) {
     const own = L.filter(p => rowOf(p) === y); if (!own.length) continue; dis[y.k].value = 0;
     if (!scope && v && mode[y.k] < 2) {const was = mode[y.k]; mode[y.k] = 2; for (const p of P) if (rowOf(p) === y) (was ? faint : hidden).add(p.k);} // the rest of the layer stays as it was
@@ -631,7 +634,7 @@ function dimOthers(L) {L = skinned(L); const S = new Set(L.map(p => p.k)); setPa
 function frameWide(L) {frame(L, null, 1); if (fly) fly.r1 *= T.MathUtils.clamp(3.2 - centre(L).getSize(new T.Vector3()).length()*.45, 1.15, 3);} // with what is around it, around a small part more
 const partsTree = () => tree({$, html, button, SYS, VIEWS, P:() => P, st, rowOf, fold, auricle, rides, sel:() => sel, phone:() => innerWidth <= 1000, set:setParts, swapped:p => CUTTEETH.has(p.k) && layered(p), only:onlyParts, dim:dimOthers, view:(k, side) => setView(k, 0, side), side:() => limbSide, at:() => view, zones:zonesNow, whole:() => $('reset').onclick(), find:lookup, away:o => {sheet(false); o.go();}, tell:() => sheet(false),
   peel:stripSkin, choose(p) {if (!st(p)) setParts([p], 2); else if (peeled) apply(); peeled = false; select(p); frameWide([p]);},
-  snap() {return {key:[view, plane, fur, SYS.map(y => mode[y.k]).join(''), [...hidden].sort().join(), [...faint].sort().join(), scope ? [...scope].sort().join() : '-', !!scope && fatted.has(scope)].join('|'), view, scope, hidden:new Set(hidden), faint:new Set(faint), mode:{...mode}, fur};},
+  snap() {return {key:[view, plane, fur, SYS.map(y => mode[y.k]).join(''), [...hidden].sort().join(), [...faint].sort().join(), scope ? [...scope].sort().join() : '-', !!scope && fatted.has(scope), edges.get(scope)?.own.size].join('|'), view, scope, hidden:new Set(hidden), faint:new Set(faint), mode:{...mode}, fur};},
   back(o) {const moved = o.scope !== scope && (view !== o.view || !o.scope !== !scope); fur = o.fur; view = o.view; scope = o.scope; joint = false; hidden = new Set(o.hidden); faint = new Set(o.faint); Object.assign(mode, o.mode); SYS.forEach(y => {dis[y.k].value = 0;}); if (sel && !st(sel)) select(null, 1); apply(); if (moved) frame(live(), null, 1);}
 });
 let browser = null;
@@ -891,7 +894,7 @@ function still() {
   key.position.addScaledVector(u, Math.cos(a)*r).addScaledVector(w, Math.sin(a)*r);
   if (i !== 2) gl.shadowMap.needsUpdate = true; /* a moving picture draws no shadows anew, so the timed one does not either */ // the light is the same as in motion: only the edges and the shadow borders get smoother, so that nothing seems to change when the picture stops
   cam.setViewOffset(innerWidth, innerHeight, shift.x + (i > 1 ? h2 - .5 : 0)/gl.getPixelRatio(), shift.y + (i > 1 ? h3 - .5 : 0)/gl.getPixelRatio(), innerWidth, innerHeight);
-  gl.render(scene, cam); if (i < 3 && power > 1) {const s = c.fenceSync(c.SYNC_GPU_COMMANDS_COMPLETE, 0); c.flush(); if (s) {s.at = t0; if (i === 1) weigh = s; else timed(s);}} gl.copyFramebufferToTexture(aRT); if (i === 1) gl.copyFramebufferToTexture(aRT.first); setShift(); key.position.copy(kp); const S = aRT.sum, m = quad.m.uniforms; // the very picture that is drawn in motion is averaged, so that colours and see-through parts stay the same at rest
+  U.uRaj.value.y = i & 63; gl.render(scene, cam); if (i < 3 && power > 1) {const s = c.fenceSync(c.SYNC_GPU_COMMANDS_COMPLETE, 0); c.flush(); if (s) {s.at = t0; if (i === 1) weigh = s; else timed(s);}} gl.copyFramebufferToTexture(aRT); if (i === 1) gl.copyFramebufferToTexture(aRT.first); setShift(); key.position.copy(kp); const S = aRT.sum, m = quad.m.uniforms; // the very picture that is drawn in motion is averaged, so that colours and see-through parts stay the same at rest
   m.a.value = aRT; m.b.value = S[0].texture; m.k.value = 1/i; gl.setRenderTarget(S[1]); gl.render(quad.s, quad.c); S.reverse(); gl.setRenderTarget(null);
   m.a.value = S[0].texture; m.b.value = aRT.first; m.k.value = T.MathUtils.smoothstep(i, 1, goal); gl.render(quad.s, quad.c); shadowDirty = true; const f = c.fenceSync(c.SYNC_GPU_COMMANDS_COMPLETE, 0); if (f) {f.at = performance.now(); sent.push(f); c.flush();}
 }
