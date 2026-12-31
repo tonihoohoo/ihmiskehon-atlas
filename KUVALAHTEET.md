@@ -1,6 +1,6 @@
-# Potilaiden röntgen- ja magneettikuvat
+# Potilaiden röntgen-, tietokonetomografia- ja magneettikuvat
 
-Kuvat ovat avoimista tieteellisistä artikkeleista. Jokaisen tekijä, lisenssi ja muutokset näkyvät myös kuvan alla sivulla.
+Kansion `site/kuvat/` potilas- ja vertailukuvat ovat avoimista tieteellisistä artikkeleista. Jokaisen tekijä, lisenssi ja muutokset näkyvät myös kuvan alla sivulla. Samat tiedot ovat tiedostossa `site/data/kuvat.json`. Kuva `keho.webp` ei ole potilaskuva, vaan se on otettu tästä mallista.
 
 - `ac_nivel.jpg`: Anthony Marchie, Arun Kumar, Melanio Catre, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Int J Shoulder Surg. 2009 Jul-Sep;3(3):66–8. doi: 10.4103/0973-6042.59973 https://pmc.ncbi.nlm.nih.gov/articles/PMC2907003/ Muutokset: pakattu uudelleen, rajattu, muunnettu harmaasävyiseksi.
 - `aivoinfarkti.jpg`: Glorien Lemahafaka ym., [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Pan Afr Med J. 2016 Sep 26;25:22. [Article in French] doi: 10.11604/pamj.2016.25.22.10413 https://pmc.ncbi.nlm.nih.gov/articles/PMC5268757/ Muutokset: pakattu uudelleen, muunnettu harmaasävyiseksi.
