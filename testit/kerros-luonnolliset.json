@@ -72,7 +72,14 @@
 {"osa": "VALTIMO", "sisalla": "VALTIMO", "syy": "Valtimo jatkuu toiseen valtimoon tai haarautuu siitä.", "paattyy": true},
 {"osa": "LASKIMO", "sisalla": "LASKIMO", "syy": "Laskimo jatkuu toiseen laskimoon tai laskee siihen.", "paattyy": true},
 {"osa": "HERMO", "sisalla": "HERMO", "syy": "Hermo jatkuu toiseen hermoon tai haarautuu siitä.", "paattyy": true},
-{"osa": "HERMO", "sisalla": "^(Selkäydin|Ydinjatke|Aivosilta|Keskiaivot)", "syy": "Hermo lähtee selkäytimestä tai aivorungosta.", "paattyy": true}
+{"osa": "HERMO", "sisalla": "^(Selkäydin|Ydinjatke|Aivosilta|Keskiaivot)", "syy": "Hermo lähtee selkäytimestä tai aivorungosta.", "paattyy": true},
+{"osa": "^(Suun kehälihas|Naurulihas|Iso poskiluulihas|Pieni poskiluulihas|Suupielen|Alahuulen|Ylähuulen|Nenän väliseinän alasvetäjä|Poskilihas|Leveä kaulalihas)", "sisalla": "^(Suun kehälihas|Naurulihas|Iso poskiluulihas|Pieni poskiluulihas|Suupielen|Alahuulen|Ylähuulen|Nenän väliseinän alasvetäjä|Poskilihas|Leveä kaulalihas)", "syy": "Kasvojen lihakset ovat ohuita, ja niiden säikeet kietoutuvat toisiinsa suupielessä ja huulissa.", "max": 2},
+{"osa": "^(Otsalihas|Kulmakarvojen rypistäjä|Hoikka nenälihas|Nenälihas|Silmän kehälihas)", "sisalla": "^(Otsalihas|Kulmakarvojen rypistäjä|Hoikka nenälihas|Nenälihas|Silmän kehälihas)", "syy": "Otsan, kulman ja silmän ympäryksen lihasten säikeet kietoutuvat toisiinsa.", "max": 2},
+{"osa": "^(Nielun kohottajalihakset|Nielun kurojalihakset|Pehmeän suulaen lihakset)", "sisalla": "^(Nielun kohottajalihakset|Nielun kurojalihakset|Pehmeän suulaen lihakset)", "syy": "Nielun ja pehmeän suulaen lihakset ovat kerroksittain samassa seinämässä, ja niiden säikeet yhtyvät.", "max": 2},
+{"osa": "^Ulompi siipilihas", "sisalla": "^Ulompi siipilihas", "syy": "Ulomman siipilihaksen päät yhtyvät samaan kiinnityskohtaan.", "max": 2},
+{"osa": "^Pitkä kaulalihas", "sisalla": "^Pitkä kaulalihas", "syy": "Saman lihaksen osat yhtyvät toisiinsa.", "max": 1},
+{"osa": "^Kaksirunkoinen leukalihas", "sisalla": "^Kaksirunkoinen leukalihas", "syy": "Lihaksen rungot yhdistää välijänne.", "max": 1},
+{"osa": "^(Ohimolihas|Ohimo-päälakilihas|Otsalihas)", "sisalla": "^(Ohimolihas|Ohimo-päälakilihas|Otsalihas)", "syy": "Ohuet lihakset ja niiden kalvot ovat ohimolla kiinni toisissaan.", "max": 1}
 ],
 "jatkokset":[
 {"osa": "^Kiveksen laskimopunos", "syy": "Mutkitteleva laskimopunos, jonka haarat kulkevat vierekkäin."}

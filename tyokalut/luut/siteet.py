@@ -1,6 +1,7 @@
 # Ligaments, capsules and cartilages end at the surface of the bone (issue 185): what runs inside a bone is cut away just under its surface, and an end that stops short is brought to it.
 # RAW=raw/ python3 tyokalut/luut/siteet.py kohdat.json ulos/; then node tyokalut/sukuelimet/asenna.mjs site ulos/   (raw/ is made by pura.mjs; needs manifold3d besides laskenta/vaatimukset.txt)
-# kohdat.json: {"siirra":[[ids that may move together, as a whole], ...], "uusi":{part:[[bone, bone], 'kapseli', 'levy' or 'side']}, "nosta":[[cartilage of the head, capsule, ligaments on it, ...], ...], "malja":{capsule:bone of the socket}, "paat":[[id, id of the target, [x, y, z] of the end], ...], "leikkaa":{id:[ids of the parts that stay whole], ...}, "valja":{id:[parts it stays clear of]}, "yli":{id:[bone, direction, mm, normal and offset of a plane if needed]}, "paalle":{id:[[capsules under it], upright axis true or false, mm at most]}, "pinnalle":{id:mm at most}} (yli: cut away what hangs over the edge of the bone in that direction)
+# kohdat.json: {"siirra":[[ids that may move together, as a whole], ...], "uusi":{part:[[bone, bone], 'kapseli', 'levy' or 'side']}, "nosta":[[cartilage of the head, capsule, ligaments on it, ...], ...], "malja":{capsule:bone of the socket}, "paat":[[id, id of the target, [x, y, z] of the end], ...], "leikkaa":{id:[ids of the parts that stay whole], ...}, "valja":{id:[parts it stays clear of]}, "yli":{id:[bone, direction, mm, normal and offset of a plane if needed]}, "paalle":{id:[[capsules under it], upright axis true or false, mm at most]}, "pinnalle":{id:mm at most}, "siirto":{id:[[centre, radii, how far], ...]}, "syvyys":{id:[mm left in a bone, mm left in a ligament]}} (yli: cut away what hangs over the edge of the bone in that direction)
+# The same cut serves muscles that run into each other (issue 186): the thicker one gives way, because a thin one would get holes or part.
 # What shows on the outside stays as it was: moving the sunken places to the surface instead made thorns and holes. Computed from the model itself, nothing is measured from people.
 import sys, os, json, numpy as np, igl, manifold3d as mf
 from multiprocessing import get_context
@@ -138,10 +139,12 @@ def normals(X, F):
 def ends_follow(Y, bones): # a part made anew moves with both bones: at each end with its own bone, in between with a mix
     d = [cKDTree(K.v(b)).query(Y)[0] for b in bones]; u = np.clip(.5 + (d[0] - d[1])/6, 0, 1); q = np.round(255*u*u*(3 - 2*u)).astype(np.uint8); W = np.zeros((len(Y), 8), np.uint8); W[:, 0], W[:, 1] = K.w(bones[0])[0, 0], K.w(bones[1])[0, 0]; W[:, 4], W[:, 5] = 255 - q, q; W[q == 0, 1] = 0; k = q == 255; W[k, 0], W[k, 1], W[k, 4], W[k, 5] = W[k, 1], 0, 255, 0; return W
 def part(a):
-    i, move, up, new, ends, cut, out, clear, over, on, top = a; global OUT; OUT = out; log = []; X0, F0 = shape(i); F = F0.astype(np.int64); X = X0.astype(float)
+    i, move, up, new, ends, cut, out, clear, over, on, top, bumps, deep = a; global OUT; OUT = out; log = []; X0, F0 = shape(i); F = F0.astype(np.int64); X = X0.astype(float)
     if new: X, F = sleeve(*new); log.append('muotoiltu uudelleen')
     if move: # parts that belong together keep their places to each other
         s, k = settle(np.concatenate([shape(j)[0] for j in move]).astype(float), sorted({q for q in cut if K.P[q]['s'] == 'bone'})); X = X + s; log.append('siirretty %.1f mm, luussa vielä %.0f %% pisteistä' % (np.linalg.norm(s), 100*k))
+    for c, r, v in bumps or []: # a place that lies too far to one side: moved smoothly, all of v at c and nothing beyond the ellipsoid r
+        w = np.clip(1.4*(1 - np.linalg.norm((X - c)/r, axis=1)), 0, 1); X = X + (w*w*(3 - 2*w))[:, None]*np.array(v, float)
     if up: s = lift(X, *up[:2]); X = X + s; log.append('nostettu enintään %.1f mm' % np.linalg.norm(s, axis=1).max())
     if up and up[2]: s = rim(X, up[1], up[2], up[0]); X = X + s; log.append('reuna maljaan, enintään %.1f mm' % np.linalg.norm(s, axis=1).max())
     if top:
@@ -156,7 +159,7 @@ def part(a):
         v0 = B.volume()
         hard = [q for q in cut if K.P[q]['s'] == 'bone' or 'rusto' in K.P[q]['n']]; 
         for q in ([hard] if hard else []) + [[q] for q in cut if q not in hard]:
-            c = core(q, *box, 14 if v0 > 8000 else 6, -.3 if up and i == up[1] and q is not hard or q[0] in clear else SINK, q is hard and any('nivelrusto' in j for j in q)) # a capsule stays clear of the ligaments on it
+            c = core(q, *box, 14 if v0 > 8000 else 6, -.3 if up and i == up[1] and q is not hard or q[0] in clear else deep[0] if deep and q is hard else deep[1] if deep and K.P[q[0]]['s'] == 'lig' else SINK, q is hard and any('nivelrusto' in j for j in q)) # a capsule stays clear of the ligaments on it
             if c is None: continue
             v = B.volume(); B = B - c
             if v - B.volume() > .02*v0: log.append('%s -%.0f %%' % (K.P[q[0]]['n'] + (' ym.' if len(q) > 1 else ''), 100*(v - B.volume())/v0))
@@ -182,5 +185,5 @@ if __name__ == '__main__':
     with get_context('spawn').Pool(4) as p:
         while todo: # a part is cut only after the parts that cut it are ready
             now = sorted(i for i in todo if not todo & set(d['leikkaa'].get(i, []) + d.get('paalle', {}).get(i, [[]])[0])); assert now, 'osat odottavat toisiaan'
-            for i, o, log in p.imap_unordered(part, [(i, move.get(i), up.get(i), d['uusi'].get(i), [e[1:] for e in d['paat'] if e[0] == i], d['leikkaa'].get(i, []), out, d.get('valja', {}).get(i, []), d.get('yli', {}).get(i), d.get('paalle', {}).get(i), d.get('pinnalle', {}).get(i)) for i in now], 1): json.dump(o, open(os.path.join(out, i + '.json.osa'), 'w')); os.replace(os.path.join(out, i + '.json.osa'), os.path.join(out, i + '.json')); print(K.P[i]['n'], K.P[i]['e'], '|', '; '.join(log), flush=True)
+            for i, o, log in p.imap_unordered(part, [(i, move.get(i), up.get(i), d['uusi'].get(i), [e[1:] for e in d['paat'] if e[0] == i], d['leikkaa'].get(i, []), out, d.get('valja', {}).get(i, []), d.get('yli', {}).get(i), d.get('paalle', {}).get(i), d.get('pinnalle', {}).get(i), d.get('siirto', {}).get(i), d.get('syvyys', {}).get(i)) for i in now], 1): json.dump(o, open(os.path.join(out, i + '.json.osa'), 'w')); os.replace(os.path.join(out, i + '.json.osa'), os.path.join(out, i + '.json')); print(K.P[i]['n'], K.P[i]['e'], '|', '; '.join(log), flush=True)
             todo -= set(now)
