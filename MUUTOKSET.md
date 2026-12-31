@@ -2,9 +2,7 @@
 
 Numerointi: ensimmäinen numero on 1, kun [milestone 1.0](https://github.com/tonihoohoo/ihmiskehon-atlas/milestone/1) on valmis. Keskimmäinen kasvaa uusista ominaisuuksista ja viimeinen korjauksista. Avoinna oleva versio näkyy sivun kohdassa Tietoa mallista.
 
-## Seuraava versio
-
-Nämä muutokset ovat jo sivulla. Ne saavat versionumeron, kun kokonaisuus julkaistaan. Mukana on versiosta 0.46.0 lähtien tehty työ 31.12.2026 asti.
+## 0.47.0, 31.12.2026
 
 **Lisätty**
 - Rakenteen osat ovat puumaisessa luettelossa kerroksittain ja alueittain. Osia voi hakea, suodattaa, piilottaa ja haalentaa, ja valinnan voi kumota.
@@ -15,11 +13,13 @@ Nämä muutokset ovat jo sivulla. Ne saavat versionumeron, kun kokonaisuus julka
 - Liikkeessä saa näkyviin suonet ja lihasten rajat ihon läpi.
 - Sukupuolielinten ja peräaukon alue on oletuksena sumennettu, myös tallennetussa kuvassa. Sumennuksen saa pois kytkimellä.
 - Hiukset ja karvat voi piilottaa erikseen.
+- Korvalehden rusto näkyy, kun iho piilotetaan.
 
 **Parannettu**
 - Mallia käydään läpi kerros kerrallaan. Luut, rustot, nivelsiteet, aivot, sisäelimet sekä osa lihaksista ja suonista sopivat paremmin naapureihinsa eivätkä mene yhtä paljon toistensa sisään.
 - Jänteet, siteet ja nivelkapselit ovat ehjempiä ja kiinni luissaan, muun muassa akillesjänne, jalkapohjan jännekalvo sekä varpaiden nivelet.
 - Hermot ja suonet kulkevat lihasten välistä eivätkä niiden läpi.
+- Rinnan ja vatsan suonet ovat sileitä ja pyöreitä putkia. Aiemmin osa niistä oli litteitä ja ryppyisiä.
 - Imusolmukkeet ovat oikeilla paikoillaan ja pavun muotoisia.
 - Iho: kasvojen sävyt ja valo, nenä ja sieraimet, korvan liitos päähän, jalkaterät, varpaat ja kynnet näyttävät luonnollisemmilta. Vartalon karvat ovat vaaleampia.
 - Pintasuonet näkyvät himmeinä koko kehossa, myös jalkaterissä.
