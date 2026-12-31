@@ -716,24 +716,14 @@
    "syy": "Tukikalvon ja polvilumpion jänteen reunat kulkevat vierekkäin, mutta kiinnittyvät erikseen polvilumpioon ja sääriluuhun (yleinen anatominen tieto, issue 230)"
   },
   {
-   "laji": "vika",
-   "kohde": "^varvas3_tyvi_kapseli_[LR]\\|reuna$",
-   "syy": "Kapselin reuna on irti luusta kuin kupin reuna. Kapselit korjataan nivel kerrallaan (issue 226)"
-  },
-  {
-   "laji": "vika",
-   "kohde": "^varvas4_tyvi_kapseli_[LR]\\|reuna$",
-   "syy": "Kapselin reuna on irti luusta kuin kupin reuna. Kapselit korjataan nivel kerrallaan (issue 226)"
-  },
-  {
-   "laji": "vika",
-   "kohde": "^varvas5_tyvi_kapseli_[LR]\\|reuna$",
-   "syy": "Kapselin reuna on irti luusta kuin kupin reuna. Kapselit korjataan nivel kerrallaan (issue 226)"
-  },
-  {
    "laji": "luonnollinen",
    "kohde": "^Z1c2b4\\|risti_hanta_pinta\\|puoli$",
    "syy": "Side kulkee keskiviivassa ristiluun aukon yli eikä kiinnity ristiluun ja suoliluun väliseen siteeseen, joten väli saa erota puolittain (issue 230)"
+  },
+  {
+   "laji": "luonnollinen",
+   "kohde": "^jalka_poikittainen_pinta_L\\|varvas5_tyvi_ulko_L\\|puoli$",
+   "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 226)"
   }
  ],
  "muoto": []
