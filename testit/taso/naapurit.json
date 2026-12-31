@@ -5036,7 +5036,7 @@
 "FMA45856|FMA9600":17,
 "FMA45856|Za4dca":[0,"Levy muotoiltiin häpyluiden väliin. Rakon ja häpyliitoksen välissä on todellisuudessa rasvakudosta, ja lihakset kiinnittyvät häpyluuhun"],
 "FMA45856|peraaukon_pitkittainen":17,
-"FMA45856|transv_perinei_syva_R":25,
+"FMA45856|transv_perinei_syva_R":[0,"lihas palautettiin leikkausta edeltävään muotoon, koska leikkaus repi pintaa (#272)"],
 "FMA45856|virtsaputken_ulompi_sulkija":29,
 "FMA45857|FMA45859":190,
 "FMA45857|FMA46442":40,
