@@ -9,7 +9,7 @@ const src = fs.readFileSync(file('osat.json'), 'utf8'), m = JSON.parse(src), P =
 const files = IN.filter(f => !f.startsWith('--')).flatMap(f => fs.statSync(f).isDirectory() ? fs.readdirSync(f).filter(x => x.endsWith('.json')).sort().map(x => path.join(f, x)) : [f]), list = files.map(f => JSON.parse(fs.readFileSync(f))), fresh = new Set(), wait = [];
 for (const z of list) {
   const n = z.V.length/3, X = Float32Array.from(z.V), raw = Uint8Array.from(z.raw), W = Uint8Array.from(z.W), F0 = Uint32Array.from(z.F); let f, l, re, nv, light;
-  if (z.jarj) {f = F0; l = Uint32Array.from(z.F1); re = Uint32Array.from({length:n}, (_, i) => i); nv = n;} // the skin: other files point at its vertices, the order stays
+  if (z.jarj) {if (!z.F1?.length) throw Error(z.id + ': jarj vaatii kevyen pinnan F1'); f = F0; l = Uint32Array.from(z.F1); re = Uint32Array.from({length:n}, (_, i) => i); nv = n;} // the skin: other files point at its vertices, the order stays
   else {f = z.virhe[0] ? Q.simplify(F0, X, 3, 90, z.virhe[0], ['ErrorAbsolute'])[0] : F0; l = Q.simplify(f, X, 3, Math.min(60, f.length), z.virhe[1], ['ErrorAbsolute'])[0]; const all = new Uint32Array(l.length + f.length); all.set(l); all.set(f, l.length); [re, nv] = M.reorderMesh(all, true, false);}
   const a = new Uint8Array(nv*16), b = new Uint8Array(nv*8); for (let i = 0; i < re.length; i++) if (re[i] < nv) {a.set(raw.subarray(i*16, i*16 + 16), re[i]*16); b.set(W.subarray(i*8, i*8 + 8), re[i]*8);}
   const map = q => new Uint8Array(Uint32Array.from(q, i => re[i]).buffer), s = [VB(a, nv, 16), VB(b, nv, 8), M.encodeIndexBuffer(map(f), f.length, 4), M.encodeIndexBuffer(map(l), l.length, 4)].map(x => Buffer.from(x));
