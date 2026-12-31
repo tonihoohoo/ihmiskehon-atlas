@@ -180,12 +180,12 @@ def part(a):
             if p.volume() < -.5: M = p.to_mesh(); B = B - solid(np.array(M.vert_properties)[:, :3], np.array(M.tri_verts)[:, ::-1]); keep.append(p)
         if len(P) > len(keep): log.append('muruja pois %d' % (len(P) - len(keep)))
         tol = .08; B = B.simplify(tol)
-        while B.num_tri() > max(6000, len(F)) and tol < .25: tol += .04; B = B.simplify(tol)
+        while B.num_tri() > max(900, 1.2*len(F)) and tol < .25: tol += .04; B = B.simplify(tol)
         M = B.to_mesh(); Y, G = np.array(M.vert_properties, float)[:, :3], np.array(M.tri_verts, np.int64); log.append('tilavuus %+.0f %%, kolmioita %d -> %d' % (100*(B.volume()/v0 - 1), len(F), len(G)))
     else: Y, G = X, F
     V, raw0, w0 = K.v(i), K.r(i), K.w(i); t = cKDTree(V if new else V + (X[np.unique(V.round(3), axis=0, return_inverse=True)[1].reshape(-1)] - X0[np.unique(V.round(3), axis=0, return_inverse=True)[1].reshape(-1)])) # the look and the bones of each corner come from the nearest old one
     _, j = t.query(Y); raw = raw0[j].copy(); raw[:, :6] = np.round((Y - K.lo)/K.sc*65535).astype('<u2').view(np.uint8).reshape(-1, 6); raw[:, 8:11] = np.round(normals(Y, G)*127).astype(np.int8).view(np.uint8); W = raw[:, :6].copy().view('<u2')*K.sc/65535 + K.lo
-    return i, dict(id=i, V=W.round(4).ravel().tolist(), raw=raw.ravel().tolist(), W=(ends_follow(Y, new[0]) if new else w0[j]).ravel().tolist(), F=G.ravel().tolist(), virhe=[0, .3], t={'mi': MADE} if new else {}), log
+    return i, dict(id=i, V=W.round(4).ravel().tolist(), raw=raw.ravel().tolist(), W=(ends_follow(Y, new[0]) if new else w0[j]).ravel().tolist(), F=G.ravel().tolist(), virhe=[0, .5], t={'mi': MADE} if new else {}), log
 if __name__ == '__main__':
     d = json.load(open(sys.argv[1])); out = sys.argv[2]; os.makedirs(out, exist_ok=True); [os.remove(os.path.join(out, f)) for f in os.listdir(out)]; todo = {e[0] for e in d['paat']} | set(d['leikkaa']); move = {i: g for g in d['siirra'] for i in g}; up = {i: (g[0], g[1], d['malja'].get(g[1])) for g in d['nosta'] for i in g[1:]}
     with get_context('spawn').Pool(4) as p:

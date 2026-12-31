@@ -88,7 +88,17 @@
 {"osa": "^Pikkuvarpaan loitontaja", "sisalla": "^Nelikulmainen jalkapohjalihas", "syy": "Lihakset lähtevät kantaluusta vierekkäin.", "max": 0.8},
 {"osa": "^Jalkapöydänluiden tyvien väliset", "sisalla": "^Jalan selänpuoleiset luuvälilihakset", "syy": "Luuvälilihas lähtee jalkapöydänluiden tyvistä siteiden vierestä.", "max": 2.5},
 {"osa": "^Isovarpaan loitontaja", "sisalla": "^Isovarpaan lyhyt koukistaja", "syy": "Lihakset lähtevät vierekkäin jalan sisäreunalta; leikkaus jättäisi lyhyen koukistajan päähän ohuen koukun.", "max": 2.2},
-{"osa": "^Isovarpaan lyhyt koukistaja", "sisalla": "^Isovarpaan loitontaja", "syy": "Lihakset lähtevät vierekkäin jalan sisäreunalta; leikkaus jättäisi lyhyen koukistajan päähän ohuen koukun.", "max": 2.2}
+{"osa": "^Isovarpaan lyhyt koukistaja", "sisalla": "^Isovarpaan loitontaja", "syy": "Lihakset lähtevät vierekkäin jalan sisäreunalta; leikkaus jättäisi lyhyen koukistajan päähän ohuen koukun.", "max": 2.2},
+{"osa": "^(Lannerangan kiertäjälihakset|Lanteen ulommat poikkihaarakevälilihakset)", "sisalla": "^Lannenikaman ja suoliluun välinen side", "syy": "Side ja lihas kiinnittyvät samaan 5. lannenikaman poikkihaarakkeeseen; leikkaus jättäisi pieneen lihakseen koukun.", "max": 4.6},
+{"osa": "kylkiluu|kylkirusto|^Alemmat kylkirustot|kylkivälilihakset|^Selkärangan etummainen pitkittäisside", "sisalla": "^Pallea", "syy": "Pallea lähtee alimmista kylkiluista, niiden rustoista ja lannerangan etupinnasta, ja sen lähdöt lomittuvat kylkivälilihasten kanssa.", "max": 3.6},
+{"osa": "^Nielun kurojalihakset", "sisalla": "^Pitkä kaulalihas", "syy": "Nielun takaseinä lepää kaularangan etupinnalla pitkän kaulalihaksen päällä.", "max": 2},
+{"osa": "^Pitkä kaulalihas", "sisalla": "^Nielun kurojalihakset", "syy": "Nielun takaseinä lepää kaularangan etupinnalla pitkän kaulalihaksen päällä.", "max": 2},
+{"osa": "^Kylkiluiden lyhyet kohottajat", "sisalla": "^Kylkiluiden pitkät kohottajat", "syy": "Lyhyt ja pitkä kohottaja lähtevät samasta poikkihaarakkeesta vierekkäin.", "max": 0.8},
+{"osa": "kylkivälilihakset$|^Kylkiluiden (pitkät|lyhyet) kohottajat", "sisalla": "kylkivälilihakset$", "syy": "Kylkivälin lihaskerrokset ovat kiinni toisissaan.", "max": 0.6},
+{"osa": "^Pallea", "sisalla": "^Välilevy L|kylkiluu|kylkirustot", "syy": "Pallea lähtee alimmista kylkiluista, niiden rustoista ja lannerangan etupinnasta.", "max": 3.6},
+{"osa": "^Kurkunpään lihakset", "sisalla": "^Nielun kurojalihakset", "syy": "Nielun alempi kurojalihas lähtee kurkunpään rustoista lihasten vierestä.", "max": 1.5},
+{"osa": "^Päännyökkääjälihas", "sisalla": "^Leveä kaulalihas", "syy": "Ohut leveä kaulalihas kulkee aivan päännyökkääjän päällä, ja leikkaus veisi päännyökkääjän pinnan säikeet.", "max": 1.2},
+{"osa": "^(Kaulan ohjaslihas|Kaulan okahaarakevälilihakset|Alempi takimmainen sahalihas)", "sisalla": "^(Pään ohjaslihas|Alempi takimmainen sahalihas)", "syy": "Lihakset lähtevät vierekkäin samoista okahaarakkeista keskiviivalla.", "max": 0.6}
 ],
 "jatkokset":[
 {"osa": "^Kiveksen laskimopunos", "syy": "Mutkitteleva laskimopunos, jonka haarat kulkevat vierekkäin."}
