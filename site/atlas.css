@@ -313,7 +313,7 @@ body.pyoraily #t-liike:not([hidden]){display:flex;flex-direction:column}body.pyo
 
 /* the pace of the pictures: setting at the end of the left panel, readout in the corner */
 #sujuvuus{border-top:1px solid var(--line);margin-top:8px}#sujuvuus label{display:block;padding:0 6px}#sujuvuus select{margin-top:4px}#sujuvuus .valinta{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);cursor:pointer}#sujuvuus input{width:20px;height:20px;accent-color:var(--hot)}#sujuvuus p{margin-top:6px}
-#mittari{position:fixed;left:324px;top:122px;z-index:9;pointer-events:none;white-space:pre;font:500 12px/1.45 var(--ui);font-variant-numeric:tabular-nums;color:#fff;background:color-mix(in srgb,var(--pinta) 86%,transparent);padding:6px 10px;border-radius:10px;contain:content}
+#mittari{position:fixed;left:324px;top:122px;z-index:9;pointer-events:none;white-space:pre;font:500 12px/1.45 var(--ui);font-variant-numeric:tabular-nums;color:var(--ink);background:color-mix(in srgb,var(--pinta) 86%,transparent);padding:6px 10px;border-radius:10px;contain:content}
 #mittari[hidden]{display:none}@media(max-width:1000px){#mittari{left:8px;top:112px;font-size:11px}}
 /* structures of the skin block: the chosen one and its tools stay on top of the list */
 body.lohko #bar .cut,body.lohko #ala #tyo [data-k=halki]{display:none}

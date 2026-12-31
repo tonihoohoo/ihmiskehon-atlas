@@ -73,6 +73,14 @@ try {
   for (const [b, side] of [['Vasen', 'vasen'], ['Oikea', 'oikea']]) {await does('Polvilumpio', b); await page.locator('#info .k').filter({hasText:'kehon ' + side + ' puoli'}).waitFor(); assert.equal(await page.locator('#info h2').textContent(), 'Polvilumpio');}
   await tree.locator('input').fill(''); await page.setViewportSize({width:402, height:780}); await page.locator('#menu').click(); await tree.waitFor(); await page.setViewportSize({width:1024, height:690}); await tree.waitFor();
   await page.evaluate(() => {atlas.F.go('rakenne'); atlas.setView('kallo');}); assert.equal(await page.evaluate(() => atlas.P.filter(p => p.s === 'tooth' && p.m && !p.ham).every(p => atlas.st(p) === 2) && atlas.P.some(p => p.s === 'tooth' && atlas.st(p) === 2)), true, 'kallon kuvassa on hampaat');
+  /* the readout of the frame rate can be read in both looks, whatever is behind it: it was once white on white */
+  const contrast = teema => page.evaluate(teema => {
+    const root = document.documentElement, was = root.dataset.teema, e = document.getElementById('mittari'), hid = e.hidden; root.dataset.teema = teema; e.hidden = false;
+    const c = Object.assign(document.createElement('canvas'), {width:1, height:1}).getContext('2d'), {color, backgroundColor} = getComputedStyle(e), light = (...L) => {for (const x of L) {c.fillStyle = x; c.fillRect(0, 0, 1, 1);} const [r, g, b] = [...c.getImageData(0, 0, 1, 1).data].map(v => (v /= 255) <= .04045 ? v/12.92 : ((v + .055)/1.055)**2.4); return .2126*r + .7152*g + .0722*b;};
+    const worst = Math.min(...['#000', '#fff'].map(back => {const [a, b] = [light(back, backgroundColor), light(back, backgroundColor, color)].sort((x, y) => x - y); return (b + .05)/(a + .05);})); root.dataset.teema = was; e.hidden = hid; return worst;
+  }, teema);
+  for (const t of ['vaalea', 'tumma']) {const c = await contrast(t); assert.ok(c >= 4.5, `kuvanopeuden teksti ei erotu taustastaan (${t}): kontrasti ${c.toFixed(1)}, pitäisi olla vähintään 4,5`);}
+
   assert.deepEqual(errors, []);
   console.log('Kunnossa: kerrokset, alueet, iho kokonaisuutena, piilotus ja kumoaminen, haku ja ikkunan koon vaihto');
 } finally {await browser.close(); server.close();}
