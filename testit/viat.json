@@ -218,19 +218,14 @@
    "syy": "Huulet ovat osa kehon ulkopintaa."
   },
   {
-   "laji": "vika",
-   "kohde": "(Kives|Lisäkives|Siemenjohdin|Virtsaputken paisuvainen).*\\|(ulkona|keski)$",
-   "syy": "Osa on osittain ihon ulkopuolella: iho ja elimet ovat eri aineistoista."
-  },
-  {
    "laji": "luonnollinen",
    "kohde": "^korvalehti_",
    "syy": "Mitattu korvalehti on erillään ihosta, ja se näkyy vain korvanäkymässä."
   },
   {
    "laji": "luonnollinen",
-   "kohde": "^(Zc3cf8|Za1354|Z2b4a2|Z5c079|Z8d1e6|FMA7370|FMA7205|FMA71195) .*\\|(peili|koko)$",
-   "syy": "Vasen ja oikea ovat aidosti erilaiset (sydän vasemmalla, maksa oikealla)."
+   "kohde": "^(Zc3cf8|Za1354|Z2b4a2|Z5c079|Z8d1e6|Zb211e|FMA15630|FMA7370|FMA7205|FMA71195) .*\\|(peili|koko)$",
+   "syy": "Vasen ja oikea ovat aidosti erilaiset (sydän vasemmalla, maksa oikealla, vasen solisvaltimo lähtee suoraan aortankaaresta, vasen lisämunuainen on alempana)."
   },
   {
    "laji": "vika",

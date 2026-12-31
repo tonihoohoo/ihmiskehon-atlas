@@ -192,7 +192,20 @@
 {"osa": "^(Häpyluu-häntäluulihas|Häpyluu-peräsuolilihas|Suoliluu-häntäluulihas)", "sisalla": "^(Virtsaputken ulompi sulkijalihas|Välilihan syvä poikittaislihas)", "syy": "Lantionpohjan osat koskettavat toisiaan virtsaputken aukon reunassa.", "max": 1.4},
 {"osa": "^(Virtsaputken ulompi sulkijalihas|Välilihan syvä poikittaislihas)", "sisalla": "^(Häpyluu-häntäluulihas|Häpyluu-peräsuolilihas|Suoliluu-häntäluulihas)", "syy": "Lantionpohjan osat koskettavat toisiaan virtsaputken aukon reunassa.", "max": 1.4},
 {"osa": "^Siemenjohdin", "sisalla": "^(Sivumpi napaside|Sykkyräsuoli)", "syy": "Siemenjohdin kulkee vatsakalvon alla napasiteen yli ja suolen vieressä.", "max": 1.7},
-{"osa": "^(Sivumpi napaside|Sykkyräsuoli)", "sisalla": "^Siemenjohdin", "syy": "Siemenjohdin kulkee vatsakalvon alla napasiteen yli ja suolen vieressä.", "max": 1.7}
+{"osa": "^(Sivumpi napaside|Sykkyräsuoli)", "sisalla": "^Siemenjohdin", "syy": "Siemenjohdin kulkee vatsakalvon alla napasiteen yli ja suolen vieressä.", "max": 1.7},
+{"osa":"^(Munuaisvaltimo|Sisusvaltimorunko|Ylempi suolilievevaltimo|Alempi suolilievevaltimo|Yhteinen lonkkavaltimo|Palleavaltimo|Lisämunuaisvaltimot)","sisalla":"^Vatsa-aortta","max":5,"syy":"Haara lähtee rungosta, ja sen tyvi alkaa rungon sisältä."},
+{"osa":"^Vatsa-aortta","sisalla":"^(Munuaisvaltimo|Sisusvaltimorunko|Ylempi suolilievevaltimo|Alempi suolilievevaltimo|Yhteinen lonkkavaltimo|Palleavaltimo|Lisämunuaisvaltimot)","max":5,"syy":"Haara lähtee rungosta, ja sen tyvi alkaa rungon sisältä."},
+{"osa":"^Solisvaltimo L","sisalla":"^Aortan kaari","max":3,"syy":"Haara lähtee rungosta, ja sen tyvi alkaa rungon sisältä."},
+{"osa":"^Aortan kaari","sisalla":"^Solisvaltimo L","max":3,"syy":"Haara lähtee rungosta, ja sen tyvi alkaa rungon sisältä."},
+{"osa":"^(Munuaislaskimo|Lannelaskimot|Lisämunuaisen ja pallean laskimot|Kiveslaskimo|Yhteinen lonkkalaskimo)","sisalla":"^Alaonttolaskimo","max":8,"syy":"Haara lähtee rungosta, ja sen tyvi alkaa rungon sisältä."},
+{"osa":"^Alaonttolaskimo","sisalla":"^(Munuaislaskimo|Lannelaskimot|Lisämunuaisen ja pallean laskimot|Kiveslaskimo|Yhteinen lonkkalaskimo)","max":8,"syy":"Haara lähtee rungosta, ja sen tyvi alkaa rungon sisältä."},
+{"osa":"^Sisempi lonkkalaskimo","sisalla":"^Yhteinen lonkkalaskimo","max":3,"syy":"Haara lähtee rungosta, ja sen tyvi alkaa rungon sisältä."},
+{"osa":"^Yhteinen lonkkalaskimo","sisalla":"^Sisempi lonkkalaskimo","max":3,"syy":"Haara lähtee rungosta, ja sen tyvi alkaa rungon sisältä."},
+{"osa":"^Solislaskimo","sisalla":"^Kainalolaskimo","max":3.5,"syy":"Haara lähtee rungosta, ja sen tyvi alkaa rungon sisältä."},
+{"osa":"^Kainalolaskimo","sisalla":"^Solislaskimo","max":3.5,"syy":"Haara lähtee rungosta, ja sen tyvi alkaa rungon sisältä."},
+{"osa":"väliseinähaarat","sisalla":"nystylihas","max":3,"syy":"Sepelvaltimon haarat kulkevat sydänlihaksessa."},
+{"osa":"^Vatsanseinämävaltimot","sisalla":"^Pallea","max":3,"syy":"Ylempi vatsanseinämävaltimo kulkee pallean rintalasta- ja kylkiosan välistä."},
+{"osa":"^Lisämunuaisvaltimot","sisalla":"^Lisämunuainen","max":2,"syy":"Valtimot haarautuvat lisämunuaisen pintaan."}
 ],
 "jatkokset":[
 {"osa": "^Kiveksen laskimopunos", "syy": "Mutkitteleva laskimopunos, jonka haarat kulkevat vierekkäin."}
