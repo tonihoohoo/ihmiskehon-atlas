@@ -106,9 +106,11 @@ def part(X, F):
                 if not tip[e]: knot.setdefault(w[i], []).append((float(q[i]), p[i]))
         for q in knot.values(): r1 = sorted(v[0] for v in q)[-2:][0]; out.append(m3.Manifold.sphere(r1, SIDES).translate(tuple(float(v) for v in q[0][1]))) # as wide as the wider way going on
     join(out, mid); M = m3.Manifold.batch_boolean(out, m3.OpType.Add).to_mesh(); return np.array(M.vert_properties)[:, :3].astype(float), np.array(M.tri_verts).astype(np.int64)
+def save(out, i, Y, G):
+    X0, F0, _ = mesh(i); X0, F0 = X0.astype(float), F0.astype(np.int64); j = cKDTree(K.v(i)).query(Y)[1]; r = K.r(i)[j].copy(); light = K.r(i)[:, 6:8]; r[:, 6:8] = np.percentile(light[cKDTree(K.v(i)).query(Y, k=min(40, len(light)))[1]], 85, axis=1).astype(np.uint8) # corners inside the old pieces were dark
+    r[:, :6] = np.round((Y - K.lo)/K.sc*65535).astype('<u2').view(np.uint8).reshape(-1, 6); r[:, 8:11] = np.round(np.nan_to_num(np.array(igl.per_vertex_normals(Y, G)))*127).astype(np.int8).view(np.uint8)
+    d = igl.point_mesh_squared_distance(X0, Y, G)[0]**.5; json.dump(dict(id=i, V=Y.round(4).ravel().tolist(), raw=r.ravel().tolist(), W=K.w(i)[j].ravel().tolist(), F=G.ravel().tolist(), virhe=[.04, .5], t={}), open(os.path.join(out, i + '.json'), 'w')); print(i, K.P[i]['n'], K.P[i]['e'], '| kulmia %d, vanha pinta uudesta: 90 %% %.1f, enintään %.1f mm' % (len(Y), np.percentile(d, 90), d.max()), flush=True)
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     for i in sys.argv[2:]:
-        near = cKDTree(np.vstack([K.v(k) for k in K.P if k != i and K.P[k]['s'] in ('artery', 'vein')])); X, F, b = mesh(i); X0, F0 = X.astype(float), F.astype(np.int64); x, f = fine(X0, F0, .8); Y, G = part(x, f); j = cKDTree(K.v(i)).query(Y)[1]; r = K.r(i)[j].copy(); light = K.r(i)[:, 6:8]; near_ = cKDTree(K.v(i)).query(Y, k=min(40, len(light)))[1]; r[:, 6:8] = np.percentile(light[near_], 85, axis=1).astype(np.uint8); # corners inside the old pieces were dark
-        r[:, :6] = np.round((Y - K.lo)/K.sc*65535).astype('<u2').view(np.uint8).reshape(-1, 6); r[:, 8:11] = np.round(np.nan_to_num(np.array(igl.per_vertex_normals(Y, G)))*127).astype(np.int8).view(np.uint8)
-        d = igl.point_mesh_squared_distance(X0, Y, G)[0]**.5; json.dump(dict(id=i, V=Y.round(4).ravel().tolist(), raw=r.ravel().tolist(), W=K.w(i)[j].ravel().tolist(), F=G.ravel().tolist(), virhe=[.04, .5], t={}), open(os.path.join(out, i + '.json'), 'w')); print(i, K.P[i]['n'], K.P[i]['e'], '| kulmia %d, vanha pinta uudesta: 90 %% %.1f, enintään %.1f mm' % (len(Y), np.percentile(d, 90), d.max()), flush=True)
+        near = cKDTree(np.vstack([K.v(k) for k in K.P if k != i and K.P[k]['s'] in ('artery', 'vein')])); X, F, b = mesh(i); x, f = fine(X.astype(float), F.astype(np.int64), .8); save(out, i, *part(x, f))
