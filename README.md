@@ -23,7 +23,7 @@ Opetuskäyttöön, ei diagnoosiin.
 
 Naisen keho on toistaiseksi piilossa. Malli on tallessa kansiossa `site/data/`, ja sen saa takaisin vaihtamalla kaksi kytkintä: `SHOWN` tiedostossa `site/nainen.js` ja `NAINEN` tiedostossa `site/index.html`. Malli perustuu yhden 59-vuotiaan naisen kuviin (Visible Human Female), eikä siihen ole otettu mitään miehen mallista.
 
-Avoin työ on [issueissa](https://github.com/tonihoohoo/ihmiskehon-atlas/issues), valmiit muutokset tiedostossa [MUUTOKSET.md](MUUTOKSET.md) ja työohjeet tiedostossa [AGENTS.md](AGENTS.md). Uusi tekijä tai ohjelma aloittaa sen luvusta Aloita tästä. Ulkopuolisille on ohje [CONTRIBUTING.md](CONTRIBUTING.md).
+Avoin työ on [issueissa](https://github.com/tonihoohoo/ihmiskehon-atlas/issues), valmiit muutokset [yhdistetyissä PR:issä](https://github.com/tonihoohoo/ihmiskehon-atlas/pulls?q=is%3Apr+is%3Amerged) ja työohjeet tiedostossa [AGENTS.md](AGENTS.md). Uusi tekijä tai ohjelma aloittaa sen luvusta Aloita tästä. Ulkopuolisille on ohje [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Käyttö omalla koneella
 
