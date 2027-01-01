@@ -6,6 +6,7 @@ import {all as ZONES} from '../site/alueet.js'; import {TUBES, volume, flat} fro
 const got = {}, note = {}, {P, bad, m} = await parts(), byId = new Map(), put = (t, k, v, n) => {(got[t] ||= {})[k] = v; if (n) (note[t] ||= {})[k] = n;}, name = p => `${p.id} ${p.n}${p.e ? ' ' + p.e : ''}`;
 const RULE = {
   osia:{raja:1, vara:0, alas:1, nimi:'osien määrä'}, ryhma:{raja:0, vara:0, nimi:'irrallisten palojen määrä'}, ryhmamm:{raja:0, vara:5, yks:'mm', nimi:'irrallisten palojen yhteispituus'}, irti:{raja:0, vara:0, nimi:'irrallisia paloja', saa_kadota:1}, omat:{raja:1e9, uusi:1, vara:0, nimi:'erillisiä haaroja samassa hermossa tai suonessa', saa_kadota:1},
+  merkki:{raja:1e9, vara:2, yks:'mm', nimi:'sairauden tai vamman merkki on kaukana osastaan', saa_kadota:1},
   lapi:{raja:1e9, uusi:3, vara:1, nimi:'läpi meneviä reikiä', saa_kadota:1}, reuna:{raja:0, vara:0, yks:'särmää', nimi:'aukko pinnassa, avoimia', saa_kadota:1}, ulkona:{raja:10, vara:5, yks:'%', nimi:'ihon ulkopuolella', saa_kadota:1}, keski:{raja:0, vara:0, nimi:'keskikohta ihon ulkopuolella', saa_kadota:1},
   koko:{raja:1.25, uusi:1.13, vara:.03, nimi:'vasemman ja oikean koon suhde', saa_kadota:1}, peili:{raja:15, uusi:7.5, vara:1.5, yks:'mm', nimi:'vasen ja oikea eri paikassa', saa_kadota:1}, sidonta:{raja:15, vara:2, yks:'%', nimi:'pisteitä, jotka seuraavat eri luita kuin ympäristö', saa_kadota:1}, tyhja:{raja:0, vara:0, nimi:'viittaus, jota ei löydy', saa_kadota:1},
   ohut:{raja:35, vara:0, yks:'%', nimi:'kevyt malli litistynyt, tilavuudesta puuttuu', saa_kadota:1}, nauha:{raja:30, vara:0, yks:'%', nimi:'kevyen mallin ohuita haaroja litistynyt nauhaksi', saa_kadota:1}};
@@ -133,6 +134,17 @@ for (const id of ['FMA7207', 'FMA7208']) {const p = P.find(q => q.id === id); le
   const RENAL = ['Z5bfb8', 'Za82db'], ILIAC = ['Z7328a', 'Z80fe9'], AORTA = 'Z41700', LINK = [...DISC, [['Z8007e'], RENAL, AORTA], [['FMA7274'], RENAL, AORTA], [RENAL.slice(0, 1), RENAL.slice(1), AORTA], [['Z8007e'], ILIAC, AORTA], [['Zbd059'], ['Z6402c', 'Z41c7d'], 'Z0f172']];
   for (const c of [...J.vammat.vammat, ...J.sairaudet.sairaudet]) {const s = new Set([...c.show || [], ...c.ghost || []]); for (const [a, b, x] of LINK) if (a.some(i => s.has(i)) && b.some(i => s.has(i)) && !s.has(x)) bad.push(`${c.id}: näkymästä puuttuu ${byId.get(x)?.n || x}, joka yhdistää näkyvät osat`);}
 }
+/* the mark of a disease or an injury stays by its part when the part gets a new shape (#328): mm from the mark to the surface, compared with the approved value, because some marks belong inside the part or beside it */
+const reach = (p, [qx, qy, qz]) => {
+  const x = p.x, t = p.tri; let best = 1e18;
+  for (let i = 0; i < t.length; i += 3) {
+    const a = t[i]*3, b = t[i+1]*3, c = t[i+2]*3, ux = x[b]-x[a], uy = x[b+1]-x[a+1], uz = x[b+2]-x[a+2], vx = x[c]-x[a], vy = x[c+1]-x[a+1], vz = x[c+2]-x[a+2], wx = qx-x[a], wy = qy-x[a+1], wz = qz-x[a+2], uu = ux*ux+uy*uy+uz*uz, uv = ux*vx+uy*vy+uz*vz, vv = vx*vx+vy*vy+vz*vz, wu = wx*ux+wy*uy+wz*uz, wv = wx*vx+wy*vy+wz*vz, n = uu*vv - uv*uv;
+    const at = (s, r) => {const d = (wx-s*ux-r*vx)**2 + (wy-s*uy-r*vy)**2 + (wz-s*uz-r*vz)**2; if (d < best) best = d;}, in01 = v => Math.min(1, Math.max(0, v || 0)), s = (vv*wu - uv*wv)/n, r = (uu*wv - uv*wu)/n;
+    if (n > 0 && s >= 0 && r >= 0 && s + r <= 1) at(s, r); else {at(in01(wu/uu), 0); at(0, in01(wv/vv)); const k = in01((uu - uv - wu + wv)/(uu + vv - 2*uv)); at(1 - k, k);}
+  }
+  return Math.sqrt(best);
+};
+for (const [J1, L] of [['vammat', J.vammat.vammat], ['sairaudet', J.sairaudet.sairaudet]]) for (const c of L) (c.marks || []).forEach((q, i) => {const p = byId.get(q.osa); if (p?.x?.length) put(`${J1}/${c.id} ${i + 1}`, 'merkki', reach(p, q.p), `${q.n || 'nimetön merkki'}, ${p.n}`);});
 /* a clot drawn along its own line stays inside its vein, and a stretch that swells along a vessel or a nerve lies by its mark (#132, #138) */
 for (const c of [...J.vammat.vammat, ...J.sairaudet.sairaudet]) {
   for (const m of c.marks || []) if (m.polku && m.kasvaa) {const p = byId.get(m.osa), d = Math.max(...m.polku.map(q => {let b = 1e9; for (let i = 0; i < p.v; i++) b = Math.min(b, Math.hypot(p.x[i*3] - q[0], p.x[i*3+1] - q[1], p.x[i*3+2] - q[2])); return b;})); if (d > 6) bad.push(`${c.id}: hyytymä on ${d.toFixed(1)} mm suonesta ${p.n}, raja 6`);}
