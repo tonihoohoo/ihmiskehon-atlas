@@ -264,7 +264,8 @@
 {"osa": "^Pikkuvarpaan tyvijäsen", "sisalla": "^Pikkuvarpaan keskijäsen", "max": 0.6, "syy": "Pienen nivelen pinnat koskettavat toisiaan nivelkapselin sisällä."},
 {"osa": "^Pohje(valtimo|laskimot)", "sisalla": "^Isovarpaan pitkä koukistaja", "max": 6, "syy": "Pohjevaltimo kulkee laskimoineen tavallisesti isovarpaan pitkän koukistajan sisällä tai sen ja takimmaisen säärilihaksen välisessä kanavassa (Kenhub, Fibular artery)."},
 {"osa": "^Käden (valtimot|laskimot)", "sisalla": "^(Peukalon lähentäjä|Käden selänpuoleiset luuvälilihakset)", "max": 3, "syy": "Värttinävaltimo kulkee laskimoineen kämmeneen ensimmäisen selänpuoleisen luuvälilihaksen päiden välistä ja sitten peukalon lähentäjän päiden välistä."},
-{"osa":"HERMO_SUONI","sisalla":"PEHMEÄ","max":1.5,"syy":"Suoni tai hermo lepää lihaksen tai elimen pinnan uomassa enintään 1,5 mm syvällä. Omistajan päätös 1.1.2027: matala uoma on luonnollinen eikä näy vikana. Läpi menevät kohdat löytää lavistys.mjs, ja ne korjataan."}
+{"osa":"HERMO_SUONI","sisalla":"PEHMEÄ","max":1.5,"syy":"Suoni tai hermo lepää lihaksen tai elimen pinnan uomassa enintään 1,5 mm syvällä. Omistajan päätös 1.1.2027: matala uoma on luonnollinen eikä näy vikana. Läpi menevät kohdat löytää lavistys.mjs, ja ne korjataan."},
+{"osa": "^(Polvitaivevaltimo|Polvitaivelaskimo|Etummainen säärivaltimo)", "sisalla": "^Leveä kantalihas", "max": 4, "syy": "Suonet kulkevat leveän kantalihaksen jännekaaren alta, ja lihaksen muodosta puuttuu kaaren aukko."}
 ],
 "jatkokset":[
 {"osa": "^Kiveksen laskimopunos", "syy": "Mutkitteleva laskimopunos, jonka haarat kulkevat vierekkäin."}
@@ -333,6 +334,11 @@
   {"osa": "^Alaleukahermo", "lapi": "^(Poskilihas|Alaleuan hammashermo)", "syy": "Poskihermo lävistää poskilihaksen matkalla suun limakalvolle, ja alaleuan hammashermo on saman hermon jatko."},
   {"osa": "^(Kasvovaltimo|Kasvolaskimo)", "lapi": "^(Suun kehälihas|Ylähuulen kohottaja|Nenälihas|Naurulihas|Leveä kaulalihas)", "syy": "Huulten ja nenän haarat kulkevat ohuiden kasvolihasten sisällä ja välissä."},
   {"osa": "^Pinnallisen ohimovaltimon haarat", "lapi": "^Otsalihas", "syy": "Valtimon otsahaara päättyy otsalihakseen ja sen päällä olevaan ihoon."},
-  {"osa": "^(Pinnallisen ohimovaltimon haarat|Korva-ohimohermo|Korvantakavaltimo|V. retromandibularis|Ulompi kaulavaltimo)", "lapi": "^Ohimo-päälakilihas", "syy": "Ohimon pinnalliset suonet ja hermot kulkevat ohimo-päälakikalvossa, jossa myös tämä ohut lihas on."}
+  {"osa": "^(Pinnallisen ohimovaltimon haarat|Korva-ohimohermo|Korvantakavaltimo|V. retromandibularis|Ulompi kaulavaltimo)", "lapi": "^Ohimo-päälakilihas", "syy": "Ohimon pinnalliset suonet ja hermot kulkevat ohimo-päälakikalvossa, jossa myös tämä ohut lihas on."},
+{"osa": "^(Polvitaivevaltimo|Polvitaivelaskimo|Etummainen säärivaltimo)", "lapi": "^Leveä kantalihas", "syy": "Polvitaiveen suonet kulkevat säären syvään lokeroon leveän kantalihaksen jännekaaren alta. Lihaksen muodossa ei ole kaaren aukkoa, joten suoni näyttää lävistävän sen yläreunan kerran."},
+{"osa": "^(Polvinivelen valtimoverkko|Etummaiset säärilaskimot|Polvitaivelaskimo)", "lapi": "^(Polvilumpion (ulompi|sisempi) tukikalvo|Suoliluu-sääriside|Polven nivelkapseli)", "syy": "Polven ympärillä kulkevat nivelhaarat lävistävät tukikalvot ja nivelkapselin."},
+{"osa": "^Jalkaterän (valtimot|laskimot)", "lapi": "^Jalan selänpuoleiset luuvälilihakset", "syy": "Jalkaterän lävistävät suonet kulkevat selänpuoleisen luuvälilihaksen kahden pään välistä jalkapohjan ja jalkapöydän välillä."},
+{"osa": "^Syvä pohjehermo", "lapi": "^(Pitkä pohjeluulihas|Varpaiden pitkä ojentaja|Isovarpaan pitkä ojentaja|Etummainen säärilihas|Varpaiden lyhyt ojentaja|Isovarpaan lyhyt ojentaja)", "ohuet": 2.5, "syy": "Hermo tulee säären etulokeroon pitkän pohjeluulihaksen ja varpaiden pitkän ojentajan alkukohdan läpi, ja sen ohuet lihashaarat kulkevat lihaksissa, joita ne ohjaavat."},
+{"osa": "^Jalkapohjan hermot", "lapi": "^(Isovarpaan (loitontaja|lähentäjä|lyhyt koukistaja)|Varpaiden lyhyt koukistaja|Nelikulmainen jalkapohjalihas|Pikkuvarpaan|[1-4]\\. (jalan käämilihas|jalkapohjan luuvälilihas)|Jalan selänpuoleiset luuvälilihakset)", "ohuet": 1.2, "syy": "Hermon ohuet lihashaarat kulkevat lihaksissa, joita ne ohjaavat."}
 ]
 }

@@ -20,6 +20,7 @@ Tee alueen osat ja molemmat puolet samassa erässä ja mittaa ne yhdessä. `--ci
 - Muuttujalla `OHI` se kiertää luut ja jänteet kaarella, ja `POIS` poistaa ylimääräisen haaran.
 - Suonen läpimenon korjaa `kaarelle.py`: se siirtää suonen kaarella jänteen, luun tai siteen ohi ja säilyttää vanhan pinnan.
 - Kun suoni tai hermo pujottelee monen naapurin läpi, `jousto.py` etsii sille kulun kaikkien naapureiden välistä kerralla, pitää mutkat pyöreinä ja jättää ennalleen paikat, jotka annetaan muuttujassa `PIDA` (esimerkiksi ne, jotka `ehdokas.mjs` näytti huonontuneiksi).
+- Jos `jousto.py` ei löydä tietä osan ohi, `etsi.py` kokeilee jokaiseen läpimenoon siirtoja 16 suuntaan ja mittaa ne kaikkia naapureita vasten. Tulos annetaan `jousto.py`:lle muuttujassa `OHJAA` (`x,y,z>dx,dy,dz:matka;…`), jonka voi kirjoittaa myös käsin. Jos mutkasta tulee jyrkkä, pidennä matkaa; `SILOTUS` tasoittaa siirtoa.
 - Kun valtimo, laskimo ja hermot kulkevat samassa ahtaassa raossa (esimerkiksi reidessä), `nippu.py` siirtää ne kaikki yhtä aikaa: yksi kerrallaan siirrettynä osa vain painuu viereiseen. Mittaa nippu asentamalla kaikki sen osat kopioon, koska `ehdokas.mjs` vertaa ehdokasta naapurien vanhaan paikkaan.
 - Kun vain osa suonesta on viallinen, `osaksi.py` palauttaa muualle vanhan pinnan.
 - Paksun rungon liitokset sulatetaan työkalulla `sula.py`, joka säilyttää ehjän pinnan, ja aortan kaltainen putki tehdään työkalulla `runko.py`.
