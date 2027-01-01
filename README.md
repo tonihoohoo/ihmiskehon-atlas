@@ -47,6 +47,7 @@ npx serve site
 | `site/ihoalueet.js` | ihon 24 aluetta: iho, rasva ja karvat piiloon alue kerrallaan, sama sääntö varjostimelle ja testeille |
 | `site/ydin.js` | piirto: varjostimet, luurangon taivutus, aineiston purku |
 | `site/toiminnot.js` | liike, elintoiminnot ja ikääntyminen sekä vammat ja sairaudet, jotka eivät nyt näy sivulla (`VAIVAT` tiedostossa `site/index.html`) |
+| `site/ilmeet.js` | kasvojen ilmeet: valmiit ilmeet, säätimet, huulet ja suun sisäpinta; aineiston tekee `tyokalut/ilmeet/` |
 | `site/liike.js` | tuki- ja liikuntaelinmalli ja lihasvoimien ratkaisu |
 | `site/kierre.js` | kyynärvarren kierto: iho ja lihakset kiertyvät akselin ympäri eivätkä litisty, sama sääntö varjostimelle ja testeille |
 | `site/osuma.js`, `site/vartalo.js` | vapaan asennon kädet, jalat ja paino pysähtyvät muihin kehon osiin; mitat ihosta tekee `tyokalut/vartalo.mjs` |
@@ -78,7 +79,7 @@ Muotojen käsittely kulkee järjestyksessä `add.py`, `parts.py`, `ihovaihto.py`
 - Mitatuiksi merkityt liikkeet on tallennettu ihmisiltä ja sovitettu tähän kehoon.
 - Lihasten kuormitus on laskettu arvio, ei mittaus. Laskettua järjestystä on verrattu julkaistuihin lihassähkömittauksiin (`site/data/emg.json`).
 - Mitoista rakennetut osat on merkitty sanalla "mallinnettu". Niiden mitat on verrattu julkaistuihin mittauksiin, ja myös poikkeamat näkyvät sivulla.
-- Hampaiden sisärakenne on kaikissa 28 hampaassa. Kiille, hammasluu ja ydin on mitattu toisten ihmisten hampaista mikro- ja kartiokeilatomografialla ja muovattu tämän mallin hampaisiin. Juurisementti, juurikalvo, hammaskuopat ja useimpien kiilteen alaraja on mallinnettu.
+- Hampaiden sisärakenne on kaikissa 28 hampaassa. Kiille, hammasluu ja ydin on mitattu toisten ihmisten hampaista mikro- ja kartiokeilatomografialla ja muovattu tämän mallin hampaisiin. Juurisementti, juurikalvo, hammaskuopat ja useimpien kiilteen alaraja on mallinnettu. Etuhampaiden kruunut, ikenen reunan ja kielen pinnan muotoilu: `tyokalut/hampaat/`.
 - Kilpirauhanen on toisen miehen tietokonetomografiakuvasta. Selkäydin on tehty julkaistuista mitoista.
 - Lähdemallissa osa hermojen ja suonten haaroista oli irti rungostaan. Välit on yhdistetty lyhyillä mallinnetuilla osilla.
 - Välikorva ja sisäkorva on mitattu toisen ihmisen ohimoluusta (OpenEar) ja sovitettu tähän kehoon 2–3 mm:n tarkkuudella. Oikea korva on peilikuva.

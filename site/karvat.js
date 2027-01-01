@@ -106,7 +106,7 @@ export async function grow(core, {small}) {
 
   /* one buffer per kind and place (karvaryhmat.js); the order is shuffled, so that any first part of it is an even sample. ord: the place of the hair in the order of its kind, 0..1 */
   const D = 'attribute vec4 c1,c2,c3,kd,ke;attribute float ord;\nuniform vec3 uKv,uKh;uniform vec4 uKo[3];uniform float uPxm,uHq,uAlfa;\n' + NOR, un = core.hair = {uKv:{value:new T.Vector3(1,1,1)}, uKh:{value:new T.Vector3()}, uKo:{value:[0,1,2].map(() => new T.Vector4())}, uPxm:{value:1}, uHq:{value:1}};
-  const VS = HEAD.replace('if(sk&&uAn.y>0.', 'if(false&&uAn.y>0.') + '\n' + D + `varying vec3 vC,vT;varying float vO,vA;
+  const VS = '#define KARVA\nattribute float ilv;\n' + HEAD.replace('if(sk&&uAn.y>0.', 'if(false&&uAn.y>0.') + '\n' + D + `varying vec3 vC,vT;varying float vO,vA;
   void strand(out vec3 P,out vec3 N){
     vec3 q0,n0;body(P,N);P+=uKo[int(ke.x*255.+.5)].xyz;float kind=floor(ke.x*255.+.5),L=ke.y*64.,w=ke.z*.8/uHq,lod=ord;vec3 q=vRest;
     vec3 e=cameraPosition-P;float mm=length(e)*uPxm;float show=kind<.5?uKv.x:kind<1.5?uKv.y:uKv.z,cut=1.,op=0.,flat1=0.;
@@ -117,7 +117,7 @@ export async function grow(core, {small}) {
     if(uSev>0.&&(uKal.y>0.||uKal.z>0.))for(int i=0;i<${MARKS};i++){vec4 k=uMk[i];if(k.w<=0.||kind<.5&&uKal.y<=0.||uKal.z>0.&&kind<.5)continue;float d=distance(q,k.xyz)/(k.w*(.5+.5*uSev));if(d+(kd.y-.5)*.16<(uKal.z>0.?.85:.92)){show=0.;}else if(uKal.y>0.&&distance(q+c3.xyz*L*kd.z*2.,k.xyz)<k.w*(.5+.5*uSev)*1.02)cut*=.42;else if(uKal.y>0.&&d+(kd.w-.5)*.2<1.06)cut*=.3;}
     mat3 M=mat3(1.),K=mat3(0.);if(uRest<.5){vec4 bk=bw/255.;M=K;for(int i=0;i<4;i++)if(bk[i]>0.){mat3 m=bk[i]*transpose(mat3(fetchB(bi[i],0).xyz,fetchB(bi[i],1).xyz,fetchB(bi[i],2).xyz));if(rolls(bi[i])>.5)K+=m;else M+=m;}} // K: the bones that roll round the forearm (kierre.js)
     float t=position.y*cut,s=1.-t,m=L*kd.z*2.;vec3 b1=c1.xyz*m,b2=c2.xyz*m,b3=c3.xyz*m,c=3.*s*s*t*b1+3.*s*t*t*b2+t*t*t*b3,d=3.*s*s*b1+6.*s*t*(b2-b1)+3.*t*t*(b3-b2);
-    if(uLev.z>0.&&kind>.5&&kind<1.5&&q.y<1537.&&q.z>157.){vec3 e=eyeL(q);float t2=eyeT(e.x);if(e.y>.5*(lidU(t2)+lidD(t2))&&e.y<lidU(t2)+2.5)c.y*=1.-1.25*uLev.z;}c=M*kaanna(c,kieA,kieV.x)+K*kaanna(c,kieA,kieV.y);if(kind<.5)c-=N*dot(c,N)*.6*flat1;d=normalize(M*kaanna(d,kieA,kieV.x)+K*kaanna(d,kieA,kieV.y)+vec3(0.,1e-5,0.));P+=c*.01;
+    float lc=lidC(q.x);if(lc!=0.&&kind>.5&&kind<1.5&&q.y<1537.&&q.z>157.){vec3 e=eyeL(q);float t2=eyeT(e.x);if(e.y>.5*(lidU(t2)+lidD(t2))&&e.y<lidU(t2)+2.5)c.y*=1.-1.25*lc;}c=M*kaanna(c,kieA,kieV.x)+K*kaanna(c,kieA,kieV.y);if(kind<.5)c-=N*dot(c,N)*.6*flat1;d=normalize(M*kaanna(d,kieA,kieV.x)+K*kaanna(d,kieA,kieV.y)+vec3(0.,1e-5,0.));P+=c*.01;
     e=cameraPosition-P;float lim=kind>1.5?.38:.45,kp=smoothstep(.05,.9,ke.z*.8/mm/lim);w*=1.-.65*position.y*position.y;if(uAlfa>.5){float f=min(uHq,clamp(ke.z*3.2/mm,.25,1.)),wd=max(w,1.1*mm);if(lod>f)show=0.;vA=min(1.,w/wd*uHq/f)*(1.-.5*position.y*position.y);w=wd;kp=1.;}else{vA=1.;if(lod>min(uHq,ke.z*.8/mm/lim))show=0.;w=max(w,lim*mm*(1.-.4*position.y));}
     P+=normalize(cross(d,e)+1e-6)*position.x*w*.005*show;if(show<.5)P=vec3(0.,-900.,0.);
     vec3 v=normalize(e),up=normalize(v-d*dot(v,d));N=normalize(N*(kind<.5?.85:1.)+up*.45);vT=d;

@@ -26,7 +26,7 @@ function slopes(h, n) { // 128^3: the same lattice with a texel at every corner 
 export const EDGE = 'uniform vec2 uRaj;bool past(vec4 l,float y,float w){float r=(fract(52.9829189*fract(dot(floor(gl_FragCoord.xy)+uRaj.y*5.588238,vec2(.06711056,.00583715))))-.5)*w;return l.z>.5&&(y+r<l.x||y+r>l.y);}\n'; // y: height in the scanned pose, w: width of the edge in mm
 export const U = { // shared uniforms
   tP:{value:null}, tB:{value:null}, uElo:{value:1}, uKie:{value:new T.Vector2()}, tG:{value:null}, tN:{value:null}, tD:{value:null}, uRest:{value:1}, uLo:{value:new T.Vector3()}, uSc:{value:1}, uGrp:{value:1}, uCut:{value:0}, uFront:{value:0}, uPl:{value:new T.Vector4()}, uDis:{value:new Float32Array(16)},
-  uGl:{value:new T.Vector2(1185,0)}, /* the surface of what is in the stomach: height mm, and how much the squeezing lifts it towards the pylorus, 0..1 */ uBr:{value:0}, uLev:{value:new T.Vector4(1,1,0,0)}, /* uLev: share of the full swing of the ribs and of the belly, closing of the eyelids */ uHb:{value:new T.Vector4(0,0,0,0)}, uTau:{value:new T.Vector4(9,9,0,0)}, uFx:{value:new T.Vector4(0,0,0,0)}, uFlow:{value:new T.Vector4(0,0,0,0)}, uAir:{value:new T.Vector4(0,0,0,0)},
+  uGl:{value:new T.Vector2(1185,0)}, /* the surface of what is in the stomach: height mm, and how much the squeezing lifts it towards the pylorus, 0..1 */ uBr:{value:0}, tI:{value:(t => {t.needsUpdate = true; return t;})(new T.DataTexture(new Float32Array(4), 1, 1, T.RGBAFormat, T.FloatType))}, uIlm:{value:new T.Vector4(0,0,0,0)}, uLeu:{value:[0,1,2].map(() => new T.Vector4(0,0,0,0))}, uKat:{value:new T.Vector4(0,0,0,0)}, uRyp:{value:[0,1,2,3,4,5].map(() => new T.Vector4(0,0,0,0))}, uLev:{value:new T.Vector4(1,1,0,0)}, /* uLev: share of the full swing of the ribs and of the belly, closing of the eyelids */ uHb:{value:new T.Vector4(0,0,0,0)}, uTau:{value:new T.Vector4(9,9,0,0)}, uFx:{value:new T.Vector4(0,0,0,0)}, uFlow:{value:new T.Vector4(0,0,0,0)}, uAir:{value:new T.Vector4(0,0,0,0)},
   uMk:{value:Array.from({length:MARKS}, () => new T.Vector4(0,0,0,1))}, uMc:{value:Array.from({length:MARKS}, () => new T.Vector4(0,0,0,0))}, uSev:{value:0}, uHeat:{value:0},
   uKeh:{value:new T.Vector4(0,0,0,0)}, uKel:{value:new T.Vector4(0,0,0,10)}, uKen:{value:new T.Vector3(1,1,1)}, tK:{value:(t => {t.needsUpdate = true; return t;})(new T.Data3DTexture(new Uint8Array(4), 1, 1, 1))},
   uRel:{value:new T.Vector4(0,0,0,0)}, uRc:{value:Array.from({length:12}, () => new T.Vector4(0,0,0,1))}, tR:{value:null}, tF:{value:null},
@@ -51,14 +51,32 @@ vec4 knob(vec3 p){vec3 c=floor(p),b=vec3(0.);float d=9.;for(int i=0;i<27;i++){ve
 float mb(float w){return w<0.?w:w<1000.?mod(w,100.):mod(w,100.)-50.;}
 float span(vec4 s,float f){if(s.y<=s.x)return 1.;float e=max((s.y-s.x)*s.w,1e-5);return smoothstep(s.x,s.x+e,f)*(1.-smoothstep(s.y-e,s.y,f));}`;
 /* The eye by measures: its own frame (outwards, up, forwards, mm from the middle of the globe), edges of the lids for t from the inner corner 0 to the outer 1, front of the globe and cornea. The same curves shaped the lids of the skin. */
+/* Faces (ilmeet.js). tI: first two numbers for each part: 0 nothing, -1 moves with the jaw, -4 so does the tongue, -5 and -6 the upper and the lower teeth and gums, a little backwards (BACK), -2 and -3 turns with the left and the right eye, otherwise where its own points are told, and the number of its first point;
+   then for each of those points the place of its way (mm) and of the change of its normal. uIlm: 1 when on and 2..3 with the skin, more when the lips are further apart, extra closing of the lids of the right and the left eye (-: wider), how much lower the tongue lies, mm; uLeu: how the jaw moves; uKat: turn of the left and the right eye, radians; uRyp: lines of the forehead, between the brows, beside the eyes, from the nose to the mouth */
+const LIDS = `uniform vec4 uIlm;float lidC(float x){return clamp(uLev.z+(x>0.?uIlm.z:uIlm.y),-.35,1.);}
+`, ILME = `uniform highp sampler2D tI;uniform vec4 uLeu[3],uKat;vec4 iT(int i){return texelFetch(tI,ivec2(i&511,i>>9),0);}
+void ilme(inout vec3 p,inout vec3 n,vec3 q){
+  #ifdef KARVA
+  int s=int(ilv+.5);
+  #else
+  int k=int(pid+.5);vec4 h=iT(k>>1);vec2 b=(k&1)==0?h.xy:h.zw;if(b.x==0.)return;
+  if(b.x<-1.5&&b.x>-3.5){vec2 r=b.x>-2.5?uKat.xy:uKat.zw;vec3 C=b.x>-2.5?vec3(27.85,1527.6,157.8):vec3(-29.5,1527.4,157.5);vec2 c=cos(r),e=sin(r);mat3 m=mat3(c.x,0.,-e.x,0.,1.,0.,e.x,0.,c.x)*mat3(1.,0.,0.,0.,c.y,e.y,0.,-e.y,c.y);p=C+m*(p-C);n=m*n;return;}
+  if(b.x<-4.5)p.z-=2.;if(b.x<-4.5&&b.x>-5.5)return;
+  if(b.x<0.){vec4 a=vec4(q,1.);if(b.x<-3.5&&b.x>-4.5){float t=uIlm.w*smoothstep(1452.,1474.,q.y);p.y-=t;p.z-=t*.5;} /* the tongue lies lower in an open mouth */p+=vec3(dot(uLeu[0],a),dot(uLeu[1],a),dot(uLeu[2],a));n=normalize(n+vec3(dot(uLeu[0].xyz,n),dot(uLeu[1].xyz,n),dot(uLeu[2].xyz,n)));return;}
+  int j=gl_VertexID-int(b.y+.5)+int(b.x+.5),s=int(iT(j>>2)[j&3]+.5);
+  #endif
+  if(s>0){float e=length((q.xy-vec2(q.x>0.?28.:-28.,1531.))*vec2(1.,1.25)),u=uIlm.x<1.5||q.z<140.?1.:1.-max(lidC(q.x),0.)*(1.-smoothstep(15.,24.,e)); /* a shut eye: the lids meet where the blink puts them */
+    p+=iT(s).xyz*u;n=normalize(n+iT(s+1).xyz*u);}
+}
+`;
 const EYEG = `vec3 eyeL(vec3 q){return q.x>0.?vec3(q.x-27.85,q.y-1527.6,q.z-157.8):vec3(-29.5-q.x,q.y-1527.4,q.z-157.5);}
 float eyeT(float s){return clamp((s+13.6)/26.8,0.,1.);}
 float lidU(float t){return -2.2+2.5*t+4.80*pow(max(sin(3.14159*pow(t,.92)),0.),.80);}
 float lidD(float t){return -2.2+2.5*t-4.50*pow(max(sin(3.14159*pow(t,1.12)),0.),.86);}
 float eyeZ(vec2 e){float r=length(e);return r<5.9?5.105+sqrt(67.160-r*r):sqrt(151.29-min(r,10.6)*min(r,10.6))-max(r-10.6,0.)*.85;}
-`, BLINK = `if(uLev.z>0.&&t6.x>9.5&&q.z>157.&&q.y>1522.&&q.y<1541.&&abs(abs(q.x)-28.7)<15.){ // blink: the upper lid slides over the globe down to the lower one, the skin above it stretches
-    vec3 e=eyeL(q);float t=eyeT(e.x),a=lidU(t),b=lidD(t),u=smoothstep(-.30,-.05,e.z-eyeZ(e.xy))*smoothstep(-.25,.25,e.y-.5*(a+b))*(1.-smoothstep(a+1.6,max(a+6.,12.9),e.y)),h=clamp(e.z-eyeZ(e.xy),0.,2.1),d=(a-b)*u*uLev.z,g=eyeZ(vec2(e.x,e.y-d))+h-e.z;d+=.55*h*u*uLev.z*smoothstep(-13.,-9.,e.x)*smoothstep(13.,9.,e.x);p.y-=d;p.z+=mix(max(g,0.),g,smoothstep(.75,1.,u)*smoothstep(-8.,-5.,e.x))*smoothstep(0.,.3,u*uLev.z);
-  }`;
+`, BLINK = `{float lc=lidC(q.x);if(lc!=0.&&t6.x>9.5&&q.z>157.&&q.y>1522.&&q.y<1541.&&abs(abs(q.x)-28.7)<15.){ // blink: the upper lid slides over the globe down to the lower one, the skin above it stretches
+    vec3 e=eyeL(q);float t=eyeT(e.x),a=lidU(t),b=lidD(t),u=smoothstep(-.30,-.05,e.z-eyeZ(e.xy))*smoothstep(-.25,.25,e.y-.5*(a+b))*(1.-smoothstep(a+1.6,max(a+6.,12.9),e.y)),h=clamp(e.z-eyeZ(e.xy),0.,2.1),d=(a-b)*u*lc,g=eyeZ(vec2(e.x,e.y-d))+h-e.z;d+=.55*h*u*lc*smoothstep(-13.,-9.,e.x)*smoothstep(13.,9.,e.x);p.y-=d;p.z+=mix(max(g,0.),g,smoothstep(.75,1.,u)*smoothstep(-8.,-5.,e.x))*smoothstep(0.,.3,u*abs(lc));
+  }}`;
 export const NOR = `float norw(vec3 p){p.x=abs(p.x);float k=.09;return -k*log(exp(-(.05+distance(p,vec3(47.,1597.,158.))/85.)/k)+exp(-(.36+distance(p,vec3(0.,1626.,38.))/105.)/k)+exp(-(.38+distance(p,vec3(0.,1596.,174.))/95.)/k))+max(0.,1592.-p.y)/38.;}
 `; // order of hair loss on the scalp (norwood in karvat.js)
 // where the shorts cover the body, by the place at rest: their edges are at 588 mm on the thighs and at the waist at 962 mm in front, 976 mm behind. The hands hang at the same height and are told apart by their bones (9-29, 35-55 in luusto.json).
@@ -102,7 +120,7 @@ void lie(inout vec3 p,inout vec3 n,vec3 q,float th){float s=(1.-smoothstep(26.,4
 ${YIELD}vec3 seated(vec3 o,vec3 q,float th,float sd){return press(o,th*(1.-(1.-smoothstep(8.,26.,abs(q.x)))*smoothstep(640.,690.,q.y)),abs(sd)<.02?(q.x<0.?-1.:1.):sign(sd));}
 vec3 soft(vec3 o,vec3 q,float th,float sd,float kind){if(kind>.5||abs(q.x)>40.||q.y<660.||q.y>750.||q.z<128.)return seated(o,q,th,sd);vec3 c=vec3(clamp(o.x,-.1,.1),o.yz);return o+seated(c,vec3(0.,q.yz),0.,sd)-c;} // the testes rest on the nose of the saddle whole, or their outer half would hang beside it
 uniform highp sampler2D tP,tB;uniform sampler2D tG,tA;uniform vec2 uAn;uniform vec3 uLo;uniform float uSc,uBr,uSev,uRest;uniform vec2 uAgeW;uniform vec4 uLev,uKal,uAge,uAge2,uHb,uTau,uFx,uAir,uMk[${MARKS}],uMc[${MARKS}];
-
+${LIDS}${ILME}
 ${KIERRE}
 #ifdef RAUHA
 /* A healthy part: nothing of diseases, age or body composition. uElo: 0 when the body stands still in its scanned pose, so that nothing moves */
@@ -148,7 +166,7 @@ void body(out vec3 P,out vec3 N){
   #if defined(KIND)&&KIND==3
   if(uRel.x+uRel.y>0.&&sk){lb=limb();p+=n*relief(q,lb);} // muscles and veins of a lean man in a movement
   #endif
-  if(uElo>.5)elo(p,t6.x>.5&&t6.x<1.5&&nt.w>.5?-n:n,q,flow,t6);p*=.01;float th=0.,sd=0.;if(uSat.w>0.&&uRest<.5){th=thighs(sd);lie(p,n,q,th);}P=p;N=n;
+  if(uElo>.5){elo(p,t6.x>.5&&t6.x<1.5&&nt.w>.5?-n:n,q,flow,t6);if(uIlm.x>.5)ilme(p,n,q);}p*=.01;float th=0.,sd=0.;if(uSat.w>0.&&uRest<.5){th=thighs(sd);lie(p,n,q,th);}P=p;N=n;
   if(uRest<.5){vec4 w=bw/255.;ivec4 g=ivec4(bi+.5)*3;vec4 a=vec4(0.),b=a,c=a; /* the matrices are mixed first, then used once */
     if(w.x>0.){a=w.x*texelFetch(tB,ivec2(g.x,0),0);b=w.x*texelFetch(tB,ivec2(g.x+1,0),0);c=w.x*texelFetch(tB,ivec2(g.x+2,0),0);}
     if(w.y>0.){a+=w.y*texelFetch(tB,ivec2(g.y,0),0);b+=w.y*texelFetch(tB,ivec2(g.y+1,0),0);c+=w.y*texelFetch(tB,ivec2(g.y+2,0),0);}
@@ -232,7 +250,7 @@ void body(out vec3 P,out vec3 N){
     if(fat&&uRel.x+uRel.y>0.)p+=n*relief(q,limb())*fb.w/255.;
     if(s<.5){vec3 a=vec3(1.,0.,0.)+(keh(q+vec3(6.,0.,0.),s).xyz-d)/6.,b=vec3(0.,1.,0.)+(keh(q+vec3(0.,6.,0.),s).xyz-d)/6.,c=vec3(0.,0.,1.)+(keh(q+vec3(0.,0.,6.),s).xyz-d)/6.;n=normalize(n.x*cross(b,c)+n.y*cross(c,a)+n.z*cross(a,b));}
     }if(uRel.x+uRel.y>0.&&sk)p+=n*relief(q,limb()); // the skin leans as the field stretches it; a lean one follows the veins and muscles
-  deform(p,t6.x>.5&&t6.x<1.5&&nt.w>.5?-n:n,q,flow,t5,t6,mk);p*=.01; /* the inside of a hollow artery moves with its outside */
+  deform(p,t6.x>.5&&t6.x<1.5&&nt.w>.5?-n:n,q,flow,t5,t6,mk);if(uIlm.x>.5)ilme(p,n,q);p*=.01; /* the inside of a hollow artery moves with its outside */
   vec4 w=bw/255.;vec3 o=vec3(0.),m=vec3(0.);float th=0.,sd=0.;if(uSat.w>0.&&uRest<.5){th=thighs(sd);lie(p,n,q,th);}
   vec3 pa_,pb_,na_,nb_;if(uRest>.5){o=p;m=n;}else {kierre(sk,bi,w,q,p,n,pa_,pb_,na_,nb_);for(int i=0;i<4;i++){float k=w[i];if(k<=0.)continue;float g=bi[i];bool r=rolls(g)>.5;vec4 a=fetchB(g,0),b=fetchB(g,1),c=fetchB(g,2);vec4 h=vec4(r?pb_:pa_,1.);vec3 l=r?nb_:na_;o+=k*vec3(dot(a,h),dot(b,h),dot(c,h));m+=k*vec3(dot(a.xyz,l),dot(b.xyz,l),dot(c.xyz,l));}}
   if(uRest<.5){if(uSat.z>0.&&uSat.w>0.)o=soft(o,q,th,sd,t6.x);if((uTo.x>-90.||uTo.y+uTo.z>0.)&&t5.x!=3.)yield_(o,m);}P=o+t0.xyz;N=m;vRest=q;vW=P;vFib=t6.x>8.5?zup(sg(fb.xyz)):vec3(0.);float ao=floor(pa.w/256.);vAF=vec4((pa.w-ao*256.)/255.,ao/255.,t6.x>8.5?nt.w/255.:flow,mk);vPid=pid.x;vKas=dot(bw,vec4(limbW(bi.x),limbW(bi.y),limbW(bi.z),limbW(bi.w)))/255.;vEx=t6.x>9.5?sk?-fb.w/255.:max(fb.w,1.)/255.:0.;if(uHou>0.&&(sk||uHou>1.5)&&hou(q)>-40.&&!arm(bi.x))vEx=-2.;if(t6.x>9.5)vFib=vec3(0.);if(sk)vAF.w=limb();
@@ -261,13 +279,13 @@ const FHEAD = HAM + `
 #ifdef CUTS
 uniform mat4 projectionMatrix;
 #endif
-uniform float uHou,uHuu,uKar;uniform vec2 uGl,uNen;${HOU}${EYEG}centroid varying vec3 vRest,vW,vFib;centroid varying vec4 vAF;centroid varying float vEx;varying float vPid,vKas;uniform highp sampler2D tP;uniform sampler2D tG;uniform highp sampler3D tN,tD;uniform float uCut,uGrp,uDis[16],uHeat;uniform vec4 uKal,uPl,uTau,uFx,uFlow;uniform vec4 uLev;
-#define uLid uLev.z
+uniform float uHou,uHuu,uKar;uniform vec2 uGl,uNen;${HOU}${EYEG}centroid varying vec3 vRest,vW,vFib;centroid varying vec4 vAF;centroid varying float vEx;varying float vPid,vKas;uniform highp sampler2D tP;uniform sampler2D tG;uniform highp sampler3D tN,tD;uniform float uCut,uGrp,uDis[16],uHeat;uniform vec4 uKal,uPl,uTau,uFx,uFlow;uniform vec4 uLev,uRyp[6];
+${LIDS}#define uLid lidC(vRest.x)
+${KNOB}
 #ifdef RAUHA
 #define t5 PF(5)
 #define t6 PF(6)
 #else
-${KNOB}
 ${NOR}
 float kalju(){return uKal.x<0.?-uKal.x:uKal.x*(.2+.8*uSev);}
 #endif
@@ -409,7 +427,7 @@ void lips(vec3 a,vec3 p,vec3 nr,float v,float dy,float dc,float n1,float n2,floa
   vec3 red=mix(vec3(.490,.176,.148),vec3(.395,.132,.112),up);red=mix(red,vec3(.47,.265,.215),old*.6);red*=.93+.14*blo+.06*(n2-.5);red=mix(red,red*vec3(.93,.76,.74),wet*.6);
   cA=mix(cA,red,v*.88);cA*=1.-.13*gr*am;gh*=1.-.85*v;gh.x-=(g2-gr)/(h/1.05)*.13*am;
   {float d=p.x/3.4,e=exp(-d*d-pow((a.y-1470.3)/1.7,2.))*up*v;cA*=1.+.05*e;} // tubercle
-  rgh+=v*mix(.02,-.13,wet)+v*.10*gr;matt=mix(matt,mix(.80,.35,wet),v);}
+  rgh+=v*mix(.02,-.13,wet)+v*.10*gr;matt=mix(matt,mix(.62,.20,wet),v);}
  float dl=dy<0.?dy*.7:max(dy-.6,0.),ln=exp(-pow(dl/max(.42,px*.8),2.))*(1.-smoothstep(.90,1.04,x))*min(1.,.5/max(px,.01)),wd=exp(-abs(dl)/1.05)*(1.-smoothstep(.92,1.10,x));ln=max(ln,smoothstep(.55,.85,abs(nr.y))*exp(-dy*dy/2.6)*(1.-smoothstep(.95,1.05,x)));ln=max(ln,smoothstep(.4,1.4,190.-.0445*a.x*a.x-.2*x*x*x*x-a.z)*exp(-dy*dy/2.)*(1.-smoothstep(.80,.92,x))); /* the ledge and the walls inside the slit */ vec3 co=a-vec3(24.2,1467.1,176.);float cn=exp(-dot(co.xy,co.xy)/7.);
  cA*=mix(vec3(1.),vec3(.40,.25,.23),min(1.,ln*.95+.30*wd));cA*=mix(vec3(1.),vec3(.74,.60,.56),cn*.55);gh*=1.-.8*ln;matt=max(matt,max(ln,.8*cn));rgh+=.30*ln;} // line where the lips meet, shade in the corners
 // Creases of the hand (shape and place by common anatomical knowledge, on the joints of the model's own bones): joint, direction to the tip, outwards on the back of the hand, across; the first five bend creases at the roots of the fingers lie on the palm side only.
@@ -457,6 +475,42 @@ void face(vec3 a,vec3 p,vec3 nr,float hd,float n1,float blo,inout vec3 cA,inout 
   gh+=g*fz;cA*=mix(vec3(1.),vec3(.80,.66,.60),pc*fz*.42);}
  float w=fo*smoothstep(1604.,1590.,a.y)*smoothstep(56.,34.,a.x)*smoothstep(.40,.14,px)*(1.-.6*uAge.y); // the lines that raising the brows leaves: faint in the young, the deep ones of age lie on the same rows
  if(w>0.){float ph=p.y*.40+2.2*vn(p*vec3(.036,.02,.036))+.9*vn(p*vec3(.09,.05,.09)),s=sin(ph),e=exp(-s*s*22.)*w*smoothstep(.30,.62,vn(p*vec3(.05,.12,.05)+5.));gh.y+=.40*44.*s*cos(ph)*e*.05;cA*=mix(vec3(1.),vec3(.86,.74,.69),e*.6);}
+}
+/* The folds of the face (general knowledge, not measured): furrows with a narrow floor and round shoulders, uneven in depth and length as on real skin. Faint at rest; a face that makes an expression (ilmeet.js) deepens them, each half by itself.
+   R and L: the two halves. 1: raised brow, its inner end alone, frown, squeezed eye; 2: fold from the nose to the corner of the mouth, wrinkled nose, lifted cheek, pulled corner of the mouth; 3: chin, corner down, puckered lips, stretched neck */
+void fur(float d,vec3 dir,float w,float k,float px,inout vec3 g,inout float sh){ // d: mm from the floor of the furrow along dir, w: its half width
+ if(k<.004||abs(d)>w*7.+px*3.)return;float we=max(w,px*.85),q=k*(w/we)*smoothstep(3.6,1.1,px/w),x=d/we,e=exp(-x*x),b=exp(-x*x*.11);g+=dir*x*(1.55*e-.085*b)*q*.62;sh=max(sh,q*exp(-x*x*2.2));}
+void folds(vec3 a,vec3 p,vec4 r1,vec4 r2,vec4 r3,vec4 l1,vec4 l2,vec4 l3,float n1,float blo,inout vec3 cA,inout vec3 gh,inout float rgh,inout float occ,inout float matt){
+ float px=length(fwidth(p));if(a.z<40.||px>1.6)return;float sx=sign(p.x),m=smoothstep(-5.,5.,p.x),ax=a.x,y=a.y,sh=0.,wa=vn(p*.10+3.)-.5,wb=vn(p*.27+8.)-.5;vec3 g=vec3(0.);
+ vec4 b=max(mix(r1,l1,m),vec4(.13,0.,.11,.13)),c=max(mix(r2,l2,m),vec4(.24,0.,.26,.05)),d=max(mix(r3,l3,m),vec4(0.,.06,.05,0.));
+ if(y>1546.&&y<1612.&&ax<66.){ // forehead: long furrows that arch over each brow, each with its own length and depth, and short fine ones between them
+  float up=max(b.x,b.y*(1.-smoothstep(15.,30.,ax))),ed=smoothstep(1552.,1561.,y)*smoothstep(1606.,1594.,y)*smoothstep(62.,40.,ax)*up,ar=3.6*exp(-(ax-27.)*(ax-27.)/260.)-b.y*.25*ax*(1.-smoothstep(20.,34.,ax));
+  float yy=y-ar+5.*(vn(p*vec3(.030,.016,.030)+1.)-.5)+2.2*wa+.8*wb;{float t=(yy-1557.)/8.6,i=floor(t+.5),h=h3(vec3(i,3.,7.)),s=smoothstep(.22,.56,vn(vec3(p.x*.042+i*5.3,i*2.7,4.)));fur((t-i)*8.6,vec3(0.,1.,0.),.62+.38*h,ed*(.55+.6*h)*s,px,g,sh);}
+  {float t=(yy+1.6*wb-1557.)/3.1,i=floor(t+.5),s=smoothstep(.50,.72,vn(vec3(p.x*.075+i*3.1,i*1.9,9.)));fur((t-i)*3.1,vec3(0.,1.,0.),.30,ed*.40*s,px,g,sh);}}
+ if(ax<22.&&y>1524.&&y<1566.&&a.z>120.){ // between the brows: two upright furrows, a shorter pair beside them, and a cross line at the root of the nose
+  float f=b.z,t=y-1543.,le=p.x>0.?1.:.86;fur(ax-(6.6+.10*t+.0035*t*t)+1.7*wa+.5*wb,vec3(sx,-.1,0.),.95,f*1.05*le*smoothstep(1531.,1537.,y)*smoothstep(1560.+4.*(le-1.),1549.,y),px,g,sh);
+  fur(ax-(12.6+.22*t)+1.4*wa,vec3(sx*.96,-.25,0.),.60,f*.50*smoothstep(1538.,1543.,y)*smoothstep(1556.,1549.,y),px,g,sh);fur(p.x+1.2+2.*wa,vec3(1.,0.,0.),.5,f*.22*smoothstep(1536.,1541.,y)*smoothstep(1555.,1548.,y),px,g,sh);
+  float nr=max(f*.62,c.y*.9)*smoothstep(10.,5.,ax);fur(y-1530.2-.035*ax*ax+1.3*wa,vec3(0.,1.,0.),.70,nr,px,g,sh);fur(y-1534.6-.03*ax*ax+1.6*wa,vec3(0.,1.,0.),.50,nr*.55,px,g,sh);}
+ {float l=max((148.-p.z)*.7+(ax-42.)*.7,.01),dy=y-1526.6,r=length(vec2(dy,l));if(r<34.&&ax>40.){ // from the outer corner of the eye: a fan of lines of unlike length, the lower ones go over to the cheek
+  float an=atan(dy,l)+.10*wa+.05*wb,f=b.w;vec3 er=vec3(.7*sx,0.,-.7),pe=(vec3(0.,1.,0.)*l-er*dy)/r;for(int i=0;i<6;i++){float h=h3(vec3(float(i),sx,2.)),at=-.98+.36*float(i)+.12*(h-.5),en=(i==0||i==5?13.:19.)+8.*h,q=(at<0.?-.011:.006)*(r-6.);fur(r*sin(clamp(an-at-q,-1.2,1.2)),pe,.42+.022*r+.18*h,f*(.62+.5*h)*smoothstep(5.,8.5,r)*smoothstep(en,en-8.,r),px,g,sh);}
+  {float t=(an+.06)/.155,i=floor(t+.5);fur((t-i)*.155*r,pe,.26,f*.32*smoothstep(6.,9.,r)*smoothstep(20.,13.,r)*smoothstep(1.0,.8,abs(an))*step(.35,h3(vec3(i,sx,5.))),px,g,sh);}}}
+ if(ax>12.&&ax<46.&&y>1496.&&y<1522.&&a.z>120.){ // under the eye: thin skin gathers in fine arcs
+  float q=ax-28.,c0=1517.4+.0125*q*q+.9*wa,f=c.z*smoothstep(13.,19.,ax)*smoothstep(46.,38.,ax);for(int i=0;i<4;i++){float k=float(i);fur(y-c0+2.1+2.5*k+.006*k*q*q+.5*wb,normalize(vec3(-sx*.025*q,1.,0.)),.34+.10*k,f*(i==1?.85:.52-.07*k)*smoothstep(.25,.55,vn(vec3(p.x*.13+k*4.,k,2.))),px,g,sh);}}
+ {float f=smoothstep(.45,1.,lidC(p.x));if(f>0.&&abs(ax-28.)<18.&&y>1528.&&y<1547.&&a.z>140.){float q=ax-28.5,f2=f*smoothstep(17.,10.,abs(q));for(int i=0;i<3;i++){float k=float(i);fur(y-1540.5+2.7*k+.017*q*q+.5*wb,normalize(vec3(sx*.034*q,1.,0.)),.40,f2*(i==0?.75:.34),px,g,sh);}}} // the upper lid keeps the marks of its folds when it is shut
+ if(ax>3.&&ax<20.&&y>1500.&&y<1534.&&a.z>150.){float t=(y*.80+ax*.60-1222.+1.6*wa)/4.6,i=floor(t+.5);fur((t-i)*4.6,vec3(sx*.6,.8,0.),.55,c.y*.85*smoothstep(3.,7.,ax)*smoothstep(19.,14.,ax)*smoothstep(1503.,1510.,y)*smoothstep(1534.,1527.,y)*(.6+.5*h3(vec3(i,sx,8.))),px,g,sh);} // side of a wrinkled nose
+ if(y>1440.&&y<1500.&&a.z>110.&&ax<62.){ // the cheek folds over the lip
+  float v=clamp((1493.-y)/28.,0.,1.3),x0=17.6+13.5*v-3.6*v*v+1.1*wa,e0=smoothstep(1497.,1489.,y)*smoothstep(1455.,1466.,y),dd=ax-x0;vec3 di=normalize(vec3(sx*.88,.46,0.));fur(dd*.88,di,1.05+.5*v,c.x*.98*e0,px,g,sh);g+=di*.17*c.x*e0*exp(-(dd-3.)*(dd-3.)/14.); // the cheek side stands higher
+  fur((dd-6.8-3.*v+wa)*.88,di,.75,max(c.x-.45,0.)*.75*smoothstep(1488.,1480.,y)*smoothstep(1460.,1467.,y),px,g,sh);fur((dd-12.5-4.*v+1.5*wa)*.88,di,.65,max(c.x-.62,0.)*.65*smoothstep(1486.,1479.,y)*smoothstep(1461.,1468.,y),px,g,sh);
+  {vec2 u=vec2(ax-20.5,y-1467.8);float r=length(u);fur(r-8.6+.6*wa,vec3(sx*u.x,u.y,0.)/max(r,.1),.62,c.w*.9*smoothstep(.25,.75,u.x/max(r,.1)),px,g,sh);}
+  {float w=clamp((1464.-y)/16.,0.,1.);fur(ax-(25.2+6.5*w-1.2*w*w)+1.8*wa+.6*wb,vec3(sx*.95,.3,0.),1.05,d.y*.55*smoothstep(1465.,1461.,y)*smoothstep(1449.,1459.,y),px,g,sh);}
+  if(ax<27.&&abs(y-1467.6)<19.&&a.z>150.){ // the lips: soft skin that gathers into upright folds when the mouth narrows, each fold runs on a little way over the border, and is pulled out smooth when the mouth widens
+   float dy,dc,v=lipv(p,n1,dy,dc),P=d.z,S=min(1.,c.w*.9+d.w*.7),up=dy>0.?1.:0.,ad=abs(dy),sk=smoothstep(-9.,-.5,dc)*(1.-v),ed=smoothstep(26.,20.,ax),cx=p.x/(1.+.030*ad)+.14*wa*ad+.5*wb+(vn(vec3(p.x*.22,dy*.30,up*5.+2.))-.5)*(.8+2.6*P);
+   for(int l=0;l<2;l++){float T=l==0?3.3:1.25,t=(cx+up*1.7+float(l)*.6)/T,i=floor(t+.5),h=h3(vec3(i,up*5.+float(l),2.)),h2=h3(vec3(i,up*3.,float(l)+6.)),f=t-i-(h-.5)*.62,le=l==0?4.+8.*h2:2.5+6.*h2;vec3 di=normalize(vec3(1.,-.030*p.x*sign(dy)*.8,0.));
+    float k=(l==0?.10+.80*P*(.25+.9*h2*h2+.3*h):(.20+.55*P)*(.5+.6*h))*(1.-.80*S)*smoothstep(le,le-3.5,ad)*v+(l==0?.50*P*step(.35,h2)*sk*(.4+.6*h):0.);k*=ed;fur(f*T,di,l==0?.30+.26*P*h:.17+.05*P,k,px,g,sh);
+    if(l==0)g+=di*sin(clamp(f,-.5,.5)*6.2832)*.24*P*(.4+h)*v*ed*smoothstep(1.2,.5,px);} // the skin between two folds swells
+   cA*=mix(vec3(1.),vec3(1.10,1.16,1.15)*(1.+.10*wb),S*v*.55)*(1.+v*.16*(vn(p*vec3(.9,.45,.9)+4.)-.5));rgh-=.07*S*v;cA*=mix(vec3(1.),vec3(.95,.84,.84),P*v*.5)*mix(vec3(1.),vec3(.52,.36,.33),P*exp(-dot(vec2(ax-24.,dy),vec2(ax-24.,dy))/9.));}} // stretched lips go pale, gathered ones darker
+ if(d.x>.01&&ax<24.&&y>1430.&&y<1460.&&a.z>120.){vec3 q=RO*(p*.30);vec4 k=vd(q);float w=d.x*smoothstep(21.,12.,length(vec2(ax,(y-1444.)*1.3)))*smoothstep(.9,.35,px);g+=(k.yzw*RO)*.30*2.1*w;sh=max(sh,smoothstep(.52,.30,k.x)*w*.45);fur(y-1455.2+.016*ax*ax+wa,vec3(0.,1.,0.),1.1,d.x*.6*smoothstep(18.,9.,ax),px,g,sh);} // the chin puckers like the skin of an orange
+ {float q=smoothstep(8.,2.5,length(vec2(ax-25.,(y-1467.6)*1.3)))*min(1.,c.x+c.w+d.y);matt=max(matt,q);rgh+=.35*q;cA*=mix(vec3(1.),vec3(.74,.60,.56),q*.6);} /* no gloss in the corner of a stretched mouth */ gh+=g;sh=min(sh,1.);cA*=mix(vec3(1.),vec3(.60,.43,.39),sh*.62);occ*=1.-.30*sh;rgh+=.10*sh;matt=max(matt,.7*sh);
 }
 #if !defined(RAUHA)||KIND==3
 ${REL}uniform sampler2D tF;
@@ -568,6 +622,15 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
           else if(ty>2.5&&ty<3.5){float s=line(n1,.022);cA=mix(cA,cA*vec3(.62,.48,.50),s*.55*kf);cA=mix(cA,vec3(.20,.16,.18),smoothstep(.70,.86,g2.x)*smoothstep(.42,.75,big)*.42*k2);} // lobules and carbon specks of the lung
           else if(ty>4.5&&ty<5.5){float f=smoothstep(.98,1.62,(1.-AO.y)*1.5+(1.-AO.x)*.75+(big-.5)*.6+(n1-.5)*.22*kf);cA=mix(cA,mix(vec3(.84,.61,.31),vec3(.91,.74,.46),n1),f*.88);gh+=g1.yzw*.33*.5*kf*f;rgh+=.08*f;} // epicardial fat in the grooves and around the coronary vessels
           if(uFx.y>0.&&t6.x>2.5&&t6.x<3.5){vec4 g=texture2D(tG,vec2(vAF.z,.5));g.r=fill(g.r,vAF.z,vRest);cA=mix(cA,mix(vec3(.42,.66,.92),foodCol(g.b),g.a),g.r*.55*uFx.y);}
+          if(ty>20.5&&ty<21.5){vec3 N=inverseTransformDirection(normalize(vNormal),viewMatrix);float px=length(fwidth(vRest)),ax=abs(vRest.x),top=smoothstep(-.25,.35,N.y),nr=smoothstep(.55,.16,px),md=smoothstep(.12,.05,px),bk=vRest.z-(106.+.55*ax); // tongue
+            cA=mix(vec3(.50,.155,.135),vec3(.60,.235,.20),vn(vRest*.14));vec3 g=vec3(0.);
+            vec4 k1=knob(vRest*vec3(2.7,2.7,2.1)),k2=knob(vRest*4.6+5.);float coat=top*smoothstep(22.,8.,ax)*smoothstep(-4.,6.,bk)*(.45+.55*vn(vRest*.11+4.))*smoothstep(168.,150.,vRest.z); // the thread-like papillae make the back velvety and pale, most in the middle
+            cA=mix(cA,vec3(.66,.36,.31),coat*.50);cA*=1.-.30*top*mix(.35,1.,nr)*smoothstep(.45,.05,k1.x);g+=(k1.yzw*vec3(2.7,2.7,2.1)*.075+k2.yzw*4.6*.016*md)*top*nr;
+            {vec3 c=vRest/3.1+2.,i=floor(c);float h=h3(i+17.);if(h>.48-.25*smoothstep(140.,160.,vRest.z)){vec3 o=(c-i-.3-.4*vec3(fract(h*91.),fract(h*317.),fract(h*733.)))*3.1;o-=N*dot(o,N);float R=.30+.20*fract(h*57.),d=length(o)/R,w=(1.-smoothstep(.55,1.25,d))*top*smoothstep(.9,.25,px)*step(0.,bk);cA=mix(cA,vec3(.62,.13,.11),w*.55);g-=o/R*w*.45*nr;}} // mushroom-like papillae: red dots
+            {float s=vRest.x+1.1*(vn(vRest*.09)-.5),d=exp(-s*s/2.2)*top*step(0.,bk)*smoothstep(170.,160.,vRest.z);g.x+=s*.42*d;cA*=1.-.30*d;} // groove in the middle
+            {float q=(ax+2.)/5.2,i=floor(q);vec2 o=vec2(ax-(i+.5)*5.2+2.,vRest.z-(103.+.55*((i+.5)*5.2-2.)));float d=length(o),w=step(ax,20.)*top;cA=mix(cA,vec3(.56,.18,.16),(1.-smoothstep(1.3,1.5,d))*w);cA*=1.-.45*w*exp(-(d-1.75)*(d-1.75)/.10);if(bk<-3.){vec4 kn=knob(vRest*.33);g+=kn.yzw*.33*.9*top;cA*=.80+.25*kn.x;}} // ring papillae in front of the lymph bumps of the root
+            float cr=vn(vec3(vRest.x*.33,vRest.y*.1,vRest.z*.55)+12.);cA*=1.-.22*top*smoothstep(.10,.0,abs(cr-.5))*smoothstep(.5,.2,px);if(top<1.){float v=abs(ax-5.+1.5*(vn(vRest*.12)-.5));cA=mix(cA,mix(vec3(.60,.20,.18),vec3(.24,.11,.17),exp(-v*v/1.1)*.65),(1.-top)*.8);}
+            gh=g;rgh=.10+.16*top*(1.-k1.x)*nr+.10*coat;}
         #elif KIND==3
           vec3 q=RO*(vRest*.9);vec4 g1=vd(q);float n1=g1.x,kf=fade(q);vec3 qq=RO*(vRest*2.7)+4.;float k2=fade(qq);vec4 g2=vec4(.5,0.,0.,0.);if(k2>.01)g2=vd(qq);
           gh+=((g1.yzw*RO)*.9*.05*kf+(g2.yzw*RO)*2.7*.048*k2)*t8.x*smoothstep(.12,.55,abs(dot(normalize(vNormal),normalize(vViewPosition))));
@@ -611,6 +674,9 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
           #endif
           }
           #endif
+          #ifndef NAIS
+          if(hd>0.&&vEx>-.99)folds(a,vRest,uRyp[0],uRyp[1],uRyp[2],uRyp[3],uRyp[4],uRyp[5],n1,blo,cA,gh,rgh,occ,matt);
+          #endif
           #ifndef RAUHA
           if(t6.x>9.5&&uAge.y>0.){ // wrinkles where the face folds: across the forehead, between the brows and fanning out from the eyes; fine crepe elsewhere
             float ax=abs(vRest.x),sx=sign(vRest.x),hd=smoothstep(1420.,1450.,vRest.y),near=smoothstep(.35,.12,length(fwidth(vRest)));
@@ -638,15 +704,17 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
           vec3 q=vRest*.55;vec4 g1=vd(q);float n1=g1.x,kf=fade(q);gh+=g1.yzw*.55*.2*kf*t8.x;cA=mix(cA,uB,clamp((1.-big)*.7+(1.-n1)*.3*kf,0.,1.));float ty=t8.y;rgh=(big-.5)*.10;
           if(ty>5.5&&ty<6.5){vec3 qq=RO*(vRest*3.6);float k2=fade(qq);if(k2>.01){vec4 g2=vd(qq);float pit=smoothstep(.70,.88,g2.x);gh-=(g2.yzw*RO)*3.6*(.012+.03*pit)*k2;cA*=1.-.16*pit*k2;}
             cA=mix(cA,vec3(.60,.42,.27),smoothstep(.85,.35,occ)*.42);cA*=mix(vec3(1.),vec3(1.02,.90,.82),smoothstep(.55,.85,vn(vRest*.10+9.))*.6);} // bone: vascular pores, stained hollows
+          else if(ty>6.5&&ty<7.5){float h=abs(vRest.y-1465.6),c=smoothstep(5.,11.5,h),e=1.-smoothstep(.2,2.4,h),f1=vn(vRest*vec3(1.1,.16,1.1)),px=length(fwidth(vRest));cA=mix(cA,cA*vec3(1.01,.93,.78),c*.55);cA=mix(cA,cA*vec3(.90,.93,.95),e*.45*step(150.,vRest.z));cA*=.97+.06*f1;
+            vec4 w=vd(vec3(vRest.x*.5,vRest.y*1.15,vRest.z*.5));gh=w.yzw*vec3(.5,1.15,.5)*.030*smoothstep(.5,.15,px);rgh+=.05*(w.x-.5)+.10*smoothstep(9.,13.,h);} // tooth: thin enamel lets the light through at the edge, the warm dentine shows near the gum, faint ripples run across
           else if(ty>9.5&&ty<10.5){vec3 e=eyeL(vRest);float r=length(e.xy);vec2 u=e.xy/max(r,1e-3);float w=(vn(vec3(e.xy*1.1,3.))-.5),f1=vn(vec3(u*9.+w*.9,r*.55)),f2=vn(vec3(u*24.+w*1.6,r*.9+4.)),f3=vn(vec3(u*52.,r*1.6+8.)),nr=fade(vRest*4.),f=mix(.5,f1*.42+f2*.36+f3*.22,.35+.65*nr),co=3.05+(vn(vec3(u*4.5,2.))-.5)*.95,in1=1.-smoothstep(-.18,.30,r-co); // co: the collarette, a wavy ring round the pupil
             cA=mix(vec3(.060,.088,.098),vec3(.215,.262,.262),smoothstep(.28,.74,f));cA=mix(cA,vec3(.185,.125,.062)*(.55+.9*f),in1*.80);cA=mix(cA,vec3(.20,.165,.115)*(.6+.8*f),(1.-in1)*.45*(1.-smoothstep(3.1,5.0,r+w*1.6)));
             cA=mix(cA,vec3(.34,.32,.27),exp(-pow((r-co-.10)/.20,2.))*(.22+.38*f1));float cr=smoothstep(.66,.80,vn(vec3(u*7.5,r*1.15+20.)))*smoothstep(3.2,3.6,r)*(1.-smoothstep(4.6,5.1,r));cA*=1.-.42*cr*nr;cA*=1.-.14*nr*smoothstep(.6,1.,cos(r*7.5+w*5.))*smoothstep(3.9,4.4,r)*(1.-smoothstep(5.1,5.4,r));
             cA=mix(cA,vec3(.030,.036,.040),smoothstep(4.75,5.85,r+w*.5)*.86);cA=mix(cA,vec3(.022,.013,.009),1.-smoothstep(1.86,2.12,r+(f3-.5)*.16));
-            float t=eyeT(e.x);cA*=mix(mix(.30,1.,smoothstep(-.3,3.0,lidU(t)-(lidU(t)-lidD(t))*uLid-e.y)),1.,1.-uGrp);gh=vec3(0.);} // iris: fine radial fibres, crypts, contraction rings, a soft dark ring at the limbus, the shade of the upper lid
+            float t=eyeT(e.x);cA*=mix(mix(.30,1.,smoothstep(-.3,3.0,lidU(t)-(lidU(t)-lidD(t))*uLid-(uIlm.x>.5?eyeL(vW*100.).y:e.y))),1.,1.-uGrp);gh=vec3(0.);} // iris: fine radial fibres, crypts, contraction rings, a soft dark ring at the limbus, the shade of the upper lid
           else if(ty>10.5&&ty<11.5){vec3 e=eyeL(vRest);float r=length(e.xy),b=atan(e.y,abs(e.x)),w=vn(vRest*.75)-.5,w2=vn(vRest*2.1+7.)-.5,sd=sign(e.x)*sign(vRest.x)*5.,px=length(fwidth(vRest)),fr=step(0.,e.z);
             float v1=smoothstep(.055+px*.25,.0,abs(vn(vec3(b*5.2+w*1.7+w2*.35,r*.13,sd))-.5))*smoothstep(.40,.62,vn(vec3(b*3.,r*.3,sd+9.))),v2=smoothstep(.05+px*.3,.0,abs(vn(vec3(b*11.+w*2.6+w2*.8,r*.22,sd+20.))-.5))*smoothstep(.45,.65,vn(vRest*.5+30.));
             float far=smoothstep(6.6,11.5,r);cA=mix(cA,vec3(.80,.70,.60),.30);cA=mix(cA,vec3(.72,.40,.32),far*far*.30*fr);cA=mix(cA,vec3(.52,.10,.075),(v1*.62*smoothstep(6.8,10.5,r)+v2*.40*smoothstep(7.5,11.,r))*(1.-smoothstep(.12,.5,px))*fr); // white of the eye: warm, small vessels run from the corners towards the cornea
-            cA*=mix(vec3(.30,.33,.36),vec3(1.),mix(1.,smoothstep(5.75,6.75,r+w*.35),fr));float t=eyeT(e.x),hu=lidU(t)-(lidU(t)-lidD(t))*uLid,o=min(hu-e.y,(e.y-lidD(t))*1.8);cA*=mix(1.,mix(.42,1.,smoothstep(-.4,2.6,o)),uGrp*fr);gh*=0.;}
+            cA*=mix(vec3(.30,.33,.36),vec3(1.),mix(1.,smoothstep(5.75,6.75,r+w*.35),fr));float t=eyeT(e.x),hu=lidU(t)-(lidU(t)-lidD(t))*uLid,ey=uIlm.x>.5?eyeL(vW*100.).y:e.y,o=min(hu-ey,(ey-lidD(t))*1.8);cA*=mix(1.,mix(.42,1.,smoothstep(-.4,2.6,o)),uGrp*fr);gh*=0.;}
         #endif
         #ifndef RAUHA
         #if KIND==3
@@ -794,7 +862,13 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
           }else outgoingLight=mix(cA,uB,.35)*.62;}
         #endif
         #endif
+        #if KIND!=3&&KIND!=4
+        if(t8.y>6.5&&t8.y<7.5){float l=dot(outgoingLight,vec3(.3,.5,.2));outgoingLight=mix(outgoingLight,l*vec3(1.10,1.,.845),.72);} // enamel scatters light: the room shows on it without its blue
+        #endif
         if(!(outgoingLight.x+outgoingLight.y+outgoingLight.z>=0.))outgoingLight=cA.x+cA.y+cA.z>=0.?cA*.55:uB*.6;outgoingLight=clamp(outgoingLight,vec3(0.),vec3(6.)); // no fireflies in the averaged picture
+        #if !defined(NAIS)&&KIND!=3
+        if(uIlm.x>1.5&&abs(vRest.x)<42.&&abs(vRest.y-1465.)<32.&&vRest.z>100.)outgoingLight=(totalDiffuse+(outgoingLight-totalDiffuse)*(KIND==2?.06:mix(.10,.6,smoothstep(162.,178.,vRest.z))))*mix(.10,1.,min(1.,uIlm.x-2.+.02))*mix(.10,1.,smoothstep(153.,182.,vRest.z+.006*vRest.x*vRest.x)); // little light comes into the mouth of a face that has its skin on, and the room does not mirror in the wet tongue
+        #endif
         #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 't' + kind + (cuts ? 'c' : '') + (deep ? 'd' : '') + (calm ? 'r' : ''); return m;
@@ -1025,7 +1099,7 @@ export class Core {
   lens(p, b, cut) {return !!p.glass && !!cut && /^Mykiö/.test(p.n) && this.side(p, b) === 0;} // a lens that the cut goes through is solid
   // choose what to draw: st(p) -> 0 hidden, 1 see-through, 2 solid. Off-screen parts are skipped, small ones use the light mesh.
   gather(cam, st, fading) {
-    U.uRest.value = this.posed ? 0 : 1; U.uElo.value = this.elo || this.posed || U.uBr.value || U.uLev.value.z || U.uHb.value.x || U.uHb.value.y || U.uTau.value.w || U.uFx.value.y || U.uAir.value.x || U.uAir.value.y || U.uAir.value.z ? 1 : 0; const f = this.fr ||= new T.Frustum(), m = this.mm ||= new T.Matrix4(), b = new T.Box3(), k = innerHeight*this.gl.getPixelRatio()/(2*Math.tan(cam.fov*Math.PI/360)); f.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const table = !!this.seen && this.packed && !this.bulge && U.uCut.value < 1.5, w = U.uPl.value, lit = table, see = table && this.open(cam, f), tol = this.lodPx/50, sun = this.sun || SUN, fresh = !(lit && !U.uCut.value && this.quick && this.was === this.quick), turn = this.turn = (this.turn + 1 | 0) & 7; this.was = lit && this.quick; /* while a movement plays, a fourth of the parts (an eighth for the light) is looked at in each picture */
+    U.uRest.value = this.posed ? 0 : 1; U.uElo.value = this.elo || this.ilme || this.posed || U.uBr.value || U.uLev.value.z || U.uHb.value.x || U.uHb.value.y || U.uTau.value.w || U.uFx.value.y || U.uAir.value.x || U.uAir.value.y || U.uAir.value.z ? 1 : 0; const f = this.fr ||= new T.Frustum(), m = this.mm ||= new T.Matrix4(), b = new T.Box3(), k = innerHeight*this.gl.getPixelRatio()/(2*Math.tan(cam.fov*Math.PI/360)); f.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const il = this.ilme /* what an expression moves or bares (ilmeet.js): the table of sights does not know it, and the light meshes are too rough for it */, table = !il && !!this.seen && this.packed && !this.bulge && U.uCut.value < 1.5, w = U.uPl.value, lit = table, see = table && this.open(cam, f), tol = this.lodPx/50, sun = this.sun || SUN, fresh = !(lit && !U.uCut.value && this.quick && this.was === this.quick), turn = this.turn = (this.turn + 1 | 0) & 7; this.was = lit && this.quick; /* while a movement plays, a fourth of the parts (an eighth for the light) is looked at in each picture */
     const cut = U.uCut.value > .5 && !this.solid[0].fade ? this.slices() : null; this.solid.forEach((b, k) => this.look(b, k)); if (cut) cut.forEach((b, k) => this.look(b, k%5)); for (const s of this.solid) s._multiDrawCount = s.sh.n = 0; for (const s of this.sl || []) {s._multiDrawCount = s.sh.n = 0; s.visible = !!cut;} this.ghost._multiDrawCount = 0; this.ghost.material.side = cut || U.uFx.value.y > 0 ? T.DoubleSide : T.FrontSide; /* a cut skin keeps its whole outline */ this.fatCut?.clear(!!cut); this.food.visible = U.uFx.value.y > 0 && !this.fasting; let tri = 0, n = 0; const L = this.L ||= [], E = this.E ||= []; const skip = this.whole && this.buried.size && !this.P.some(p => p.m && p.s !== 'skin' && p.box.containsPoint(cam.position)) ? this.buried : null;
     if (see || lit) this.gaps(m, .06 + (U.uElo.value ? .3 : 0), see, lit, cut && !(w.x*cam.position.x + w.y*cam.position.y + w.z*cam.position.z < w.w - .02) /* seen from the side that is left, a cut bares nothing: what was taken away lies behind the plane */, !!cut, sun);
     this.pickB.auki = this.aukko; const kv = this.strands; if (kv) {kv.un.uKv.value.set(0, 0, 0); this.kp = [];}
@@ -1033,10 +1107,10 @@ export class Core {
     const Z = this.Z ||= new Float64Array(this.P.length); for (let pi = 0; pi < this.P.length; pi++) {const p = this.P[pi];
       if (!p.m || skip?.has(p.k)) continue; if (kept && !(this.aukko && this.bared(p)) && p.id.startsWith('hammas_') && p.hot < .45 && p.off.distanceToSquared(Sk.off) < 1e-4) {unseen.add(p); continue;} /* teeth would show in the slit of the mouth */ if (skinned && p.en === 'labial part of mouth' && p.hot < .45 && p.off.distanceToSquared(Sk.off) < 1e-4) {if (whole) {unseen.add(p); continue;} if (U.uCut.value < 1.5) U.uHuu.value = p.k;} if (whole && UNDER.test(p.id) && !this.bared(p) && p.hot < .45 && p.off.distanceToSquared(Sk.off) < 1e-4) {unseen.add(p); continue;} /* thin layers less than two millimetres under the skin: the light meshes of the two would cross */ /* the skin has the shape of the lips and is painted as them; the part itself shows when it is chosen, taken apart, cut or without skin */ if ((p.en === 'cerebrospinal fluid' || p.en === 'cranial dura mater') && this.P.some(q => q.m && q.taso === 105 && st(q))) {unseen.add(p); continue;} /* the fluid fills the skull as one body: it shows in the cut face only, or it would hide the brain */ const s = st(p) || (fading(p) ? 2 : 0); if (!s) continue; b.copy(p.box).translate(p.off); if (this.bulge) b.expandByScalar(this.bulge); const lens = s === 2 && this.lens(p, b, cut), solid = s === 2 && (!p.glass || lens); /* a lens the plane cuts through shows its cut face */ if (kv && s === 2 && (p.kind === 4 || p.en === 'skin' && !U.uKar.value)) {const u = this.strands.un, i = p.en === 'skin' ? 2 : /brow/.test(p.en) ? 1 : 0; u.uKv.value.setComponent(i, 1); if (i < 2) {this.kp[i] = p; continue;} this.kp[2] = p;}
       let to = solid ? this.solid[p.kind] : this.ghost; if (cut) {const w = this.side(p, b); if (w === 2 || !w && p.en === 'falx cerebri' && Math.abs(U.uPl.value.x) > .9) {unseen.add(p); continue;} /* a cut along the midline goes beside the falx, or it would hide the brain */ if (solid && !w) {const l = this.pd[(p.k*COLS + 8)*4 + 1]; to = cut[l > 15.5 && l < 19.5 ? 5 : p.kind];}}
-      if (solid && (!lit || (fresh || (p.k + turn & 7) === 0 ? p.lit = this.faces(p, sun[0], sun[1], sun[2], 0) || this.gapL.bares(b) : p.lit))) {const h = to.sh; h.s[h.n] = p.i1*4; h.c[h.n++] = p.f1 - bare(p, true);}
+      if (solid && (!lit || (fresh || (p.k + turn & 7) === 0 ? p.lit = this.faces(p, sun[0], sun[1], sun[2], 0) || this.gapL.bares(b) : p.lit))) {const h = to.sh, t = il?.has(p); h.s[h.n] = (t ? p.i0 : p.i1)*4; h.c[h.n++] = (t ? p.f : p.f1) - bare(p, !t);}
       if (!f.intersectsBox(b)) continue; const c = b.getCenter(m.v ||= new T.Vector3()), r = b.min.distanceTo(b.max)*.5; if (see && !p.hot && !(fresh || (p.k + turn & 3) === 0 || p.vis === undefined ? p.vis = this.faces(p, cam.position.x - c.x, cam.position.y - c.y, cam.position.z - c.z, r) || this.gapE.bares(b) : p.vis)) continue; if (!see) p.vis = undefined;
       const d = Math.max(.05, c.distanceTo(cam.position) - r*.6); if (this.tiny && r*k/d < this.tiny && !p.hot) continue; /* smaller than a dot while the view moves */ const e = E[n] ||= {}, err = this.seen?.err[p.k]; Z[n] = Math.round(d*65536)*8192 + n; e.p = p; e.to = to; // err: how far the light mesh is from the fine one, mm
-      if (err >= 0) {const px = err*k*.01/Math.max(.05, b.distanceToPoint(cam.position)); p.lt = px < tol*(p.lt ? 1.15 : .9);} else p.lt = false; if (!(err >= 0)) p.lt = r*k/d*Math.sqrt(9e3/p.f) < this.lodPx*(p.ham === undefined ? 2 : .5);
+      if (err >= 0) {const px = err*k*.01/Math.max(.05, b.distanceToPoint(cam.position)); p.lt = px < tol*(p.lt ? 1.15 : .9);} else p.lt = false; if (!(err >= 0)) p.lt = r*k/d*Math.sqrt(9e3/p.f) < this.lodPx*(p.ham === undefined ? 2 : .5); if (il?.has(p)) p.lt = false;
       L[n++] = e;
     }
     L.length = n;
