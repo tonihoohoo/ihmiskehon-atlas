@@ -19,6 +19,12 @@ def tubes(Y, P, R, far): # signed distance to the ways: wide and narrow ones apa
     return d
 def slope(q, step, most=.4): # the width does not jump along a way
     a = most*step*np.arange(len(q)); q = np.minimum.accumulate(q - a) + a; return np.minimum.accumulate((q + a)[::-1])[::-1] - a
+def slabs(A, s, G, n=256): # gaussian_filter read at the grid points G, a slab at a time so that a long vessel fits in memory
+    o = np.zeros(len(G), np.float32); m = int(4*s + 1) + 1
+    for a in range(0, A.shape[2], n):
+        k = (G[:, 2] >= a) & (G[:, 2] < a + n)
+        if k.any(): b = max(a - m, 0); g = G[k]; lo, hi = np.maximum(g[:, :2].min(0) - m, 0), g[:, :2].max(0) + m + 1; o[k] = gaussian_filter(A[lo[0]:hi[0], lo[1]:hi[1], b:a + n + m], s)[g[:, 0] - lo[0], g[:, 1] - lo[1], g[:, 2] - b]
+    return o
 def cut(Y): # what KATKO leaves out
     m = np.zeros(len(Y), bool)
     for c in filter(None, E('KATKO', '').split(';')): c, r = (c.split(':') + ['30'])[:2]; a, b = map(at, c.split('>')); q = Y - a; m |= (q @ suoni.unit(b - a) > 0) & (np.linalg.norm(q, axis=1) < float(r))
@@ -49,7 +55,7 @@ def melt(i, out):
     m = own & (np.abs(igl.fast_winding_number(X, F, P)) > .5); R[m] = np.minimum(R[m], np.sqrt(igl.point_mesh_squared_distance(P[m], X, F)[0]) + .1) # inside the old surface a way is never wider than it
     if E('TIET') == '0': R[own] = .01
     lo = np.minimum(X.min(0), (P - R[:, None]).min(0)) - 4; hi = np.maximum(X.max(0), (P + R[:, None]).max(0)) + 4; N = np.ceil((hi - lo)/H).astype(int) + 1; x, f = PY.fine(X, F, 1.); box = np.zeros((N//4 + 2), bool); z = 4*H # the blocks near a surface
-    Z = np.stack(np.meshgrid(*[np.arange(n) for n in box.shape], indexing='ij'), -1).reshape(-1, 3); z0 = lo + (Z*4 + 1.5)*H; reach = FAR + z; dd = tubes(z0, P, R, reach + .1); box[tuple(Z[np.abs(dd) < reach].T)] = True; box[tuple(Z[cKDTree(x).query(z0, workers=-1, distance_upper_bound=reach + .1)[0] < reach].T)] = True; deep = np.zeros(box.shape, bool); deep[tuple(Z[dd < 0].T)] = True
+    Z = np.stack(np.meshgrid(*[np.arange(n) for n in box.shape], indexing='ij'), -1).reshape(-1, 3); z0 = lo + (Z*4 + 1.5)*H; reach = FAR + z; tx = cKDTree(x); part = np.array_split(np.arange(len(Z)), len(Z)//400000 + 1); dd = np.hstack([tubes(z0[k], P, R, reach + .1) for k in part]); near = np.hstack([tx.query(z0[k], workers=-1, distance_upper_bound=reach + .1)[0] < reach for k in part]); box[tuple(Z[(np.abs(dd) < reach) | near].T)] = True; deep = np.zeros(box.shape, bool); deep[tuple(Z[dd < 0].T)] = True
     cell = np.argwhere(box); g = np.stack(np.meshgrid(*[np.arange(4)]*3, indexing='ij'), -1).reshape(-1, 3); G = (cell[:, None]*4 + g[None]).reshape(-1, 3); G = G[(G < N).all(1)]; Y = lo + G*H; print('  ruudukko', N, len(Y), flush=True)
     d = np.sqrt(igl.point_mesh_squared_distance(Y, X, F)[0]); w = igl.fast_winding_number(X, F, Y); d = np.where(np.abs(w) > .5, -d, d) # inside any piece counts as inside
     d[cut(Y)] = FAR; way = tubes(Y, P, R, FAR + .1)
@@ -58,16 +64,16 @@ def melt(i, out):
     A = np.full(N, FAR, np.float32); inside = np.abs(igl.fast_winding_number(X, F, lo + (np.argwhere(~box)*4 + 2)*H)) > .5; I = np.argwhere(~box); I = I[inside & ~cut(lo + (I*4 + 2)*H) | deep[tuple(I.T)]]
     for c in I: A[tuple(slice(4*v, 4*v + 4) for v in c)] = -FAR
     A[tuple(G.T)] = d
-    S = [0, .25, .5, 1., 1.6]; B = np.stack([A[tuple(G.T)]] + [gaussian_filter(A, s/H)[tuple(G.T)] for s in S[1:]], 1); sig = (SMOOTH*rad).clip(0, S[-1]); sig = np.where(sig < .12, 0, sig); v = np.zeros(len(Y))
+    S = [0, .25, .5, 1., 1.6]; B = np.stack([A[tuple(G.T)]] + [slabs(A, s/H, G) for s in S[1:]], 1); sig = (SMOOTH*rad).clip(0, S[-1]); sig = np.where(sig < .12, 0, sig); v = np.zeros(len(Y))
     for a in range(len(S) - 1): m = (sig >= S[a]) & (sig <= S[a + 1]); t = (sig[m] - S[a])/(S[a + 1] - S[a]); v[m] = B[m, a]*(1 - t) + B[m, a + 1]*t
     v -= sig**2/(2*rad.clip(.3)); # a smoothed tube would be this much thinner
     s = .12; v = np.where(way < 1, -s*np.logaddexp(-v/s, -(way + .03)/s), v)*1. # thin branches keep their width beside a thick one
     A[tuple(G.T)] = v; free = np.ones(N, bool); free[tuple(G.T)] = False # next to the blocks left out the sign is the same as in them
-    for sign in (1, -1): m = binary_dilation(free & (A*sign > 0), np.ones((3, 3, 3))) & ~free & (A*sign < .01); A[m] = .05*sign; print('  reunalta', sign, m.sum())
-    idx = np.full(N, -1, np.int64); idx[tuple(G.T)] = np.arange(len(G)); g8 = np.array([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]]); c = G[(G < N - 1).all(1)]; GI = np.stack([idx[tuple((c + e).T)] for e in g8], 1); GI = GI[(GI >= 0).all(1)]; val = A[tuple(G.T)].astype(float); val[np.abs(val) < 1e-4] = 1e-4; GI = GI[(val[GI] < 0).any(1) & (val[GI] > 0).any(1)]
+    for sign in (1, -1): m = binary_dilation(free & ((A > 0) if sign > 0 else (A < 0)), np.ones((3, 3, 3))) & ~free & ((A < .01) if sign > 0 else (A > -.01)); A[m] = .05*sign; print('  reunalta', sign, m.sum())
+    idx = np.full(N, -1, np.int32); idx[tuple(G.T)] = np.arange(len(G)); g8 = np.array([[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]]); c = G[(G < N - 1).all(1)]; GI = np.stack([idx[tuple((c + e).T)] for e in g8], 1); GI = GI[(GI >= 0).all(1)]; val = A[tuple(G.T)].astype(float); val[np.abs(val) < 1e-4] = 1e-4; GI = GI[(val[GI] < 0).any(1) & (val[GI] > 0).any(1)]
     V, T = igl.marching_cubes(val, Y, GI, 0.)[:2]; T = T.astype(np.int64); vol = np.einsum('ij,ij->i', V[T[:, 0]], np.cross(V[T[:, 1]], V[T[:, 2]])).sum(); T = T[:, ::-1] if vol < 0 else T
     e = np.sort(T[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), 1); ue, ce = np.unique(e, axis=0, return_counts=True); print('  avoimia särmiä', (ce != 2).sum(), V[ue[ce != 2][:3, 0]].round(1).tolist())
-    M = m3.Manifold(m3.Mesh(V.astype(np.float32), T.astype(np.uint32))); parts = M.decompose(); print('  ', M.status()); parts = [p for p in parts if p.volume() > max(.5, .003*M.volume())] or [M]; tot = [np.linalg.norm(np.diff(p, axis=0), axis=1).sum() for p, _ in W]; G2 = []; V2 = []; n = 0
+    M = m3.Manifold(m3.Mesh(V.astype(np.float32), T.astype(np.uint32))); parts = M.decompose(); print('  ', M.status()); parts = [p for p in parts if p.volume() > max(.5, .0004*M.volume())] or [M]; tot = [np.linalg.norm(np.diff(p, axis=0), axis=1).sum() for p, _ in W]; G2 = []; V2 = []; n = 0
     for p in parts: q = p.to_mesh(); V2.append(np.array(q.vert_properties)[:, :3].astype(float)); G2.append(np.array(q.tri_verts).astype(np.int64) + n); n += len(V2[-1])
     V, T = np.vstack(V2), np.vstack(G2); goal = int(max(1.2*len(F), float(E('TIHEYS', 6))*sum(tot))) if E('KOLMIOT') is None else int(E('KOLMIOT')); q = igl.qslim(V, T.astype(np.int32), goal); V, T = np.ascontiguousarray(q[0]), np.ascontiguousarray(q[1]).astype(np.int64)
     o = np.sqrt(igl.point_mesh_squared_distance(x, V, T)[0]); print('  liitoksia', len(note), 'palaa', len(parts), 'kolmiot', len(F), len(T), 'vanha pinta uudesta: 90 %', np.quantile(o, .9).round(2), '99 %', np.quantile(o, .99).round(2), flush=True); PY.save(out, i, V, T)
