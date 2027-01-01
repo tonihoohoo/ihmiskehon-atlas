@@ -921,7 +921,6 @@ export class Core {
   }
   deep(b) { // syva.muoto.json: a bit for each point of the body, 1 when nothing sees it in the scanned pose; before the bits the number of parts and the points of each, so that a part whose shape has changed without the file is left as it is
     const n = new DataView(b), N = n.getUint32(0, true), at = new Map(), bits = new Uint8Array(b, 4 + N*4); let o = 0; for (let k = 0; k < N; k++) {const v = n.getUint32(4 + k*4, true); at.set(k, [o, v]); o += v;} this.syva = {at, bits};
-    const L = []; for (const p of this.P) if (p.m && !p.full && !p.next) {const id = this.deepen(p, new Uint16Array(p.v*2).map((_, i) => i & 1 ? 0 : p.k)); if (id.some((x, i) => i & 1 && x)) L.push([p, id]);} for (const [p, id] of L) this.hold(this.b.id, p.v0*4, id);
   }
   deepen(p, id) {const a = this.syva?.at.get(p.k), d = p.s === 'skin' || p.s === 'fat' ? 0 : p.s === 'muscle' ? 15 : 30; if (!a || a[1] !== p.v || !d) return id; const {bits} = this.syva; for (let i = 0, o = a[0]; i < p.v; i++, o++) id[i*2+1] = bits[o >> 3] >> (o & 7) & 1 ? d : 0; return id;} // mm
   measure(p, raw, sk, v) {this.place(p, gauge(raw, sk, v, this.sc, this.lo));}
