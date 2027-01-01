@@ -15,7 +15,6 @@ Opetuskäyttöön, ei diagnoosiin.
 - **Kynnen rakenne:** halkaistu sormenpää, jossa on 26 valittavaa rakennetta kynsilevystä matriisiin ja kynnenpohjan suoniin.
 - **Luun ja lihaksen rakenne:** luun seinämä osteoneista hohkaluuhun ja lihas syykimpusta supistuviin säikeisiin.
 - **Hampaan rakenne:** halkaistu poskihammas, jossa on 20 valittavaa rakennetta kiilteestä ytimen hermoihin ja leukaluuhun.
-- **Vammat ja sairaudet:** 41 vammaa, jotka voi rajata lajin mukaan, ja yli sata sairautta, lähteineen. Mukana ovat myös hammassairaudet: reikä etenee kiilteestä ytimeen vaihe vaiheelta.
 - **Tietoa mallista:** sivu, jolla kerrotaan, miten malli on tehty, miten liikkeet, kuormitus ja röntgenkuvat lasketaan, mitä puuttuu ja mistä tiedot ovat peräisin.
 - **Ikääntyminen ja kehonkoostumus:** vanheneminen, ylipaino, sisäelinrasva, lihaksikkuus ja kiellettyjen aineiden vaikutukset.
 - **Sumennus:** sukupuolielinten ja peräaukon alue on oletuksena sumennettu aina, kun se näkyy, myös tallennetussa kuvassa. Yksi kytkin poistaa sumennuksen, ja valinta muistetaan.
@@ -46,7 +45,7 @@ npx serve site
 | `site/alueet.js` | kehon alueet ja niiden ryhmät: mikä osa kuuluu minnekin |
 | `site/ihoalueet.js` | ihon 24 aluetta: iho, rasva ja karvat piiloon alue kerrallaan, sama sääntö varjostimelle ja testeille |
 | `site/ydin.js` | piirto: varjostimet, luurangon taivutus, aineiston purku |
-| `site/toiminnot.js` | liike, elintoiminnot, vammat, ikääntyminen |
+| `site/toiminnot.js` | liike, elintoiminnot ja ikääntyminen sekä vammat ja sairaudet, jotka eivät nyt näy sivulla (`VAIVAT` tiedostossa `site/index.html`) |
 | `site/liike.js` | tuki- ja liikuntaelinmalli ja lihasvoimien ratkaisu |
 | `site/kierre.js` | kyynärvarren kierto: iho ja lihakset kiertyvät akselin ympäri eivätkä litisty, sama sääntö varjostimelle ja testeille |
 | `site/osuma.js`, `site/vartalo.js` | vapaan asennon käsi pysähtyy vartalon ihoon; mitat ihosta tekee `tyokalut/vartalo.mjs` |

@@ -44,6 +44,12 @@
      "t": "Sosiaali- ja terveysministeriö, Päivystysapu 116 117",
      "u": "https://stm.fi/-/mika-on-paivystysapu-116-117-"
     }
+   ],
+   "vaivat": [
+    "Vammojen ja sairauksien tiedot",
+    "Vammoja",
+    "Sairauksia",
+    "Sosiaali- ja terveysministeriö"
    ]
   },
   {
@@ -1046,7 +1052,8 @@
     "Mallin röntgenkuva lasketaan itse mallista. Ohjelma mittaa, kuinka paksun kerroksen kutakin kudosta säde läpäisee. Luu heikentää sädettä enemmän kuin lihas, ja ilma tuskin lainkaan. Siksi luu näkyy vaaleana ja keuhkot tummina.",
     "Jokaisella kudoksella on oma vaimennuskertoimensa. Se kertoo, kuinka paljon kudos heikentää sädettä. Kertoimet on laskettu kudosten koostumuksesta säteille, joiden energia on 50 kiloelektronivolttia (keV). Oikeassa laitteessa säteillä on monta eri energiaa, joten laskettu kuva on yksinkertaistus. Osien välisen kudoksen rasvan osuus, sydämen veren ja keuhkojen suonien vaimennus sekä hampaan kudosten ja hohkaluun vaimennus ovat arvioita. Vatsan ja suoliston kaasu on mallinnettu: noin 100 ml, josta suurin osa paksusuolessa (terveillä miehillä ja naisilla paaston jälkeen mediaani 95 ml). Mahan ja ohutsuolen välinen jako ja kuplien muoto ovat arvioita.",
     "Magneettikuva syntyy toisin. Kudosten vety antaa signaalin, joka hiipuu eri kudoksissa eri tahtia. Näitä aikoja sanotaan T1- ja T2-ajoiksi. Malli käyttää 3 teslan laitteilla mitattuja aikoja. Kuvan voi katsoa niin, että rasva on kirkas tai että neste on kirkas.",
-    "Vammat on lisätty kuvaan piirtämällä. Murtumaviiva, nesteen kertyminen ja luuytimen turvotus ovat havainnollistuksia, eivät mittauksia. Myös kuvan rakeisuus on lisätty. Kädet tai toinen jalka siirretään kuvassa syrjään.",
+    "Kuvan rakeisuus on lisätty. Kädet tai toinen jalka siirretään kuvassa syrjään.",
+    "Vammat on lisätty kuvaan piirtämällä. Murtumaviiva, nesteen kertyminen ja luuytimen turvotus ovat havainnollistuksia, eivät mittauksia.",
     "Vertailuksi mukana on oikeita potilaskuvia avoimista tieteellisistä artikkeleista. Tekijä, lisenssi ja muutokset lukevat kuvan alla. Joistakin sairauksista näytetään vain oikea kuva, koska mallista laskettu kuva johtaisi harhaan."
    ],
    "luvut": [
@@ -1080,6 +1087,13 @@
      "t": "Gold ym. 2004, tuki- ja liikuntaelinten T1- ja T2-ajat 3 teslassa",
      "u": "https://doi.org/10.2214/ajr.183.2.1830343"
     }
+   ],
+   "vaivat": [
+    "Vammat on lisätty",
+    "Vertailuksi mukana",
+    "Oikeita potilas",
+    "Vammoja ja",
+    "Sairauksia ilman"
    ]
   },
   {
@@ -1108,7 +1122,8 @@
      "t": "Sosiaali- ja terveysministeriö, Päivystysapu 116 117",
      "u": "https://stm.fi/-/mika-on-paivystysapu-116-117-"
     }
-   ]
+   ],
+   "vaivat": true
   },
   {
    "id": "ika",
@@ -1491,7 +1506,8 @@
     "Aineistoihin on tehty muutoksia: osia on yhdistetty, nimetty suomeksi ja kevennetty. Niihin on lisätty taipuminen, pintavärit ja ikääntymisen muodot.",
     "Liikkeenkaappauksen tekijät pyytävät tätä mainintaa: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
     "Raajojen ja vyötärön mitat tulevat Yhdysvaltain julkisesta NHANES-tutkimuksesta. Kuvan piirtää three.js, ja muodot on pakattu meshoptimizer-ohjelmalla. Molempien lisenssi on MIT.",
-    "Listassa on myös naisen mallin aineistoja, vaikka malli ei näy sivulla. Oikeiden potilaskuvien tekijät ja lisenssit lukevat kuvien alla."
+    "Listassa on myös naisen mallin aineistoja, vaikka malli ei näy sivulla.",
+    "Oikeiden potilaskuvien tekijät ja lisenssit lukevat kuvien alla."
    ],
    "src": [
     {
@@ -1614,6 +1630,9 @@
      "t": "NHANES 2011–2018, osien koostumus ja olkavarren ympärys, CC BY 4.0, muokattu: yhteydet laskettu miehistä",
      "u": "https://doi.org/10.5281/zenodo.7661039"
     }
+   ],
+   "vaivat": [
+    "Oikeiden potilaskuvien"
    ]
   }
  ]
