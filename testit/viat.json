@@ -422,17 +422,7 @@
   },
   {
    "laji": "luonnollinen",
-   "kohde": "^Z1c2b4\\|lanneselan_peitinkalvo_L\\|puoli$",
-   "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
-  },
-  {
-   "laji": "luonnollinen",
    "kohde": "^Z926ad\\|lanneselan_peitinkalvo_L\\|puoli$",
-   "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
-  },
-  {
-   "laji": "luonnollinen",
-   "kohde": "^Z1c2b4\\|okahaarakeside_L5_S1\\|puoli$",
    "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 185)"
   },
   {
@@ -702,11 +692,6 @@
   },
   {
    "laji": "luonnollinen",
-   "kohde": "^Z1c2b4\\|Z61bce\\|puoli$",
-   "syy": "Osat ovat eri puolilla kehoa, ja niiden päät ristiluussa eivät kiinnity toisiinsa (issue 230)"
-  },
-  {
-   "laji": "luonnollinen",
    "kohde": "^Z82236\\|Zda18d\\|puoli$",
    "syy": "Peittyneen aukon kalvo ei kiinnity lonkkamaljan rustoreunukseen, joten väli saa erota (issue 230)"
   },
@@ -714,21 +699,6 @@
    "laji": "luonnollinen",
    "kohde": "^Z90f64\\|Zad4a2\\|puoli$",
    "syy": "Tukikalvon ja polvilumpion jänteen reunat kulkevat vierekkäin, mutta kiinnittyvät erikseen polvilumpioon ja sääriluuhun (yleinen anatominen tieto, issue 230)"
-  },
-  {
-   "laji": "luonnollinen",
-   "kohde": "^Z1c2b4\\|risti_hanta_pinta\\|puoli$",
-   "syy": "Side kulkee keskiviivassa ristiluun aukon yli eikä kiinnity ristiluun ja suoliluun väliseen siteeseen, joten väli saa erota puolittain (issue 230)"
-  },
-  {
-   "laji": "luonnollinen",
-   "kohde": "^jalka_poikittainen_pinta_L\\|varvas5_tyvi_ulko_L\\|puoli$",
-   "syy": "Osat eivät kiinnity toisiinsa, joten niiden väli saa erota puolittain. Siteiden omat päät ovat kiinni, ne mittaa kerros.mjs (issue 226)"
-  },
-  {
-   "laji": "luonnollinen",
-   "kohde": "^Zc3020\\|polvi_poikki_R\\|puoli$",
-   "syy": "Side kulkee nivelkierukoiden etureunojen välissä eikä kiinnity nivelkapseliin, joten väli saa erota puolittain (issue 230)"
   }
  ],
  "muoto": [],
