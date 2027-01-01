@@ -2,17 +2,21 @@
 // node testit/rakenne.mjs [--paivita [--pakota [--syy "…"]]] [--sivusto kansio] [--taulu]
 import fs from 'node:fs'; import path from 'node:path';
 import {SITE, json, text, bytes, load, parts, judge, finish, has} from './apu.mjs';
-import {all as ZONES} from '../site/alueet.js';
+import {all as ZONES} from '../site/alueet.js'; import {TUBES, volume} from '../tyokalut/ohut.mjs';
 const got = {}, note = {}, {P, bad, m} = await parts(), byId = new Map(), put = (t, k, v, n) => {(got[t] ||= {})[k] = v; if (n) (note[t] ||= {})[k] = n;}, name = p => `${p.id} ${p.n}${p.e ? ' ' + p.e : ''}`;
 const RULE = {
   osia:{raja:1, vara:0, alas:1, nimi:'osien määrä'}, ryhma:{raja:0, vara:0, nimi:'irrallisten palojen määrä'}, ryhmamm:{raja:0, vara:5, yks:'mm', nimi:'irrallisten palojen yhteispituus'}, irti:{raja:0, vara:0, nimi:'irrallisia paloja', saa_kadota:1}, omat:{raja:1e9, uusi:1, vara:0, nimi:'erillisiä haaroja samassa hermossa tai suonessa', saa_kadota:1},
   lapi:{raja:1e9, uusi:3, vara:1, nimi:'läpi meneviä reikiä', saa_kadota:1}, reuna:{raja:0, vara:0, yks:'särmää', nimi:'aukko pinnassa, avoimia', saa_kadota:1}, ulkona:{raja:10, vara:5, yks:'%', nimi:'ihon ulkopuolella', saa_kadota:1}, keski:{raja:0, vara:0, nimi:'keskikohta ihon ulkopuolella', saa_kadota:1},
-  koko:{raja:1.25, uusi:1.13, vara:.03, nimi:'vasemman ja oikean koon suhde', saa_kadota:1}, peili:{raja:15, uusi:7.5, vara:1.5, yks:'mm', nimi:'vasen ja oikea eri paikassa', saa_kadota:1}, sidonta:{raja:15, vara:2, yks:'%', nimi:'pisteitä, jotka seuraavat eri luita kuin ympäristö', saa_kadota:1}, tyhja:{raja:0, vara:0, nimi:'viittaus, jota ei löydy', saa_kadota:1}};
+  koko:{raja:1.25, uusi:1.13, vara:.03, nimi:'vasemman ja oikean koon suhde', saa_kadota:1}, peili:{raja:15, uusi:7.5, vara:1.5, yks:'mm', nimi:'vasen ja oikea eri paikassa', saa_kadota:1}, sidonta:{raja:15, vara:2, yks:'%', nimi:'pisteitä, jotka seuraavat eri luita kuin ympäristö', saa_kadota:1}, tyhja:{raja:0, vara:0, nimi:'viittaus, jota ei löydy', saa_kadota:1},
+  ohut:{raja:35, vara:0, yks:'%', nimi:'kevyt malli litistynyt, tilavuudesta puuttuu', saa_kadota:1}};
 
 /* ---------- parts, ids, contacts ---------- */
 const sys = {}; for (const p of P) {if (byId.has(p.id)) bad.push(`tunnus ${p.id} on kahdella osalla: ${byId.get(p.id).n}, ${p.n}`); byId.set(p.id, p); sys[p.s] = (sys[p.s] || 0) + 1; for (const c of p.c || []) if (!P[Array.isArray(c) ? c[0] : c]) bad.push(`${name(p)}: kosketus osaan numero ${c[0]}, jota ei ole`);}
 put('koko keho', 'osia', P.length); for (const s in sys) put('järjestelmä ' + s, 'osia', sys[s]);
 const X = P.filter(p => p.x?.length), SOLID = new Set(['bone', 'tooth', 'cart', 'muscle', 'heart', 'resp', 'digest', 'uro', 'endo', 'nerve', 'lymf']); // ligaments and the membranes of the skin may be open sheets
+
+/* ---------- a thin vessel or nerve whose light mesh is flat is seen from afar as a broken line (issue 311): node tyokalut/kevyt.mjs makes it anew ---------- */
+for (const p of X) if (TUBES.has(p.s) && p.tri1?.length) {const d = Math.round(100 - 100*volume(p.x, p.tri1)/volume(p.x, p.tri)); if (d > 35) put(name(p), 'ohut', d);}
 
 /* ---------- welded points, connected pieces, open edges ---------- */
 for (const p of X) {
