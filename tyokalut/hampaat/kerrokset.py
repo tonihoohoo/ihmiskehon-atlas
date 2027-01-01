@@ -18,6 +18,6 @@ for k, two in NAME.items():
             if not os.path.exists(f): continue
             q = json.load(open(f)); X = np.array(q['x']).reshape(-1, 3); r, j = t.query(X, 48); g = np.exp(-(r/1.6)**2/2) + 1e-9; Y = X + (d[j]*g[..., None]).sum(1)/g.sum(1)[:, None]
             if kind != 'juurikalvo': # no layer comes out of the new outside where it did not before
-                S = lambda P, a, b: igl.signed_distance(P, a, b.astype(np.int64), igl.SIGNED_DISTANCE_TYPE_FAST_WINDING_NUMBER); was = np.maximum(S(X, w, G)[0], -.05)
-                for _ in range(2): sd, _f, c = S(Y, V, F)[:3]; m = sd > was; u = (Y - c)/np.where(abs(sd) < 1e-4, 1e9, sd)[:, None]; Y = np.where(m[:, None], Y + u*(was - sd)[:, None], Y)
+                S = lambda P, a, b: igl.signed_distance(P, a, b.astype(np.int64), igl.SIGNED_DISTANCE_TYPE_FAST_WINDING_NUMBER); was = S(X, w, G)[0]; M = dict(kiille=.05, juurisementti=.05, hammasluu=.15, ydin=.4)[kind]
+                sd, _f, c = S(Y, V, F)[:3]; to = np.where(sd > -2*M, -M - M*np.exp(-np.maximum(sd + 2*M, 0)/M), sd); to = np.maximum(to, np.minimum(was, sd)); u = (Y - c)/np.where(abs(sd) < 1e-4, 1e9, sd)[:, None]; Y = Y + u*(to - sd)[:, None] # the order of the surfaces stays
             write(q, X, Y, np.array(q['t']).reshape(-1, 3)); print(q['id'], 'siirtyi enintään %.2f mm' % np.linalg.norm(Y - X, axis=1).max())
