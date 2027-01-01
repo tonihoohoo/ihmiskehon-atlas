@@ -1,6 +1,7 @@
 # A thin sheet with a jagged rim gets a smooth outline (issue 230): RAW=raw/ python3 tyokalut/luut/levy.py ulos/ id …; then node tyokalut/sukuelimet/asenna.mjs site ulos/
 # The sheet is seen from the side it is widest: its middle surface and thickness are read there, its outline is evened by REUNA mm, notches are filled along the same surface, and spikes go. Only for sheets that lie once over that plane.
 # OHUIN: the least thickness. Computed from the model itself, nothing is measured from people. Look at each part afterwards alone and beside its neighbours.
+# ALLA="FMA13359" RUUTU=.4 KOLMIO=.35 REUNA=10 RAJA=.35: a large curved sheet on a muscle (the thoracolumbar fascia); filled notches follow the muscle, and a stretch that stands steep keeps its thickness. Then paalla.py with 1.7–2 mm puts the whole parts back onto the old surface.
 import sys, os, re, json, numpy as np, igl, trimesh
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
@@ -17,6 +18,15 @@ if __name__ == '__main__':
         pad = 2*RIM + 2; lo = Y.min(0)[:2] - pad; n = np.ceil((np.ptp(Y, axis=0)[:2] + 2*pad)/CELL).astype(int); U = np.stack(np.meshgrid(*[lo[k] + np.arange(n[k])*CELL for k in (0, 1)], indexing='ij'), -1).reshape(-1, 2)
         T = trimesh.Trimesh(Y, F, process=False); loc, r, _ = T.ray.intersects_location(np.c_[U, np.full(len(U), Y[:, 2].min() - 5)], np.tile([0, 0, 1.], (len(U), 1)), multiple_hits=True); hi, low = np.full(len(U), -1e9), np.full(len(U), 1e9); np.maximum.at(hi, r, loc[:, 2]); np.minimum.at(low, r, loc[:, 2])
         hi, low = hi.reshape(n), low.reshape(n); on = hi > -1e8; mid = np.where(on, (hi + low)/2, 0); th = np.where(on, hi - low, 0); s = .8/CELL; H = even(mid, on, s); D = np.maximum(even(np.minimum(th, np.percentile(th[on], 90)), on, 2*s), THIN)
+        if os.environ.get('ALLA'): # ALLA: the muscles the sheet lies on; where a notch is filled, the sheet goes on along their surface at the distance it has beside the notch
+            base = fill(H, on); best = np.full(n, 1e9)
+            for b in os.environ['ALLA'].split():
+                S, H2, _ = mesh(b); B = trimesh.Trimesh((S - c)@A.T, H2, process=False); near = (nd.distance_transform_edt(~on)*CELL < pad).ravel(); L2, r2, _ = B.ray.intersects_location(np.c_[U[near], np.full(near.sum(), min(Y[:, 2].min(), B.bounds[0, 2]) - 5)], np.tile([0, 0, 1.], (near.sum(), 1)), multiple_hits=True); f = np.flatnonzero(near)[r2]
+                o = np.argsort(-np.abs(L2[:, 2] - base.ravel()[f])); t = np.full(n, 1e9); t.ravel()[f[o]] = L2[o, 2]; best = np.where(np.abs(t - base) < np.abs(best - base), t, best)
+            hit = np.abs(best - base) < 4; best = np.where(hit, nd.median_filter(np.where(hit, best, base), int(3/CELL)), best); off = even(np.where(hit, H - best, 0), on & hit, 2/CELL); H = np.where(~on & hit, best + off, H); H = np.where(on, H, nd.median_filter(H, int(4/CELL)))
+            loose = ~on | nd.binary_dilation((th > 2.5*np.median(th[on])) | (np.hypot(*np.gradient(H, CELL)) > 2), iterations=int(2.5/CELL)) # a fold of the sheet is laid flat too
+            for _ in range(40): H = np.where(loose, nd.gaussian_filter(H, s), H)
+            slope = np.hypot(*np.gradient(nd.gaussian_filter(H, 1), CELL)); D = np.clip(np.median(th[on]), THIN, None)*np.minimum(np.sqrt(1 + slope**2), 8) # as thick across the sheet where it stands steep
         big = nd.binary_closing(np.pad(on, 40), nd.generate_binary_structure(2, 1), iterations=int(RIM/CELL))[40:-40, 40:-40]; q = nd.gaussian_filter(big.astype(float), RIM/2/CELL); outline = nd.distance_transform_edt(q > EDGE) - nd.distance_transform_edt(q <= EDGE); outline = nd.gaussian_filter(outline, 1)*CELL
         z0 = H.min() - 2; nz = int(np.ceil((H.max() + 2 - z0)/(CELL*.6))); z = z0 + np.arange(nz)*CELL*.6; d = np.abs(z[None, None] - H[..., None]) - D[..., None]/2; e = np.minimum(np.sqrt(np.maximum(-outline, 0)**2)*1. - np.maximum(outline, 0), 5)[..., None]; s3 = np.maximum(d, np.broadcast_to(e, d.shape)); s3 = nd.gaussian_filter(s3, .8)
         g = np.stack(np.meshgrid(lo[0] + np.arange(n[0])*CELL, lo[1] + np.arange(n[1])*CELL, z, indexing='ij'), -1)
