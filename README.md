@@ -44,6 +44,7 @@ npx serve site
 | `site/atlas.js` | näkymä, valinta, räjäytys, leikkaus, haku |
 | `site/puu.js`, `site/puu.css` | osaluettelo: kerrokset, alueet, haku, piilotus ja kumoaminen sekä tumma ja vaalea teema |
 | `site/alueet.js` | kehon alueet ja niiden ryhmät: mikä osa kuuluu minnekin |
+| `site/ihoalueet.js` | ihon 24 aluetta: iho, rasva ja karvat piiloon alue kerrallaan, sama sääntö varjostimelle ja testeille |
 | `site/ydin.js` | piirto: varjostimet, luurangon taivutus, aineiston purku |
 | `site/toiminnot.js` | liike, elintoiminnot, vammat, ikääntyminen |
 | `site/liike.js` | tuki- ja liikuntaelinmalli ja lihasvoimien ratkaisu |

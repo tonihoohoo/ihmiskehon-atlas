@@ -459,4 +459,25 @@ await test('Housut', () => { // the front of the shorts runs on evenly from the 
 
 const V = path.join(import.meta.dirname, 'viat.json'), known = (fs.existsSync(V) && JSON.parse(fs.readFileSync(V)).yksikko) || [], used = new Set(), left = bad.filter(m => {const i = known.findIndex(f => new RegExp(f.kohde).test(m)); if (i < 0) return true; used.add(i); return false;});
 if (!only) for (const [i, f] of known.entries()) if (!used.has(i)) console.log(`Vika on korjattu, poista se tiedostosta viat.json: ${f.kohde}`);
+/* ---------- the areas of the skin that can be hidden ---------- */
+await test('ihon alueet', async () => {
+  const {ALUEET, ALUE, KAIKKI, alue, maski, ulottuu} = await load('ihoalueet.js'), G = json('luusto').groups.map(g => g.n), limb = G.map(n => /^(hum|ulna|rad|hand|d\d)/.test(n)), {P} = await parts(p => p.en === 'skin' || p.s === 'fat'), L = P.filter(p => p.u);
+  // the same rules as the graphics card reads them: the text of the shader is turned into JavaScript
+  const gl = new Function('x', 'y', 'z', 'w', 'const q={x,y,z},abs=Math.abs,clamp=(v,a,b)=>Math.min(Math.max(v,a),b);' + ALUE.slice(ALUE.indexOf('{') + 1, ALUE.lastIndexOf('}')).replace('float a=', 'const a=').replace('int s=', 'const s=')), name = k => ALUEET[k]?.id || '', arm = /^(olka|kyynar|kasi)/;
+  same(ALUEET.length, 24, 'alueita'); same(maski(ALUEET.map(a => a.id)), KAIKKI, 'kaikkien alueiden bitit'); same(maski('polvi'), maski(['polvi_L', 'polvi_R']), 'nimi ilman puolta'); let threw = false; try {maski('nilkka');} catch {threw = true;} ok(threw, 'tuntematon alue hyväksytään');
+  ok(L.length === 7, `ihoa ja rasvaa on ${L.length} osaa`);
+  for (const p of L) {
+    const n = {glsl:0, puoli:0, kasi:0, jalka:0, kainalo:0, ulottuu:0}, sub = new Map(), seen = []; let all = 0;
+    for (let i = 0; i < p.v; i++) {
+      const x = p.x[i*3], y = p.x[i*3+2], z = -p.x[i*3+1]; let w = 0, g = 0, top = 0, sum = 0; for (let j = 0; j < 4; j++) {const b = p.w[i*8+j], v = p.w[i*8+4+j]; sum += v; if (limb[b]) w += v; if (v > top) {top = v; g = b;}} w /= sum;
+      const k = alue(x, y, z, w), id = name(k); all |= 1 << k; if (gl(x, y, z, w) !== k) n.glsl++; if (x && name(alue(-x, y, z, w)).slice(0, -1) !== id.slice(0, -1) || /_[LR]$/.test(id) && id.endsWith('L') !== x > 0) n.puoli++;
+      if (/^d\d/.test(G[g]) && top > .9*sum && !id.startsWith('kasi')) n.kasi++; if (/^toes/.test(G[g]) && !id.startsWith('jalkatera')) n.jalka++; if (y > 1110 && y < 1250 && arm.test(id) !== w > .5) n.kainalo++;
+      const b = sub.get(g) || [[1e9, 1e9, 1e9], [-1e9, -1e9, -1e9]]; [x, y, z].forEach((v, c) => {b[0][c] = Math.min(b[0][c], v); b[1][c] = Math.max(b[1][c], v);}); sub.set(g, b);
+    }
+    const xyz = f => Object.fromEntries(['x', 'y', 'z'].map((k, c) => [k, f(c)*.01])), m = ulottuu({sub:[...sub].map(([g, [a, b]]) => ({g, c:xyz(c => (a[c] + b[c])/2), h:xyz(c => (b[c] - a[c])/2)}))}); if (all & ~m) n.ulottuu++;
+    const say = {glsl:'näytönohjaimen laskenta antaa eri alueen', puoli:'vasen ja oikea eivät vastaa toisiaan', kasi:'sormen piste ei kuulu käteen', jalka:'varpaan piste ei kuulu jalkaterään', kainalo:'käsivarren ja vartalon pisteet sekoittuvat kainalossa', ulottuu:'osan alueista puuttuu alue, johon se ulottuu'};
+    for (const k in n) ok(!n[k], `${p.n}: ${say[k]} (${n[k]})`); if (p.en === 'skin') same(all, KAIKKI, 'ihossa on kaikki alueet');
+  }
+});
+
 finish(left, `${areas} aluetta, ${count} tarkistusta, tunnettuja vikoja ${used.size}`);
