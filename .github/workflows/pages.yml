@@ -104,7 +104,7 @@ jobs:
     if: ${{ !cancelled() && needs.sama.outputs.ohita != 'on' }}
     strategy:
       matrix:
-        testi: [sivu.mjs --osa 1/5, sivu.mjs --osa 2/5, sivu.mjs --osa 3/5, sivu.mjs --osa 4/5, sivu.mjs --osa 5/5, virhetilat.mjs, tyopoyta.mjs]
+        testi: [sivu.mjs --osa 1/8, sivu.mjs --osa 2/8, sivu.mjs --osa 3/8, sivu.mjs --osa 4/8, sivu.mjs --osa 5/8, sivu.mjs --osa 6/8, sivu.mjs --osa 7/8, sivu.mjs --osa 8/8, virhetilat.mjs, tyopoyta.mjs]
     runs-on: ubuntu-latest
     timeout-minutes: 12 # the runners differ twofold in speed: the same test has taken 209 and 421 s
     permissions:

@@ -1,7 +1,7 @@
 // Opens the site in a real browser on a phone-sized screen: it must load, list its content and raise no errors.
-// The checks are in parts that CI runs side by side, each in a page of its own: node testit/sivu.mjs --osa 1/5 … 5/5. Without --osa all are run in one page. Every section begins by putting the page in the state it needs and tells how long it took: keep the parts about equally long.
+// The checks are in parts that CI runs side by side, each in a page of its own: node testit/sivu.mjs --osa 1/8 … 8/8. Without --osa all are run in one page. Every section begins by putting the page in the state it needs and tells how long it took: keep the parts about equally long.
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import {createRequire} from 'node:module'; import {VAIVAT} from './apu.mjs';
-const N = 5, osa = process.argv.includes('--osa') ? process.argv[process.argv.indexOf('--osa') + 1] || '-' : '', part = (...k) => !osa || k.some(k => osa === `${k}/${N}`); if (osa && !Array.from({length:N}, (_, i) => `${i+1}/${N}`).includes(osa)) {console.error(`Osa on 1/${N} … ${N}/${N}, annettiin ` + osa); process.exit(1);}
+const N = 8, osa = process.argv.includes('--osa') ? process.argv[process.argv.indexOf('--osa') + 1] || '-' : '', part = (...k) => !osa || k.some(k => osa === `${k}/${N}`); if (osa && !Array.from({length:N}, (_, i) => `${i+1}/${N}`).includes(osa)) {console.error(`Osa on 1/${N} … ${N}/${N}, annettiin ` + osa); process.exit(1);}
 let was = 0; const section = (t = '') => {if (section.t) console.log(`  ${section.t}: ${((Date.now() - was)/1000).toFixed(1)} s`); section.t = t; was = Date.now();}; // how long each section took
 const {chromium} = createRequire(import.meta.url)('playwright'), S = path.join(import.meta.dirname, '..', 'site'), T = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json'};
 const srv = http.createServer((q, r) => {const f = path.join(S, path.normalize(decodeURIComponent(q.url.split(/[?#]/)[0]).replace(/\/$/, '/index.html'))); if (!f.startsWith(S) || !fs.existsSync(f)) {r.writeHead(404); return r.end();} r.writeHead(200, {'content-type':T[path.extname(f)] || 'application/octet-stream'}); fs.createReadStream(f).pipe(r);}); await new Promise(r => srv.listen(0, r));
@@ -18,7 +18,7 @@ const n = await p.evaluate(() => ({osia:atlas.P.length, luettelo:atlas.F.finds.l
 /* the veins under the skin come by themselves once the whole body is there, not only on a lean man in a movement */
 await p.waitForFunction(() => atlas.F.tab === 'rakenne' && atlas.U.uRel.value.y > 0 && atlas.U.uRel.value.x === 0, null, {timeout:30000}).catch(() => bad.push('pintasuonet eivät tulleet näkyviin Rakenne-näkymän iholle'));
 const iholle = async () => {if (atlas.F.tab !== 'rakenne') {atlas.F.go('rakenne'); await new Promise(r => setTimeout(r, 200));} /* the tab first brings back the view it was left in (comeBack) */ atlas.setPlane(null); atlas.setView('koko', 1); for (let i = 0; i < 2; i++) atlas.setMode('iho', 2); /* the second time ends the fade */ atlas.frame(atlas.P.filter(q => q.s === 'skin'), [.5, .05, 1], 1);}; // the bare skin in Rakenne: in the other tabs it wears shorts
-if (part(2)) { // the tabs and presses
+if (part(4)) { // the tabs and presses
 section('painallukset'); for (const t of ['liike', 'keho', 'rakenne']) {await p.evaluate(t => atlas.F.go(t), t); await p.waitForTimeout(700);}
 /* a press is answered first: the button lights up and at least one frame passes before the work of the press; of quick presses on the tabs only the last one is carried out */
 await p.evaluate(() => {document.getElementById('sheetx').click(); const w = window.koe = {n:0, lit:{}, tab:[]}, f = () => {w.n++; requestAnimationFrame(f);}; requestAnimationFrame(f); new MutationObserver(L => {for (const m of L) if (m.target === document.body) {if (m.attributeName === 'data-tab') w.tab.push([document.body.dataset.tab, w.n]);} else if (m.target.classList.contains('valitaan')) w.lit[m.target.dataset.k] ??= w.n;}).observe(document.body, {subtree:true, attributes:true, attributeFilter:['class', 'data-tab']});}); await p.waitForTimeout(400);
@@ -27,7 +27,7 @@ let w = await p.evaluate(() => koe); if (!(w.lit.keho < w.tab[0]?.[1])) bad.push
 await p.evaluate(() => {document.getElementById('sheetx').click(); koe.tab.length = 0; const t = document.querySelector('#modes [data-k=liike]'); t.addEventListener('pointerdown', () => {const t0 = performance.now(); while (performance.now() - t0 < 600);}, {once:true});}); await p.waitForTimeout(400); const fast = []; for (const k of ['liike', 'keho', 'rakenne']) fast.push(await spot(k)); /* asked before the presses: the page does not answer while it is held up, and the last press would come late on a slow machine */ await Promise.all(fast.map(touch)); await p.waitForTimeout(1500);
 w = await p.evaluate(() => koe.tab.map(x => x[0])); if (w.at(-1) !== 'rakenne' || w.includes('keho')) bad.push('painallus: nopeista painalluksista tehtiin ' + w.join(', ') + ', pitäisi tehdä vain viimeinen');
 }
-if (part(1)) { // the cut
+if (part(7)) { // the cut
 /* the cut of body composition is left for another function while the cut face is in use: no errors, and the picture goes on */
 section('leikkaus'); const cutIn = p.waitForResponse(r => /leikkaus\.muoto\.json/.test(r.url()), {timeout:60000}).catch(() => 0); await p.evaluate(() => {atlas.F.go('keho'); location.hash = '#keho-koostumus-ylipaino';}); await p.waitForFunction(() => document.querySelector('#note .koos .saadot'), null, {timeout:60000});
 await p.evaluate(() => [...document.querySelectorAll('#note .chips button')].find(b => b.textContent === 'Halki sivulta').click()); await cutIn; await p.waitForFunction(() => atlas.core.fatCut && Object.hasOwn(atlas.core, 'slices') && !atlas.busy, null, {timeout:60000}); await p.waitForTimeout(1500);
@@ -39,7 +39,7 @@ await p.waitForFunction(() => atlas.core.leikkaus?.field, null, {timeout:60000})
   if (r.ehja !== 0 || r.reuna !== 0 || r.taas !== 0 || ['pysty', 'etu', 'poikki'].some(k => r[k] < 100)) bad.push('leikkaus: iho on leikattuna ontto tai ehjänä täynnä, lihaksia näkyvissä ' + JSON.stringify(r));}
 const drawn = await p.evaluate(() => {atlas.F.runDemo('sydan'); return atlas.core.gl.info.render.frame;}); await p.waitForFunction(f => atlas.core.gl.info.render.frame > f + 2, drawn, {timeout:30000}).catch(() => bad.push('koostumus: kuva pysähtyi, kun leikkauksesta siirryttiin sydämeen'));
 }
-if (part(2)) { // the cross-sections
+if (part(4)) { // the cross-sections
 section('rakennenäkymät');
 /* the cross-sections (the skin and those of lohkot.js): each opens from its link, names its structures, a press on a name's place meets that structure for at least half of them, and one structure can be chosen, shown alone and left again */
 for (const id of await p.evaluate(async () => ['iho', ...(await import('./lohkot.js')).LOHKOT.map(l => l.id)])) {
@@ -48,7 +48,7 @@ for (const id of await p.evaluate(async () => ['iho', ...(await import('./lohkot
   console.log(`rakenne ${id}: nimen kohdasta osui muuhun ${r.ohi.length}/${r.n}`); if (r.rikki.length || r.ohi.length > r.n/2 || r.nimeton || !r.valittu || !r.yksin || r.yksin >= r.n/2 || r.kaikki !== r.n) bad.push(`rakenne ${id}: ` + JSON.stringify(r));
 }
 }
-if (part(2)) { // veins in a movement, a meal
+if (part(4)) { // veins in a movement, a meal
 /* veins and the borders of the muscles in a movement: off at first, on with one button together with the skin, drawn by the light program, gone in the other tabs and back with the next movement */
 section('suonet liikkeessä'); {const see = async (what, f, on) => {await p.evaluate(f); const ok = await p.waitForFunction(on => atlas.U.uRel.value.x > 0 === on, on, {timeout:30000}).then(() => 1, () => 0); const r = await p.evaluate(() => ({iho:atlas.core.sick(3), kerros:atlas.F.kerros?.iho, nappi:document.getElementById('suonet').getAttribute('aria-pressed')})); if (!ok || on && (r.iho || r.kerros !== 2 || r.nappi !== 'true')) bad.push(`suonet liikkeessä, ${what}: pitäisi olla ${on ? 'päällä' : 'pois'}, ${JSON.stringify(r)}`);};
   await see('alussa', () => atlas.F.go('liike', 0, 'hauiskaanto'), false); await see('nappi', () => document.getElementById('suonet').click(), true); await see('toinen välilehti', () => atlas.F.go('keho', 0, 'sydan'), false); await see('toinen liike', () => atlas.F.go('liike', 0, 'kyykky'), true); await see('nappi pois', () => document.getElementById('suonet').click(), false); await p.evaluate(() => {atlas.F.kerros = null;});
@@ -56,7 +56,7 @@ section('suonet liikkeessä'); {const see = async (what, f, on) => {await p.eval
 /* a meal that is not in the menu (no measured emptying time) is not shown as another one: the usual hint tells it */
 section('ateria'); {const r = await p.evaluate(() => {const F = atlas.F, say = () => document.getElementById('now').textContent; F.runDemo('ruoansulatus'); F.demoAt(.3, 'muna_leipa'); const a = say(); F.demoAt(.6, 'kola'); return {a, b:say(), hint:document.body.innerText.includes('Linkin kohdetta ei löytynyt')};}); if (r.a !== r.b || !r.hint) bad.push(`ateria, jota ei ole valikossa: ${r.a} -> ${r.b}, vihje ${r.hint}`);}
 }
-if (part(3)) { // choosing, ears, what is left out of the picture, the skin fading in
+if (part(5)) { // choosing, ears
 /* a tap chooses what the picture shows there: not the clear cornea in front of the iris, not a part that the picture leaves out (the falx in a cut along the midline hid half of the brain from the pointer), and every solid part can be hit */
 section('valinta'); {const calm = async () => {const f = await p.evaluate(() => {atlas.ctl.dispatchEvent({type:'change'}); return atlas.core.gl.info.render.frame;}); await p.waitForFunction(f => !atlas.busy && atlas.core.gl.info.render.frame > f + 1, f, {timeout:60000}); await p.waitForTimeout(800);}; // pictures drawn after the change, however slow the machine
   /* on a phone a second press on the open tab opens the list of parts, and the body stands small beside it */ await p.evaluate(() => {if (atlas.F.tab !== 'rakenne') atlas.F.go('rakenne');}); await p.waitForFunction(() => atlas.F.tab === 'rakenne' && !document.querySelector('.valitaan'), null, {timeout:60000}); await calm(); // the tab first returns to the view it was left in
@@ -73,6 +73,8 @@ section('valinta'); {const calm = async () => {const f = await p.evaluate(() => 
 /* the ears and the lips have their skin on: they go with the layer of the skin (two ears lay one on the other in the view of the head, so that one stayed when the other was hidden) */
 section('korvat ja huulet'); {const r = await p.evaluate(() => {const A = atlas, on = () => A.P.filter(p => /^(FMA52780|FMA59815|korvalehti_[LR])$/.test(p.id) && A.st(p)).map(p => p.id).join(' '), o = {}; A.F.go('rakenne'); A.setPlane(null); A.setView('paa'); o.paa = A.P.filter(p => /^(FMA52780|FMA59815|korvalehti_[LR]|korvarusto_[LR])$/.test(p.id) && A.st(p)).map(p => p.id).join(' '); A.setView('koko'); for (const v of [0, 1, 2]) {A.setMode('iho', v); o['iho' + v] = on();} A.setView('korva'); o.korva = on(); A.setView('koko'); return o;});
   if (r.paa !== 'korvarusto_L korvarusto_R' /* the skin is not in the areas, and of the ears only the cartilage */ || r.iho0 || r.iho1 || r.iho2 !== 'FMA52780 FMA59815' || r.korva !== 'korvalehti_L') bad.push('iho: korvat ja huulet eivät kulje ihon kerroksen mukana ' + JSON.stringify(r));}
+}
+if (part(6)) { // what is left out of the picture, the skin fading in
 /* what others cover is left out of the picture also when something has been taken away or cut, and nothing in sight goes with it: the same view drawn with everything. Slivers of a few points are left out by the table on purpose */
 section('karsinta'); {await p.evaluate(() => {atlas.F.go('rakenne'); atlas.setPlane(null); atlas.setView('koko'); const {core, gl} = atlas, c = gl.getContext(), G = core.gather; let last; core.gather = function (...a) {last = a; return G.apply(this, a);};
     const shot = () => {core.was = null; G2(); gl.shadowMap.needsUpdate = true; gl.render(core.scene, last[0]); const w = c.drawingBufferWidth, h = c.drawingBufferHeight, a = new Uint8Array(w*h*4); c.readPixels(0, 0, w, h, c.RGBA, c.UNSIGNED_BYTE, a); return {a, w, n:core.shown};}, G2 = () => core.gather(...last);
@@ -84,11 +86,11 @@ section('karsinta'); {await p.evaluate(() => {atlas.F.go('rakenne'); atlas.setPl
 section('ihon häivytys'); {const n = await p.evaluate(async () => {const F = atlas.F, {info} = atlas.gl; F.go('rakenne'); atlas.setPlane(null); atlas.setView('koko'); atlas.setMode('iho', 0); await new Promise(r => setTimeout(r, 300)); atlas.setMode('iho', 2); const a = info.render.frame, t0 = performance.now(); while (performance.now() - t0 < 30000) {const d = atlas.U.uDis.value[0]; if (!d && info.render.frame > a + 1) break; await new Promise(r => setTimeout(r, 50));} return {ms:Math.round(performance.now() - t0), kuvia:info.render.frame - a};});
   if (n.ms > 2500 && n.kuvia > 14) bad.push('iho: häivytys jäi kesken, kesti ' + JSON.stringify(n));}
 }
-if (part(2, 4, 5)) { // blurring
+if (part(1, 2, 3, 4, 7, 8)) { // blurring
 /* the external genitals are out of focus at first, with the skin and without it, and on a saved picture too; one button turns it off; not where they are not drawn */
 {const see = async (what, f, a) => {await p.evaluate(f, a); await p.waitForFunction(() => !atlas.busy, null, {timeout:150000}); const n = await p.evaluate(() => {atlas.ctl.dispatchEvent({type:'change'}); return atlas.core.gl.info.render.frame;}); await p.waitForFunction(n => atlas.core.gl.info.render.frame > n + 1, n, {timeout:150000}); const k = await p.evaluate(() => {const k = atlas.blur.answers + (atlas.blur.busy ? 2 : 1); atlas.blur.draw(); return k;}); await p.waitForFunction(k => atlas.blur.answers >= k || !atlas.blur.busy, k, {timeout:150000}); /* the first picture from a new side took 5 to over 60 s on CI machines with the same model: the limit is for a page that hangs, not for speed; an answer for this view, not for the one before; a slow machine draws on all the time, so there is always another on its way */ return p.evaluate(() => {const e = document.getElementById('sumennus'), r = e.getBoundingClientRect(), s = getComputedStyle(e), b = document.getElementById('sum'); return {on:!e.hidden && r.width > 8 && /blur/.test(s.backdropFilter), nappi:!b.hidden, painettu:b.getAttribute('aria-pressed') === 'true'};}).then(r => ({what, ...r}));};
   const want = (r, on, nappi) => {if (r.on !== on || r.nappi !== nappi) bad.push(`sumennus, ${r.what}: ${JSON.stringify(r)}, pitäisi olla ${on ? 'päällä' : 'pois'}, nappi ${nappi ? 'näkyvissä' : 'piilossa'}`);};
-  if (part(4)) {section('sumennus edestä');
+  if (part(8)) {section('sumennus edestä');
   want(await see('lihakset', () => {atlas.setPlane(null); atlas.setView('koko');}), true, true); want(await see('iho', iholle /* the skin at once; a layer that fades in needs surfaces of its own, and making them takes a slow machine a minute */), true, true);
   const flat = await p.evaluate(() => {const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight; for (let y = 0; y < c.height; y += 2) {g.fillStyle = y%4 ? '#000' : '#fff'; g.fillRect(0, y, c.width, 2);} atlas.blur.picture(g, 1); const {x, y} = atlas.blur.at, d = [-3, -2, -1, 0, 1, 2, 3].map(i => g.getImageData(x, y + i, 1, 1).data[0]); return Math.max(...d) - Math.min(...d);}); if (flat > 60) bad.push('sumennus: tallennettu kuva jäi teräväksi, ero ' + flat);
   if (!await p.evaluate(() => {const a = atlas.blur.at, c = atlas.cam; atlas.blur.draw(); return a && atlas.blur.busy && !!atlas.core.pick(c, a.x, a.y, p => atlas.st(p) === 2);})) bad.push('sumennus: osaa ei voi valita, kun sumennuksen paikkaa luetaan');
@@ -99,12 +101,12 @@ if (part(2, 4, 5)) { // blurring
   const from = d => {const {cam, ctl} = atlas, l = Math.hypot(...d); ctl.target.set(0, 8.6, .8); cam.position.set(...[0, 8.6, .8].map((v, i) => v + d[i]/l*17));}, hit = () => p.evaluate(() => {const a = atlas.blur.at, n = {own:0, muu:0}; if (!a) return null; for (let i = 0; i < 24; i++) {const w = i*2.4, r = Math.sqrt((i + .5)/24)*.9, h = atlas.core.pick(atlas.cam, a.x + a.a*r*Math.cos(w), a.y + a.b*r*Math.sin(w), p => atlas.st(p) === 2, 1); if (!h) continue; const [x, y, z] = h.rest; n[Math.abs(x) < 45 && y < -90 && z > 640 && z < 815 ? 'own' : 'muu']++;} return n;}); // what is under the oval, at 24 points
   for (const [k, d] of [['sivulta', [1, .05, .05]], ['ylhäältä takaviistosta', [-.8, .9, -.25]]]) {await see(k, from, d); const h = await hit(); if (h ? h.own <= h.muu : k === 'sivulta') bad.push(`sumennus ${k}: soikion alla ${JSON.stringify(h)}`);} want(await see('iho takaa ylhäältä', from, [0, 1, -1]), false, true); want(await see('iho takaa', from, [0, .05, -1]), true, true); {const a = await p.evaluate(() => atlas.blur.at); if (a && Math.max(a.a, a.b) > 40) bad.push('sumennus takaa: soikio on liian iso ' + JSON.stringify(a));}
   }
-  if (part(5)) {section('sumennus alhaalta'); await see('iho', iholle);
+  if (part(3)) {section('sumennus alhaalta'); await see('iho', iholle);
   /* the anus too, from below with the skin and without it; measured at its place, not from a picture */
   const below = () => {const {cam, ctl} = atlas; ctl.target.set(0, 7.4, .5); cam.position.set(0, 3.4, -2.2); ctl.dispatchEvent({type:'change'});}, anus = async what => {const r = await see(what, below); const h = await p.evaluate(() => {const {cam, blur} = atlas, a = blur.at, q = cam.position.clone().set(0, 7.36, .42).project(cam), x = (q.x + 1)/2*innerWidth, y = (1 - q.y)/2*innerHeight, w = atlas.core.pick(cam, x, y, p => atlas.st(p) === 2); return {alla:!!a && ((x - a.x)/a.a)**2 + ((y - a.y)/a.b)**2 < 1, osa:w?.p.en, soikio:a && Math.round(Math.max(a.a, a.b)*2)};}); if (!r.on || !h.alla || !/skin|anal/.test(h.osa)) bad.push(`sumennus, ${what}: peräaukko ei ole soikion alla ${JSON.stringify(h)}`); console.log('sumennus', what, JSON.stringify(h));};
   await anus('iho alhaalta'); await p.evaluate(() => {if (atlas.F.tab !== 'rakenne') atlas.F.go('rakenne'); atlas.setMode('iho', 0);}); await p.waitForTimeout(2500); /* the camera has come to rest */ await anus('lihakset alhaalta');
   }
-  if (part(4)) {section('sumennus ilman kerrosta ja päässä'); await see('lihakset', () => {if (atlas.F.tab !== 'rakenne') atlas.F.go('rakenne'); atlas.setMode('iho', 0);});
+  if (part(4)) {section('sumennus ilman kerrosta ja päässä'); await p.evaluate(iholle); await see('lihakset', () => {atlas.setMode('iho', 0);});
   /* with their layer off, close up, no nerve or vessel of the genitals is drawn: the pieces of a part once came with them, and the blurring did not know of it */
   await see('kerros pois', () => {atlas.setMode('vir', 0); const {cam, ctl} = atlas; ctl.target.set(0, 7.9, 1.2); cam.position.set(1, 8.2, 6);});
   {const L = await p.evaluate(() => {const {core, P} = atlas, o = new Set(); let n = 0; for (const b of core.solid) for (let i = 0; i < b._multiDrawCount; i++) {const s = b._multiDrawStarts[i]/4, e = s + b._multiDrawCounts[i]; n++; for (const q of P) if (q.suku) for (const [at, f, h] of [[q.i0, q.f, q.suku[0]], [q.i1, q.f1, q.suku[1]]]) if (Math.min(e, at + f) > Math.max(s, at + f - h)) o.add(q.n);} return {n, L:[...o]};}); if (!L.n || L.L.length) bad.push('piilotetun kerroksen osia piirretään: ' + L.L.join(', ') + `, paloja ${L.n}`);}
@@ -113,7 +115,7 @@ if (part(2, 4, 5)) { // blurring
   }
 /* an area of the skin hidden: under the pointer there is what the picture shows, the fat can come back alone, and the blur follows the skin of the pelvis. */
 /* A movement shows what moves. At the bottom of the deadlift the bone one sits on came through the buttock, and vessels hung in the air behind it: a net of points over the buttock, asked from the picture itself */
-if (part(4)) {section('liikkeen osat'); const ok = await p.evaluate(() => {atlas.F.kerros = null; atlas.F.go('liike', 0, 'maastaveto');}).then(() => p.waitForFunction(() => atlas.core.syva && atlas.core.posed && atlas.U.uSyv.value === 1, null, {timeout:60000})).then(() => 1, () => 0);
+if (part(7)) {section('liikkeen osat'); const ok = await p.evaluate(() => {atlas.F.kerros = null; atlas.F.go('liike', 0, 'maastaveto');}).then(() => p.waitForFunction(() => atlas.core.syva && atlas.core.posed && atlas.U.uSyv.value === 1, null, {timeout:60000})).then(() => 1, () => 0);
   const r = await p.evaluate(async () => {
     const A = atlas, $ = i => document.getElementById(i), nap = ms => new Promise(r => setTimeout(r, ms)), own = /penis|testis|scrotum|foreskin|urethra|prostate|anal (canal|sphincter)|levator ani|coccygeus|perineal (body|artery|nerve)|superficial transverse perineal/, thin = ['artery', 'vein', 'nerve', 'nervep', 'lymf'], left = () => A.live().filter(q => own.test(q.en || '')).map(q => q.n), o = {alussa:left(), ohuet:A.live().filter(q => thin.includes(q.s)).length};
     if (A.F.playing) $('play').click(); const s = $('scrub'); s.value = 0; s.dispatchEvent(new Event('input')); await nap(400); const t = A.ctl.target, c = A.cam, d = [.8, .15, -.6], R = 2.4/Math.tan(c.fov*Math.PI/360)/Math.hypot(...d); t.set(1.1, 5.6, -2.5); c.position.set(t.x + d[0]*R, t.y + d[1]*R, t.z + d[2]*R); c.lookAt(t); c.updateMatrixWorld();
@@ -122,7 +124,7 @@ if (part(4)) {section('liikkeen osat'); const ok = await p.evaluate(() => {atlas
     for (const k of ['her', 'syd', 'las', 'vir']) A.setMode(k, 2); await nap(300); o.pyydetty = left(); o.takaisin = A.live().filter(q => thin.includes(q.s)).length; A.F.kerros = null; return o;});
   console.log('  liikkeen osat ' + JSON.stringify(r)); if (!ok) bad.push('liikkeessä piilossa olleita pintoja ei piirretä syvemmälle (syva.muoto.json, Core.deep)'); if (r.alussa.length || r.pyydetty.length) bad.push('liikkeessä näkyy lantionpohjan tai sukuelinten osia: ' + [...r.alussa, ...r.pyydetty].slice(0, 5).join(', ')); if (r.ilman[0] < 8 || r.luu[0] > r.ilman[0]/2) bad.push(`maastavedossa istuinluu tulee pakaran läpi: ${r.luu} pisteestä luuta, ilman korjausta ${r.ilman}`); if (r.ohuet) bad.push(`liikkeen alussa näkyy ${r.ohuet} suonta, hermoa tai imutietä`); if (r.takaisin < 100) bad.push('suonia ja hermoja ei saa takaisin liikkeeseen');
 }
-if (part(5)) {section('ihon alueet'); const seen = async (ira, deep, r, what) => {
+if (part(1)) {section('ihon alueet'); const seen = async (ira, deep, r, what) => {
     const n = await p.evaluate(([ira, v]) => {if (atlas.F.tab !== 'rakenne') atlas.F.go('rakenne'); atlas.setPlane(null); atlas.setView('koko'); for (const k of ['iho', 'ira']) atlas.setMode(k, 2); for (const k of ['vir', 'lih']) atlas.setMode(k, v); atlas.ihoalueet.piilota(['polvi', 'lantio'], ira); return atlas.core.gl.info.render.frame;}, [ira, deep]);
     await p.waitForFunction(n => atlas.ihoalueet.valmis && !atlas.busy && atlas.core.gl.info.render.frame > n + 1, n, {timeout:60000});
     const h = await p.evaluate(() => {const {core, cam, st} = atlas, V = cam.position.constructor, c = cam.clone(), n = {}; c.clearViewOffset(); /* the picture moves aside for the card: not here */ for (const [k, y] of [['polvi', 4.45], ['reisi', 6]]) {c.position.set(.85, y, 5); c.lookAt(new V(.85, y, .6)); c.updateMatrixWorld(); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {const h = core.pick(c, innerWidth/2 + i*20, innerHeight/2 + j*20, p => st(p) === 2), s = k + ' ' + (h ? h.p.en === 'skin' ? 'iho' : h.p.s === 'fat' ? 'rasva' : 'muu' : 'tyhjä'); n[s] = (n[s] || 0) + 1;}} atlas.blur.draw(); return JSON.stringify({...n, sumennus:atlas.blur.there});});
@@ -130,7 +132,7 @@ if (part(5)) {section('ihon alueet'); const seen = async (ira, deep, r, what) =>
   await seen(['polvi', 'lantio'], 2, 'muu', 'polvi ja lantio ilman ihoa ja rasvaa'); await seen([], 0, 'rasva', 'vain iho piilossa, lihakset ja virtsaelimet pois');
   await p.evaluate(() => {atlas.ihoalueet.piilota([]); for (const k of ['vir', 'lih']) atlas.setMode(k, 2);});
 }
-  if (part(5)) {section('räjäytys');
+  if (part(3)) {section('räjäytys');
   /* pulled apart with the skin on: the skin used to slide in front of the body and cover it, and the ears and the lips came off it. Now all of it fades out, and it comes back when the parts are together again */
   const coat = () => p.evaluate(() => {const L = atlas.P.filter(q => q.kind === 4 || /^(skin|ear|labial part of mouth)$/.test(q.en)); return {n:L.length, nakyy:L.filter(q => atlas.st(q)).map(q => q.n), irti:L.filter(q => q.off.length() > .02).map(q => q.n), muut:atlas.live().length, pois:document.getElementById('ex').disabled};});
   await p.evaluate(() => {const {gl, core} = atlas; window.piirto = [gl.render, core.ahead]; gl.render = () => {}; core.ahead = () => true; /* only what is on show is asked, so nothing is drawn: a whole body apart took a slow machine over a minute */ atlas.setView('koko', 1); atlas.setMode('iho', 2);});
@@ -140,7 +142,7 @@ if (part(5)) {section('ihon alueet'); const seen = async (ira, deep, r, what) =>
   }
 }
 }
-if (part(3)) { // the free pose: a foot pulled aside from its handle follows, and the body stays on the other foot without a jump
+if (part(5)) { // the free pose: a foot pulled aside from its handle follows, and the body stays on the other foot without a jump
 section('jalan veto'); const r = await p.evaluate(async () => {
   const A = atlas, F = A.F, frame = () => new Promise(r => requestAnimationFrame(r)); F.stop(); F.go('liike', 0, 'vapaa'); F.free(); A.frame([...A.P].filter(p => p.s === 'bone'), [.1, .06, 1]); for (let i = 0; i < 200 && (A.busy || i < 20); i++) await frame();
   const c = document.getElementById('c'), m = /translate\(([-\d.]+)px, ?([-\d.]+)px/.exec(document.querySelectorAll('#otteet i')[3].style.transform), x = +m[1], y = +m[2], own = c.setPointerCapture, send = (n, x) => c.dispatchEvent(new PointerEvent(n, {pointerId:77, pointerType:'mouse', clientX:x, clientY:y, bubbles:true, cancelable:true, button:n === 'pointermove' ? -1 : 0, buttons:1, isPrimary:true})); c.setPointerCapture = () => {};
@@ -148,7 +150,7 @@ section('jalan veto'); const r = await p.evaluate(async () => {
   return {held, jump, drawn, raf, side:(h0 - F.body.q.hAL)*57.3, on:F.body.on.join('')};});
 console.log('jalan veto', JSON.stringify(r)); if (!r.held) bad.push('vapaa asento: jalan ympyrästä ei saa otetta'); if (r.side < 8) bad.push(`vapaa asento: jalka siirtyi sivulle vain ${r.side.toFixed(0)}°, kun sitä vedettiin`); if (r.on !== 'R') bad.push('vapaa asento: tukijalka on väärä: ' + r.on); if (r.jump > 40) bad.push(`vapaa asento: pää hyppää ${r.jump.toFixed(0)} mm yhdessä kuvassa, kun jalkaa vedetään sivulle`);
 }
-if (part(1)) { // touch, hair, diseases
+if (part(8)) { // touch
 /* close to the skin the picture follows the fingers: with two it slides as far as they do, and a turn goes round what is looked at. The controls used to go by a point deep in the body, and a close-up slid as if steered from afar */
 section('ohjaus läheltä'); {await p.evaluate(() => {if (atlas.F.tab !== 'rakenne') atlas.F.go('rakenne'); atlas.setView('koko', 1); atlas.setMode('iho', 2);}); await p.waitForFunction(() => !atlas.busy, null, {timeout:60000}); const cdp = await p.context().newCDPSession(p), touch = (type, L) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints:L.map(([x, y], id) => ({x, y, id}))});
   const drag = async (L, dx, dy, what) => { // where the point of the skin in the middle went, in points of the screen
@@ -158,6 +160,8 @@ section('ohjaus läheltä'); {await p.evaluate(() => {if (atlas.F.tab !== 'raken
     if (Math.hypot(go[0] - dx, go[1] - dy) > 10) bad.push(`ohjaus läheltä, ${what}: sormet liikkuivat ${dx}, ${dy} ja iho ${go.map(Math.round).join(', ')} pistettä (iho ${(at[2]*10).toFixed(0)} cm päässä)`);};
   await drag([[-25, 0], [25, 0]], 50, 30, 'siirto'); await drag([[0, 0]], 50, 0, 'kääntö');
 }
+}
+if (part(6)) { // hair, diseases
 /* the layer of hair: one button takes away the strands of the head, the brows and the body, the choice holds in the other views, hair loss is shown in any case, and turning hair on brings the skin with it. Only two pictures are waited for, in the view that is open: new surfaces are slow to make without a graphics card */
 section('karvat'); {const look = (w, on) => p.waitForFunction(on => {const k = atlas.core.strands.un.uKv.value; return [k.x, k.y, k.z, 1 - atlas.U.uKar.value].every(v => v > 0 === on);}, on, {timeout:30000}).catch(() => bad.push(`karvat, ${w}: kuvassa pitäisi olla ${on ? 'kaikki karvat' : 'ei yhtään karvaa'}`));
   await p.evaluate(iholle); await look('alussa', true); await p.evaluate(() => document.querySelectorAll('#karvat .st button')[1].click()); await look('pois', false);
