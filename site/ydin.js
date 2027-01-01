@@ -1057,8 +1057,8 @@ export class Core {
     return tri;
   }
   pick(cam, x, y, ok, rest) { // the clear parts of the eye are found only where nothing is seen through them. An area of the skin that is just coming back or going away counts as there or gone at once: the change moves on only with the pictures, and on a slow device a press went through the skin for seconds
-    const a = U.uAlu.value, r = U.uAluR.value, [z, w, rx, ry] = [a.z, a.w, r.x, r.y]; a.z = a.w = 0; if (!a.x) r.set(0, 0);
-    try {return this.under(cam, x, y, ok, rest, false) || this.under(cam, x, y, ok, rest, true);} finally {a.z = z; a.w = w; r.set(rx, ry);}
+    const a = U.uAlu.value, r = U.uAluR.value, [z, w, rx, ry] = [a.z, a.w, r.x, r.y]; a.z = a.w = 0; if (!a.x) r.set(0, 0); const d = U.uDis.value; U.uDis.value = d.map(() => 0); // the same for a whole layer that is coming back
+    try {return this.under(cam, x, y, ok, rest, false) || this.under(cam, x, y, ok, rest, true);} finally {a.z = z; a.w = w; r.set(rx, ry); U.uDis.value = d;}
   }
   depth(cam, x, y, ok) {return this.under(cam, x, y, ok, 'far', false)?.far || 0;} // how far in front of the camera the surface under this point is, as it is now: also bent, cut or pulled apart
   async within(cam, r, ok, own) { // where in the rectangle r of the screen do the external genitals and the anus show, with what is in front of them taken into account? The light meshes on a small picture of their own; the answer comes a picture or two later, so that nothing waits. own: the numbers of the parts, and of the skin

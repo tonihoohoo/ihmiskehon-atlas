@@ -1,15 +1,18 @@
 # Vessels and nerves that weave through their neighbours find the gap between them: RAW=raw/ python3 tyokalut/luut/jousto.py ulos/ id …
 # kaarelle.py goes around the walls it is given and may press into something else. Here the course is an elastic band among all its neighbours at once: a stretch that dips into a part, or goes through it and comes back, is pulled out to the side where the rest of the course lies; everywhere else it may not get closer to a neighbour than it was. A course that really crosses to the other side of a part stays as it is.
 # The old surface is kept and only shifted, as in kaarelle.py. MATKA (40) is the longest stretch in mm that is brought back from the wrong side, SIIRTO (8) the longest shift, LIHAS (5) the depth to which muscles and organs count, EI lists parts that are not gone around, PIDA="x,y,z;…" places that stay as they were, IHOLTA (0) leaves everything alone that is nearer to the skin in mm, VAPAA (25) the mm over which a free end is held; a small one lets the tip move too.
+# OHJAA="x,y,z>dx,dy,dz:matka;…" leads the way nearest to a place first by that much (mm), fading out over "matka" mm to both sides; branches follow, and the elastic band goes on from there, near that place only. For a course that is on the wrong side of a part as a whole. ENNEN=folder goes on from a shape made before. KIERROS=0 only leads.
+# SILOTUS (2, led 12) spreads the shift over neighbouring corners so that the surface gets no creases.
 # The new course follows general anatomy; nothing is measured from people.
 import sys, os, json, numpy as np
 from scipy.spatial import cKDTree
-from vaista import K
+from vaista import K, mesh
 import hermo as H, pyorista as PY
 from suoni import read
 STEP, unit, soft = H.STEP, H.unit, H.soft; env = lambda k, d: float(os.environ.get(k, d)); BACK, FAR, DEEP, LET = env('MATKA', 40), env('SIIRTO', 8), env('LIHAS', 5), env('SALLI', .2)
 TUBES = {'artery', 'vein', 'nerve', 'nervep', 'lymph'}; HARD = {'bone', 'lig', 'cart'}; NO = set(filter(None, os.environ.get('EI', '').split(','))); MEM = {}
 STAY = [np.array(a.split(','), float) for a in os.environ.get('PIDA', '').split(';') if a] # "x,y,z;…": nothing moves here
+LEAD = [(*(np.array(x.split(','), float) for x in a.split(':')[0].split('>')), float(a.split(':')[1])) for a in os.environ.get('OHJAA', '').split(';') if a]
 WIDE = env('LAVEUS', 2.5); ease = lambda x: (lambda t: t*t*(3 - 2*t))(np.clip(x, 0, 1))
 def turning(p, n): u, v = unit(p[n:-n] - p[:-2*n]), unit(p[2*n:] - p[n:-n]); return np.degrees(np.arccos(np.clip((u*v).sum(1), -1, 1)))
 class Face: # a part as dense points with normals: signed distance by the nearest one
@@ -21,6 +24,28 @@ class Face: # a part as dense points with normals: signed distance by the neares
 def face(i):
     if i not in MEM: MEM[i] = Face(i)
     return MEM[i]
+def holds(W): # where each end is fastened to another way of the same part: [[(way, point) or None, the same for the last end]]
+    hold = []
+    for a, (p, q) in enumerate(W):
+        h = []
+        for e in (0, -1):
+            c = [(float((np.linalg.norm(P - p[e], axis=1) - Q).min()), b, int((np.linalg.norm(P - p[e], axis=1) - Q).argmin())) for b, (P, Q) in enumerate(W) if b != a]; c = min(c, default=(9, 0, 0)); h.append(c[1:] if c[0] < q[e] + .5 else None)
+        hold.append(h)
+    return hold
+def loose(W, hold): # an end that is not fastened to an own way may be the joint to another part: a lead fades out there
+    E = []
+    for (p, _), h in zip(W, hold):
+        l = np.arange(len(p))*STEP; E.append(((ease(l/8) if h[0] is None else 1)*(ease(l[::-1]/8) if h[1] is None else np.ones(len(p))))[:, None])
+    return E
+def lead(W, hold): # the ways moved by hand: [shift of each way]
+    G = [np.zeros(p.shape) for p, _ in W]; E = loose(W, hold)
+    for c, mv, far in LEAD:
+        a = min(range(len(W)), key=lambda b: np.linalg.norm(W[b][0] - c, axis=1).min()); k = int(np.linalg.norm(W[a][0] - c, axis=1).argmin()); G[a] += mv*ease(1 - np.abs(np.arange(len(W[a][0])) - k)*STEP/far)[:, None]*E[a]; print('   ohjataan', c, 'tie', a, 'etäisyys %.1f' % np.linalg.norm(W[a][0][k] - c))
+    for a in sorted(range(len(W)), key=lambda a: -len(W[a][0])*np.median(W[a][1])):
+        l = np.arange(len(G[a]))*STEP
+        for e in (0, 1):
+            if hold[a][e]: b, k = hold[a][e]; x = l if e == 0 else l[::-1]; G[a] = G[a] + (G[b][k] - G[a][0 if e == 0 else -1])*ease(1 - x/min(20, l.max() + 1))[:, None]
+    return G
 def runs(m): e = np.flatnonzero(np.diff(np.r_[0, m.astype(int), 0])); return list(zip(e[::2], e[1::2] - 1))
 def wrong(s, n, q, near, soft_): # [(first, last, side)]: the stretches of one way that should be on the other side of a part
     out = []; L = len(s); cross = []
@@ -36,12 +61,9 @@ def wrong(s, n, q, near, soft_): # [(first, last, side)]: the stretches of one w
         k = min(g)[1]; out.append((cross[k][0], cross[k + 1][1], cross[k][2], cross[k + 1][3])); del cross[k:k + 2]
     return out, [(a, b) for a, b, *_ in cross]
 def bend(i):
-    W = [H.even(p, q) for p, q in read(i) if len(p) > 2]; W = [w for w in W if len(w[0]) > 5]; hold = []
-    for a, (p, q) in enumerate(W): # where each end is fastened
-        h = []
-        for e in (0, -1):
-            c = [(float((np.linalg.norm(P - p[e], axis=1) - Q).min()), b, int((np.linalg.norm(P - p[e], axis=1) - Q).argmin())) for b, (P, Q) in enumerate(W) if b != a]; c = min(c, default=(9, 0, 0)); h.append(c[1:] if c[0] < q[e] + .5 else None)
-        hold.append(h)
+    W = [H.even(p, q) for p, q in read(i) if len(p) > 2]; W = [w for w in W if len(w[0]) > 5]; hold = holds(W)
+    old = np.vstack([w[0] for w in W]); led = np.zeros(old.shape)
+    if LEAD: G = lead(W, hold); led = np.vstack(G); W = [(p + g, q) for (p, q), g in zip(W, G)]
     at = np.cumsum([0] + [len(w[0]) for w in W]); P0 = np.vstack([w[0] for w in W]); Q = np.hstack([w[1] for w in W]); lo, hi = P0.min(0) - 7, P0.max(0) + 7; me = K.P[i]['s']; J = []; note = []
     for k, p in K.P.items():
         if k == i or k in NO or p['s'] in ('skin', 'fat') or p['n'] == 'Iho' or not len(K.v(k)) or p['s'] == me: continue
@@ -74,6 +96,7 @@ def bend(i):
         for e in (0, 1):
             if h[e] is None: free[at[a]:at[a + 1]] *= ease((l if e == 0 else l[::-1])/env('VAPAA', 25))
     if sk is not None and env('IHOLTA', 0): free *= ease((-sk0 - env('IHOLTA', 0))/5)
+    if LEAD: free *= np.max([ease((far + 15 - np.linalg.norm(P0 - c - mv, axis=1))/12) for c, mv, far in LEAD], 0) # a led place is a repair of its own: the rest of the part stays
     for h in STAY: free *= ease((np.linalg.norm(P0 - h, axis=1) - 4)/12) # places that got worse before
     D = np.zeros((N, 3)); order = sorted(range(len(W)), key=lambda a: -len(W[a][0])*np.median(W[a][1])); T = int(env('KIERROS', 160)); near = {k: [S0[k].copy(), P0.copy()] for k, _ in J}; nsk = [-sk0, P0.copy()] if sk is not None else None
     def close(c, x, lim): return c[0] - np.linalg.norm(x - c[1], axis=1) < lim # a point that was far and has not moved enough since cannot be close: not measured again
@@ -108,11 +131,11 @@ def bend(i):
         if not sharp: break
     d = np.linalg.norm(D, axis=1); print(i, K.P[i]['n'], K.P[i]['e'], 'korjattavia', len(pull), ', siirtyi enintään', round(float(d.max()), 1), 'mm', flush=True)
     for n in note: print('   ', *n)
-    return carry(i, P0, Q, D)
+    return carry(i, old, Q, D + led)
 def carry(i, P0, Q, D, wide=None): # the old surface goes along with its course; wide: the share of its width that stays
     tree = cKDTree(P0)
     def move(V): dd, k = tree.query(V, 24); g = dd - Q[k]; w = np.exp(-(g - g.min(1)[:, None])/.35); m = D[k] if wide is None else D[k] - (1 - wide[k])[:, :, None]*(V[:, None] - P0[k]); return (m*w[:, :, None]).sum(1)/w.sum(1)[:, None]
-    V, q = np.unique(K.v(i).astype(float).round(3), axis=0, return_inverse=True); F = q.reshape(-1)[K.f(i)]; F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]
+    V, F, _ = mesh(i); V = V.astype(float)
     for _ in range(6): # the long faces of a straight piece are split where it has to bend
         M = move(V); E = np.sort(np.stack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]], 1), 2); e, k = np.unique(E.reshape(-1, 2), axis=0, return_inverse=True); k = k.reshape(-1, 3); c = (V[e[:, 0]] + V[e[:, 1]])/2; off = np.linalg.norm(move(c) - (M[e[:, 0]] + M[e[:, 1]])/2, axis=1); cut = (off > .08) & (np.linalg.norm(V[e[:, 0]] - V[e[:, 1]], axis=1) > .8)
         if not cut.any(): break
@@ -124,7 +147,7 @@ def carry(i, P0, Q, D, wide=None): # the old surface goes along with its course;
             G += [(a, x, c_), (x, b, c_)] if n == 1 else [(x, b, y), (a, x, y), (a, y, c_)] if n == 2 else [(a, x, z), (x, b, y), (z, y, c_), (x, y, z)]
         F = np.array(G)
     m = move(V); e = np.unique(np.sort(np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), 1), axis=0); deg = np.maximum(np.bincount(e.ravel(), minlength=len(V)), 1)[:, None]
-    for _ in range(2): t = np.zeros(m.shape); np.add.at(t, e[:, 0], m[e[:, 1]]); np.add.at(t, e[:, 1], m[e[:, 0]]); m = .5*m + .5*t/deg
+    for _ in range(int(env('SILOTUS', 12 if LEAD else 2))): t = np.zeros(m.shape); np.add.at(t, e[:, 0], m[e[:, 1]]); np.add.at(t, e[:, 1], m[e[:, 0]]); m = .5*m + .5*t/deg
     return V + m, F.astype(np.int64), V
 if __name__ == '__main__': # each corner moves with the body like the place it came from
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
