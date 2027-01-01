@@ -427,7 +427,7 @@ void lips(vec3 a,vec3 p,vec3 nr,float v,float dy,float dc,float n1,float n2,floa
   vec3 red=mix(vec3(.490,.176,.148),vec3(.395,.132,.112),up);red=mix(red,vec3(.47,.265,.215),old*.6);red*=.93+.14*blo+.06*(n2-.5);red=mix(red,red*vec3(.93,.76,.74),wet*.6);
   cA=mix(cA,red,v*.88);cA*=1.-.13*gr*am;gh*=1.-.85*v;gh.x-=(g2-gr)/(h/1.05)*.13*am;
   {float d=p.x/3.4,e=exp(-d*d-pow((a.y-1470.3)/1.7,2.))*up*v;cA*=1.+.05*e;} // tubercle
-  rgh+=v*mix(.02,-.13,wet)+v*.10*gr;matt=mix(matt,mix(.80,.35,wet),v);}
+  rgh+=v*mix(.02,-.13,wet)+v*.10*gr;matt=mix(matt,mix(.62,.20,wet),v);}
  float dl=dy<0.?dy*.7:max(dy-.6,0.),ln=exp(-pow(dl/max(.42,px*.8),2.))*(1.-smoothstep(.90,1.04,x))*min(1.,.5/max(px,.01)),wd=exp(-abs(dl)/1.05)*(1.-smoothstep(.92,1.10,x));ln=max(ln,smoothstep(.55,.85,abs(nr.y))*exp(-dy*dy/2.6)*(1.-smoothstep(.95,1.05,x)));ln=max(ln,smoothstep(.4,1.4,190.-.0445*a.x*a.x-.2*x*x*x*x-a.z)*exp(-dy*dy/2.)*(1.-smoothstep(.80,.92,x))); /* the ledge and the walls inside the slit */ vec3 co=a-vec3(24.2,1467.1,176.);float cn=exp(-dot(co.xy,co.xy)/7.);
  cA*=mix(vec3(1.),vec3(.40,.25,.23),min(1.,ln*.95+.30*wd));cA*=mix(vec3(1.),vec3(.74,.60,.56),cn*.55);gh*=1.-.8*ln;matt=max(matt,max(ln,.8*cn));rgh+=.30*ln;} // line where the lips meet, shade in the corners
 // Creases of the hand (shape and place by common anatomical knowledge, on the joints of the model's own bones): joint, direction to the tip, outwards on the back of the hand, across; the first five bend creases at the roots of the fingers lie on the palm side only.
@@ -503,7 +503,12 @@ void folds(vec3 a,vec3 p,vec4 r1,vec4 r2,vec4 r3,vec4 l1,vec4 l2,vec4 l3,float n
   fur((dd-6.8-3.*v+wa)*.88,di,.75,max(c.x-.45,0.)*.75*smoothstep(1488.,1480.,y)*smoothstep(1460.,1467.,y),px,g,sh);fur((dd-12.5-4.*v+1.5*wa)*.88,di,.65,max(c.x-.62,0.)*.65*smoothstep(1486.,1479.,y)*smoothstep(1461.,1468.,y),px,g,sh);
   {vec2 u=vec2(ax-20.5,y-1467.8);float r=length(u);fur(r-8.6+.6*wa,vec3(sx*u.x,u.y,0.)/max(r,.1),.62,c.w*.9*smoothstep(.25,.75,u.x/max(r,.1)),px,g,sh);}
   {float w=clamp((1464.-y)/16.,0.,1.);fur(ax-(25.2+6.5*w-1.2*w*w)+1.8*wa+.6*wb,vec3(sx*.95,.3,0.),1.05,d.y*.55*smoothstep(1465.,1461.,y)*smoothstep(1449.,1459.,y),px,g,sh);}
-  if(ax<24.){float o=abs(y-1467.5-.012*ax*ax),t=(p.x+.9*wa)/2.9,i=floor(t+.5);fur((t-i)*2.9,vec3(1.,0.,0.),.36,d.z*.7*smoothstep(4.5,7.5,o)*smoothstep(15.,10.,o)*smoothstep(.15,.6,h3(vec3(i,sign(y-1467.),1.)))*smoothstep(22.,16.,ax),px,g,sh);}}
+  if(ax<27.&&abs(y-1467.6)<19.&&a.z>150.){ // the lips: soft skin that gathers into upright folds when the mouth narrows, each fold runs on a little way over the border, and is pulled out smooth when the mouth widens
+   float dy,dc,v=lipv(p,n1,dy,dc),P=d.z,S=min(1.,c.w*.9+d.w*.7),up=dy>0.?1.:0.,ad=abs(dy),sk=smoothstep(-9.,-.5,dc)*(1.-v),ed=smoothstep(26.,20.,ax),cx=p.x/(1.+.030*ad)+.14*wa*ad+.5*wb+(vn(vec3(p.x*.22,dy*.30,up*5.+2.))-.5)*(.8+2.6*P);
+   for(int l=0;l<2;l++){float T=l==0?3.3:1.25,t=(cx+up*1.7+float(l)*.6)/T,i=floor(t+.5),h=h3(vec3(i,up*5.+float(l),2.)),h2=h3(vec3(i,up*3.,float(l)+6.)),f=t-i-(h-.5)*.62,le=l==0?4.+8.*h2:2.5+6.*h2;vec3 di=normalize(vec3(1.,-.030*p.x*sign(dy)*.8,0.));
+    float k=(l==0?.10+.80*P*(.25+.9*h2*h2+.3*h):(.20+.55*P)*(.5+.6*h))*(1.-.80*S)*smoothstep(le,le-3.5,ad)*v+(l==0?.50*P*step(.35,h2)*sk*(.4+.6*h):0.);k*=ed;fur(f*T,di,l==0?.30+.26*P*h:.17+.05*P,k,px,g,sh);
+    if(l==0)g+=di*sin(clamp(f,-.5,.5)*6.2832)*.24*P*(.4+h)*v*ed*smoothstep(1.2,.5,px);} // the skin between two folds swells
+   cA*=mix(vec3(1.),vec3(1.10,1.16,1.15)*(1.+.10*wb),S*v*.55)*(1.+v*.16*(vn(p*vec3(.9,.45,.9)+4.)-.5));rgh-=.07*S*v;cA*=mix(vec3(1.),vec3(.95,.84,.84),P*v*.5)*mix(vec3(1.),vec3(.52,.36,.33),P*exp(-dot(vec2(ax-24.,dy),vec2(ax-24.,dy))/9.));}} // stretched lips go pale, gathered ones darker
  if(d.x>.01&&ax<24.&&y>1430.&&y<1460.&&a.z>120.){vec3 q=RO*(p*.30);vec4 k=vd(q);float w=d.x*smoothstep(21.,12.,length(vec2(ax,(y-1444.)*1.3)))*smoothstep(.9,.35,px);g+=(k.yzw*RO)*.30*2.1*w;sh=max(sh,smoothstep(.52,.30,k.x)*w*.45);fur(y-1455.2+.016*ax*ax+wa,vec3(0.,1.,0.),1.1,d.x*.6*smoothstep(18.,9.,ax),px,g,sh);} // the chin puckers like the skin of an orange
  {float q=smoothstep(8.,2.5,length(vec2(ax-25.,(y-1467.6)*1.3)))*min(1.,c.x+c.w+d.y);matt=max(matt,q);rgh+=.35*q;cA*=mix(vec3(1.),vec3(.74,.60,.56),q*.6);} /* no gloss in the corner of a stretched mouth */ gh+=g;sh=min(sh,1.);cA*=mix(vec3(1.),vec3(.60,.43,.39),sh*.62);occ*=1.-.30*sh;rgh+=.10*sh;matt=max(matt,.7*sh);
 }

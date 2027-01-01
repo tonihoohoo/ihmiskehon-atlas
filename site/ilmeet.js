@@ -24,7 +24,7 @@ export const CONTROLS = [
   {id:'venytys', n:'Suupielet sivuille', r:'Suu', s:1, mix:(v, p) => p('mouthStretch', v)},
   {id:'ylahuuli', n:'Ylähuuli ylös', r:'Suu', s:1, mix:(v, p) => p('mouthUpperUp', v)},
   {id:'alahuuli', n:'Alahuuli alas', r:'Suu', s:1, mix:(v, p) => p('mouthLowerDown', v)},
-  {id:'suppu', n:'Huulet suppuun', r:'Suu', mix:(v, p) => p('mouthPucker', v)},
+  {id:'suppu', n:'Huulet suppuun', r:'Suu', mix:(v, p) => p('mouthPucker', v*1.25)},
   {id:'puristus', n:'Huulet tiukasti yhteen', r:'Suu', s:1, mix:(v, p) => p('mouthPress', v)},
   {id:'leukakuoppa', n:'Alahuuli ja leuan iho ylös', r:'Suu', mix:(v, p) => {p('mouthShrugLower', v); p('mouthShrugUpper', v*.35);}},
   {id:'auki', n:'Suu auki', r:'Leuka', mix:(v, p) => p('jawOpen', v)},
@@ -48,7 +48,7 @@ const two = v => Array.isArray(v) ? v : [v, v];
 /* state {id: [right, left]} -> amounts of the named movements, the lids [right, left] (-: wider), the eyes, and the lines of the skin */
 export function blend(S) {
   const c = {}, lid = [0, 0], eye = [0, 0], of = (id, i) => S[id]?.[i] || 0;
-  for (const k of CONTROLS) {const v = S[k.id]; if (!v) continue; for (let i = 0; i < 2; i++) {if (!v[i] || !k.s && i) continue; k.mix(v[i], (n, a) => {if (n === 'luomi') lid[i] += a; else if (n === 'sivulle') eye[0] += a; else if (n === 'pystyyn') eye[1] += a; else {const q = k.s ? n + (i ? '_L' : '_R') : n; c[q] = min(n === 'browDown' ? 1.4 : 1.1, (c[q] || 0) + a);}});}}
+  for (const k of CONTROLS) {const v = S[k.id]; if (!v) continue; for (let i = 0; i < 2; i++) {if (!v[i] || !k.s && i) continue; k.mix(v[i], (n, a) => {if (n === 'luomi') lid[i] += a; else if (n === 'sivulle') eye[0] += a; else if (n === 'pystyyn') eye[1] += a; else {const q = k.s ? n + (i ? '_L' : '_R') : n; c[q] = min(n === 'browDown' || n === 'mouthPucker' ? 1.4 : 1.1, (c[q] || 0) + a);}});}}
   for (let i = 0; i < 2; i++) lid[i] = clamp(lid[i] - (eye[1] > 0 ? .10 : .42)*eye[1]*(1 - max(0, lid[i])), -.3, 1); // the upper lid goes with the gaze
   const g = [0, 1].flatMap(i => {const v = id => clamp(of(id, i), 0, 1), o = k => of(k, 0), top = (...x) => min(1, x.reduce((a, b) => a + b, 0)), shut = max(0, lid[i]); return [ // how deep the lines are, right half and left half: see folds in ydin.js
     [top(v('kulmatYlos')), top(v('sisaYlos')), top(v('kulmatAlas'), v('sisaYlos')*.25), top(v('siristys')*.85, v('posket')*.40, v('hymy')*.15, v('nena')*.2, max(0, shut - .6)*.5)],
