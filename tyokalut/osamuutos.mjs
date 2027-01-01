@@ -70,6 +70,7 @@ function apart(L) { // contacts that are no more, both ways
   if (n) {const {parts, ...h} = m; fs.writeFileSync(F, JSON.stringify(h).slice(0, -1) + ',"parts":[\n' + parts.map(x => JSON.stringify(x)).join(',\n') + '\n]}');}
 }
 function deep(B, L) { // which points nothing sees at rest: a changed part takes the answer of its nearest old point, a new part has none
+  if (!fs.existsSync(path.join(SITE, 'data', 'syva.muoto.json'))) return; // an older version put together for comparison; testit/data.mjs sees to it that the site has the file
   const S = syva.read(SITE), m = JSON.parse(fs.readFileSync(path.join(SITE, 'data', 'osat.json'), 'utf8')), at = v => {const q = new Uint16Array(v.buffer), x = new Float64Array(v.length/16*3); for (let i = 0; i < x.length/3; i++) for (let c = 0; c < 3; c++) x[i*3+c] = q[i*8+c]; return x;}, now = new Map(L.filter(z => z.data).map(z => [z.id, z]));
   syva.write(SITE, m.parts.map((p, k) => {const z = now.get(p.id), o = B.part(p.id), s = S[k]; if (!z) return s?.length === p.v ? s : new Uint8Array(p.v); return o && s?.length === o.v ? syva.carry(s, at(unpack(o, B.cut(o)).v), at(open(z).v)) : new Uint8Array(p.v);}));
 }
