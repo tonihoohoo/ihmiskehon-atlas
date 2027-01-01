@@ -1,5 +1,6 @@
 # Where a branch leaves its trunk (issue 189): RAW=raw/ python3 tyokalut/luut/lahto.py ulos/ haara runko [osuus .9]
 # A branch modelled as its own tube goes into the wall of the trunk at a sharp corner, often half beside it. Here every place where it goes in gets a rounded foot that spreads onto the trunk, in proportion ("osuus") to how wide the branch is there. The trunk does not change, and the old branch is kept as it is around the foot.
+# PIENET=20 leaves out loose pieces smaller than that (mm³), such as a stub that KATKO cut off.
 # OHI="x,y,z:r;…" = no foot within r mm of these places, VAIN = only there. KATKO="x,y,z:r;…" takes away what is left of the branch in that ball: a hidden end that comes out through the other wall.
 # runko can be several parts joined with +, and a part that is already in ulos/ is read from there when UUDET=1.
 import sys, os, json, numpy as np, igl
@@ -39,6 +40,6 @@ if __name__ == '__main__':
     except m3.ManifoldError: M = None
     for s in filter(None, os.environ.get('KATKO', '').split(';')): p, r = s.split(':'); M = M - m3.Manifold.sphere(float(r), 32).translate(tuple(map(float, p.split(','))))
     G = [m3.Manifold(m3.Mesh(v.astype(np.float32), t.astype(np.uint32))) for v, t in feet]
-    if M is not None and M.status() == m3.Error.NoError and M.volume() > 0 and all(g.status() == m3.Error.NoError for g in G): m = m3.Manifold.batch_boolean([M] + G, m3.OpType.Add).to_mesh(); V, T = np.array(m.vert_properties)[:, :3].astype(float), np.array(m.tri_verts).astype(np.int64)
+    if M is not None and M.status() == m3.Error.NoError and M.volume() > 0 and all(g.status() == m3.Error.NoError for g in G): m = m3.Manifold.batch_boolean([M] + G, m3.OpType.Add); P = m.decompose(); small = [p for p in P if p.volume() < float(os.environ.get('PIENET', 0))]; print('  pois', [round(p.volume(), 1) for p in small]) if small else 0; m = m3.Manifold.batch_boolean([p for p in P if p not in small], m3.OpType.Add).to_mesh(); V, T = np.array(m.vert_properties)[:, :3].astype(float), np.array(m.tri_verts).astype(np.int64)
     else: print('  vanha pinta on avoin: juuri lisätään sen viereen'); V, T, n = [A[0]], [A[1]], len(A[0]); [(V.append(v), T.append(t + sum(len(z) for z in V[:-1]))) for v, t in feet]; V, T = np.vstack(V), np.vstack(T)
     PY.save(out, a, V, T)
