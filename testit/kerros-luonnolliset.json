@@ -292,12 +292,19 @@
 {"osa": "^Pakarahermot", "lapi": "^(Lanneselkäkalvo|Leveä selkälihas)", "syy": "Pakaran ylemmät ihohermot lävistävät lanneselkäkalvon ja leveän selkälihaksen kalvojänteen suoliluun harjun yllä."},
 {"osa": "^(Peittyneen aukon|Sisempi lonkka)", "lapi": "^Peittyneen aukon kalvo", "syy": "Hermo ja suonet kulkevat peittyneen aukon kanavan läpi."},
 {"osa": "^Etummai(nen säärivaltimo|set säärilaskimot)", "lapi": "^Säären luuvälikalvo", "syy": "Suonet tulevat säären etupuolelle luuvälikalvon yläaukosta."},
-{"osa": "^Säärihermo", "lapi": "^(Takimmainen säärilihas|Leveä kantalihas|Kaksoiskantalihas|Polvitaivelihas|Varpaiden pitkä koukistaja|Isovarpaan pitkä koukistaja)", "syy": "Säärihermon ohuet lihashaarat kulkevat lihaksissa, joita ne ohjaavat."},
 {"osa": "^(Sisempi kaulavaltimo|Silmän loitontajahermo|Silmähermo|Telahermo|Yläleukahermo)", "lapi": "^Kallonsisäiset veriviemärit", "syy": "Sisempi kaulavaltimo ja silmän loitontajahermo kulkevat paisuveriviemärin läpi, ja silmähermo, telahermo ja yläleukahermo sen seinämässä."},
 {"osa": "^Kallonsisäiset veriviemärit", "lapi": "^Sisempi kaulalaskimo", "syy": "Veriviemäri jatkuu kaulalaskimona."},
 {"osa": "^Sisempi kaulavaltimo", "lapi": "^Keskimmäinen aivovaltimo", "syy": "Keskimmäinen aivovaltimo on sisemmän kaulavaltimon jatke."},
 {"osa": "^Suonipunosvaltimo", "lapi": "^Sisempi kaulavaltimo", "syy": "Suonipunosvaltimo lähtee sisemmästä kaulavaltimosta."},
 {"osa": "^Kallonpohjavaltimo", "lapi": "^Kuulo-tasapainohermo", "syy": "Sisäkorvan valtimo kulkee kuulo-tasapainohermon kanssa samassa luukäytävässä."},
-{"osa": "^Silmähermo", "lapi": "^Hoikka nenälihas", "syy": "Silmähermon ulompi nenähaara kulkee nenälihaksen alta nenän ihoon."}
+{"osa": "^Silmähermo", "lapi": "^Hoikka nenälihas", "syy": "Silmähermon ulompi nenähaara kulkee nenälihaksen alta nenän ihoon."},
+{"osa": "^Säärihermo", "lapi": "^(Takimmainen säärilihas|Leveä kantalihas|Kaksoiskantalihas|Polvitaivelihas|Varpaiden pitkä koukistaja|Isovarpaan pitkä koukistaja)", "ohuet": 2.5, "syy": "Säärihermon ohuet lihashaarat kulkevat lihaksissa, joita ne ohjaavat."},
+{"osa": "^Värttinähermo", "lapi": "^(Kolmipäinen olkalihas|Kyynärlihas|Olka-värttinäluulihas|Ranteen pitkä värttinäluunpuoleinen ojentaja|Ranteen lyhyt värttinäluunpuoleinen ojentaja|Ranteen kyynärluunpuoleinen ojentaja|Sormien ojentaja|Uloskiertäjälihas|Etusormen ojentaja|Pikkusormen ojentaja|Peukalon pitkä ojentaja|Peukalon lyhyt ojentaja|Peukalon pitkä loitontaja)", "ohuet": 2.5, "syy": "Hermon ohuet lihashaarat kulkevat lihaksissa, joita ne ohjaavat."},
+{"osa": "^Keskihermo", "lapi": "^(Liereä sisäänkiertäjä|Nelikulmainen sisäänkiertäjä|Ranteen värttinäluunpuoleinen koukistaja|Pitkä kämmenlihas|Sormien pinnallinen koukistaja|Sormien syvä koukistaja|Peukalon pitkä koukistaja|Peukalon lyhyt loitontaja|Peukalon vasta-asettaja|Peukalon lyhyt koukistaja|Käden käämilihakset)", "ohuet": 2.5, "syy": "Hermon ohuet lihashaarat kulkevat lihaksissa, joita ne ohjaavat."},
+{"osa": "^Kyynärhermo", "lapi": "^(Ranteen kyynärluunpuoleinen koukistaja|Sormien syvä koukistaja|Pikkusormen loitontaja|Pikkusormen lyhyt koukistaja|Pikkusormen vasta-asettaja|Peukalon lähentäjä|Käden käämilihakset|Käden selänpuoleiset luuvälilihakset|Kämmenenpuoleiset luuvälilihakset)", "ohuet": 2.5, "syy": "Hermon ohuet lihashaarat kulkevat lihaksissa, joita ne ohjaavat."},
+{"osa": "^Peittyneen aukon hermo", "lapi": "^(Pitkä lähentäjälihas|Lyhyt lähentäjälihas|Iso lähentäjälihas|Hoikkalihas|Ulompi peittäjälihas|Harjannelihas)", "ohuet": 2.5, "syy": "Hermon ohuet lihashaarat kulkevat lihaksissa, joita ne ohjaavat."},
+{"osa": "^Reisihermo", "lapi": "^(Suora reisilihas|Ulompi reisilihas|Sisempi reisilihas|Keskimmäinen reisilihas|Räätälinlihas|Suoliluulihas|Harjannelihas)", "ohuet": 2.5, "syy": "Hermon ohuet lihashaarat kulkevat lihaksissa, joita ne ohjaavat."},
+{"osa": "^Iskiashermo", "lapi": "^(Kaksipäinen reisilihas|Puolijänteinen lihas|Puolikalvoinen lihas|Iso lähentäjälihas)", "ohuet": 2.5, "syy": "Hermon ohuet lihashaarat kulkevat lihaksissa, joita ne ohjaavat."},
+{"osa": "^Pakarahermot", "lapi": "^(Iso pakaralihas|Keskimmäinen pakaralihas|Pieni pakaralihas|Leveän peitinkalvon jännittäjä)", "ohuet": 2.5, "syy": "Hermon ohuet lihashaarat kulkevat lihaksissa, joita ne ohjaavat."}
 ]
 }
