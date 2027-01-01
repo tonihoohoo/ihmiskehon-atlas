@@ -19,6 +19,7 @@ Tee alueen osat ja molemmat puolet samassa erässä ja mittaa ne yhdessä. `--ci
 - Hermon, joka on tehty suorista putkista, pyöristää kerralla `hermo.py`.
 - Muuttujalla `OHI` se kiertää luut ja jänteet kaarella, ja `POIS` poistaa ylimääräisen haaran.
 - Suonen läpimenon korjaa `kaarelle.py`: se siirtää suonen kaarella jänteen, luun tai siteen ohi ja säilyttää vanhan pinnan.
+- Jos `kaarelle.py` ilmoittaa "ei mahdu", kokeile `pinnalle.py`: se nostaa ison suonen seinämän sisällä kulkevan hermon tai suonen seinämän pinnalle. Tarkista haarakohdat sen jälkeen: `venyma.py` löytää venyneet kolmiot ja `testit/jatkuvuus.mjs` irronneet haarat.
 - Kun suoni tai hermo pujottelee monen naapurin läpi, `jousto.py` etsii sille kulun kaikkien naapureiden välistä kerralla, pitää mutkat pyöreinä ja jättää ennalleen paikat, jotka annetaan muuttujassa `PIDA` (esimerkiksi ne, jotka `ehdokas.mjs` näytti huonontuneiksi).
 - Jos `jousto.py` ei löydä tietä osan ohi, `etsi.py` kokeilee jokaiseen läpimenoon siirtoja 16 suuntaan ja mittaa ne kaikkia naapureita vasten. Tulos annetaan `jousto.py`:lle muuttujassa `OHJAA` (`x,y,z>dx,dy,dz:matka;…`), jonka voi kirjoittaa myös käsin. Jos mutkasta tulee jyrkkä, pidennä matkaa; `SILOTUS` tasoittaa siirtoa.
 - Kun valtimo, laskimo ja hermot kulkevat samassa ahtaassa raossa (esimerkiksi reidessä), `nippu.py` siirtää ne kaikki yhtä aikaa: yksi kerrallaan siirrettynä osa vain painuu viereiseen. Mittaa nippu asentamalla kaikki sen osat kopioon, koska `ehdokas.mjs` vertaa ehdokasta naapurien vanhaan paikkaan.
