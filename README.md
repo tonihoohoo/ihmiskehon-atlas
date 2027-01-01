@@ -9,7 +9,8 @@ Opetuskäyttöön, ei diagnoosiin.
 - **Rakenne:** miehen kehossa on yli 2 200 osaa suomeksi ja latinaksi. Osat ovat puumaisessa luettelossa kerroksittain ja alueittain, ja niitä voi hakea, suodattaa, piilottaa, haalentaa, eristää, räjäyttää ja leikata. Mukana ovat myös korvan sisäosat: kuuloluut, simpukka ja kaarikäytävät. Hammas-näkymä avaa hampaan kerroksiksi: kiille, hammasluu, ydin, juurisementti ja juurikalvo.
 - **Kiinnitysalueet ja reitit:** lihasten lähtö- ja kiinnitysalueet luissa, hermon ja valtimon reitti lihakseen sekä luiden nimetyt kohdat.
 - **Röntgen ja magneettikuva:** kuva lasketaan mallista kudosten mitatuilla vaimennus- ja relaksaatioarvoilla, ja murtuma tai repeämä näkyy siinä. Vertailuksi on oikeita potilaskuvia avoimista artikkeleista.
-- **Liikkuvuus:** vapaassa asennossa nivelet pysähtyvät miehiltä mitattuihin rajoihin. Säädin vie jäykästä notkeaan, ja yliliikkuvuutta voi kokeilla Beightonin testin liikkeillä.
+- **Vapaa asento:** nivelet pysähtyvät ennen kuin mallin muoto alkaa vääristyä. Nämä rajat ovat mallin omia ja mitattuja tiukempia. Kehon osat eivät mene toistensa sisään, ja kädessä oleva paino pysähtyy ihoon.
+- **Liikkuvuus:** Beightonin testin liikkeissä nivelet menevät miehiltä mitattuihin rajoihin asti. Säädin vie jäykästä notkeaan, ja yliliikkuvuutta voi kokeilla Beightonin testin liikkeillä.
 - **Liike:** 33 liikettä, joista osa on kuntosaliliikkeitä. Lihasten kuormitus lasketaan liikkeen aikana, ja vääriä suoritustekniikoita voi verrata oikeaan. Raajoja voi myös liikuttaa itse. Kerroksista saa näkyviin myös vähärasvaisen kehon suonet ja lihasten rajat ihon läpi.
 - **Elintoiminnot:** muun muassa sydän, hengitys, ruoansulatus ja virtsan kulku säädettävällä nopeudella.
 - **Kynnen rakenne:** halkaistu sormenpää, jossa on 26 valittavaa rakennetta kynsilevystä matriisiin ja kynnenpohjan suoniin.
@@ -49,7 +50,7 @@ npx serve site
 | `site/toiminnot.js` | liike, elintoiminnot, vammat, ikääntyminen |
 | `site/liike.js` | tuki- ja liikuntaelinmalli ja lihasvoimien ratkaisu |
 | `site/kierre.js` | kyynärvarren kierto: iho ja lihakset kiertyvät akselin ympäri eivätkä litisty, sama sääntö varjostimelle ja testeille |
-| `site/osuma.js`, `site/vartalo.js` | vapaan asennon käsi pysähtyy vartalon ihoon; mitat ihosta tekee `tyokalut/vartalo.mjs` |
+| `site/osuma.js`, `site/vartalo.js` | vapaan asennon kädet, jalat ja paino pysähtyvät muihin kehon osiin; mitat ihosta tekee `tyokalut/vartalo.mjs` |
 | `site/ote.js` | käsien ote, tangon paikka ja sormet pallon tai laatikon pinnassa; otteet sovittaa `tyokalut/liike/valineet.mjs` |
 | `site/nainen.js` | naisen malli, sen lähteet ja vertailu mittauksiin |
 | `site/tekniikka.js` | väärät suoritustekniikat ja vertailu oikeaan |

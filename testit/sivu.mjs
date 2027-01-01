@@ -129,6 +129,14 @@ if (part(5)) {section('ihon alueet'); const seen = async (ira, deep, r, what) =>
   }
 }
 }
+if (part(3)) { // the free pose: a foot pulled aside from its handle follows, and the body stays on the other foot without a jump
+section('jalan veto'); const r = await p.evaluate(async () => {
+  const A = atlas, F = A.F, frame = () => new Promise(r => requestAnimationFrame(r)); F.stop(); F.go('liike', 0, 'vapaa'); F.free(); A.frame([...A.P].filter(p => p.s === 'bone'), [.1, .06, 1]); for (let i = 0; i < 200 && (A.busy || i < 20); i++) await frame();
+  const c = document.getElementById('c'), m = /translate\(([-\d.]+)px, ?([-\d.]+)px/.exec(document.querySelectorAll('#otteet i')[3].style.transform), x = +m[1], y = +m[2], own = c.setPointerCapture, send = (n, x) => c.dispatchEvent(new PointerEvent(n, {pointerId:77, pointerType:'mouse', clientX:x, clientY:y, bubbles:true, cancelable:true, button:n === 'pointermove' ? -1 : 0, buttons:1, isPrimary:true})); c.setPointerCapture = () => {};
+  const draw = A.gl.render; A.gl.render = () => {}; /* only the pose is measured, so nothing is drawn */ const head = () => F.joint('head'), h0 = F.body.q.hAL; let was = head(), jump = 0; send('pointerdown', x); const held = !!JSON.parse(F.dragState()).drag; for (let i = 1; i <= 24; i++) {send('pointermove', x + i*2); await frame(); const h = head(); jump = Math.max(jump, Math.hypot(...h.map((v, k) => v - was[k]))*100); was = h;} send('pointerup', x + 48); c.setPointerCapture = own; for (let i = 0; i < 6; i++) await frame(); A.gl.render = draw;
+  return {held, jump, side:(h0 - F.body.q.hAL)*57.3, on:F.body.on.join('')};});
+if (!r.held) bad.push('vapaa asento: jalan ympyrästä ei saa otetta'); if (r.side < 8) bad.push(`vapaa asento: jalka siirtyi sivulle vain ${r.side.toFixed(0)}°, kun sitä vedettiin`); if (r.on !== 'R') bad.push('vapaa asento: tukijalka on väärä: ' + r.on); if (r.jump > 40) bad.push(`vapaa asento: pää hyppää ${r.jump.toFixed(0)} mm yhdessä kuvassa, kun jalkaa vedetään sivulle`);
+}
 if (part(1)) { // touch, hair, diseases
 /* close to the skin the picture follows the fingers: with two it slides as far as they do, and a turn goes round what is looked at. The controls used to go by a point deep in the body, and a close-up slid as if steered from afar */
 section('ohjaus läheltä'); {await p.evaluate(() => {if (atlas.F.tab !== 'rakenne') atlas.F.go('rakenne'); atlas.setView('koko', 1); atlas.setMode('iho', 2);}); await p.waitForFunction(() => !atlas.busy, null, {timeout:60000}); const cdp = await p.context().newCDPSession(p), touch = (type, L) => cdp.send('Input.dispatchTouchEvent', {type, touchPoints:L.map(([x, y], id) => ({x, y, id}))});
