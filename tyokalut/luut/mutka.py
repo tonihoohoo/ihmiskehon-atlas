@@ -19,7 +19,7 @@ def one(i):
     try: return i, corners(i)
     except Exception as e: return i, []
 if __name__ == '__main__':
-    I = [i for i in K.P if K.P[i]['s'] in ('artery', 'vein', 'nervep') or K.P[i]['s'] == 'nerve' and re.search('ermo|juuret|häntä', K.P[i]['n'])]; I = [i for i in I if len(K.v(i)) > 8]
+    I = [i for i in K.P if K.P[i]['s'] in ('artery', 'vein', 'nervep') or K.P[i]['s'] == 'nerve' and re.search('ermo|juuret|häntä', K.P[i]['n'])]; I = [i for i in I if len(K.v(i)) > 8]; I = [i for i in I if i in os.environ['VAIN'].split(',')] if os.environ.get('VAIN') else I # VAIN="id,id": only these parts
     with Pool(4) as pool: R = pool.map(one, I, chunksize=1)
     Z = sorted(((a, K.P[i]['n'], i, c, r) for i, o in R for a, c, r in o), key=lambda z: -z[0]); print(len(Z), 'jyrkkää mutkaa'); [print(*z) for z in Z]
     if len(sys.argv) > 1: json.dump([dict(laji='mutka', aste=a, nimi=n, id=i, kohta=c, sade=r) for a, n, i, c, r in Z], open(sys.argv[1], 'w'), ensure_ascii=False)
