@@ -309,6 +309,13 @@
 {"osa": "^Hartiapunoksen vartalohaarat", "lapi": "^(Ylempi lapalihas|Alempi lapalihas|Lavanaluslihas|Iso liereälihas|Pieni rintalihas)", "ohuet": 2.5, "syy": "Hermon ohuet lihashaarat kulkevat lihaksissa, joita ne ohjaavat. Rintalihasten hermo lävistää pienen rintalihaksen."},
 {"osa": "^Hartiapunoksen vartalohaarat", "lapi": "^(Hartiapunos|Keskihermo|Värttinähermo)", "ohuet": 2.5, "syy": "Haara lähtee punoksen johdosta, ja sen tyvi alkaa rungon sisältä."},
 {"osa": "^(Olkaluuta kiertävät valtimot|Kainalolaskimo)", "lapi": "^Hartialihas", "ohuet": 3, "syy": "Olkaluuta kiertävien suonten ohuet haarat kulkevat hartialihaksen syvässä pinnassa ja lihaksessa, jota ne ravitsevat."},
-{"osa": "^Syvä olkavarsivaltimo", "lapi": "^Kolmipäinen olkalihas", "syy": "Valtimo kulkee värttinähermon vieressä lihaksen päiden välissä."}
+{"osa": "^Syvä olkavarsivaltimo", "lapi": "^Kolmipäinen olkalihas", "syy": "Valtimo kulkee värttinähermon vieressä lihaksen päiden välissä."},
+{"osa": "^Nivusseudun hermot", "lapi": "^(Poikittainen vatsalihas|Sisempi vino vatsalihas|Ulompi vino vatsalihas|Iso lannelihas)", "syy": "Suoliluu-alavatsahermo ja suoliluu-nivushermo lävistävät vatsan sivulihakset, ja reisi-sukupuolihermo ison lannelihaksen."},
+{"osa": "^(Lanne-ristipunos|Peittyneen aukon hermo|Reisihermo)", "lapi": "^Iso lannelihas", "syy": "Lannepunos muodostuu ison lannelihaksen sisällä, ja sen hermot tulevat lihaksen läpi."},
+{"osa": "^(Lanne-ristipunos|Selkäydinhermojen juuret)", "lapi": "^(Lanne-ristipunos|Iskiashermo|Reisihermo|Peittyneen aukon hermo|Pakarahermot|Häpyhermo|Nivusseudun hermot|Selkäydinhermojen juuret|Selkäytimen häntä)", "syy": "Sama hermo jatkuu osasta toiseen, ja liitoksen tyvi on toisen osan sisällä."},
+{"osa": "^Pakarahermot", "lapi": "^Lanne-ristipunos", "syy": "Hermo lähtee punoksesta, ja liitoksen tyvi on punoksen sisällä."},
+{"osa": "^(Iskiashermo|Reisihermo|Peittyneen aukon hermo|Häpyhermo|Nivusseudun hermot|Selkäytimen häntä)", "lapi": "^(Lanne-ristipunos|Selkäydinhermojen juuret)", "syy": "Hermo lähtee punoksesta tai juuresta, ja liitoksen tyvi on sen sisällä."},
+{"osa": "^(Yhteinen lonkkavaltimo|Ulompi lonkkavaltimo|Sisempi lonkkavaltimo|Ylempi pakaravaltimo|Alempi pakaravaltimo|Reisivaltimo|Syvä reisivaltimo)", "lapi": "^(Yhteinen lonkkavaltimo|Ulompi lonkkavaltimo|Sisempi lonkkavaltimo|Ylempi pakaravaltimo|Alempi pakaravaltimo|Reisivaltimo|Syvä reisivaltimo)", "syy": "Sama valtimo jatkuu osasta toiseen tai haara lähtee rungosta, ja liitoksen tyvi on rungon sisällä."},
+{"osa": "^(Yhteinen lonkkalaskimo|Sisempi lonkkalaskimo)", "lapi": "^(Yhteinen lonkkalaskimo|Sisempi lonkkalaskimo)", "syy": "Sama laskimo jatkuu osasta toiseen, ja liitoksen tyvi on rungon sisällä."}
 ]
 }
