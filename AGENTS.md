@@ -1,6 +1,6 @@
 # Ohjeet tekijöille ja agenteille
 
-Suomenkielinen 3D-anatomian atlas miehen kehosta. Sivu: https://tonihoohoo.github.io/ihmiskehon-atlas/. Avoin työ on [issueissa](https://github.com/tonihoohoo/ihmiskehon-atlas/issues), valmiit muutokset tiedostossa [MUUTOKSET.md](MUUTOKSET.md). Versioon 1.0 kuuluvat issuet ovat [milestonessa 1.0](https://github.com/tonihoohoo/ihmiskehon-atlas/milestone/1). Tekniikan kuvaus on [README.md:ssä](README.md).
+Suomenkielinen 3D-anatomian atlas miehen kehosta. Sivu: https://tonihoohoo.github.io/ihmiskehon-atlas/. Avoin työ on [issueissa](https://github.com/tonihoohoo/ihmiskehon-atlas/issues), valmiit muutokset [yhdistetyissä PR:issä](https://github.com/tonihoohoo/ihmiskehon-atlas/pulls?q=is%3Apr+is%3Amerged). Versioon 1.0 kuuluvat issuet ovat [milestonessa 1.0](https://github.com/tonihoohoo/ihmiskehon-atlas/milestone/1). Tekniikan kuvaus on [README.md:ssä](README.md).
 
 ## Aloita tästä
 
@@ -114,7 +114,7 @@ Merkinnät ovat tiedostossa `testit/tarkistus.json`, yksi osa rivillä. Komento 
 
 ## Versiot
 
-Versio on tiedoston `site/data/tietoa.json` kohdassa `versio`. `MUUTOKSET.md`:n luku Seuraava versio pidetään ajan tasalla numerosta riippumatta, katso [Versio ja muutosluettelo](#versio-ja-muutosluettelo). Numero nostetaan omistajan luvalla: luku Seuraava versio saa numeron ja päivän, ja CI tekee tagin (`v0.9.0`). Pikkukorjauksia ei tarvitse numeroida erikseen.
+Versio on tiedoston `site/data/tietoa.json` kohdassa `versio`. Numero nostetaan omistajan luvalla omana PR:nään, ja CI tekee tagin (`v0.9.0`). Erillistä muutosluetteloa ei pidetä: muutokset näkyvät yhdistetyistä PR:istä. Pikkukorjauksia ei tarvitse numeroida erikseen.
 
 ## CI
 
@@ -206,9 +206,9 @@ Git ei osaa yhdistää näitä tiedostoja: `site/data/*.muoto.json`, `site/data/
 | Sivun Tietoa mallista luvut, `site/data/tietoa.json` | Samalla kuin leimat. Osien, liikkeiden, sairauksien ja kuvien määrät lasketaan mallista, joten niitä ei muuteta käsin. | `tyokalut/tietoluvut.py`, jonka `leima.py` ajaa |
 | `site/data/alku.muoto.json`, `leikkaus.muoto.json`, `nakyvat.json` | muotovarauksen haltija, kun osat viedään isoihin tiedostoihin. Osina tehdyssä muutoksessa kokoaja päivittää ne itse. | `KIRJASTOT=<node_modules> bash tyokalut/laskenta/laske.sh site`, katso [ohje](tyokalut/laskenta/README.md). Tekee myös leimat. |
 
-### Versio ja muutosluettelo
+### Versionumero
 
-Älä muuta PR:ssä versionumeroa, `MUUTOKSET.md`:tä tai `tietoa.json`:n kohtaa `versio`, koska ne menisivät ristiin joka kerta. Kun kerros tai muu kokonaisuus on yhdistetty, yhdistäjä lisää sen muutokset PR:ien kuvauksista `MUUTOKSET.md`:n lukuun Seuraava versio omana PR:nään. Mukaan tulee vain se, minkä käyttäjä huomaa, lyhyesti. Jos lukua ei ole, tee se luettelon alkuun.
+Älä muuta versionumeroa (`tietoa.json`:n kohta `versio`) muun työn PR:ssä, koska se menisi ristiin joka kerta.
 
 ### Kun PR:t menevät ristiin
 
