@@ -108,8 +108,10 @@ def bend(i):
         if not sharp: break
     d = np.linalg.norm(D, axis=1); print(i, K.P[i]['n'], K.P[i]['e'], 'korjattavia', len(pull), ', siirtyi enintään', round(float(d.max()), 1), 'mm', flush=True)
     for n in note: print('   ', *n)
+    return carry(i, P0, Q, D)
+def carry(i, P0, Q, D, wide=None): # the old surface goes along with its course; wide: the share of its width that stays
     tree = cKDTree(P0)
-    def move(V): dd, k = tree.query(V, 24); g = dd - Q[k]; w = np.exp(-(g - g.min(1)[:, None])/.35); return (D[k]*w[:, :, None]).sum(1)/w.sum(1)[:, None]
+    def move(V): dd, k = tree.query(V, 24); g = dd - Q[k]; w = np.exp(-(g - g.min(1)[:, None])/.35); m = D[k] if wide is None else D[k] - (1 - wide[k])[:, :, None]*(V[:, None] - P0[k]); return (m*w[:, :, None]).sum(1)/w.sum(1)[:, None]
     V, q = np.unique(K.v(i).astype(float).round(3), axis=0, return_inverse=True); F = q.reshape(-1)[K.f(i)]; F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]
     for _ in range(6): # the long faces of a straight piece are split where it has to bend
         M = move(V); E = np.sort(np.stack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]], 1), 2); e, k = np.unique(E.reshape(-1, 2), axis=0, return_inverse=True); k = k.reshape(-1, 3); c = (V[e[:, 0]] + V[e[:, 1]])/2; off = np.linalg.norm(move(c) - (M[e[:, 0]] + M[e[:, 1]])/2, axis=1); cut = (off > .08) & (np.linalg.norm(V[e[:, 0]] - V[e[:, 1]], axis=1) > .8)

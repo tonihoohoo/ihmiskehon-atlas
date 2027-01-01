@@ -1,12 +1,12 @@
 // The body itself, without a browser: loose pieces of nerves and vessels, holes in solid organs, parts outside the skin, bone weights that differ from the surroundings, left and right, and everything the texts point at.
 // node testit/rakenne.mjs [--paivita [--pakota [--syy "…"]]] [--sivusto kansio] [--taulu]
 import fs from 'node:fs'; import path from 'node:path';
-import {SITE, json, text, bytes, load, parts, judge, finish, has} from './apu.mjs';
+import {SITE, json, text, bytes, load, parts, judge, finish, has, VAIVAT} from './apu.mjs';
 import {all as ZONES} from '../site/alueet.js'; import {TUBES, volume, flat} from '../tyokalut/ohut.mjs';
 const got = {}, note = {}, {P, bad, m} = await parts(), byId = new Map(), put = (t, k, v, n) => {(got[t] ||= {})[k] = v; if (n) (note[t] ||= {})[k] = n;}, name = p => `${p.id} ${p.n}${p.e ? ' ' + p.e : ''}`;
 const RULE = {
   osia:{raja:1, vara:0, alas:1, nimi:'osien määrä'}, ryhma:{raja:0, vara:0, nimi:'irrallisten palojen määrä'}, ryhmamm:{raja:0, vara:5, yks:'mm', nimi:'irrallisten palojen yhteispituus'}, irti:{raja:0, vara:0, nimi:'irrallisia paloja', saa_kadota:1}, omat:{raja:1e9, uusi:1, vara:0, nimi:'erillisiä haaroja samassa hermossa tai suonessa', saa_kadota:1},
-  merkki:{raja:1e9, vara:2, yks:'mm', nimi:'sairauden tai vamman merkki on kaukana osastaan', saa_kadota:1},
+  merkki:{raja:1e9, vara:2, yks:'mm', nimi:'sairauden tai vamman merkki on kaukana osastaan', saa_kadota:1, ohi:!VAIVAT},
   lapi:{raja:1e9, uusi:3, vara:1, nimi:'läpi meneviä reikiä', saa_kadota:1}, reuna:{raja:0, vara:0, yks:'särmää', nimi:'aukko pinnassa, avoimia', saa_kadota:1}, ulkona:{raja:10, vara:5, yks:'%', nimi:'ihon ulkopuolella', saa_kadota:1}, keski:{raja:0, vara:0, nimi:'keskikohta ihon ulkopuolella', saa_kadota:1},
   koko:{raja:1.25, uusi:1.13, vara:.03, nimi:'vasemman ja oikean koon suhde', saa_kadota:1}, peili:{raja:15, uusi:7.5, vara:1.5, yks:'mm', nimi:'vasen ja oikea eri paikassa', saa_kadota:1}, sidonta:{raja:15, vara:2, yks:'%', nimi:'pisteitä, jotka seuraavat eri luita kuin ympäristö', saa_kadota:1}, tyhja:{raja:0, vara:0, nimi:'viittaus, jota ei löydy', saa_kadota:1},
   ohut:{raja:35, vara:0, yks:'%', nimi:'kevyt malli litistynyt, tilavuudesta puuttuu', saa_kadota:1}, nauha:{raja:30, vara:0, yks:'%', nimi:'kevyen mallin ohuita haaroja litistynyt nauhaksi', saa_kadota:1}};
@@ -103,25 +103,26 @@ for (const [title, S] of [['hermot', ['nerve', 'nervep']], ['valtimot', ['artery
 }
 
 /* ---------- everything the texts point at ---------- */
+const HIDDEN = f => !VAIVAT && /^(vammat|sairaudet|kuvat)$/.test(f); // apu.mjs
 const lost = (w, x) => {put(`${w} → ${x}`, 'tyhja', 1);}, J = Object.fromEntries(['vammat','sairaudet','piilossa','luunkohdat','hermotus','iho','liikkeet','virheet','emg','kuvat','lihastiedot','tietoa','fysiologia','koostumus','ika','ruoansulatus'].map(f => [f, json(f)]));
 {
   const ID = /^(FMA\d+|BP\d+|Z[0-9a-f]{5})$/, KEYS = /^(show|ghost|hot|nimet|osa|lahde|piilossa)$/, walk = (o, at, f, key) => {
     if (typeof o === 'string') {if ((ID.test(o) || KEYS.test(key) && /^[\w-]+$/.test(o) && f !== 'ruoansulatus') && !byId.has(o)) lost(at, o);} else if (Array.isArray(o)) o.forEach(v => walk(v, at, f, key)); else if (o && typeof o === 'object') for (const k in o) {if (k === 'nainen') continue; if (key === 'sav' ? !byId.has(k) : ID.test(k) && !byId.has(k)) lost(at, k); walk(o[k], o[k]?.id ? `${f} ${o[k].id}` : at, f, k);}};
-  for (const f in J) for (const k in J[f]) {const v = J[f][k]; if (Array.isArray(v)) v.forEach(x => walk(x, x?.id ? `${f} ${x.id}` : f, f, f === 'piilossa' ? f : k)); else if (ID.test(k) && !byId.has(k)) lost(f, k); else walk(v, f, f, f === 'piilossa' ? f : k);}
+  for (const f in J) if (!HIDDEN(f)) for (const k in J[f]) {const v = J[f][k]; if (Array.isArray(v)) v.forEach(x => walk(x, x?.id ? `${f} ${x.id}` : f, f, f === 'piilossa' ? f : k)); else if (ID.test(k) && !byId.has(k)) lost(f, k); else walk(v, f, f, f === 'piilossa' ? f : k);}
   const names = new Set(P.map(p => p.n)), H = J.hermotus; for (const k of ['h', 'hy', 'v', 'vy', 't']) for (const n in H[k]) {if (!names.has(n)) lost('hermotus', n); const v = H[k][n]; for (const x of typeof v === 'string' ? [v] : k === 'h' || k === 'v' ? v[0] : []) if (x && x !== '*' && !names.has(x)) lost(`hermotus ${n}`, x);}
   for (const n in J.lihastiedot) if (n[0] !== '_' && !names.has(n)) lost('lihastiedot', n);
   for (const f of fs.readdirSync(SITE).filter(f => f.endsWith('.js') && f !== 'nainen.js')) for (const [, s] of text(f).matchAll(/['"`](FMA\d{3,}|BP\d+|Z[0-9a-f]{5})['"`]/g)) if (!byId.has(s)) lost(f, s);
   const b = bytes('kiinnitykset'), n = b.readUInt32LE(0), h = JSON.parse(b.subarray(4, 4 + n)); for (const a of h.a) for (const x of [a[0], ...a[2]]) if (!byId.has(x)) lost('kiinnitykset', x); if (4 + n + h.a.reduce((s, a) => s + a[3]*6 + a[4]*6, 0) !== b.length) bad.push('kiinnitykset: pisteiden määrä ei täsmää tiedoston pituuteen');
-  const clip = new Set(J.liikkeet.klipit.map(c => c.id)), sick = new Set([...J.vammat.vammat, ...J.sairaudet.sairaudet, ...J.iho.taudit].map(c => c.id)); for (const k in J.kuvat) {if (!sick.has(k)) lost('kuvat', k); for (const q of J.kuvat[k]) if (!fs.existsSync(path.join(SITE, 'kuvat', q.f))) lost(`kuvat ${k}`, q.f);} for (const k of J.emg.klipit) if (!clip.has(k.id)) lost('emg', k.id);
-  const sport = new Set(J.vammat.lajit.map(l => l.id)); for (const v of J.vammat.vammat) for (const l of v.laj || []) if (!sport.has(l.id)) lost(`vammat ${v.id}`, l.id); for (const [f, L] of [['vammat', [...J.vammat.vammat]], ['sairaudet', J.sairaudet.sairaudet]]) for (const v of L) for (const s of v.src || []) if (s?.u && !/^https?:\/\/\S+$/.test(s.u)) lost(`${f} ${v.id}`, 'lähde ' + s.u);
-  if (new Set(sick).size !== J.vammat.vammat.length + J.sairaudet.sairaudet.length + J.iho.taudit.length) bad.push('vammat, sairaudet ja ihotaudit: sama tunnus kahdesti');
+  const clip = new Set(J.liikkeet.klipit.map(c => c.id)), sick = new Set([...J.vammat.vammat, ...J.sairaudet.sairaudet, ...J.iho.taudit].map(c => c.id)); if (VAIVAT) for (const k in J.kuvat) {if (!sick.has(k)) lost('kuvat', k); for (const q of J.kuvat[k]) if (!fs.existsSync(path.join(SITE, 'kuvat', q.f))) lost(`kuvat ${k}`, q.f);} for (const k of J.emg.klipit) if (!clip.has(k.id)) lost('emg', k.id);
+  if (VAIVAT) {const sport = new Set(J.vammat.lajit.map(l => l.id)); for (const v of J.vammat.vammat) for (const l of v.laj || []) if (!sport.has(l.id)) lost(`vammat ${v.id}`, l.id); for (const [f, L] of [['vammat', [...J.vammat.vammat]], ['sairaudet', J.sairaudet.sairaudet]]) for (const v of L) for (const s of v.src || []) if (s?.u && !/^https?:\/\/\S+$/.test(s.u)) lost(`${f} ${v.id}`, 'lähde ' + s.u);}
+  if (VAIVAT && new Set(sick).size !== J.vammat.vammat.length + J.sairaudet.sairaudet.length + J.iho.taudit.length) bad.push('vammat, sairaudet ja ihotaudit: sama tunnus kahdesti');
 
   const at = text('atlas.js'), VB = at.slice(at.indexOf('const VIEWS = {'), at.indexOf('\n};', at.indexOf('const VIEWS = {'))), views = new Set([...[...VB.matchAll(/(?:^|[\s,{])(\w+):\['/g)].map(x => x[1]), ...ZONES.map(a => a.k)]), todo = text('toiminnot.js'), nm = todo.match(/names = \{([^}]*)\}/)?.[1] || '', tabs = new Set([...nm.matchAll(/(\w+):/g)].map(x => x[1])); if (views.size < 15 || tabs.size < 4) bad.push(`näkymien tai välilehtien luetteloa ei löydy koodista (${views.size}, ${tabs.size}), testi pitää sovittaa`);
   const demos = new Set([...todo.matchAll(/(?:^|[\s,{])(\w+):\{n:'/g)].map(x => x[1])), about = new Set(J.tietoa.osiot.map(o => o.id)), slug = s => s.replace(/[^A-Za-z0-9]+/g, '-'), plain = {liike:[...clip, 'vapaa'], vaivat:[...sick], tietoa:[...about], osa:[...byId.keys()], keho:[...demos, ...J.koostumus.kehot.map(k => 'koostumus-' + k.id), ...J.koostumus.kehot.map(k => k.id)]};
   /* search words that stand for parts */
   const {LAY, SYN} = await load('haku.js'), fold = s => s.toLowerCase().replace(/–/g, '-').normalize('NFD').replace(/[\u0300-\u036f]/g, ''), F = P.map(p => fold(p.n)); for (const [r, L] of LAY || []) if (!F.some(n => L.some(w => n.startsWith(w)))) lost('haku', String(r)); const code = todo + text('lepotila.js') + JSON.stringify(J.fysiologia); for (const k in SYN) if (![...Object.values(plain).flat(), ...views].includes(k) && !new RegExp(`\\b${k}\\b`).test(code)) lost('haku', k);
   /* links #… in the page, the code and the data */
-  const files = [...fs.readdirSync(SITE).filter(f => /\.(js|html)$/.test(f) && f !== 'nainen.js').map(f => [f, text(f)]), ...Object.keys(J).map(f => [f + '.json', JSON.stringify(J[f])]), ...['README.md'].map(f => path.join(SITE, '..', f)).filter(f => fs.existsSync(f)).map(f => ['README.md', fs.readFileSync(f, 'utf8')])];
+  const files = [...fs.readdirSync(SITE).filter(f => /\.(js|html)$/.test(f) && f !== 'nainen.js').map(f => [f, text(f)]), ...Object.keys(J).filter(f => !HIDDEN(f)).map(f => [f + '.json', JSON.stringify(J[f])]), ...['README.md'].map(f => path.join(SITE, '..', f)).filter(f => fs.existsSync(f)).map(f => ['README.md', fs.readFileSync(f, 'utf8')])];
   for (const [f, s] of files) for (const [, h] of s.matchAll(/(?:href=\\?["']|ihmiskehon-atlas\/|["'(])#([a-z][\w-]*)(?=\\?["')\s])/g)) {const i = h.indexOf('-'), k = i < 0 ? h : h.slice(0, i), id = i < 0 ? '' : h.slice(i + 1).replace(/-liitos$/, ''); if (views.has(h) || i < 0 && (tabs.has(k) || k === 'tietoa') || plain[k] && (!id || plain[k].some(x => slug(x) === id)) || !f.endsWith('.json') && !/^(osa|liike|vaivat|tietoa|keho)-./.test(h) || h.endsWith('-') || /^([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/.test(h)) continue; lost(f, '#' + h);}
   if (has('--taulu')) console.log(`näkymiä ${views.size}, välilehtiä ${tabs.size}: ${[...tabs].join(', ')}, toimintoja ${demos.size}`);
 }
@@ -129,7 +130,7 @@ const lost = (w, x) => {put(`${w} → ${x}`, 'tyhja', 1);}, J = Object.fromEntri
 for (const id of ['FMA7207', 'FMA7208']) {const p = P.find(q => q.id === id); let n = 0; for (let i = 0; i < p.tri.length; i += 3) {const a = p.u[p.tri[i]*8+3], b = p.u[p.tri[i+1]*8+3]; if (Math.abs((a & 255) - (b & 255)) > 60 || Math.abs((a >> 8) - (b >> 8)) > 60) n++;} const v = n/p.tri.length*300; if (v > 5) bad.push(`${id} ${p.n}: jyrkkiä varjon reunoja ${v.toFixed(1)} %, raja 5`);}
 {const p = P.find(q => q.id === 'Ze742a'); let z = 1e9; for (const i of p.tri) z = Math.min(z, p.x[i*3+2]); if (z < 1264) bad.push(`Ze742a ${p.n}: alareuna roikkuu ${(1267.5 - z).toFixed(1)} mm läppärenkaan alle, raja 3.5`);}
 /* a disease or an injury shows no gaps: a disc between two shown vertebrae, and the vessel that joins two shown ones (#132) */
-{
+if (VAIVAT) {
   const V = new Map(), D = []; for (const p of P) {const v = /nikama \(([CTL]\d+)\)$/.exec(p.n), d = /^Välilevy ([CTL]\d+)–([CTL]\d+)$/.exec(p.n); if (v) V.set(v[1], p.id); if (d) D.push([d[1], d[2], p]);} const DISC = D.filter(d => V.has(d[0]) && V.has(d[1])).map(([a, b, p]) => [[V.get(a)], [V.get(b)], p.id]); if (DISC.length < 20) bad.push(`välilevyjä löytyi vain ${DISC.length}`);
   const RENAL = ['Z5bfb8', 'Za82db'], ILIAC = ['Z7328a', 'Z80fe9'], AORTA = 'Z41700', LINK = [...DISC, [['Z8007e'], RENAL, AORTA], [['FMA7274'], RENAL, AORTA], [RENAL.slice(0, 1), RENAL.slice(1), AORTA], [['Z8007e'], ILIAC, AORTA], [['Zbd059'], ['Z6402c', 'Z41c7d'], 'Z0f172']];
   for (const c of [...J.vammat.vammat, ...J.sairaudet.sairaudet]) {const s = new Set([...c.show || [], ...c.ghost || []]); for (const [a, b, x] of LINK) if (a.some(i => s.has(i)) && b.some(i => s.has(i)) && !s.has(x)) bad.push(`${c.id}: näkymästä puuttuu ${byId.get(x)?.n || x}, joka yhdistää näkyvät osat`);}
@@ -144,9 +145,9 @@ const reach = (p, [qx, qy, qz]) => {
   }
   return Math.sqrt(best);
 };
-for (const [J1, L] of [['vammat', J.vammat.vammat], ['sairaudet', J.sairaudet.sairaudet]]) for (const c of L) (c.marks || []).forEach((q, i) => {const p = byId.get(q.osa); if (p?.x?.length) put(`${J1}/${c.id} ${i + 1}`, 'merkki', reach(p, q.p), `${q.n || 'nimetön merkki'}, ${p.n}`);});
+if (VAIVAT) for (const [J1, L] of [['vammat', J.vammat.vammat], ['sairaudet', J.sairaudet.sairaudet]]) for (const c of L) (c.marks || []).forEach((q, i) => {const p = byId.get(q.osa); if (p?.x?.length) put(`${J1}/${c.id} ${i + 1}`, 'merkki', reach(p, q.p), `${q.n || 'nimetön merkki'}, ${p.n}`);});
 /* a clot drawn along its own line stays inside its vein, and a stretch that swells along a vessel or a nerve lies by its mark (#132, #138) */
-for (const c of [...J.vammat.vammat, ...J.sairaudet.sairaudet]) {
+if (VAIVAT) for (const c of [...J.vammat.vammat, ...J.sairaudet.sairaudet]) {
   for (const m of c.marks || []) if (m.polku && m.kasvaa) {const p = byId.get(m.osa), d = Math.max(...m.polku.map(q => {let b = 1e9; for (let i = 0; i < p.v; i++) b = Math.min(b, Math.hypot(p.x[i*3] - q[0], p.x[i*3+1] - q[1], p.x[i*3+2] - q[2])); return b;})); if (d > 6) bad.push(`${c.id}: hyytymä on ${d.toFixed(1)} mm suonesta ${p.n}, raja 6`);}
   for (const id in c.sav || {}) {const v = c.sav[id].vali, p = byId.get(id), M = (c.marks || []).filter(m => m.osa === id); if (!v || !M.length || !/^(vein|artery|nervep)$/.test(p.s)) continue; const a = [0, 0, 0]; let n = 0; for (let i = 0; i < p.v; i++) {const f = p.u[i*8+6]/10; if (f < v[0] || f > v[1]) continue; n++; for (let k = 0; k < 3; k++) a[k] += p.x[i*3+k];}
     const d = Math.min(...M.map(m => Math.hypot(...a.map((s, k) => s/n - m.p[k])))); if (!(d < 35)) bad.push(`${c.id}: turvonnut kohta on ${Math.round(d)} mm merkinnästä, raja 35`);}

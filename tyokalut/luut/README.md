@@ -1,0 +1,33 @@
+# Muotojen korjaustyökalut
+
+Jokaisen skriptin alussa on sen käyttöohje. Tulos menee kansioon `ulos/`, ja se mitataan ennen asennusta:
+
+```bash
+node testit/ehdokas.mjs ulos/
+node testit/ehdokas.mjs --kokeile "TIHEYS=8,10 MUTKA=45,60" -- python3 tyokalut/luut/suoni.py {} Zabc12   # kokeilee asetukset
+```
+
+Tee alueen osat ja molemmat puolet samassa erässä ja mittaa ne yhdessä. `--ci` kertoo etukäteen, mitä tasotestit sanoisivat. Asennin on `tyokalut/sukuelimet/asenna.mjs`. `liittymat.py` luettelee osat, jotka irtosivat siirretystä osasta tai painuivat siihen.
+
+## Suonet, hermot, kapselit ja lihakset
+
+- Jyrkät mutkat luettelee `tyokalut/luut/mutka.py`; osa niistä on luonnollisia, joten katso kohta kuvasta.
+- Kulman, joka on haarojen lähtökohta toisessa suonessa tai hermossa, se jättää pois.
+- Yhden kulman pyöristää `kulma.py`, joka säilyttää muun pinnan.
+- Kiertyneet ja ohueksi kuroutuneet kohdat luettelee `tyokalut/luut/kurouma.py`.
+- Ohuen verkoston voi piirtää uudelleen työkalulla `tyokalut/luut/suoni.py`, ja `MUTKA=45` pyöristää samalla kulmat.
+- Hermon, joka on tehty suorista putkista, pyöristää kerralla `hermo.py`.
+- Muuttujalla `OHI` se kiertää luut ja jänteet kaarella, ja `POIS` poistaa ylimääräisen haaran.
+- Suonen läpimenon korjaa `kaarelle.py`: se siirtää suonen kaarella jänteen, luun tai siteen ohi ja säilyttää vanhan pinnan.
+- Kun suoni tai hermo pujottelee monen naapurin läpi, `jousto.py` etsii sille kulun kaikkien naapureiden välistä kerralla, pitää mutkat pyöreinä ja jättää ennalleen paikat, jotka annetaan muuttujassa `PIDA` (esimerkiksi ne, jotka `ehdokas.mjs` näytti huonontuneiksi).
+- Kun valtimo, laskimo ja hermot kulkevat samassa ahtaassa raossa (esimerkiksi reidessä), `nippu.py` siirtää ne kaikki yhtä aikaa: yksi kerrallaan siirrettynä osa vain painuu viereiseen. Mittaa nippu asentamalla kaikki sen osat kopioon, koska `ehdokas.mjs` vertaa ehdokasta naapurien vanhaan paikkaan.
+- Kun vain osa suonesta on viallinen, `osaksi.py` palauttaa muualle vanhan pinnan.
+- Paksun rungon liitokset sulatetaan työkalulla `sula.py`, joka säilyttää ehjän pinnan, ja aortan kaltainen putki tehdään työkalulla `runko.py`.
+- Kahden paksun osan välinen porras tai rako tasoitetaan työkalulla `porras.py`.
+- Haaran tyvi levitetään rungon pintaan työkalulla `lahto.py`, ohuemman suonen päällä oleva irtoreuna painetaan kiinni työkalulla `kaulus.py`, rutistunut paksu suoni piirretään omaa kulkuaan pitkin työkalulla `putki.py`, ja tylppä vapaa pää ohennetaan vähitellen työkalulla `suippo.py`.
+- Sormen nivelkapselin piirtää ehjäksi holkiksi `kapseli.py`, joka myös taivuttaa sen luiden mukana.
+- Kun repaleinen osa tehdään uudelleen ehjän puolen mukaan työkalulla `peilaa.py`, `paalla.py` palauttaa vanhan pinnan kohtiin, joissa se oli ehjä.
+- Jos peilattu osa painuu luuhun, `ulos.py` nostaa sen siitä pehmeästi.
+- Aivovaltimot, jotka kulkevat kallon luussa tai tulevat siitä ulos, siirtää kallon sisäpuolelle `kalloon.py`.
+- Haarat, joiden tyvi pistää rungon läpi toiselle puolelle, etsii ja lyhentää `tynka.py`.
+- Lihaksen, joka on kuristunut naapurin kohdalta, palauttaa `palauta.py` vanhempaan sileään muotoonsa niin, että se väistää naapureita pehmeästi; repaleisen pään tai reunan eheyttää `paatehja.py`.

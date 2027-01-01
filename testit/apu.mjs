@@ -3,6 +3,8 @@
 import fs from 'node:fs'; import path from 'node:path'; import {pathToFileURL} from 'node:url'; import {gunzipSync} from 'node:zlib'; import {execFileSync} from 'node:child_process';
 const A = process.argv.slice(2); export const has = k => A.includes(k), opt = (k, d) => {const e = A.find(a => a.startsWith(k + '=')); if (e) return e.slice(k.length + 1); const i = A.indexOf(k); return i >= 0 && A[i+1] !== undefined && !A[i+1].startsWith('--') ? A[i+1] : d;};
 export const SITE = path.resolve(opt('--sivusto', path.join(import.meta.dirname, '..', 'site'))), json = f => JSON.parse(fs.readFileSync(path.join(SITE, 'data', f + '.json'))), text = f => fs.readFileSync(path.join(SITE, f), 'utf8'), load = f => import(pathToFileURL(path.join(SITE, f)).href);
+/* Injuries and diseases are off the page (VAIVAT in site/index.html): what only they need is not tested while they are. When the page shows them again, the tests come back by themselves; VAIVAT=1 node testit/… runs them before that. */
+export const VAIVAT = process.env.VAIVAT === '1' || !/\bVAIVAT = window\.VAIVAT === true;/.test(text('index.html'));
 export const bytes = f => gunzipSync(Buffer.from(json(f + '.muoto').data, 'base64'));
 
 export const GENITAL = /penis|testis|scrotum|foreskin|spermatic|epididymis|pampiniform|cremaster|cavernosus|spongiosus|perine|urethra|suspensory ligament of/i; // by the English name: left out of pictures of an area and of kolot.mjs
@@ -33,6 +35,7 @@ export function judge(name, got, RULE, bad, note = {}) {
   const known = (t, k) => {const i = mine.findIndex(f => new RegExp(f.kohde).test(t + '|' + k)); if (i >= 0) used.add(i); return i >= 0;}, U = k => RULE[k].yks ? ' ' + RULE[k].yks : '';
   for (const t of new Set([...Object.keys(old), ...Object.keys(got)])) for (const k of new Set([...Object.keys(old[t] || {}), ...Object.keys(got[t] || {})])) {
     if (!RULE[k]) continue; const a = got[t]?.[k] === undefined ? undefined : r(got[t][k]), b = old[t]?.[k], R = RULE[k]; const keep = v => {(out[t] ||= {})[k] = v;}; n++;
+    if (a === undefined && R.ohi) {keep(b); continue;} // not measured this time: the approved value stays
     if (a === undefined) {if (R.saa_kadota) {better++; continue;} worse.push(`${say(t, k)} puuttuu mittauksesta (ennen ${b}${U(k)})`); if (!force) keep(b); continue;}
     if (!Number.isFinite(a)) {worse.push(`${say(t, k)} ei ole luku`); if (b !== undefined) keep(b); continue;}
     const x = note[t]?.[k] ? `, ${note[t][k]}` : '';
