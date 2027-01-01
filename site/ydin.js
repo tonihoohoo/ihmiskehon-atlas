@@ -827,7 +827,7 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
         #endif
         if(!(outgoingLight.x+outgoingLight.y+outgoingLight.z>=0.))outgoingLight=cA.x+cA.y+cA.z>=0.?cA*.55:uB*.6;outgoingLight=clamp(outgoingLight,vec3(0.),vec3(6.)); // no fireflies in the averaged picture
         #if !defined(NAIS)&&KIND!=3
-        if(uIlm.x>1.5&&abs(vRest.x)<42.&&abs(vRest.y-1465.)<32.&&vRest.z>100.)outgoingLight*=mix(.10,1.,min(1.,uIlm.x-2.+.02))*mix(.10,1.,smoothstep(138.,183.,vRest.z+.006*vRest.x*vRest.x)); // little light comes into the mouth of a face that has its skin on
+        if(uIlm.x>1.5&&abs(vRest.x)<42.&&abs(vRest.y-1465.)<32.&&vRest.z>100.)outgoingLight=(totalDiffuse+(outgoingLight-totalDiffuse)*(KIND==2?.06:.6))*mix(.10,1.,min(1.,uIlm.x-2.+.02))*mix(.10,1.,smoothstep(138.,183.,vRest.z+.006*vRest.x*vRest.x)); // little light comes into the mouth of a face that has its skin on, and the room does not mirror in the wet tongue
         #endif
         #include <opaque_fragment>`);
   };

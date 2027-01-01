@@ -102,7 +102,7 @@ export function mouth(X, I) { // X: points of the skin round the mouth, I: trian
 }
 
 export function ilmeet({F, A, core, U, P, sys, outer, view, el, chips, button, calm}) {
-  let D = null, grid = null, Sk = null, bound = '', tex = null, slots = [], layer = 'iho', face = 'ilo', side = 2, ready = false, late = '', clock = 0, blink = 2, since = 9, look = [0, 0], glance = [0, 0], turnAt = 1, painted = '', bag = null, going = false; const now = {}, goal = {}, speed = {}, dir = [.16, .02, 1], rows = {};
+  let D = null, grid = null, Sk = null, bound = '', tex = null, slots = [], layer = 'iho', face = 'ilo', side = 2, ready = false, late = '', clock = 0, blink = 2, since = 9, look = [0, 0], glance = [0, 0], turnAt = 1, waits = 0, painted = '', bag = null, going = false; const now = {}, goal = {}, speed = {}, dir = [.16, .02, 1], rows = {};
   const mimic = /occipitofrontalis|corrugator|procerus|orbicularis (oculi|oris)|zygomaticus|risorius|levator (labii|anguli)|depressor (anguli|labii|septi)|mentalis|nasalis|buccinator|masseter|temporalis|platysma/, head = p => p.rc && p.rc.y > 14.35;
   const teeth = p => p.s === 'tooth' && p.ham === undefined && !/^hammas_|viisaus/.test(p.id), gum = p => /gingiva/.test(p.en), tongue = p => p.n === 'Kieli', lower = p => p.en === 'mandible' || p.en === 'gingiva of lower jaw' || tongue(p) || teeth(p) && /^Alaleuan/.test(p.n), ball = p => p.s === 'sense' && /^(Kovakalvo \(s|Sarveiskalvo|Värikalvo|Mykiö)/.test(p.n);
   const skull = p => p.s === 'bone' && head(p) && !/vertebra|hyoid|malleus|incus|stapes/.test(p.en), muscle = p => p.s === 'muscle' && mimic.test(p.en) && p.rc?.y > 13.6, mouthful = p => teeth(p) || gum(p) || tongue(p);
@@ -144,7 +144,7 @@ export function ilmeet({F, A, core, U, P, sys, outer, view, el, chips, button, c
     const px = s.rim.map(q => s.X[q*3]), iL = px.indexOf(max(...px)), iR = px.indexOf(min(...px)), turn = (a, b) => {const L = [a]; while (L[L.length-1] !== b) L.push((L[L.length-1] + 1)%n); return L;}, E = new Float32Array(n); for (const L of [turn(iL, iR), turn(iR, iL)]) {const up = L.reduce((t, i) => t + (s.label[s.rim[i]] === 2 ? -1 : 1), 0) > 0 ? 1 : -1; L.forEach((i, k) => {E[i] = up*Math.sin(Math.PI*k/(L.length-1))**.6;});} // 1 in the middle of the upper lip, -1 in that of the lower, 0 in the corners
     s.rim.forEach((q, i) => {const x = s.X[q*3], e = E[i]; RINGS.forEach(([w, h, d], r) => {const o = (r*n + i)*3, X0 = x*w; if (!r) X.set(s.X.subarray(q*3, q*3 + 3), o); else {X[o] = X0; X[o+1] = MID + e*h; X[o+2] = (r < 3 ? X[i*3+2] : (UP(X0)*(1 + e) + LOW(X0)*(1 - e))/2) + d;} if (!r) {X[o+1] += s.fix[q*3+1]; X[o+2] += s.fix[q*3+2];} bag.low[r*n+i] = (1 - e)/2; C.set(shade[r], o);}); for (let r = 0; r < R - 1; r++) {const a = r*n + i, b = r*n + (i+1)%n; ix.push(a, b, a + n, b, b + n, a + n);} ix.push((R-1)*n + i, (R-1)*n + (i+1)%n, v - 1);});
     X.set([0, MID, 88], (v-1)*3); C.set(shade[R-1], (v-1)*3); bag.low[v-1] = .5; const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(v*3), 3)); g.setAttribute('color', new T.BufferAttribute(C, 3)); g.setIndex(ix);
-    const m = bag.mesh = new T.Mesh(g, new T.MeshPhysicalMaterial({vertexColors:true, side:T.DoubleSide, roughness:.62, clearcoat:.25, clearcoatRoughness:.4, envMapIntensity:.25})); m.material.onBeforeCompile = o => {o.vertexShader = o.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{vec4 b=projectionMatrix*vec4(mvPosition.xy,mvPosition.z-.07,1.);gl_Position.z=b.z/b.w*gl_Position.w;}');}; /* drawn 7 mm deeper than it is, so that it stays behind the thin lips and cheeks */ m.frustumCulled = false; m.receiveShadow = true; m.visible = false; m.name = 'suu'; core.scene.add(m);
+    const m = bag.mesh = new T.Mesh(g, new T.MeshPhysicalMaterial({vertexColors:true, side:T.DoubleSide, roughness:.75, specularIntensity:.25, envMapIntensity:.12})); m.material.onBeforeCompile = o => {o.vertexShader = o.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{vec4 b=projectionMatrix*vec4(mvPosition.xy,mvPosition.z-.07,1.);gl_Position.z=b.z/b.w*gl_Position.w;}');}; /* drawn 7 mm deeper than it is, so that it stays behind the thin lips and cheeks */ m.frustumCulled = false; m.receiveShadow = true; m.visible = false; m.name = 'suu'; core.scene.add(m);
   }
   const J = new Float64Array(12), jawAt = (x, y, z, r) => J[r*4]*x + J[r*4+1]*y + J[r*4+2]*z + J[r*4+3];
   let move = null;
@@ -174,7 +174,12 @@ export function ilmeet({F, A, core, U, P, sys, outer, view, el, chips, button, c
   function settle(dt) { // every part of the face goes to its place softly: it starts and stops without a jerk, the eyes a little before the mouth
     for (const c of CONTROLS) {const g = goal[c.id] || [0, 0], x = now[c.id] ||= [0, 0], v = speed[c.id] ||= [0, 0], w = calm ? 60 : c.r === 'Silmät ja otsa' ? 12 : 9.5; for (let i = 0; i < 2; i++) {if (dt < 0) {x[i] = g[i]; v[i] = 0; continue;} const e = x[i] - g[i], t = v[i] + w*e, q = exp(-w*dt); x[i] = g[i] + (e + t*dt)*q; v[i] = (v[i] - w*t*dt)*q; if (abs(x[i] - g[i]) < 4e-4 && abs(v[i]) < 4e-3) {x[i] = g[i]; v[i] = 0;}}}
   }
-  function show(k, keep) {layer = k; F.dressed = k === 'iho'; if (going) core.ilme = new Set(SEE[k]()); view({solid:SEE[k]()}, dir, 1); if (!keep) frame(); if (ready) {bind(); if (bag) bag.mesh.visible = k === 'iho'; paint(now);} A.wake(2);}
+  function show(k, keep) {layer = k; F.dressed = k === 'iho'; if (going) core.ilme = new Set(SEE[k]()); view({solid:SEE[k]()}, dir, 1); if (!keep) frame(); if (ready) {if (!whole()) return begin(); bind(); if (bag) bag.mesh.visible = k === 'iho'; paint(now);} A.wake(2);}
+  /* the numbers are told point by point, so the true shapes must be there: a page opened at this address still draws sketches */
+  const whole = () => [...SEE.iho(), ...SEE[layer]()].every(p => p.m && !p.full && !p.next);
+  function begin() {clearTimeout(waits); if (!going) return; if (!whole()) {late = 'Ladataan…'; waits = setTimeout(begin, 200); return;}
+    try {U.uIlm.value.x = 1; bind(); cutMouth(true); if (!bag) makeBag(); if (bag) bag.mesh.visible = layer === 'iho'; if (calm) settle(-1); paint(now); late = ''; still();} catch (e) {console.warn('ilmeet', e); stopFace(); late = 'Ilmeitä ei voi näyttää tässä laitteessa.'; still();} A.wake(2);}
+  function stopFace() {ready = false; U.uIlm.value.set(0, 0, 0, 0); cutMouth(false); if (bag) bag.mesh.visible = false;}
   const frame = () => A.frame([{box:new T.Box3(new T.Vector3(-.88, 13.95, .2), new T.Vector3(.88, 16.45, 2.1)), to:new T.Vector3(), dom:0}], dir);
   const text = () => {const f = FACES.find(x => x.id === face); return f ? f.t + (f.m ? ` Työtä tekevät eniten ${f.m}.` : '') : 'Oma ilme säätimillä.';};
   const card = () => {
@@ -187,15 +192,14 @@ export function ilmeet({F, A, core, U, P, sys, outer, view, el, chips, button, c
   };
   const still = () => {if (!F.playing) {settle(-1); paintSafe();} const now_ = document.getElementById('now'); if (now_) now_.textContent = info();}; // a stopped face goes to the chosen one at once
   const info = () => late || FACES.find(x => x.id === face)?.n || 'Oma ilme';
-  const paintSafe = () => {if (ready && going) {if (bound !== layer) bind(); paint(now);}};
+  const paintSafe = () => {if (ready && going && !late) {if (bound !== layer) bind(); paint(now);}};
   return {n:'Ilmeet', dir, elava:true, see:() => ({solid:SEE[layer]()}), card, frame, set, CONTROLS, state:{now, goal}, get ready() {return ready;}, sets, get bag() {return bag;}, show,
     on() {
       going = true; layer = 'iho'; F.dressed = true; face = 'ilo'; late = ready ? '' : 'Ladataan…'; for (const c of CONTROLS) {now[c.id] = [0, 0]; speed[c.id] = [0, 0];} set(face); core.ilme = new Set(SEE.iho()); since = 9; blink = 2.2;
-      const go = () => {if (!going) return; U.uIlm.value.x = 1; bind(); cutMouth(true); if (!bag) makeBag(); if (bag) bag.mesh.visible = layer === 'iho'; if (calm) settle(-1); paint(now); late = ''; still(); A.wake(2);};
-      if (ready) go(); else load().then(([j, b]) => {D = decode(j, b); grid = new Grid(D.X, 4); ready = true; go();}).catch(e => {console.warn('ilmeet', e); late = 'Ilmeitä ei saatu ladattua. Yritä uudelleen.'; A.wake(1);});
+      if (ready) begin(); else load().then(([j, b]) => {D = decode(j, b); grid = new Grid(D.X, 4); ready = true; begin();}).catch(e => {console.warn('ilmeet', e); late = 'Ilmeitä ei saatu ladattua. Yritä uudelleen.'; A.wake(1);});
     },
     life(dt) {if (!ready) return; clock += dt; since += dt; hairs(); if (!calm) {if (since > .3 && (blink -= dt) <= 0) {since = 0; blink = 1.5 + Math.random()*4;} if ((turnAt -= dt) <= 0) {turnAt = .5 + Math.random()*1.8; glance = [Math.random()*2 - 1, Math.random()*2 - 1];} for (const i of [0, 1]) look[i] += (glance[i] - look[i])*min(1, dt*28);} settle(dt); paintSafe();},
     at(f) {set(f); settle(-1); since = 9; look = [0, 0]; paintSafe(); A.wake(2);}, blinkAt(s) {since = s; paintSafe(); A.wake(2);},
-    off() {going = false; core.ilme = null; U.uIlm.value.set(0, 0, 0, 0); U.uRyp.value.set(0, 0, 0, 0); cutMouth(false); if (bag) bag.mesh.visible = false; F.dressed = false; for (const k in rows) delete rows[k];},
+    off() {going = false; clearTimeout(waits); core.ilme = null; U.uIlm.value.set(0, 0, 0, 0); U.uRyp.value.set(0, 0, 0, 0); cutMouth(false); if (bag) bag.mesh.visible = false; F.dressed = false; for (const k in rows) delete rows[k];},
     info};
 }
