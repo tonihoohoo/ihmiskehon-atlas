@@ -5,12 +5,14 @@
  "uusi": false,
  "pohja": {
   "tiedot": {
-   "mi": null
+   "mi": null,
+   "r": null
   },
   "muoto": "e4842c9e06b2528b"
  },
  "tiedot": {
-  "mi": "Pintaa on muokattu suonten, hermojen ja siteiden kohdalla yleisen anatomisen tiedon mukaan, joten muokattu kohta on mallinnettu."
+  "mi": "Pintaa on muokattu suonten, hermojen ja siteiden kohdalla yleisen anatomisen tiedon mukaan, joten muokattu kohta on mallinnettu.",
+  "r": "jalkatera"
  },
  "siirto": null,
  "v": 922,
