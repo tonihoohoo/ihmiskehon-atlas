@@ -103,10 +103,10 @@ export function mouth(X, I) { // X: points of the skin round the mouth, I: trian
 
 export function ilmeet({F, A, core, U, P, sys, outer, view, el, chips, button, calm}) {
   let D = null, grid = null, Sk = null, bound = '', tex = null, slots = [], layer = 'iho', face = 'ilo', side = 2, ready = false, late = '', clock = 0, blink = 2, since = 9, look = [0, 0], glance = [0, 0], turnAt = 1, waits = 0, painted = '', bag = null, going = false; const now = {}, goal = {}, speed = {}, dir = [.16, .02, 1], rows = {};
-  const mimic = /occipitofrontalis|corrugator|procerus|orbicularis (oculi|oris)|zygomaticus|risorius|levator (labii|anguli)|depressor (anguli|labii|septi)|mentalis|nasalis|buccinator|masseter|temporalis|platysma/, head = p => p.rc && p.rc.y > 14.35;
+  const mimic = /frontalis|temporoparietalis|sternocleidomastoid|corrugator|procerus|orbicularis (oculi|oris)|zygomaticus|risorius|levator (labii|anguli)|depressor (anguli|labii|septi)|mentalis|nasalis|buccinator|masseter|temporalis|platysma/, head = p => p.rc && p.rc.y > 14.35;
   const teeth = p => p.s === 'tooth' && p.ham === undefined && !/^hammas_|viisaus/.test(p.id), gum = p => /gingiva/.test(p.en), tongue = p => p.n === 'Kieli', lower = p => p.en === 'mandible' || p.en === 'gingiva of lower jaw' || tongue(p) || teeth(p) && /^Alaleuan/.test(p.n), ball = p => p.s === 'sense' && /^(Kovakalvo \(s|Sarveiskalvo|Värikalvo|Mykiö)/.test(p.n);
-  const skull = p => p.s === 'bone' && head(p) && !/vertebra|hyoid|malleus|incus|stapes/.test(p.en), muscle = p => p.s === 'muscle' && mimic.test(p.en) && p.rc?.y > 13.6, mouthful = p => teeth(p) || gum(p) || tongue(p);
-  const SEE = {iho:() => [...P.filter(outer), ...P.filter(mouthful)], lihas:() => P.filter(p => muscle(p) || skull(p) || mouthful(p) || ball(p))};
+  const skull = p => p.s === 'bone' && head(p) && !/vertebra|hyoid|malleus|incus|stapes/.test(p.en), muscle = p => p.s === 'muscle' && mimic.test(p.en) && p.rc?.y > 13.6, mouthful = p => teeth(p) || gum(p) || tongue(p), gristle = p => p.id === 'FMA71704' /* cartilages of the nose */, rest = p => gristle(p) || p.id === 'Zed4e5' || /^(korvarusto|nenaontelo|korva_kaytava|kyynelnysty|puolikuupoimu|kasvot_parotis)_/.test(p.id) || /^(nenanielu|suulaki|FMA46768)$/.test(p.id);
+  const SEE = {iho:() => [...P.filter(outer), ...P.filter(mouthful)], lihas:() => P.filter(p => muscle(p) || skull(p) || mouthful(p) || ball(p) || rest(p))};
   const back = (b, at, a) => {const c = core.c; c.bindBuffer(c.COPY_READ_BUFFER, b); c.getBufferSubData(c.COPY_READ_BUFFER, at, a); c.bindBuffer(c.COPY_READ_BUFFER, null); return a;};
   const points = p => {const raw = back(core.b.v, p.v0*16, new Uint16Array(p.v*8)), X = new Float32Array(p.v*3), k = core.sc/65535; for (let i = 0; i < p.v; i++) {X[i*3] = raw[i*8]*k + core.lo[0]; X[i*3+1] = raw[i*8+2]*k + core.lo[2]; X[i*3+2] = -(raw[i*8+1]*k + core.lo[1]);} return X;}, tris = p => back(core.b.ix, p.i0*4, new Uint32Array(p.f)).map(v => v - p.v0);
 
@@ -120,7 +120,7 @@ export function ilmeet({F, A, core, U, P, sys, outer, view, el, chips, button, c
   }
   function takeMuscles() { // a muscle goes with the skin over it, but where it is fixed on bone it stays with that bone
     const B = P.filter(p => p.m && skull(p)), pts = [], jaw = []; for (const p of B) {const X = points(p), low = p.en === 'mandible'; for (let i = 0; i < X.length; i += 3) if (X[i+2] > 20) {pts.push(X[i], X[i+1], X[i+2]); jaw.push(low);}} const g = new Grid(new Float32Array(pts), 5);
-    return P.filter(p => p.m && muscle(p)).map(p => {const X = points(p), n = p.v, label = new Uint8Array(n), hold = new Float32Array(n), low = new Uint8Array(n); for (let i = 0; i < n; i++) {const x = X[i*3], y = X[i*3+1], z = X[i*3+2]; if (abs(x) < 24 && abs(y - MID) < 18 && z > 150) label[i] = y > MID ? 1 : 2; const [q] = g.near(x, y, z, 1, 12); hold[i] = q ? 1 - ss(.8, 7.5, q[0]) : 0; low[i] = q && jaw[q[1]] ? 1 : 0;}
+    return P.filter(p => p.m && (muscle(p) || gristle(p))).map(p => {const X = points(p), n = p.v, label = new Uint8Array(n), hold = new Float32Array(n), low = new Uint8Array(n); for (let i = 0; i < n; i++) {const x = X[i*3], y = X[i*3+1], z = X[i*3+2]; if (abs(x) < 24 && abs(y - MID) < 18 && z > 150) label[i] = y > MID ? 1 : 2; const [q] = g.near(x, y, z, 1, 12); hold[i] = q ? 1 - ss(.8, 7.5, q[0]) : 0; low[i] = q && jaw[q[1]] ? 1 : 0;}
       if (/orbicularis/.test(p.en)) hold.fill(0); return {p, own:null, X, I:tris(p), label, hold, low, ...spread(D, grid, X, label, 30)};});
   }
   const sets = {};
