@@ -5,6 +5,7 @@
 import * as T from 'three';
 import {COLS, EDGE, HEAD, U, Batch, MARKS} from './ydin.js';
 import {whole} from './muoto.js';
+import {POISSA} from './ihoalueet.js';
 
 export const MUOTO = 2; // version of data/leikkaus.muoto.json that this file reads; the same number is written there by tee_data.sh
 /* opens the data and checks all of it before anything is used: another version, a missing end or runs that do not fill the grid exactly are refused */
@@ -33,13 +34,17 @@ vec3 cells(vec2 x){vec2 n=floor(x),f=x-n,mr=vec2(0.),id=vec2(0.);float md=9.;for
 const PLACE = `varying vec3 vP;uniform vec3 uU,uV;uniform vec4 uWin;void main(){vP=uPl.xyz*uPl.w+uU*(uWin.x+position.x*uWin.z)+uV*(uWin.y+position.y*uWin.w);gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.);}`;
 const LOOKUP = `varying vec3 vP;uniform vec3 uU,uV,uFat;uniform vec4 uWin,uPl;uniform highp sampler2D tI,tP,tQ,tB;uniform float uRest;uniform vec2 uSize;uniform highp sampler3D tF;uniform vec3 uF0,uF1;
 ${NUM}
-${EDGE}uniform float uHole;vec4 PG(float k,int c){return texelFetch(tP,ivec2(c,int((k>uHole?k-uHole:k)-.5)),0);} // k: number of the part + 1
+${EDGE}${POISSA}uniform float uHole,uMm;vec4 PG(float k,int c){return texelFetch(tP,ivec2(c,int((k>uHole?k-uHole:k)-.5)),0);} // k: number of the part + 1
 vec4 Q(float k){int i=int(k-.5);return texelFetch(tQ,ivec2(i&63,i>>6),0)*255.;}
 vec3 back(vec3 x,int g){vec4 a=texelFetch(tB,ivec2(g*3,0),0),b=texelFetch(tB,ivec2(g*3+1,0),0),c=texelFetch(tB,ivec2(g*3+2,0),0);x-=vec3(a.w,b.w,c.w);return a.xyz*x.x+b.xyz*x.y+c.xyz*x.z;} // from the pose back to the scanned body with bone g
 vec3 rest(float k,float fl){vec3 x=vP-PG(k,0).xyz;return (uRest>.5||fl>1.5?x:back(x,int(Q(k).w+.5)))*100.;}
 vec2 field(vec3 R){if(uRest<.5){int g[5]=int[5](8,7,6,3,0);float z[6]=float[6](1720.,1440.,1385.,1130.,950.,780.);bool ok=false;for(int i=0;i<5;i++){vec3 q=back(R*.01,g[i])*100.;if(q.y<=z[i]&&q.y>z[i+1]&&abs(q.x)<185.&&q.z>-60.&&q.z<240.){R=q;ok=true;break;}}if(!ok)return vec2(0.);} // the open spaces are all in the head and the trunk, which move with their bones
   return textureLod(tF,(vec3(R.x,-R.z,R.y)-uF0)*uF1,0.).rg;} // x: a space that stays open, y: fat among the organs and muscles
-bool bare(float k,float fl,vec3 R){if(k<.5||fl<.5)return true;if(fl<1.5)return uRaj.x>.5&&past(PG(k,12),R.y,28.);vec2 f=field(R);return f.x>.5||(f.y>.5?uFat.y:uFat.x)<.5;}
+float gW=.5;vec3 gR=vec3(0.); // the share of the arm (ihoalueet.js) and the place of the point in the scanned pose, for the hidden areas of the skin
+bool fatty(float k){float h=Q(k).z;return h>3.5&&h<4.5;}
+vec3 home(float k,float fl,vec3 R){gW=.5;if((uAlu.x|uAlu.y|uAlu.z|uAlu.w)==0||fl<1.5&&!fatty(k)||uRest>.5&&(R.y<1090.||R.y>1290.||abs(abs(R.x)-157.)>40.))return R; // in a bent body, and in the fold under the arm, the fat does not tell which bone it follows: the nearest part that is neither skin nor fat does
+  vec2 t=((vec2(dot(vP,uU),dot(vP,uV))-uWin.xy)/uWin.zw*.5+.5)*uSize;ivec2 M=ivec2(uSize)-1;float r=2.;for(int j=0;j<6;j++){for(int i=0;i<8;i++){float w=float(i)*.7854+float(j)*.39;vec4 q=texelFetch(tI,clamp(ivec2(t+vec2(cos(w),sin(w))*r*uMm),ivec2(0),M),0);float n=num(q),f=floor(q.z*255.+.5);if(n>.5&&f>.5&&f<1.5&&!fatty(n)){f=floor(Q(n).w+.5);gW=f>10.5&&f<29.5||f>36.5&&f<55.5?1.:0.;return uRest>.5?R:rest(n,1.);}}r*=1.9;}return R;}
+bool bare(float k,float fl,vec3 R){if(k<.5||fl<.5)return true;if(fl<1.5)return uRaj.x>.5&&past(PG(k,12),R.y,28.)||(uAlu.y|uAlu.w)!=0&&fatty(k)&&poissa(gR,gW,uAlu.y,uAlu.w);vec2 f=field(R);return f.x>.5||(f.y>.5?uFat.y:uFat.x)<.5||f.y<=.5&&poissa(gR,gW,uAlu.y,uAlu.w);}
 `;
 // the cerebellum: fissures between its leaves and the fine folds at the edge. The leaves are the same as in its white matter mesh (kaavamainen)
 const FOLIA = `vec3 folia(vec3 R,float dp,vec3 cc){float X=min(abs(R.x),46.),y=-R.z-((-60.0584)*1.+(-0.0568737)*X+(0.0021405)*X*X+(-8.86161e-06)*X*X*X),z=R.y-((1525.37)*1.+(-0.480796)*X+(0.00503053)*X*X+(7.44358e-05)*X*X*X),Rl=max(6.,(20.5496)*1.+(0.17525)*X+(-0.0108656)*X*X+(3.92284e-05)*X*X*X),r=length(vec2(y,z))+1e-4,t=atan(z,y),px=length(fwidth(R)),wob=.10*sin(r/5.+(R.x-(-53.36367889121387))/13.),dw=99.,df=99.,q0=0.;float th[10]=float[10](-2.648,-2.267,-1.507,-0.945,-0.328,0.295,0.816,1.516,2.096,2.916);
@@ -56,7 +61,7 @@ vec3 paint(float k,vec2 fl,vec3 R,float dp){ // fl: 1 a part or 2 fat, kind of t
   if(hollow>4.5)return uB*uB*.7*(.92+.16*c1); // blood in a vessel that has a wall of its own
   if(fl.x>1.5||hollow>3.5){bool own=hollow>3.5&&fl.x<1.5;vec2 f=own?vec2(0.):field(R),pq=vec2(dot(vP,uU),dot(vP,uV))*100.;vec3 a=mix(vec3(.80,.60,.30),vec3(.90,.74,.46),c2),b=mix(vec3(.76,.47,.16),vec3(.88,.62,.26),c2);
     float px=length(fwidth(pq)),w=max(.045,px*.075);vec3 lo=cells(pq*vec2(.125)+(vec2(vn(T*.13),vn(T*.13+19.))-.5)*1.1); // lobules 5-10 mm across, thin pale walls of connective tissue between them (kaavamainen)
-    vec3 c=mix(a,b,smoothstep(.35,.65,f.y))*(.86+.28*c1)*(1.+.10*(lo.y-.5));c=mix(c,vec3(.93,.86,.72),(1.-smoothstep(w*.35,w*1.2,lo.x))*.55*min(1.,.06/w));return own?c:mix(t1.rgb*vec3(1.05,.90,.84),c,smoothstep(1.3,2.3,dp+(c1-.5)*.5));} // and the skin itself about 2 mm thick
+    vec3 c=mix(a,b,smoothstep(.35,.65,f.y))*(.86+.28*c1)*(1.+.10*(lo.y-.5));c=mix(c,vec3(.93,.86,.72),(1.-smoothstep(w*.35,w*1.2,lo.x))*.55*min(1.,.06/w));return own||poissa(gR,gW,uAlu.x,uAlu.z)?c:mix(t1.rgb*vec3(1.05,.90,.84),c,smoothstep(1.3,2.3,dp+(c1-.5)*.5));} // and the skin itself about 2 mm thick
   vec3 base=t1.rgb;
   if(uSev>0.){vec4 s1=PG(k,9),s3=PG(k,11);if(s1.a>0.&&s3.y<=s3.x)base=mix(base,s1.rgb*(.62+.45*vn(R*.085+4.)+.35*vn(R*.33)),uSev*min(1.,s1.a));}
   vec3 cc=mix(base,uB,.5);
@@ -82,7 +87,7 @@ vec3 paint(float k,vec2 fl,vec3 R,float dp){ // fl: 1 a part or 2 fat, kind of t
 void main(){vec2 t=((vec2(dot(vP,uU),dot(vP,uV))-uWin.xy)/uWin.zw*.5+.5)*uSize-.5,b=floor(t),w=max(fwidth(t),vec2(1e-3)),f=clamp((t-b-.5)/min(w,1.)+.5,0.,1.);ivec2 B=ivec2(b),M=ivec2(uSize)-1; // the four texels around the point: the edge between two parts is mixed over one pixel
   vec4 c[4];float n[4],g[4];float W[4]=float[4]((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y);for(int i=0;i<4;i++){c[i]=texelFetch(tI,clamp(B+ivec2(i&1,i>>1),ivec2(0),M),0);n[i]=num(c[i]);}
   int a=0,e=-1;for(int i=0;i<4;i++){g[i]=0.;for(int j=0;j<4;j++)if(n[j]==n[i])g[i]+=W[j];if(g[i]>g[a]+1e-4)a=i;}for(int i=0;i<4;i++)if(n[i]!=n[a]&&g[i]>.02&&(e<0||g[i]>g[e]))e=i;
-  vec2 fa=vec2(floor(c[a].z*255.+.5),floor(c[a].w*255.+.5));vec3 R=rest(max(n[a],1.),fa.x);if(bare(n[a],fa.x,R)){ // open. A slit narrower than about two pixels is closed by its neighbours, otherwise a small picture is full of dark grains
+  vec2 fa=vec2(floor(c[a].z*255.+.5),floor(c[a].w*255.+.5));vec3 R=rest(max(n[a],1.),fa.x);gR=home(max(n[a],1.),fa.x,R);if(bare(n[a],fa.x,R)){ // open. A slit narrower than about two pixels is closed by its neighbours, otherwise a small picture is full of dark grains
     int near=0;vec4 cn=c[a];for(int i=0;i<8;i++){float w=float(i)*.7854;vec4 q=texelFetch(tI,clamp(ivec2(round(t+vec2(cos(w),sin(w))*1.6)),ivec2(0),M),0);float k=num(q),f1=floor(q.z*255.+.5);if(f1>.5&&!bare(k,f1,R)){near++;if(cn==c[a]||q==cn)cn=q;}}
     if(near<5)discard;c[a]=cn;n[a]=num(cn);fa=vec2(floor(cn.z*255.+.5),floor(cn.w*255.+.5));R=rest(max(n[a],1.),fa.x);e=-1;}
   float dis=uDis[int(PG(n[a],5).x+.5)];if(dis>0.&&fa.x<1.5&&R.y/1685.>1.25-dis*1.5+(vn(R*.055)-.5)*.3)discard;
@@ -127,7 +132,7 @@ export class Cutface {
     const sq = new T.PlaneGeometry(2, 2), show = (o, scene, order) => {const m = new T.Mesh(sq, o); m.frustumCulled = false; m.matrixAutoUpdate = false; m.visible = false; m.renderOrder = order; scene.add(m); return m;}, V = 'uniform vec4 uPl;' + PLACE;
     this.face = show(mat({toneMapped:true, vertexShader:V, fragmentShader:LOOKUP + PAINT}), core.scene, -10); // first of all: what lies behind the cut face is never shaded
     this.hit = show(mat({side:T.DoubleSide, blending:T.NoBlending, vertexShader:V, fragmentShader:LOOKUP + `uniform int uWhat;vec2 pk(float v){v=clamp(v,0.,1.)*65535.;float h=floor(v/256.);return vec2(h,floor(v-h*256.+.5))/255.;}
-      void main(){vec2 t=((vec2(dot(vP,uU),dot(vP,uV))-uWin.xy)/uWin.zw*.5+.5)*uSize;vec4 c=texelFetch(tI,clamp(ivec2(t),ivec2(0),ivec2(uSize)-1),0);float k=num(c),fl=floor(c.z*255.+.5);vec3 R=rest(max(k,1.),fl);if(bare(k,fl,R))discard;vec3 r=(R+vec3(1000.,200.,1000.))/2200.;
+      void main(){vec2 t=((vec2(dot(vP,uU),dot(vP,uV))-uWin.xy)/uWin.zw*.5+.5)*uSize;vec4 c=texelFetch(tI,clamp(ivec2(t),ivec2(0),ivec2(uSize)-1),0);float k=num(c),fl=floor(c.z*255.+.5);vec3 R=rest(max(k,1.),fl);gR=home(max(k,1.),fl,R);if(bare(k,fl,R))discard;vec3 r=(R+vec3(1000.,200.,1000.))/2200.;
         gl_FragColor=fl>1.5?vec4(0.):uWhat==4?vec4(pk(log2(1./gl_FragCoord.w/.05)/13.),0.,1.):uWhat==0?vec4(pk(k/65535.),0.,1.):uWhat==1?vec4(pk(r.x),pk(r.y)):vec4(pk(r.z),0.,1.);}`}), core.pickS, 0); this.hit.material.uniforms.uWhat = core.pickB.material.uniforms.uWhat;
     P.forEach(p => {p.lr = 1 + ({muscle:0, bone:1, cart:2, lig:2, artery:3, vein:4, nervep:5}[p.s] ?? 6); /* round, until the file tells better */});
     this.win = null; this.sig = ''; this.L = []; if (!later) this.join();
@@ -154,7 +159,7 @@ export class Cutface {
     chosen.uniforms.uTaa = this.un.uTaa; chosen.vertexShader = deeper(chosen.vertexShader, 'PT(6).x>8.5&&PT(6).x<9.5', '(viewMatrix*vec4(gP,1.))'); chosen.needsUpdate = true;
     const c = this.core, slices = c.slices, gather = c.gather, pick = c.pick, b = new T.Box3();
     c.slices = () => {const s = slices.call(c); for (let k = 0; k < 5; k++) for (const m of [s[k].material, s[k].calm, s[k].plain]) if (m) {m.userData.side ??= m.side; const side = !this.ok || U.uCut.value > 1.5 ? m.userData.side : T.FrontSide; /* a plane fixed to a disease is still painted by the surfaces themselves */ if (m.side !== side) {m.side = side; m.needsUpdate = true;}} for (const m of [0, 1].flatMap(k => [s[k].material, s[k].calm, s[k].plain])) if (m && !m.userData.taa) {m.userData.taa = 1; const f = m.onBeforeCompile, key = m.customProgramCacheKey; m.onBeforeCompile = (q, r) => {f.call(m, q, r); q.uniforms.uTaa = this.un.uTaa; q.vertexShader = deeper(q.vertexShader, 'KIND==1', 'mvPosition');}; m.customProgramCacheKey = () => key.call(m) + 'taa'; m.needsUpdate = true;} return s;}; // no more insides of the far walls; muscles, vessels and nerves can be set a little deeper
-    c.gather = (cam, st, fading) => {this.L.length = 0; this.on = this.ok && U.uCut.value > .5 && U.uCut.value < 1.5; const S = this.skin ||= c.P.find(p => p.en === 'skin'), whole = this.on && this.fat[0] && this.fat[1] && S && st(S) === 2; this.un.uTaa.value = whole ? c.posed ? .12 : .03 : 0; // whole skin and a full cut face: what they hide between them is left out, and a muscle that swells through the skin stays under it
+    c.gather = (cam, st, fading) => {this.L.length = 0; this.on = this.ok && U.uCut.value > .5 && U.uCut.value < 1.5; const S = this.skin ||= c.P.find(p => p.en === 'skin'), whole = this.on && this.fat[0] && this.fat[1] && S && st(S) === 2 && !c.aukko; this.un.uTaa.value = whole ? c.posed ? .12 : .03 : 0; // whole skin and a full cut face: what they hide between them is left out, and a muscle that swells through the skin stays under it
       const near = p => p.s === 'skin' || p.kind === 4 || p.hot || p.out || p.s === 'heart' || p.s === 'nerve' || p.s === 'tooth' || p.rbox?.max.y > 13.9 || !c.side(p, b.copy(p.box).translate(p.off)), r = gather.call(c, cam, whole ? p => {if (!p.m || near(p)) return st(p); c.unseen.add(p); return 0;} : st, fading); if (this.on) for (const p of c.P) {if (!p.m || p.kind === 4) continue; b.copy(p.box).translate(p.off); if (c.bulge) b.expandByScalar(c.bulge); if (c.side(p, b) || Math.abs(U.uPl.value.x) > .9 && (p.en === 'falx cerebri' || p.en === 'cerebrospinal fluid' && Math.abs(U.uPl.value.w/U.uPl.value.x + .0065) < .02)) continue; /* a cut along the midline runs in the gap between the halves of the brain: the falx and the fluid there would hide them */ const s = st(p) || (fading(p) ? 2 : 0); if (s || this.field) this.L.push(p, s, b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z);} this.finish(cam, c.fr); return r;};
     c.pick = (cam, x, y, ok, rest) => {c.pickC.material.uniforms.uBack.value = this.ok && U.uCut.value < 1.5 ? 0 : 1; /* as in slices */ if (!this.on) return pick.call(c, cam, x, y, ok, rest); this.hit.visible = this.face.visible; let o = pick.call(c, cam, x, y, ok, rest); this.hit.visible = false; if (o && !(o.p && ok(o.p))) o = pick.call(c, cam, x, y, ok, rest); return o;};
   }

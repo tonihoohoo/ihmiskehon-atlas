@@ -3,6 +3,7 @@
 import {whole} from './muoto.js';
 import * as T from 'three';
 import {HEAD, INSAT, U, vert} from './ydin.js';
+import {POISSA} from './ihoalueet.js';
 
 let made = null;
 export const wear = core => made ||= sew(core).catch(e => {made = null; throw e;}); // fetched once, the first time the shorts are needed; a failed fetch can be tried again
@@ -17,8 +18,8 @@ async function sew(core) {
   // the body composition is measured on the skin, whose field changes abruptly round the groin: there the cloth takes the mean of its surroundings, or two dents show on a heavy body
   const even = s => {const i = s.lastIndexOf('void body('); return s.slice(0, i) + `vec4 kehv(vec3 q,float s){float r=24.*(1.-smoothstep(60.,110.,abs(q.x)))*(1.-smoothstep(810.,880.,q.y))*smoothstep(600.,680.,q.y)*smoothstep(40.,90.,q.z);vec4 a=keh(q,s);if(r<.5)return a;
   for(int i=0;i<12;i++){float t=float(i)*.5236;a+=keh(q+vec3(cos(t),sin(t),0.)*r*(i%2==0?1.:.5),s);}return a/13.;}\n` + s.slice(i).replaceAll('keh(', 'kehv(');};
-  const own = s => even(s).replace('if(sk&&uAn.y>0.', 'if(false&&uAn.y>0.').replaceAll('lie(p,n,q,th);', '').replace('127.*uAge2.y*ageF(q);', '127.*uAge2.y*ageF(q)+n*3.*max(uAgeW.x,min(uAgeW.y,1.));').replace('p+=n*relief(q,limb());', '{float lw=min(uRel.x*1.5,1.);p+=n*(relief(q,limb())+1.5*lw*smoothstep(895.,940.,q.y));p.y=mix(p.y,q.y,lw*smoothstep(870.,930.,q.y));}'), /* lie() turns the outer genitals of a seated body, and cut a step and a hollow into the cloth; an aged belly needs 3 mm more room; the waistband of a lean man stays level when the flanks above it lose their fat */ gone = 'if(insat(vW)||uCut>.5&&dot(vW,uPl.xyz)>uPl.w||uDis[0]>0.&&vRest.y/1685.>1.25-uDis[0]*1.5)discard;'; // cut and faded in with the skin
-  const VARY = 'centroid varying vec3 vRest,vW;centroid varying vec4 vAF;uniform float uCut,uDis[16];uniform vec4 uPl;uniform highp sampler3D tN;\n' + INSAT;
+  const own = s => even(s).replace('if(sk&&uAn.y>0.', 'if(false&&uAn.y>0.').replaceAll('lie(p,n,q,th);', '').replace('127.*uAge2.y*ageF(q);', '127.*uAge2.y*ageF(q)+n*3.*max(uAgeW.x,min(uAgeW.y,1.));').replace('p+=n*relief(q,limb());', '{float lw=min(uRel.x*1.5,1.);p+=n*(relief(q,limb())+1.5*lw*smoothstep(895.,940.,q.y));p.y=mix(p.y,q.y,lw*smoothstep(870.,930.,q.y));}'), /* lie() turns the outer genitals of a seated body, and cut a step and a hollow into the cloth; an aged belly needs 3 mm more room; the waistband of a lean man stays level when the flanks above it lose their fat */ gone = 'if(insat(vW)||poissa(vRest,vKas,uAlu.x,uAlu.z)||uCut>.5&&dot(vW,uPl.xyz)>uPl.w||uDis[0]>0.&&vRest.y/1685.>1.25-uDis[0]*1.5)discard;'; // cut and faded in with the skin
+  const VARY = 'varying float vKas;centroid varying vec3 vRest,vW;centroid varying vec4 vAF;uniform float uCut,uDis[16];uniform vec4 uPl;uniform vec2 uRaj;uniform highp sampler3D tN;\n' + INSAT + POISSA;
   const mat = new T.MeshStandardMaterial({roughness:.92, metalness:0, side:T.DoubleSide}); mat.onBeforeCompile = s => {
     Object.assign(s.uniforms, U); s.vertexShader = '#define VAATE\n' + own(vert(s.vertexShader)); // VAATE: in a cut the cloth is drawn a little nearer, so that a bent muscle does not show through it
     s.fragmentShader = (VARY + `float vn(vec3 x){vec3 i=floor(x),f=x-i;return texture(tN,(i+f*f*(3.-2.*f)+.5)/64.).r;}
