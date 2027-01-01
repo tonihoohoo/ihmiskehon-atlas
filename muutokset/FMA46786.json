@@ -1,0 +1,20 @@
+{
+ "muoto": 1,
+ "id": "FMA46786",
+ "nimi": "Silmän kehälihas, silmäkuoppaosa L",
+ "uusi": false,
+ "pohja": {
+  "tiedot": {
+   "n": "Silmän kehälihas, luomiosa",
+   "l": "M. orbicularis oculi, pars palpebralis",
+   "d": "Räpäyttää silmää.",
+   "en": "palpebral part of left orbicularis oculi"
+  }
+ },
+ "tiedot": {
+  "n": "Silmän kehälihas, silmäkuoppaosa",
+  "l": "M. orbicularis oculi, pars orbitalis",
+  "d": "Puristaa silmän tiukasti kiinni.",
+  "en": "orbital part of left orbicularis oculi"
+ }
+}

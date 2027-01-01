@@ -1,13 +1,13 @@
 # The capsule of a finger joint is drawn again as a whole sleeve (issue 226): RAW=raw/ python3 tyokalut/luut/kapseli.py ulos/ id …
-# The old capsule gives the outline and the place of both ends; holes and slits close, and the sleeve always covers the two bones and their cartilage by PEITE mm. Between the ends the wall is at most SEINA mm thick, at the ends it reaches the bone.
-# What lies on the sleeve presses it in softly, at most PAINA mm. The capsules in the model were made with the defaults, the middle joint of the index finger with VAHIN=.15 PAINA=.9.
+# The old capsule gives the outline and the place of both ends; holes and slits close, and the sleeve always covers the two bones and their cartilage by PEITE mm. The wall is one layer from the bone, IRTI mm off it, to the outer face, at least POHJA mm thick.
+# What lies on the sleeve presses it in softly, at most PAINA mm, and nothing of the sleeve stays above a tendon, ligament, vessel or nerve. The capsules in the model were made with the defaults, sormi3_karki_kapseli_R and sormi2_tyvi_kapseli_R with VALI=.27 KOLMIOITA=3000.
 # The thickness is our own choice from general anatomy, not a measurement. Look at each part afterwards alone, beside its ligaments and with the finger bent.
-import sys, os, json, numpy as np, igl
+import sys, os, json, numpy as np, igl, trimesh
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 from vaista import K, mesh
-COVER, WALL, THIN, SOFT, H, GAP, LEAST, PRESS = (float(os.environ.get(k, d)) for k, d in (('PEITE', .45), ('SEINA', .8), ('OHUIN', .6), ('SILEYS', .2), ('RUUTU', .2), ('VALI', .1), ('VAHIN', .35), ('PAINA', .6)))
-FACES = int(os.environ.get('KOLMIOITA', 1400)); SECT = 48; BEND = 2.5
+COVER, THIN, SOFT, H, GAP, LEAST, PRESS = (float(os.environ.get(k, d)) for k, d in (('PEITE', .6), ('OHUIN', .6), ('SILEYS', .2), ('RUUTU', .15), ('VALI', .15), ('VAHIN', .4), ('PAINA', 1)))
+FACES = int(os.environ.get('KOLMIOITA', 2200)); SECT = 48; BEND = 2.5; FLOOR = float(os.environ.get('POHJA', .35)); OFF = float(os.environ.get('IRTI', .05))
 def sd(P, X, F): d = igl.point_mesh_squared_distance(P, X, F)[0]**.5; return np.where(np.abs(igl.fast_winding_number(X, F, P)) > .5, -d, d)
 def signed(inside): return (nd.distance_transform_edt(~inside) - nd.distance_transform_edt(inside))*H
 def closed(f, r): g = signed(f < 0) - r; return signed(g >= 0) - r # the body inside: swollen by r, then shrunk again, > 0 inside
@@ -38,11 +38,17 @@ def draw(i):
         if not m.any(): continue
         k = np.flatnonzero(((np.abs(solid) < 1) & (span < .6)).ravel()); e = sd(P[k], A, B); rest.reshape(-1)[k] = np.minimum(rest.reshape(-1)[k], e)
     solid = np.minimum(solid, -closed(bone, 2.2) - COVER); solid += nd.gaussian_filter(np.clip(GAP - rest - solid, 0, PRESS), .5/H); solid = np.minimum(solid, -closed(bone, 2.2) - LEAST) # never closer to the bone than COVER, under a neighbour LEAST; a neighbour presses it in softly, at most PRESS mm
-    solid = nd.gaussian_filter(solid, .2/H); wall = WALL + np.clip((span + 1.6)/1.6, 0, 1)*1.5; s = np.maximum(np.maximum(solid, -solid - wall), np.maximum(span, -bone - .35)); s = nd.gaussian_filter(s, SOFT/H)
+    solid = nd.gaussian_filter(solid, .2/H); skin = -closed(bone, 2.2)
+    g = np.stack(np.gradient(nd.gaussian_filter(skin, .3/H), H), -1).reshape(-1, 3); g /= np.maximum(np.linalg.norm(g, axis=1), 1e-6)[:, None]; k = np.flatnonzero(((skin > 0) & (skin < 3) & (span < .6)).ravel()); foot = P[k] - g[k]*(skin.ravel()[k] - .02)[:, None]; most = np.full(len(k), 9.)
+    for j in near(i, ('lig', 'artery', 'vein', 'nervep', 'muscle'), 0):
+        if j == i: continue
+        A, B, _ = mesh(j); hit, ray, _ = trimesh.Trimesh(A.astype(float), B, process=False).ray.intersects_location(foot, g[k], multiple_hits=False); np.minimum.at(most, ray, np.linalg.norm(hit - foot[ray], axis=1))
+    roof = np.full(n, -9.); roof.reshape(-1)[k] = skin.ravel()[k] - most + GAP; roof = nd.maximum_filter(np.clip(roof, -.4, 1), 3); solid = np.maximum(solid, nd.gaussian_filter(roof, .1/H)) # nothing of the sleeve lies above a tendon, ligament, vessel or nerve
+    solid = np.minimum(solid, skin - OFF - FLOOR); s = np.maximum(nd.gaussian_filter(np.maximum(solid, span), SOFT/H), OFF - skin) # one whole layer from the bone to the outer face, at least FLOOR mm, so that no pinhole is left where a neighbour presses; it lies on the bone, not in it
     V, B = igl.marching_cubes(s.transpose(2, 1, 0).ravel(), G.transpose(2, 1, 0, 3).reshape(-1, 3), int(n[0]), int(n[1]), int(n[2]), 0.)[:2]; V, B = np.ascontiguousarray(V, float), np.ascontiguousarray(B, np.int64)
     if np.einsum('ij,ij->', np.cross(V[B[:, 0]], V[B[:, 1]]), V[B[:, 2]]) < 0: B = B[:, ::-1]
     g = igl.connected_components(igl.adjacency_matrix(B))[1]; a, B = np.unique(B[g[B[:, 0]] == np.bincount(g).argmax()], return_inverse=True); V, B = V[a], np.ascontiguousarray(B.reshape(-1, 3), np.int64)
-    R = [z for z in igl.qslim(V, B, FACES) if getattr(z, 'ndim', 0) == 2]; return np.ascontiguousarray(R[0], float), np.ascontiguousarray(R[1], np.int64), X, F, two, bone, lo
+    R = [z for z in igl.qslim(V, B, FACES) if getattr(z, 'ndim', 0) == 2]; return np.ascontiguousarray(R[0], float), np.ascontiguousarray(R[1], np.int64), X, F, two
 def weights(i, Y): # mixed from the corners of the old triangle, so that the sleeve bends evenly
     v, f, w = K.v(i).astype(float), K.f(i).astype(np.int64), K.w(i); _, t, q = igl.point_mesh_squared_distance(Y, v, f); T = v[f[t]]; e = np.stack([T[:, 0] - T[:, 2], T[:, 1] - T[:, 2]], 2); ab = np.einsum('nij,nj->ni', np.linalg.pinv(e), q - T[:, 2]); ab = np.clip(np.c_[ab, 1 - ab.sum(1)], 0, 1); out = np.zeros((len(Y), 8), np.uint8)
     for n in range(len(Y)):
@@ -65,8 +71,8 @@ def hinge(i, Y, two): # the middle and the end joint bend a lot: over each bone 
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     for i in sys.argv[2:]:
-        Y, G, X, F, two, _, _ = draw(i); N = np.nan_to_num(np.array(igl.per_vertex_normals(Y, G))); ov, r0 = K.v(i), K.r(i); on = np.ascontiguousarray(r0[:, 8:11]).view(np.int8)/127.; r = r0[cKDTree(ov).query(Y)[1]].copy(); m = min(10, len(ov)); d, j = cKDTree(ov).query(Y, k=m)
+        Y, G, X, F, two = draw(i); N = np.nan_to_num(np.array(igl.per_vertex_normals(Y, G))); ov, r0 = K.v(i), K.r(i); on = np.ascontiguousarray(r0[:, 8:11]).view(np.int8)/127.; r = r0[cKDTree(ov).query(Y)[1]].copy(); m = min(10, len(ov)); d, j = cKDTree(ov).query(Y, k=m)
         g = (np.einsum('nkj,nj->nk', on[j], N) > .3)/(d + .5) + 1e-6; g /= g.sum(1)[:, None]; r[:, 6:8] = np.round(np.einsum('nk,nkj->nj', g, r0[j][:, :, 6:8].astype(float))).astype(np.uint8) # the light comes from the old corners that face the same way
         r[:, :6] = np.round((Y - K.lo)/K.sc*65535).astype('<u2').view(np.uint8).reshape(-1, 6); r[:, 8:11] = np.round(N*127).astype(np.int8).view(np.uint8)
-        d, e = igl.point_mesh_squared_distance(X, Y, G)[0]**.5, igl.point_mesh_squared_distance(Y, X, F)[0]**.5; json.dump(dict(id=i, V=Y.round(4).ravel().tolist(), raw=r.ravel().tolist(), W=(weights(i, Y) if 'tyvinivel' in K.P[i]['n'] else hinge(i, Y, two)).ravel().tolist(), F=G.ravel().tolist(), virhe=[.03, .4], t={}), open(os.path.join(out, i + '.json'), 'w'))
+        d, e = igl.point_mesh_squared_distance(X, Y, G)[0]**.5, igl.point_mesh_squared_distance(Y, X, F)[0]**.5; json.dump(dict(id=i, V=Y.round(4).ravel().tolist(), raw=r.ravel().tolist(), W=(weights(i, Y) if 'tyvinivel' in K.P[i]['n'] else hinge(i, Y, two)).ravel().tolist(), F=G.ravel().tolist(), virhe=[0, .4], t={}), open(os.path.join(out, i + '.json'), 'w'))
         E = len(igl.edges(G)); print(i, '/'.join(K.P[j]['n'] for j in two), '| kulmia %d, Euler %d, vanha uudesta enintään %.1f, uusi vanhasta %.1f mm' % (len(Y), len(Y) - E + len(G), d.max(), e.max()), flush=True)
