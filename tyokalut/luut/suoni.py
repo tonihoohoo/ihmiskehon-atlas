@@ -1,5 +1,5 @@
 # A vessel or nerve network drawn as one natural whole (issue 182): RAW=raw/ python3 tyokalut/luut/suoni.py ulos/ id …
-# The course and the thickness come from the old surface (pyorista.py). Loose stretches go on along their own bend into the next one, two stretches that meet become one way, branches melt into each other with a rounded crotch, and free ends run out thin. No straight pipes, no caps, no rims. MUTKA=45 also rounds corners sharper than that many degrees.
+# The course and the thickness come from the old surface (pyorista.py). Loose stretches go on along their own bend into the next one, two stretches that meet become one way, branches melt into each other with a rounded crotch, and free ends run out thin. No straight pipes, no caps, no rims. MUTKA=45 also rounds corners sharper than that many degrees. LAVEA=12 calms a zigzag course into one sweep (mm), and OHI="id,id" then lifts it out of those muscles.
 # The shape is the surface of a field: the distance to each way, softly joined where ways meet. Computed from the model itself, the joints follow general anatomy; nothing is measured from people.
 import sys, os, re, numpy as np, igl, manifold3d as m3
 from scipy.spatial import cKDTree
@@ -133,6 +133,25 @@ def soften(W, top=float(os.environ.get('MUTKA') or 55)): # sharp corners and hai
                 l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(x, axis=0), axis=1))]; l = l if g == 0 else l[-1] - l; x += mv*np.clip(1 - l/max(8, 4*dist), 0, 1)[:, None]**2
         W[i] = even(p, q)
     return W, note
+def calm(W, s=float(os.environ.get('LAVEA') or 0)): # a way that zigzags becomes one wide sweep: the course is averaged over this many mm, the ends stay and the branches come along
+    from scipy.ndimage import gaussian_filter1d as G1
+    O = [even(p, q, .5) for p, q in W]; N = []
+    for p, q in O:
+        t = np.linspace(0, 1, len(p))[:, None]; line = p[0] + t*(p[-1] - p[0]); n = len(p); d = p - line; d = np.vstack([-d[:0:-1], d, -d[-2::-1]]); c = line + G1(d, s/.5, axis=0, mode='nearest')[n - 1:2*n - 1]; l = np.arange(n)*.5; w = np.clip(np.minimum(l, l[::-1])/(2*s), 0, 1); N.append(p + (w*w*(3 - 2*w))[:, None]*(c - p)) # the joint at the end keeps its direction
+    walls = [(K.v(k).astype(float), K.f(k).astype(np.int64)) for k in filter(None, os.environ.get('OHI', '').split(','))]
+    for i, (p, q) in enumerate(O): # a superficial vessel lies on the muscles and not in them (OHI): it rises out in a long low arc
+        if not walls: break
+        sk = next(k for k, v in K.P.items() if v['n'] == os.environ.get('IHO', 'Iho') and len(K.v(k))); S = K.v(sk).astype(float); c = igl.point_mesh_squared_distance(N[i], S, K.f(sk).astype(np.int64)); u = c[2] - N[i]; u = G1(u/(np.linalg.norm(u, axis=1, keepdims=True) + 1e-6), 2*s, axis=0, mode='nearest'); u /= np.linalg.norm(u, axis=1, keepdims=True); room = np.maximum(0, c[0]**.5 - q - float(os.environ.get("IHOSTA", 5))); h = np.zeros(len(p)); l = np.arange(len(p))*.5; w = np.clip(np.minimum(l, l[::-1])/(2*s), 0, 1); end = w*w*(3 - 2*w)
+        for _ in range(60):
+            need = np.max([np.maximum(0, .8*q - igl.signed_distance(N[i] + h[:, None]*u, V, F)[0]) for V, F in walls], 0)
+            if need.max() < .1: break
+            h = np.minimum(h + G1(need, s/.5, mode='nearest'), room)*end
+        h = G1(h, s/1, mode='nearest')*end; print('  nousee', h.max().round(1)); N[i] = N[i] + h[:, None]*u
+    for i, (p, q) in enumerate(O): # an end that lies on another way follows it
+        for e in (0, -1):
+            b = min(((np.linalg.norm(O[j][0] - p[e], axis=1).min(), j) for j in range(len(O)) if j != i), default=(9, 0))
+            if b[0] < .3: k = np.linalg.norm(O[b[1]][0] - p[e], axis=1).argmin(); m = N[b[1]][k] - O[b[1]][0][k]; l = np.arange(len(p))*.5; l = l if e == 0 else l[::-1]; N[i] = N[i] + np.exp(-(l/max(4, 2*s))**2)[:, None]*m
+    return [even(x, q) for x, (_, q) in zip(N, O)]
 EI = os.environ.get('EI') # names of the vessels that this one does not belong to
 STUB = 9. # mm
 ROADS = {} # the ways of the parts next to this one
@@ -161,5 +180,5 @@ if __name__ == '__main__':
     for i in sys.argv[2:]:
         W = read(i)
         for a in filter(None, os.environ.get('POIS', '').split(';')): c = np.array(a.split(','), float); k = min(range(len(W)), key=lambda w: min(np.linalg.norm(W[w][0][e] - c) for e in (0, -1))); print('pois', W[k][0][0].round(), W[k][0][-1].round()); W.pop(k) # a way that does not belong here: a point at its free end
-        W, note = weave(W); W, bent = soften(W) if os.environ.get('MUTKA') else (W, []); print(i, 'mutkat', bent); W, more = ends(W, i); print(i, 'seuraavaan osaan', more); Y, G = field(W); vol = np.einsum('ij,ij->i', Y[G[:, 0]], np.cross(Y[G[:, 1]], Y[G[:, 2]])).sum(); G = G[:, ::-1] if vol < 0 else G; print(len(W), 'kulkua', len(G), 'kolmiota, liitoksia', len(note), 'pisimmät', sorted(note, key=lambda a: -a[2])[:6], flush=True)
+        W, note = weave(W); W, bent = soften(W) if os.environ.get('MUTKA') else (W, []); W = calm(W) if os.environ.get('LAVEA') else W; print(i, 'mutkat', bent); W, more = ends(W, i); print(i, 'seuraavaan osaan', more); Y, G = field(W); vol = np.einsum('ij,ij->i', Y[G[:, 0]], np.cross(Y[G[:, 1]], Y[G[:, 2]])).sum(); G = G[:, ::-1] if vol < 0 else G; print(len(W), 'kulkua', len(G), 'kolmiota, liitoksia', len(note), 'pisimmät', sorted(note, key=lambda a: -a[2])[:6], flush=True)
         M = m3.Manifold(m3.Mesh(Y.astype(np.float32), G.astype(np.uint32))); print('  ehjä', M.status(), len(M.decompose()), 'palaa'); M = M.to_mesh(); Y, G = np.array(M.vert_properties)[:, :3].astype(float), np.array(M.tri_verts); n = int(float(os.environ.get('TIHEYS', 6))*sum(np.linalg.norm(np.diff(p, axis=0), axis=1).sum() for p, _ in W)); r = igl.qslim(Y, G.astype(np.int32), n); Y, G = np.ascontiguousarray(r[0]), np.ascontiguousarray(r[1]).astype(np.int64); print('  ', n, len(G)); PY.save(out, i, Y, G)
