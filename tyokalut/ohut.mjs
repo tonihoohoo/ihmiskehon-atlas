@@ -1,0 +1,4 @@
+// The light mesh of a vessel or a nerve: a tube as thin as the allowed error would become a flat ribbon, seen from afar as a broken line (issue 311). So the error gets smaller until three quarters of the volume are left. More would be rounder, but the light meshes of the whole body have a limit (data.mjs).
+export const TUBES = new Set(['artery', 'vein', 'nervep']), KEEP = .75;
+export const volume = (x, t) => {let s = 0; for (let i = 0; i < t.length; i += 3) {const a = t[i]*3, b = t[i+1]*3, c = t[i+2]*3; s += x[a]*(x[b+1]*x[c+2] - x[b+2]*x[c+1]) - x[a+1]*(x[b]*x[c+2] - x[b+2]*x[c]) + x[a+2]*(x[b]*x[c+1] - x[b+1]*x[c]);} return Math.abs(s/6);};
+export function slim(Q, f, x, err) {const all = volume(x, f); for (let e = err; e > .02; e *= .75) {const l = Q.simplify(f, x, 3, Math.min(60, f.length), e, ['ErrorAbsolute'])[0]; if (volume(x, l) > KEEP*all) return l;} return f;} // Q: MeshoptSimplifier
