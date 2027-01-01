@@ -3,7 +3,7 @@
 //   node tyokalut/osamuutos.mjs kokoa [--poista]            muutokset/*.json -> site/. Stops if someone else has changed the same part; a second run changes nothing. --poista: takes the files away afterwards
 //   node tyokalut/osamuutos.mjs lista                       what the files change, as a table for the pull request
 // kokoa needs meshoptimizer: npm install --no-save meshoptimizer@0.25, or its node_modules folder in KIRJASTOT.
-import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import {createHash} from 'node:crypto'; import {execFileSync} from 'node:child_process'; import {gunzipSync} from 'node:zlib'; import {MeshoptDecoder as D} from '../site/meshopt-varalla.js';
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import {createHash} from 'node:crypto'; import {execFileSync} from 'node:child_process'; import {gunzipSync} from 'node:zlib'; import {MeshoptDecoder as D} from '../site/meshopt-varalla.js'; import * as syva from './laskenta/syva.mjs';
 await D.ready;
 const ROOT = path.join(import.meta.dirname, '..'), A = process.argv.slice(2), opt = (k, d) => {const i = A.indexOf(k); return i < 0 ? d : A[i + 1];}, stop = t => {console.error(t); process.exit(1);};
 const SITE = path.resolve(opt('--sivusto', path.join(ROOT, 'site'))), OUT = path.resolve(opt('--kansio', path.join(ROOT, 'muutokset'))), BASE = opt('--pohja', 'origin/main');
@@ -61,7 +61,7 @@ function tee() {
   // parts that wait in the folder from before stay as they are, unless they were changed again
   const key = z => JSON.stringify([z.uusi, z.pohja, z.tiedot, z.data ? mark(open(z)) : null, z.kosketukset || [], z.irti || []]), kept = files().filter(z => out.has(z.id) && key(out.get(z.id)) === key(z)); for (const z of kept) out.delete(z.id); if (kept.length) console.log(`Ennallaan ${kept.length} osaa, jotka olivat kansiossa jo valmiiksi.`);
   fs.mkdirSync(OUT, {recursive:true}); for (const z of out.values()) fs.writeFileSync(path.join(OUT, z.id + '.json'), JSON.stringify(z, null, 1) + '\n');
-  const MADE = [...c1.map(c => path.basename(c.f, '.bin') + '.muoto.json'), 'osat.json', 'alku.muoto.json', 'leikkaus.muoto.json', 'nakyvat.json']; for (const f of MADE) fs.writeFileSync(path.join(SITE, 'data', f), git('show', `${ref}:site/data/${f}`)); marks();
+  const MADE = [...c1.map(c => path.basename(c.f, '.bin') + '.muoto.json'), 'osat.json', 'alku.muoto.json', 'leikkaus.muoto.json', 'nakyvat.json', 'syva.muoto.json']; for (const f of MADE) fs.writeFileSync(path.join(SITE, 'data', f), git('show', `${ref}:site/data/${f}`)); marks();
   const rest = String(git('diff', '--name-only', ref, '--', 'site/data')).split('\n').filter(f => f.endsWith('.muoto.json')); if (rest.length) console.log(`Huom: nämä eivät mahdu osien tiedostoihin, ja niistä sovitaan issuessa: ${rest.join(', ')}`);
   lista([...out.values()]); console.log(`\nIsot muototiedostot palautettiin pohjaan. Saat muutoksen takaisin näkyviin komennolla: node tyokalut/osamuutos.mjs kokoa`);
 }
@@ -69,13 +69,17 @@ function apart(L) { // contacts that are no more, both ways
   const F = path.join(SITE, 'data', 'osat.json'), m = JSON.parse(fs.readFileSync(F, 'utf8')), num = new Map(m.parts.map((p, i) => [p.id, i])); let n = 0; for (const z of L) for (const k of z.irti || []) for (const [a, b] of [[z.id, k], [k, z.id]]) {const p = m.parts[num.get(a)]; if (p?.c) {const c = p.c.filter(q => q[0] !== num.get(b)); n += p.c.length - c.length; p.c = c;}}
   if (n) {const {parts, ...h} = m; fs.writeFileSync(F, JSON.stringify(h).slice(0, -1) + ',"parts":[\n' + parts.map(x => JSON.stringify(x)).join(',\n') + '\n]}');}
 }
+function deep(B, L) { // which points nothing sees at rest: a changed part takes the answer of its nearest old point, a new part has none
+  const S = syva.read(SITE), m = JSON.parse(fs.readFileSync(path.join(SITE, 'data', 'osat.json'), 'utf8')), at = v => {const q = new Uint16Array(v.buffer), x = new Float64Array(v.length/16*3); for (let i = 0; i < x.length/3; i++) for (let c = 0; c < 3; c++) x[i*3+c] = q[i*8+c]; return x;}, now = new Map(L.filter(z => z.data).map(z => [z.id, z]));
+  syva.write(SITE, m.parts.map((p, k) => {const z = now.get(p.id), o = B.part(p.id), s = S[k]; if (!z) return s?.length === p.v ? s : new Uint8Array(p.v); return o && s?.length === o.v ? syva.carry(s, at(unpack(o, B.cut(o)).v), at(open(z).v)) : new Uint8Array(p.v);}));
+}
 function marks() {execFileSync('python3', [path.join(ROOT, 'tyokalut', 'leima.py'), SITE], {stdio:'ignore'});}
 function kokoa() {
   const L = files(), B = siteBody(), S = L.map(z => [z, state(B, z)]), bad = S.filter(([, s]) => s !== 'tehty' && s !== 'pohja'); if (bad.length) stop(`RISTIRIITA, sivustoa ei muutettu:\n  ${bad.map(([z, s]) => `${z.id} ${z.nimi}: ${s}`).join('\n  ')}`);
   const todo = S.filter(([, s]) => s === 'pohja').map(([z]) => z); if (todo.length) {
     const W = fs.mkdtempSync(path.join(os.tmpdir(), 'osat-')); try {
       for (const z of todo) {const p = B.part(z.id), {v, w, f} = z.data ? open(z) : unpack(p, B.cut(p)); fs.writeFileSync(path.join(W, z.id + '.json'), JSON.stringify({id:z.id, V:Array((z.v ?? p.v)*3).fill(0), raw:[...v], W:[...w], F:[...f[0]], F1:[...f[1]], jarj:1, virhe:[0, 0], t:z.tiedot, c:z.kosketukset}));} // jarj: the points and triangles stay as they are
-      const npm = process.env.KIRJASTOT ? path.dirname(path.resolve(process.env.KIRJASTOT)) : ROOT; execFileSync(process.execPath, [path.join(ROOT, 'tyokalut', 'sukuelimet', 'asenna.mjs'), SITE, W], {stdio:'inherit', env:{...process.env, ATLAS_NPM:npm}}); apart(todo); marks();
+      const npm = process.env.KIRJASTOT ? path.dirname(path.resolve(process.env.KIRJASTOT)) : ROOT; execFileSync(process.execPath, [path.join(ROOT, 'tyokalut', 'sukuelimet', 'asenna.mjs'), SITE, W], {stdio:'inherit', env:{...process.env, ATLAS_NPM:npm}}); apart(todo); deep(B, todo); marks();
     } finally {fs.rmSync(W, {recursive:true});}
     const N = siteBody(), off = L.filter(z => state(N, z) !== 'tehty'); if (off.length) stop(`Kokoaminen epäonnistui: ${off.map(z => `${z.id} (${state(N, z)})`).join(', ')}`);
   }
