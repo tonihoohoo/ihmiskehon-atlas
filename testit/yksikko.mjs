@@ -230,7 +230,7 @@ await test('Pyörä', async () => {
 });
 
 /* ---------- search ---------- */
-const {LOHKOT} = await load('lohkot.js'), H = await load('haku.js'), osat = json('osat').parts, fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), Fx = {go() {}, browse() {}};
+const {LOHKOT} = await load('lohkot.js'), H = await load('haku.js'), osat = json('osat').parts, fold = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), Fx = {go() {}, browse() {}, tabs:['liike', 'keho', 'vaivat']};
 const VIEWS = Object.fromEntries([...cut(AT, 'const VIEWS = {', '\n};').matchAll(/(?:^|\s)(\w+):\['([^']+)'/g)].map(m => [m[1], [m[2]]]));
 const seek = () => {
   const $ = page(), DEMO = Object.fromEntries([...cut(TS, 'DEMO = {', '\n  };').matchAll(/^ {4}(\w+):\{n:'([^']+)'/gm)].map(m => [m[1], {n:m[2]}])); if (/^ {4}lepo:lepotila\(/m.test(TS)) DEMO.lepo = {n:/return \{n:'(Lepotila)'/.exec(text('lepotila.js'))?.[1]}; const nainen = {on:false}, head = cut(AT, 'const LATIN = {', '\nfunction build'), name = make({nainen}, head + '\nconst name = p => {' + cut(AT, 'p.lab = p.n', '\n}') + '\n};', 'name'), P = osat.map((p, k) => {const o = {...p, k, m:1, l:p.l || ''}; name(o); return o;});
@@ -259,6 +259,7 @@ await test('Haku', () => {
   first('hampaat', /hammas/i); ok(ask('polvi').hits[0] === 'Polvi' && /^Maksa$/.test(ask('maksa').hits[0]), 'tarkka nimi ei tule ensin'); ok(ask('lapaluun kohottajan').hits.slice(0, 2).every(x => /^Lapaluun kohottaja/.test(x)), 'kahden sanan taivutettu haku ei löydä lihasta');
   first('kyykky', /kyykky/i); for (const [q, re] of [['polvea särkee', /polv/i], ['selkäkipu', /selk|välilevy/i], ['rintakipu', /sydän|sepel/i]]) {const h = ask(q).hits; ok(h.length && re.test(h.slice(0, 4).join()), `kipuhaku "${q}" löytää: ${h.slice(0, 4).join(', ')}`);} ok(ask('').hidden && !ask('').hits.length, 'tyhjä haku näyttää osumia'); for (const q of ['<b>', '((', '\\', '%%%', '   ', '.*', 'x'.repeat(400)]) ask(q); // must not stop with an error
   const none = ask('xyzzy'); ok(!none.hits.length && /Ei osumia/.test(none.text) && /Selaa sairauksia/.test(none.text), `tuntematon sana: ${none.text}`); const flu = ask('flunssa'); ok(!flu.hits.length && /ei ole sivua/.test(flu.text) && /Keuhkokuume/.test(flu.text), `flunssa: ${flu.text.slice(0, 120)}`);
+  {const {finds, tabs} = Fx; Fx.finds = finds.filter(o => !/Vamma|vammat|airaus/.test(o.l)); Fx.tabs = ['liike', 'keho']; const t = ask('flunssa').text; Object.assign(Fx, {finds, tabs}); ok(/Ei osumia/.test(t) && /Selaa liikkeitä/.test(t) && !/vammo|sairau|Lähimmät/i.test(t), `haku ilman vammoja ja sairauksia: ${t.slice(0, 160)}`);}
   for (const [re, ids] of H.NEAR) for (const id of ids) ok(Fx.finds.some(o => o.id === id), `lähimmissä aiheissa on sivu ${id}, jota ei ole`); for (const k in H.SYN) if (!VIEWS[k]) ok(Fx.finds.some(o => o.id === k), `hakusanoja on sivulle ${k}, jota ei ole`); for (const k in {...H.ALT}) ok(k === fold(k), `hakusana "${k}" on kirjoitettu ääkkösin, joten se ei koskaan löydy`); for (const k of H.SKIP) ok(k === fold(k), `ohitettava sana "${k}" on kirjoitettu ääkkösin`);
 });
 

@@ -17,7 +17,7 @@ export function theme({store, html, nudge}) { // light or dark: as the device, u
 export function tree(A) {
   const {$, html, SYS, VIEWS} = A, root = $('t-rakenne'), box = html('div'), top = html('div'), q = html('input'), list = html('div'), foot = html('div');
   box.id = 'puu'; top.className = 'ylos'; list.className = 'lista'; foot.className = 'alas'; list.setAttribute('role', 'tree'); list.setAttribute('aria-label', 'Kehon osat');
-  Object.assign(q, {type:'search', id:'puuq', placeholder:'Etsi osa, alue, liike tai vamma', autocomplete:'off', spellcheck:false, enterKeyHint:'search'}); q.setAttribute('aria-label', q.placeholder);
+  Object.assign(q, {type:'search', id:'puuq', placeholder:'Etsi osa, alue tai liike', autocomplete:'off', spellcheck:false, enterKeyHint:'search'}); q.setAttribute('aria-label', q.placeholder);
   const words = (t, f, c) => {const b = A.button(t, f, c); b.dataset.heti = ''; return b;};
   const ways = html('div'), chips = html('div'); ways.className = 'tapa2'; chips.className = 'suodin';
   let by = 'sys', show = '', side = '', open = new Set(), act = null, typing = false; const rows = new Map();
