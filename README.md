@@ -6,12 +6,12 @@ Opetuskäyttöön, ei diagnoosiin.
 
 ## Mitä siinä on
 
-- **Rakenne:** miehen kehossa on yli 2 200 osaa suomeksi ja latinaksi. Osat ovat puumaisessa luettelossa kerroksittain ja alueittain, ja niitä voi hakea, suodattaa, piilottaa, haalentaa, eristää, räjäyttää ja leikata. Mukana ovat myös korvan sisäosat: kuuloluut, simpukka ja kaarikäytävät. Hammas-näkymä avaa hampaan kerroksiksi: kiille, hammasluu, ydin, juurisementti ja juurikalvo.
+- **Rakenne:** miehen kehossa on yli 2 200 osaa suomeksi ja latinaksi. Osat ovat puumaisessa luettelossa kerroksittain ja alueittain, ja niitä voi hakea, suodattaa, piilottaa, haalentaa, eristää, räjäyttää ja leikata. Iho, rasva ja karvat saa pois myös alue kerrallaan, esimerkiksi vain vasemmasta polvesta. Mukana ovat myös korvan sisäosat: kuuloluut, simpukka ja kaarikäytävät. Hammas-näkymä avaa hampaan kerroksiksi: kiille, hammasluu, ydin, juurisementti ja juurikalvo.
 - **Kiinnitysalueet ja reitit:** lihasten lähtö- ja kiinnitysalueet luissa, hermon ja valtimon reitti lihakseen sekä luiden nimetyt kohdat.
 - **Röntgen ja magneettikuva:** kuva lasketaan mallista kudosten mitatuilla vaimennus- ja relaksaatioarvoilla, ja murtuma tai repeämä näkyy siinä. Vertailuksi on oikeita potilaskuvia avoimista artikkeleista.
 - **Vapaa asento:** nivelet pysähtyvät ennen kuin mallin muoto alkaa vääristyä. Nämä rajat ovat mallin omia ja mitattuja tiukempia. Kehon osat eivät mene toistensa sisään, ja kädessä oleva paino pysähtyy ihoon.
 - **Liikkuvuus:** Beightonin testin liikkeissä nivelet menevät miehiltä mitattuihin rajoihin asti. Säädin vie jäykästä notkeaan, ja yliliikkuvuutta voi kokeilla Beightonin testin liikkeillä.
-- **Liike:** 33 liikettä, joista osa on kuntosaliliikkeitä. Lihasten kuormitus lasketaan liikkeen aikana, ja vääriä suoritustekniikoita voi verrata oikeaan. Raajoja voi myös liikuttaa itse. Kerroksista saa näkyviin myös vähärasvaisen kehon suonet ja lihasten rajat ihon läpi.
+- **Liike:** 25 liikettä, joista osa on kuntosaliliikkeitä. Lihasten kuormitus lasketaan liikkeen aikana, ja vääriä suoritustekniikoita voi verrata oikeaan. Raajoja voi myös liikuttaa itse. Kerroksista saa näkyviin myös vähärasvaisen kehon suonet ja lihasten rajat ihon läpi.
 - **Elintoiminnot:** muun muassa sydän, hengitys, ruoansulatus ja virtsan kulku säädettävällä nopeudella.
 - **Kynnen rakenne:** halkaistu sormenpää, jossa on 26 valittavaa rakennetta kynsilevystä matriisiin ja kynnenpohjan suoniin.
 - **Luun ja lihaksen rakenne:** luun seinämä osteoneista hohkaluuhun ja lihas syykimpusta supistuviin säikeisiin.
@@ -87,7 +87,7 @@ Muotojen käsittely kulkee järjestyksessä `add.py`, `parts.py`, `ihovaihto.py`
 - Naisen selkä on kuvattu makuulla. Oikaistu muoto on laskettu, ja alkuperäisen saa näkyviin kytkimestä.
 - Ruoansulatuksen ajat ja virtsan määrät ovat julkaistuista mittauksista. Lukujen välissä liike on piirretty tasaisena.
 - Rypyt, harmaantumisen eteneminen, ryhti ja vaivojen kuvat ovat havainnollistuksia.
-- Palloliikkeissä ja nostoissa kädet, sormet, pallon rata ja laatikko on sovitettu mitattuun liikkeeseen. Niitä ei ole mitattu.
+- Palloliikkeissä kädet, sormet ja pallon rata on sovitettu mitattuun liikkeeseen. Niitä ei ole mitattu.
 
 Lähteet ovat datatiedostoissa ja näkyvät jokaisen osion tiedoissa.
 

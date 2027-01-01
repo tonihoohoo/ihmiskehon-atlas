@@ -12,23 +12,18 @@
   },
   {
    "laji": "luonnollinen",
-   "kohde": "^(juoksu|hyppyheitto|vapaaheitto|kuljetus|layup|potku|syotto|korkeushyppy|karrynpyora|tanssi|jooga|vapaauinti|rintauinti|selkauinti|perhosuinti)\\|(askel|kiiht|kulma|katkos)$",
+   "kohde": "^(juoksu|hyppyheitto|vapaaheitto|kuljetus|layup|potku|syotto|korkeushyppy|karrynpyora|vapaauinti|rintauinti|selkauinti|perhosuinti)\\|(askel|kiiht|kulma|katkos)$",
    "syy": "Ihmiseltä tallennettu nopea liike. Raja on hitaiden liikkeiden mukaan."
   },
   {
    "laji": "vika",
-   "kohde": "^(hyppyheitto|kuljetus|layup|potku|syotto|karrynpyora|haaraperus|tanssi|jooga)\\|(jalka|suunta|kasi)$",
+   "kohde": "^(hyppyheitto|kuljetus|layup|potku|syotto|karrynpyora|haaraperus)\\|(jalka|suunta|kasi)$",
    "syy": "Jalka tai käsi on lähellä lattiaa ja liikkuu. Osa on aitoa askelta tai kiertoa päkiällä, osa tallenteen liukumaa. Ei eroteltu."
   },
   {
    "laji": "vika",
-   "kohde": "^askelkyykky(kuorma)?(:etunoja)?\\|(jalka|suunta)$",
+   "kohde": "^askelkyykkykuorma(:etunoja)?\\|(jalka|suunta)$",
    "syy": "Jalka siirtyy tai kääntyy lattian tasossa askeleen aikana. Ei selvitetty, mikä osa on tallenteen liukumaa."
-  },
-  {
-   "laji": "vika",
-   "kohde": "^(jooga|potku)\\|lattia$",
-   "syy": "Jalkapohja painuu tallenteessa hetkeksi lattian läpi."
   },
   {
    "laji": "vika",
@@ -42,7 +37,7 @@
   },
   {
    "laji": "vika",
-   "kohde": "^(kuljetus|potku|karrynpyora|jooga|tanssi) (nF|hA)[LR]\\|yli$",
+   "kohde": "^(kuljetus|potku|karrynpyora) (nF|hA)[LR]\\|yli$",
    "syy": "Nilkka tai lonkka ylittää tallenteessa mitatun rajan muutaman asteen."
   },
   {
