@@ -39,6 +39,22 @@ try {
   await eye('Hiukset ja karvat'); await eye('Iho'); assert.equal(await st(...SKIN), '00000', 'ihon mukana lähtevät korvat, huulet ja karvat');
   await eye('Iho'); assert.equal(await st(...SKIN), '22222');
 
+  /* the skin comes off area by area: the fat and the hair go with it, one side alone too, the fat can come back without the skin; undo, the link and the whole skin */
+  const bits = () => page.evaluate(() => {const {ALUEET, iho, ira, karva} = atlas.ihoalueet, L = m => ALUEET.filter((a, i) => m >> i & 1).map(a => a.id).join(); return [iho, ira, karva].map(L).join('|');}), tool = (t, b) => row(t).locator(':scope>.teot button').filter({hasText:new RegExp('^' + b + '$')}), sees = t => row(t).getAttribute('data-v'), undo = () => tree.locator('.alas button').first().click();
+  const P2 = 'polvi_L,polvi_R'; assert.equal(await sees('Polvi'), '2'); await eye('Polvi'); assert.equal(await bits(), `${P2}|${P2}|`); assert.deepEqual([await sees('Polvi'), await sees('Iho'), await sees('Sääri')], ['0', '3', '2']); assert.equal(await st(...SKIN), '22222');
+  await undo(); assert.equal(await bits(), '||', 'alueen kumoaminen'); await name('Polvi'); await tool('Polvi', 'Vasen').click(); assert.equal(await bits(), 'polvi_L|polvi_L|'); assert.equal(await sees('Polvi'), '3');
+  await tool('Polvi', 'Karvat').click(); assert.equal(await bits(), 'polvi_L|polvi_L|polvi_R', 'karvat lähtevät siltä puolelta, jolla iho on');
+  await tool('Polvi', 'Rasva').click(); assert.equal(await bits(), 'polvi_L|' + await page.evaluate(() => atlas.ihoalueet.ALUEET.map(a => a.id).filter(k => k !== 'polvi_L').join()) + '|polvi_R', 'rasva tulee vain sinne, mistä iho on pois'); assert.equal(await st('Iho'), '2'); assert.equal(await tool('Polvi', 'Rasva').getAttribute('data-v'), '2');
+  const left = await bits(), link = await page.evaluate(() => atlas.share.pack()), lay = await page.evaluate(() => atlas.P.filter(p => p.s === 'fat').map(p => atlas.st(p)).join('')); await eye('Iho'); assert.equal(await bits(), '||', 'koko iho takaisin'); assert.equal(await sees('Iho'), '2');
+  await page.evaluate(s => {atlas.setView('koko'); atlas.share.unpack(s);}, link); assert.equal(await bits(), left, 'linkki muistaa alueet'); assert.equal(await page.evaluate(() => atlas.P.filter(p => p.s === 'fat').map(p => atlas.st(p)).join('')), lay);
+  await page.evaluate(() => {atlas.F.go('liike'); atlas.F.go('rakenne');}); await page.waitForTimeout(200); assert.equal(await bits(), left, 'paluu toiselta välilehdeltä');
+  await page.evaluate(() => atlas.setView('koko')); assert.equal(await bits(), '||'); await eye('Iho'); await eye('Iho'); assert.equal(await st('Iho'), '0'); await eye('Käsi'); assert.equal(await st('Iho'), '2'); assert.equal((await bits()).split('|')[0].split(',').length, 22, 'ihon ollessa piilossa alueen silmä näyttää vain sen alueen'); assert.ok(!/kasi/.test((await bits()).split('|')[0]));
+  await tree.locator('input').fill('polven iho'); await row('Iho: Polvi').waitFor(); await tree.locator('input').fill(''); await tree.locator('.lista>.oksa').first().waitFor();
+  await page.evaluate(() => atlas.setView('koko')); await eye('Iho');
+  /* the skin pressed on the model: the card takes off that area */
+  await page.evaluate(() => {const {cam, ctl} = atlas; ctl.target.set(.9, 4.45, .8); cam.position.set(.9, 4.45, 6); ctl.dispatchEvent({type:'change'});}); await page.waitForFunction(() => !atlas.busy); await page.waitForTimeout(400);
+  const at = await page.evaluate(() => {atlas.cam.updateMatrixWorld(); const v = atlas.cam.position.clone().set(.9, 4.45, 1.3).project(atlas.cam); return [(v.x + 1)/2*innerWidth, (1 - v.y)/2*innerHeight];}); await page.mouse.click(...at); await page.locator('#info').getByText('Piilota iho: polvi, vasen', {exact:true}).click(); await page.waitForFunction(() => atlas.ihoalueet.iho); assert.equal((await bits()).split('|')[0], 'polvi_L'); await page.evaluate(() => atlas.setView('koko')); await eye('Iho');
+
   /* the areas: every part under the skin has its place, and in the trunk only one of the groups of an area has it */
   await by('alue'); assert.deepEqual(await top(), ['Pää', 'Kaula', 'Selkä', 'Rinta', 'Vatsa', 'Lantio', 'Kädet', 'Jalat']);
   const holes = await page.evaluate(async () => {
