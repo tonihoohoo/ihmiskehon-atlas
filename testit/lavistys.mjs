@@ -8,6 +8,7 @@ import {parts, judge, finish, has, opt} from './apu.mjs'; import {Solid, box} fr
 const CORES = isMainThread ? Math.max(1, Math.min(4, +opt('--ytimet', os.availableParallelism()))) : workerData.of, MINE = isMainThread ? 0 : workerData.i, [PART, PARTS] = (opt('--osa') || '1/1').split('/').map(Number);
 const others = isMainThread ? Array.from({length:CORES - 1}, (_, i) => new Promise((ok, no) => {const w = new Worker(new URL(import.meta.url), {argv:process.argv.slice(2), workerData:{i:i + 1, of:CORES}}); w.on('message', ok); w.on('error', no);})) : [];
 const LAYER = {bone:1, tooth:1, cart:2, lig:2, muscle:3, artery:6, vein:6, nervep:7}, TUBE = new Set(['artery', 'vein', 'nervep']), OUT = .1, LONG = {tube:1.5, other:1.2}, NEAR = 5, STEP = {tube:.6, other:1.1}; // mm; the limits are our own estimates
+const SHEET = /nivelrusto/i;
 const {P, bad} = await parts(p => LAYER[p.s]), name = p => p.n + (p.e ? ' ' + p.e : ''), only = opt('--vain') && new RegExp(opt('--vain'), 'i'), X = P.filter(p => p.x && p.f > 9), B = X.map(p => box(p.x));
 
 if (PARTS > 1 && has('--paivita')) {console.error('--paivita tarvitsee koko mallin, ei osaa'); process.exit(1);}
@@ -26,7 +27,7 @@ const solids = new Map(), found = [], order = X.map((_, i) => i).sort((a, b) => 
 for (const [o, k] of order.entries()) {
   if (o%PARTS !== PART - 1 || Math.floor(o/PARTS)%CORES !== MINE) continue; const a = X[k], A = B[k]; let N = null;
   for (const [j, s] of X.entries()) {
-    const b = B[j]; if (j === k || [0, 1, 2].some(c => A[c] >= b[c+3] || A[c+3] <= b[c]) || only && !only.test(name(a)) && !only.test(name(s))) continue; if (!TUBE.has(a.s) && TUBE.has(s.s)) continue; // seen from the side of the vessel
+    const b = B[j]; if (j === k || [0, 1, 2].some(c => A[c] >= b[c+3] || A[c+3] <= b[c]) || only && !only.test(name(a)) && !only.test(name(s))) continue; if (!TUBE.has(a.s) && TUBE.has(s.s)) continue; if (a.s === 'bone' && SHEET.test(s.n) || s.s === 'bone' && SHEET.test(a.n)) continue; // a vessel is looked at from its own side; joint cartilage is a thin sheet on the bone, so the two surfaces weave (kerros.mjs measures how deep)
     N ||= net(a); const S = solids.get(j) || solids.set(j, new Solid(s)).get(j), {x, from, to} = N, hide = new Uint8Array(N.n), P3 = i => [x[i*3], x[i*3+1], x[i*3+2]], spots = [], In = [];
     for (let i = 0; i < N.n; i++) if (S.inside(x[i*3], x[i*3+1], x[i*3+2])) {hide[i] = 1; In.push(i);} if (!In.length) continue;
     for (const i0 of In) { // one hidden stretch at a time, and the surface up to NEAR mm around it: is that one rim, or more

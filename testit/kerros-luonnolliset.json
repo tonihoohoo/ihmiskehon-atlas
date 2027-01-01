@@ -242,6 +242,8 @@
 {"osa": "^Lapaluun nivelkuopan nivelrusto", "sisalla": "^Olkanivelen rustoreunus", "max": 1.4, "syy": "Rustoreunus on kiinni nivelkuopan reunassa."},
 {"osa": "^(Rintalastan ja solisluun takimmainen side|Rintalasta-solisluunivelen nivelkapseli)", "sisalla": "^Kylkiluun ja solisluun välinen side", "max": 1.3, "syy": "Siteet kiinnittyvät vierekkäin solisluun alapintaan ja 1. kylkirustoon."},
 {"osa": "^(Sisempi nivelkierukka|Ulomman nivelkierukan ja reisiluun takimmainen side)", "sisalla": "^Takaristiside", "max": 2.3, "syy": "Kierukan takasarvi ja sen side kiinnittyvät aivan ristisiteen viereen."},
+{"osa": "^Reisiluun alapään nivelrusto", "sisalla": "^Ulompi nivelkierukka", "max": 1.5, "syy": "Kierukan kovera yläpinta on vasten reisiluun rustoa."},
+{"osa": "^Ulompi nivelkierukka", "sisalla": "^Eturistiside", "max": 1.5, "syy": "Kierukan etusarvi kiinnittyy aivan eturistisiteen viereen."},
 {"osa": "^Risti-istuinkyhmyside", "sisalla": "^Risti-istuinkyhmyside", "max": 3, "syy": "Vasemman ja oikean siteen säikeet kohtaavat ristiluun takapinnalla."},
 {"osa": "^Vaajaluiden ja veneluun väliset selkäpuolen siteet", "sisalla": "^(Veneluu|Sisempi vaajaluu)", "max": 1.5, "syy": "Side kiinnittyy luiden pintaan."},
 {"osa": "^Rintalastan ja solisluun takimmainen side", "sisalla": "^Solisluu( |$)", "max": 1.5, "syy": "Side kiinnittyy solisluun päähän: sen pää on luun sisällä eikä näy."},
