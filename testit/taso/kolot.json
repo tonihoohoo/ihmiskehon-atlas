@@ -6,6 +6,7 @@
 {"n":"Etummainen sahalihas L | Leveä selkälihas L","at":[159,-94,1264],"v":14.4},
 {"n":"Etummainen sahalihas R | Leveä selkälihas R","at":[-151,-81,1204],"v":46.9},
 {"n":"Etummainen sahalihas R | Leveä selkälihas R","at":[-142,-107,1244],"v":13.6},
+{"n":"Etummainen säärilihas L | Varpaiden pitkä ojentaja L","at":[114,-76,262],"v":5,"syy":"Lihasten väli, jossa etummaiset säärivaltimot ja -laskimot kulkevat; testi ei piirrä suonia (#327)"},
 {"n":"Etummainen säärilihas L | Varpaiden pitkä ojentaja L","at":[118,-80,330],"v":6.3},
 {"n":"Etummainen säärilihas R | Varpaiden pitkä ojentaja R","at":[-116,-74,258],"v":3},
 {"n":"Harjannelihas L | Räätälinlihas L","at":[76,-139,778],"v":2.9,"syy":"auennut, kun reiden ja pakaran lihasten koko ja muoto muuttuivat, korjataan (#186)"},
@@ -95,7 +96,6 @@
 {"n":"Pitkä lähentäjälihas R | Räätälinlihas R","at":[-25,-122,696],"v":6.6},
 {"n":"Pitkä lähentäjälihas R | Räätälinlihas R","at":[-52,-136,698],"v":4.3},
 {"n":"Pitkä pohjeluulihas R | Kaksoiskantalihas, ulompi pää R","at":[-128,-39,318],"v":1.2},
-{"n":"Pitkä pohjeluulihas R | Varpaiden pitkä ojentaja R","at":[-121,-68,310],"v":2.1},
 {"n":"Pohjeluu L | Kolmas pohjeluulihas L","at":[100,-60,104],"v":2.6},
 {"n":"Pohjeluu R | Kolmas pohjeluulihas R","at":[-101,-61,106],"v":3},
 {"n":"Poikittainen vatsalihas L | Sykkyräsuoli","at":[108,-141,916],"v":2},
@@ -165,6 +165,7 @@
 {"n":"Varpaiden pitkä ojentaja L | Etummainen säärilihas L","at":[112,-76,230],"v":2.8},
 {"n":"Varpaiden pitkä ojentaja R | 4. varpaan tyvinivelen nivelkapseli R","at":[-138,-187,0],"v":1.1},
 {"n":"Varpaiden pitkä ojentaja R | Etummainen säärilihas R","at":[-113,-77,226],"v":4.8},
+{"n":"Varpaiden pitkä ojentaja R | Etummainen säärilihas R","at":[-116,-79,290],"v":6.3,"syy":"Lihasten väli, jossa etummaiset säärivaltimot ja -laskimot kulkevat; testi ei piirrä suonia (#327)"},
 {"n":"Varpaiden pitkä ojentaja R | Pitkä pohjeluulihas R","at":[-124,-69,342],"v":1.3},
 {"n":"Varpaiden pitkä ojentaja R | Varpaiden lyhyt ojentaja R","at":[-108,-148,28],"v":1.5}
 ]
