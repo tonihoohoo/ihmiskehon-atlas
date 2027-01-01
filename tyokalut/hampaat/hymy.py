@@ -61,7 +61,9 @@ def tooth(i, kind, side, k):
     I = np.array(I); W = np.column_stack([c + Y[:, :1]*t + Y[:, 1:2]*n, q['tip'] + s*Y[:, 2]])
     vol = np.einsum('ij,ij->', np.cross(W[I[:, 0]], W[I[:, 1]]), W[I[:, 2]]); I = I if vol > 0 else I[:, ::-1]
     return o, X, F, W, I
-def write(o, X, W, I, t={}):
+NOTE = dict(kruunu='Kruunun muoto perustuu yleiseen anatomiseen tietoon, eikä sitä ole mitattu.', hammas='Pinta on tasoitettu laskemalla, eikä sitä ole mitattu uudelleen.', kieli='Pinnan muoto ja keskiuurre perustuvat yleiseen anatomiseen tietoon, eikä niitä ole mitattu.')
+def write(o, X, W, I, note=''):
+    t = dict(d=o['d'] + ' ' + NOTE[note]) if note and NOTE[note] not in o['d'] else {}
     j = cKDTree(X).query(W)[1]; raw = np.array(o['u'], np.uint8).reshape(-1, 16)[j].copy(); w = np.array(o['w'], np.uint8).reshape(-1, 8)[j]; raw[:, :6] = np.round((W - o['lo'])/o['sc']*65535).astype('<u2').view(np.uint8).reshape(-1, 6); N = np.nan_to_num(np.array(igl.per_vertex_normals(W, I.astype(np.int64)))); raw[:, 8:11] = np.round(N*127).astype(np.int8).view(np.uint8)
     json.dump(dict(id=o['id'], V=W.round(4).ravel().tolist(), raw=raw.ravel().tolist(), W=w.ravel().tolist(), F=I.ravel().tolist(), virhe=[float(os.environ.get("VIRHE", 0)), .12], t=t), open(f"{OUT}/{o['id']}.json", 'w'))
 def beside(W, I, other, gap=.05): # a soft dent, so that the tooth only touches its neighbour
@@ -74,6 +76,6 @@ def beside(W, I, other, gap=.05): # a soft dent, so that the tooth only touches 
     return W
 if __name__ == '__main__':
     for i, kind, side, k in TEETH:
-        o, X, F, W, I = tooth(i, kind, side, k); write(o, X, W, I); m = trimesh.Trimesh(W, I); print(i, o['n'], o['e'], len(W), 'umpinainen' if m.is_watertight else 'AUKI', W.min(0).round(1), W.max(0).round(1), 'tilavuus %.2f' % (m.volume/1000), flush=True)
+        o, X, F, W, I = tooth(i, kind, side, k); write(o, X, W, I, 'kruunu'); m = trimesh.Trimesh(W, I); print(i, o['n'], o['e'], len(W), 'umpinainen' if m.is_watertight else 'AUKI', W.min(0).round(1), W.max(0).round(1), 'tilavuus %.2f' % (m.volume/1000), flush=True)
     from ien import smooth
-    for i in ['FMA55688', 'FMA55689', 'FMA55690', 'FMA55691', 'FMA55697', 'FMA55698', 'FMA55699', 'FMA55700', 'FMA55692', 'FMA55693', 'FMA55694', 'FMA55695', 'FMA55703', 'FMA55704', 'FMA55705', 'FMA55706']: o = read(i); W, I = smooth(o); W = W if i != 'FMA55704' else beside(W, I, 'hammas_second_premolar_lower_kiille_L'); write(o, np.array(o['x']).reshape(-1, 3), W, I); print(i, o['n'], o['e'], len(W))
+    for i in ['FMA55688', 'FMA55689', 'FMA55690', 'FMA55691', 'FMA55697', 'FMA55698', 'FMA55699', 'FMA55700', 'FMA55692', 'FMA55693', 'FMA55694', 'FMA55695', 'FMA55703', 'FMA55704', 'FMA55705', 'FMA55706']: o = read(i); W, I = smooth(o); W = W if i != 'FMA55704' else beside(W, I, 'hammas_second_premolar_lower_kiille_L'); write(o, np.array(o['x']).reshape(-1, 3), W, I, 'hammas'); print(i, o['n'], o['e'], len(W))
