@@ -336,20 +336,6 @@
     }
    ]
   },
-  "virtsanjohdin_aallot": {
-   "v": [
-    2.5,
-    6.5
-   ],
-   "yks": "kertaa/min",
-   "t": "Virtsanjohtimen supistusaaltojen taajuus. Keskiarvo 3,5 kertaa minuutissa. Mitattu nesteenpoistolääkkeen antamisen jälkeen",
-   "src": [
-    {
-     "t": "Virtsanjohtimen aaltoliike magneettikuvauksessa",
-     "u": "https://pubmed.ncbi.nlm.nih.gov/18972340/"
-    }
-   ]
-  },
   "gfr": {
    "v": 120,
    "yks": "ml/min",
@@ -392,28 +378,6 @@
     {
      "t": "StatPearls, Physiology, Glomerular Filtration Rate",
      "u": "https://www.ncbi.nlm.nih.gov/sites/books/NBK500032/"
-    }
-   ]
-  },
-  "rakko_ensituntemus": {
-   "v": 140,
-   "yks": "ml",
-   "t": "Virtsamäärä ensimmäisen virtsaamistarpeen kohdalla. Keskiarvo terveillä nuorilla miehillä",
-   "src": [
-    {
-     "t": "Kaynar ym. 2016, rakon täyttymisen tuntemus terveillä nuorilla miehillä",
-     "u": "https://pubmed.ncbi.nlm.nih.gov/25850360/"
-    }
-   ]
-  },
-  "rakko_taysi": {
-   "v": 449,
-   "yks": "ml",
-   "t": "Virtsamäärä voimakkaan virtsaamistarpeen kohdalla. Keskiarvo terveillä nuorilla miehillä",
-   "src": [
-    {
-     "t": "Kaynar ym. 2016, rakon täyttymisen tuntemus terveillä nuorilla miehillä",
-     "u": "https://pubmed.ncbi.nlm.nih.gov/25850360/"
     }
    ]
   }
@@ -620,51 +584,6 @@
     {
      "t": "Terveiden malaijien hermoratamittaukset, 2007",
      "u": "https://pubmed.ncbi.nlm.nih.gov/17599028/"
-    }
-   ]
-  },
-  {
-   "id": "virtsan_muodostuminen",
-   "n": "Virtsan muodostuminen",
-   "t": "Munuaiset suodattavat verestä vuorokaudessa noin 180 litraa nestettä. Lähes kaikki siitä imeytyy takaisin, ja virtsaksi jää noin puolitoista litraa. Virtsanjohtimet työntävät virtsan pieninä annoksina rakkoon.",
-   "vaiheet": [
-    {
-     "t": "Munuaiskeräset suodattavat nestettä verestä",
-     "kesto": "noin 120 ml minuutissa"
-    },
-    {
-     "t": "Munuaistiehyet palauttavat veden ja suolat vereen",
-     "kesto": "180 litrasta jää noin 1,5 litraa vuorokaudessa"
-    },
-    {
-     "t": "Virtsanjohtimet kuljettavat virtsan rakkoon",
-     "kesto": "2,5–6,5 supistusaaltoa minuutissa"
-    },
-    {
-     "t": "Rakko täyttyy, ja täyttymisen alkaa tuntea",
-     "kesto": "noin 140 ml"
-    },
-    {
-     "t": "Virtsaamistarve on voimakas",
-     "kesto": "noin 450 ml"
-    }
-   ],
-   "src": [
-    {
-     "t": "StatPearls, Physiology, Renal",
-     "u": "https://www.ncbi.nlm.nih.gov/books/NBK538339/"
-    },
-    {
-     "t": "StatPearls, Physiology, Glomerular Filtration Rate",
-     "u": "https://www.ncbi.nlm.nih.gov/sites/books/NBK500032/"
-    },
-    {
-     "t": "Kaynar ym. 2016, rakon täyttymisen tuntemus terveillä nuorilla miehillä",
-     "u": "https://pubmed.ncbi.nlm.nih.gov/25850360/"
-    },
-    {
-     "t": "Virtsanjohtimen aaltoliike magneettikuvauksessa",
-     "u": "https://pubmed.ncbi.nlm.nih.gov/18972340/"
     }
    ]
   }

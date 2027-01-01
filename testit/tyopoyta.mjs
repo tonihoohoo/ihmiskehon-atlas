@@ -26,6 +26,7 @@ try {
     contentType:'text/javascript', headers:{'access-control-allow-origin':'*'}
   }));
   await page.route('https://fonts.g**', r => r.abort());
+  const asked = []; page.on('request', r => asked.push(r.url()));
   await page.goto(`http://localhost:${server.address().port}/?testi`);
   await page.waitForFunction(() => window.atlas && !atlas.busy, null, {timeout:120000});
   const tree = page.locator('#puu'), row = t => tree.locator('.oksa').filter({has:page.locator(':scope>.rivi .nimi>span', {hasText:new RegExp('^' + t + '$')})}).last(), name = t => row(t).locator('.nimi').first().click(), eye = t => row(t).locator('.silma').first().click();
@@ -94,7 +95,7 @@ try {
 
   /* the button that folds the panel away is within reach on every tab */
   const cover = () => {const r = document.getElementById('sivuun').getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width/2, r.y + r.height/2); return e?.closest('button')?.id === 'sivuun' ? '' : `${e?.tagName} ${e?.id || e?.parentElement?.id} (${Math.round(r.x)}, ${Math.round(r.y)})`;};
-  for (const t of ['vaivat', 'keho', 'liike']) {await page.evaluate(t => atlas.F.go(t), t); if (t === 'vaivat') await page.locator('#ymp').waitFor(); await page.waitForFunction(`atlas.F.tab === '${t}' && !(${cover})()`, null, {timeout:20000}).catch(async () => assert.fail(`${t}: paneelin sulkunapin päällä on ${await page.evaluate(cover)}`));}
+  for (const t of ['keho', 'liike']) {await page.evaluate(t => atlas.F.go(t), t); await page.waitForFunction(`atlas.F.tab === '${t}' && !(${cover})()`, null, {timeout:20000}).catch(async () => assert.fail(`${t}: paneelin sulkunapin päällä on ${await page.evaluate(cover)}`));}
   await page.evaluate(() => {atlas.F.go('rakenne'); atlas.setView('koko');});
 
   /* on the way back from another tab the body stands where it was left, also with the panel folded away: the head once stayed under the top bar */
@@ -106,7 +107,7 @@ try {
   const mid = await page.evaluate(() => atlas.ctl.target.y); assert.ok(near < 7 && mid > 7, `paluu kesken kameran matkan: kamera katsoo korkeudelle ${mid.toFixed(2)} (lähtö ${near.toFixed(2)}), koko keho on noin 8,2`);
   for (const folded of [false, true]) {
     if (folded) await page.locator('#sivuun').click(); await still(); const left = await place(), bar = await page.evaluate(() => document.getElementById('modes').getBoundingClientRect().bottom); assert.ok(left[1] > bar, `päälaki ${left[1]} px on yläpalkin (${bar} px) alla jo lähtiessä`);
-    for (const t of ['keho', 'vaivat', 'liike']) {await tab(t); await tab('rakenne'); const back = await place(); assert.ok(back.every((x, i) => Math.abs(x - left[i]) <= 3), `paluu välilehdeltä ${t}${folded ? ', paneeli piilossa' : ''}: keho siirtyi, päälaki ja jalat ${left} -> ${back}`);}
+    for (const t of ['keho', 'liike']) {await tab(t); await tab('rakenne'); const back = await place(); assert.ok(back.every((x, i) => Math.abs(x - left[i]) <= 3), `paluu välilehdeltä ${t}${folded ? ', paneeli piilossa' : ''}: keho siirtyi, päälaki ja jalat ${left} -> ${back}`);}
   }
   await page.locator('#sivuun').click();
 
@@ -122,6 +123,13 @@ try {
     const worst = Math.min(...['#000', '#fff'].map(back => {const [a, b] = [light(back, backgroundColor), light(back, backgroundColor, color)].sort((x, y) => x - y); return (b + .05)/(a + .05);})); root.dataset.teema = was; e.hidden = hid; return worst;
   }, teema);
   for (const t of ['vaalea', 'tumma']) {const c = await contrast(t); assert.ok(c >= 4.5, `kuvanopeuden teksti ei erotu taustastaan (${t}): kontrasti ${c.toFixed(1)}, pitäisi olla vähintään 4,5`);}
+
+  /* injuries and diseases are off the page (VAIVAT in index.html): no tab, no search hits, no way in by an old link, no download, no word about them in the texts */
+  assert.deepEqual(await page.locator('#modes button').evaluateAll(L => L.map(b => b.dataset.k)), ['rakenne', 'liike', 'keho']);
+  assert.deepEqual(await page.evaluate(() => atlas.F.finds.filter(o => /vamma|sairau/i.test(o.l + o.q) || ['akne', 'melanooma', 'sydäninfarkti'].includes(o.n.toLowerCase())).map(o => o.n)), []);
+  for (const h of ['vaivat', 'vaivat-akne', 'vaivat-sydaninfarkti']) {await page.evaluate(h => {location.hash = '#liike-kyykky'; location.hash = '#' + h;}, h); await page.waitForFunction(() => atlas.F.tab === 'rakenne', null, {timeout:20000}).catch(() => assert.fail(`vanha linkki #${h} ei vie Rakenteeseen`)); assert.equal(await page.locator('#note').isVisible(), false, `vanha linkki #${h} näyttää selityksen`);}
+  await page.evaluate(() => {document.getElementById('tietoab').click();}); await page.locator('#tietoa-lisenssit').waitFor({state:'attached'}); assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#tietoa :is(h3, p, dt, nav button, #tietoa-mika a)')].map(e => e.textContent).filter(t => /vammat|vammoja|vammojen|sairau|potilask|päivystysapu/i.test(t))), []);
+  assert.deepEqual(asked.filter(u => /data\/(sairaudet|vammat|kuvat)\.json/.test(u)), []);
 
   assert.deepEqual(errors, []);
   console.log('Kunnossa: kerrokset, alueet, iho kokonaisuutena, piilotus ja kumoaminen, haku ja ikkunan koon vaihto');

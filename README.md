@@ -10,12 +10,11 @@ Opetuskäyttöön, ei diagnoosiin.
 - **Kiinnitysalueet ja reitit:** lihasten lähtö- ja kiinnitysalueet luissa, hermon ja valtimon reitti lihakseen sekä luiden nimetyt kohdat.
 - **Röntgen ja magneettikuva:** kuva lasketaan mallista kudosten mitatuilla vaimennus- ja relaksaatioarvoilla, ja murtuma tai repeämä näkyy siinä. Vertailuksi on oikeita potilaskuvia avoimista artikkeleista.
 - **Liikkuvuus:** vapaassa asennossa nivelet pysähtyvät miehiltä mitattuihin rajoihin. Säädin vie jäykästä notkeaan, ja yliliikkuvuutta voi kokeilla Beightonin testin liikkeillä.
-- **Liike:** 25 liikettä, joista osa on kuntosaliliikkeitä. Lihasten kuormitus lasketaan liikkeen aikana, ja vääriä suoritustekniikoita voi verrata oikeaan. Raajoja voi myös liikuttaa itse. Kerroksista saa näkyviin myös vähärasvaisen kehon suonet ja lihasten rajat ihon läpi.
-- **Elintoiminnot:** muun muassa sydän, hengitys, ruoansulatus ja virtsan kulku säädettävällä nopeudella.
+- **Liike:** 25 liikettä, joista osa on kuntosaliliikkeitä. Lihasten kuormitus lasketaan liikkeen aikana, ja vääriä suoritustekniikoita voi verrata oikeaan. Raajoja voi myös liikuttaa itse. Kerroksista saa näkyviin myös vähärasvaisen kehon suonet ja lihasten rajat ihon läpi. Hermot, suonet, sukuelimet ja lantionpohja ovat liikkeissä piilossa; hermot ja suonet saa takaisin kerroksista.
+- **Elintoiminnot:** muun muassa sydän, hengitys, ruoansulatus ja hermosignaali säädettävällä nopeudella.
 - **Kynnen rakenne:** halkaistu sormenpää, jossa on 26 valittavaa rakennetta kynsilevystä matriisiin ja kynnenpohjan suoniin.
 - **Luun ja lihaksen rakenne:** luun seinämä osteoneista hohkaluuhun ja lihas syykimpusta supistuviin säikeisiin.
 - **Hampaan rakenne:** halkaistu poskihammas, jossa on 20 valittavaa rakennetta kiilteestä ytimen hermoihin ja leukaluuhun.
-- **Vammat ja sairaudet:** 41 vammaa, jotka voi rajata lajin mukaan, ja yli sata sairautta, lähteineen. Mukana ovat myös hammassairaudet: reikä etenee kiilteestä ytimeen vaihe vaiheelta.
 - **Tietoa mallista:** sivu, jolla kerrotaan, miten malli on tehty, miten liikkeet, kuormitus ja röntgenkuvat lasketaan, mitä puuttuu ja mistä tiedot ovat peräisin.
 - **Ikääntyminen ja kehonkoostumus:** vanheneminen, ylipaino, sisäelinrasva, lihaksikkuus ja kiellettyjen aineiden vaikutukset.
 - **Sumennus:** sukupuolielinten ja peräaukon alue on oletuksena sumennettu aina, kun se näkyy, myös tallennetussa kuvassa. Yksi kytkin poistaa sumennuksen, ja valinta muistetaan.
@@ -23,7 +22,7 @@ Opetuskäyttöön, ei diagnoosiin.
 
 Naisen keho on toistaiseksi piilossa. Malli on tallessa kansiossa `site/data/`, ja sen saa takaisin vaihtamalla kaksi kytkintä: `SHOWN` tiedostossa `site/nainen.js` ja `NAINEN` tiedostossa `site/index.html`. Malli perustuu yhden 59-vuotiaan naisen kuviin (Visible Human Female), eikä siihen ole otettu mitään miehen mallista.
 
-Avoin työ on [issueissa](https://github.com/tonihoohoo/ihmiskehon-atlas/issues), valmiit muutokset tiedostossa [MUUTOKSET.md](MUUTOKSET.md) ja työohjeet tiedostossa [AGENTS.md](AGENTS.md). Uusi tekijä tai ohjelma aloittaa sen luvusta Aloita tästä. Ulkopuolisille on ohje [CONTRIBUTING.md](CONTRIBUTING.md).
+Avoin työ on [issueissa](https://github.com/tonihoohoo/ihmiskehon-atlas/issues), valmiit muutokset [yhdistetyissä PR:issä](https://github.com/tonihoohoo/ihmiskehon-atlas/pulls?q=is%3Apr+is%3Amerged) ja työohjeet tiedostossa [AGENTS.md](AGENTS.md). Uusi tekijä tai ohjelma aloittaa sen luvusta Aloita tästä. Ulkopuolisille on ohje [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Käyttö omalla koneella
 
@@ -46,7 +45,7 @@ npx serve site
 | `site/alueet.js` | kehon alueet ja niiden ryhmät: mikä osa kuuluu minnekin |
 | `site/ihoalueet.js` | ihon 24 aluetta: iho, rasva ja karvat piiloon alue kerrallaan, sama sääntö varjostimelle ja testeille |
 | `site/ydin.js` | piirto: varjostimet, luurangon taivutus, aineiston purku |
-| `site/toiminnot.js` | liike, elintoiminnot, vammat, ikääntyminen |
+| `site/toiminnot.js` | liike, elintoiminnot ja ikääntyminen sekä vammat ja sairaudet, jotka eivät nyt näy sivulla (`VAIVAT` tiedostossa `site/index.html`) |
 | `site/ilmeet.js` | kasvojen ilmeet: valmiit ilmeet, säätimet, huulet ja suun sisäpinta; aineiston tekee `tyokalut/ilmeet/` |
 | `site/liike.js` | tuki- ja liikuntaelinmalli ja lihasvoimien ratkaisu |
 | `site/kierre.js` | kyynärvarren kierto: iho ja lihakset kiertyvät akselin ympäri eivätkä litisty, sama sääntö varjostimelle ja testeille |
@@ -85,7 +84,7 @@ Muotojen käsittely kulkee järjestyksessä `add.py`, `parts.py`, `ihovaihto.py`
 - Välikorva ja sisäkorva on mitattu toisen ihmisen ohimoluusta (OpenEar) ja sovitettu tähän kehoon 2–3 mm:n tarkkuudella. Oikea korva on peilikuva.
 - Korvalehti on mitattu toisen aikuiskokoisen ihmisen korvasta (AudioEar3D). Aineisto ei kerro sukupuolta eikä ikää. Takapinta on mallinnettu. Sama korva on liitetty ihoon, ja oikea on vasemman peilikuva. Rusto on johdettu korvan etupinnasta. Sen paksuutta ja rajoja ei ole mitattu.
 - Naisen selkä on kuvattu makuulla. Oikaistu muoto on laskettu, ja alkuperäisen saa näkyviin kytkimestä.
-- Ruoansulatuksen ajat ja virtsan määrät ovat julkaistuista mittauksista. Lukujen välissä liike on piirretty tasaisena.
+- Ruoansulatuksen ajat ovat julkaistuista mittauksista. Lukujen välissä liike on piirretty tasaisena.
 - Rypyt, harmaantumisen eteneminen, ryhti ja vaivojen kuvat ovat havainnollistuksia.
 - Palloliikkeissä kädet, sormet ja pallon rata on sovitettu mitattuun liikkeeseen. Niitä ei ole mitattu.
 

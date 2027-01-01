@@ -1,6 +1,5 @@
 // Render core. Every body part lives in one shared vertex/index buffer and is drawn with a handful of multi-draw calls.
 // Posing, breathing, heartbeat, gut waves, muscle bulging and lesions are all computed in the vertex shader from small data textures.
-import {RAKKO, GAP as ureterGap} from './rakko.js';
 import * as T from 'three';
 import {RUN, unpack, gauge} from './avaus.js';
 import {bounds, upTo} from './karvaryhmat.js';
@@ -27,12 +26,13 @@ function slopes(h, n) { // 128^3: the same lattice with a texel at every corner 
 export const EDGE = 'uniform vec2 uRaj;bool past(vec4 l,float y,float w){float r=(fract(52.9829189*fract(dot(floor(gl_FragCoord.xy)+uRaj.y*5.588238,vec2(.06711056,.00583715))))-.5)*w;return l.z>.5&&(y+r<l.x||y+r>l.y);}\n'; // y: height in the scanned pose, w: width of the edge in mm
 export const U = { // shared uniforms
   tP:{value:null}, tB:{value:null}, uElo:{value:1}, uKie:{value:new T.Vector2()}, tG:{value:null}, tN:{value:null}, tD:{value:null}, uRest:{value:1}, uLo:{value:new T.Vector3()}, uSc:{value:1}, uGrp:{value:1}, uCut:{value:0}, uFront:{value:0}, uPl:{value:new T.Vector4()}, uDis:{value:new Float32Array(16)},
-  uGl:{value:new T.Vector2(1185,0)}, /* the surface of what is in the stomach: height mm, and how much the squeezing lifts it towards the pylorus, 0..1 */ uBr:{value:0}, tI:{value:(t => {t.needsUpdate = true; return t;})(new T.DataTexture(new Float32Array(4), 1, 1, T.RGBAFormat, T.FloatType))}, uIlm:{value:new T.Vector4(0,0,0,0)}, uLeu:{value:[0,1,2].map(() => new T.Vector4(0,0,0,0))}, uKat:{value:new T.Vector4(0,0,0,0)}, uRyp:{value:new T.Vector4(0,0,0,0)}, uLev:{value:new T.Vector4(1,1,0,0)}, /* uLev: share of the full swing of the ribs and of the belly, closing of the eyelids */ uHb:{value:new T.Vector4(0,0,0,0)}, uTau:{value:new T.Vector4(9,9,0,0)}, uFx:{value:new T.Vector4(0,0,0,0)}, uFlow:{value:new T.Vector4(0,0,0,0)}, uAir:{value:new T.Vector4(0,0,0,0)}, uRak:{value:new T.Vector4(0,0,0,0)}, /* uRak: how far the bladder is from its scanned size (rakko.js), urine seen in it, urine in the urethra, travelled mm of the waves in the ureters */
+  uGl:{value:new T.Vector2(1185,0)}, /* the surface of what is in the stomach: height mm, and how much the squeezing lifts it towards the pylorus, 0..1 */ uBr:{value:0}, tI:{value:(t => {t.needsUpdate = true; return t;})(new T.DataTexture(new Float32Array(4), 1, 1, T.RGBAFormat, T.FloatType))}, uIlm:{value:new T.Vector4(0,0,0,0)}, uLeu:{value:[0,1,2].map(() => new T.Vector4(0,0,0,0))}, uKat:{value:new T.Vector4(0,0,0,0)}, uRyp:{value:new T.Vector4(0,0,0,0)}, uLev:{value:new T.Vector4(1,1,0,0)}, /* uLev: share of the full swing of the ribs and of the belly, closing of the eyelids */ uHb:{value:new T.Vector4(0,0,0,0)}, uTau:{value:new T.Vector4(9,9,0,0)}, uFx:{value:new T.Vector4(0,0,0,0)}, uFlow:{value:new T.Vector4(0,0,0,0)}, uAir:{value:new T.Vector4(0,0,0,0)},
   uMk:{value:Array.from({length:MARKS}, () => new T.Vector4(0,0,0,1))}, uMc:{value:Array.from({length:MARKS}, () => new T.Vector4(0,0,0,0))}, uSev:{value:0}, uHeat:{value:0},
   uKeh:{value:new T.Vector4(0,0,0,0)}, uKel:{value:new T.Vector4(0,0,0,10)}, uKen:{value:new T.Vector3(1,1,1)}, tK:{value:(t => {t.needsUpdate = true; return t;})(new T.Data3DTexture(new Uint8Array(4), 1, 1, 1))},
   uRel:{value:new T.Vector4(0,0,0,0)}, uRc:{value:Array.from({length:12}, () => new T.Vector4(0,0,0,1))}, tR:{value:null}, tF:{value:null},
-  uRaj:{value:new T.Vector2()}, uAlu:{value:new T.Vector4(0,0,0,0)}, uAluF:{value:new T.Vector4(12,1,0,0)}, uAluR:{value:new T.Vector2()}, uKav:{value:new T.Vector2()}, uAge:{value:new T.Vector4(0,0,0,0)}, uAge2:{value:new T.Vector4(0,0,0,0)}, uAgeW:{value:new T.Vector2()}, tA:{value:null}, uAn:{value:new T.Vector2()}, uKal:{value:new T.Vector4(0,0,0,0)}, uKar:{value:0}, uSat:{value:new T.Vector4(0,0,0,0)}, tC:{value:null}, uTo:{value:new T.Vector4(-99,0,0,0)}, uRo:{value:Array.from({length:4}, () => new T.Vector4())}, uBx:{value:Array.from({length:3}, () => new T.Vector4())}, uHou:{value:0}, uHuu:{value:-9}, uNen:{value:new T.Vector2(-9,-9)}, uHam:{value:new T.Vector4()}, uHe:{value:new T.Vector4()}, uHa:{value:new T.Vector3()}, uHd:{value:new T.Vector3(0,-1,0)},
+  uRaj:{value:new T.Vector2()}, uAlu:{value:new T.Vector4(0,0,0,0)}, uAluF:{value:new T.Vector4(12,1,0,0)}, uAluR:{value:new T.Vector2()}, uKav:{value:new T.Vector2()}, uAge:{value:new T.Vector4(0,0,0,0)}, uAge2:{value:new T.Vector4(0,0,0,0)}, uAgeW:{value:new T.Vector2()}, tA:{value:null}, uAn:{value:new T.Vector2()}, uKal:{value:new T.Vector4(0,0,0,0)}, uKar:{value:0}, uSat:{value:new T.Vector4(0,0,0,0)}, tC:{value:null}, uTo:{value:new T.Vector4(-99,0,0,0)}, uRo:{value:Array.from({length:4}, () => new T.Vector4())}, uBx:{value:Array.from({length:3}, () => new T.Vector4())}, uHou:{value:0}, uHuu:{value:-9}, uNen:{value:new T.Vector2(-9,-9)}, uHam:{value:new T.Vector4()}, uHe:{value:new T.Vector4()}, uHa:{value:new T.Vector3()}, uHd:{value:new T.Vector3(0,-1,0)}, uSyv:{value:0},
 };
+/* uSyv: 1 in a movement: what nothing can see in the scanned pose is drawn pid.y millimetres deeper (syva.muoto.json, Core.deep) */
 /* uTo: contacts of the body (painauma.js): height under which something may touch, number of bars, 1 when there is a box or a ball, how deep these press in mm; tC: per bone the height of the surface, how deep it presses, and the middle of the contact times that depth */
 /* uRaj: 1 when parts fade away at the edge of an area (column 12: from, to, on), number of the picture at rest, so that the grain of the edge evens out */
 /* uHou: shorts of the movement tab (housut.js): 1 the skin under them is not drawn, 2 nor is anything else there */
@@ -107,7 +107,7 @@ void yield_(inout vec3 o,inout vec3 n){
 export const HEAD = `
 uniform vec4 uHam,uHe;uniform vec3 uHa,uHd;
 uniform float uHou;${HOU}bool arm(float g){return g>8.5&&g<29.5||g>34.5&&g<55.5;}
-attribute vec4 pa,nt,fb,bi,bw;attribute float pid;
+attribute vec4 pa,nt,fb,bi,bw;attribute vec2 pid;uniform float uSyv;
 uniform float uCut;${EYEG}uniform vec4 uSat; // bike (pyora.js): place of the saddle in z and y, its half width behind in mm, and the angle by which the outer genitals turn forwards on a seated body (0: neither)
 vec3 press(vec3 o,float th,float sd){ // soft tissue gives way to the saddle: what belongs to the pelvis goes up on it, what belongs to the thigh beside it and the post, and between them the way goes round the edge. Bones lie outside this on their own
   float x=o.x*100.,f=(o.z-uSat.x)*100.,u=(o.y-uSat.y)*100.;if(f<-90.||f>300.||u>14.||u<-330.||abs(x)>140.)return o;
@@ -119,9 +119,9 @@ float thighs(out float sd){vec4 w=bw/255.;float th=0.;sd=0.;for(int i=0;i<4;i++)
 void lie(inout vec3 p,inout vec3 n,vec3 q,float th){float s=(1.-smoothstep(26.,44.,abs(q.x)))*(1.-smoothstep(752.,800.,q.y))*smoothstep(100.,128.,q.z)*(1.-smoothstep(.3,.65,th))*uSat.w;if(s<=0.||q.y<600.)return;float c=cos(s),e=sin(s);vec2 a=p.yz-vec2(7.82,1.22);p.yz=vec2(7.82,1.22)+vec2(a.x*c+a.y*e,a.y*c-a.x*e);n.yz=vec2(n.y*c+n.z*e,n.z*c-n.y*e);} // the outer genitals of a seated body lie forwards
 ${YIELD}vec3 seated(vec3 o,vec3 q,float th,float sd){return press(o,th*(1.-(1.-smoothstep(8.,26.,abs(q.x)))*smoothstep(640.,690.,q.y)),abs(sd)<.02?(q.x<0.?-1.:1.):sign(sd));}
 vec3 soft(vec3 o,vec3 q,float th,float sd,float kind){if(kind>.5||abs(q.x)>40.||q.y<660.||q.y>750.||q.z<128.)return seated(o,q,th,sd);vec3 c=vec3(clamp(o.x,-.1,.1),o.yz);return o+seated(c,vec3(0.,q.yz),0.,sd)-c;} // the testes rest on the nose of the saddle whole, or their outer half would hang beside it
-uniform highp sampler2D tP,tB;uniform sampler2D tG,tA;uniform vec2 uAn;uniform vec3 uLo;uniform float uSc,uBr,uSev,uRest;uniform vec2 uAgeW;uniform vec4 uLev,uKal,uAge,uAge2,uHb,uTau,uFx,uAir,uRak,uMk[${MARKS}],uMc[${MARKS}];
+uniform highp sampler2D tP,tB;uniform sampler2D tG,tA;uniform vec2 uAn;uniform vec3 uLo;uniform float uSc,uBr,uSev,uRest;uniform vec2 uAgeW;uniform vec4 uLev,uKal,uAge,uAge2,uHb,uTau,uFx,uAir,uMk[${MARKS}],uMc[${MARKS}];
 ${LIDS}${ILME}
-${KIERRE}${RAKKO}
+${KIERRE}
 #ifdef RAUHA
 /* A healthy part: nothing of diseases, age or body composition. uElo: 0 when the body stands still in its scanned pose, so that nothing moves */
 vec4 PT(int k){return texelFetch(tP,ivec2(k,int(pid+.5)),0);}
@@ -144,7 +144,6 @@ void elo(inout vec3 p,vec3 n,vec3 q,float flow,vec4 t6){
     float bel=smoothstep(900.,1000.,q.y)*(1.-smoothstep(1080.,1160.,q.y))*tor;p.z+=uBr*uLev.y*bel*dz*9.;
   }
   ${BLINK}
-  if(uRak.x!=0.&&t6.w>3.5&&t6.w<5.5)rakko(p,q,t6.w);
   if(t6.x>6.5&&t6.x<7.5)p+=zup(sg(fb.xyz))*16.*valveAt(); // the free bytes of a semilunar valve hold the way of each point from shut to open
   else if(t6.x>7.5&&t6.x<8.5)p+=zup(sg(fb.xyz))*24.*avAt(); // mitral and tricuspid valve, chordae included
   if(t6.w>.5&&t6.w<1.5){ // heart: the apex stays, the plane of the valves is pulled towards it, ventricles narrow and twist, atria squeeze just before. The great vessels follow the same field and it dies out along them, so nothing comes apart
@@ -167,7 +166,7 @@ void body(out vec3 P,out vec3 N){
   #if defined(KIND)&&KIND==3
   if(uRel.x+uRel.y>0.&&sk){lb=limb();p+=n*relief(q,lb);} // muscles and veins of a lean man in a movement
   #endif
-  if(uElo>.5){elo(p,t6.x>.5&&t6.x<1.5&&nt.w>.5?-n:n,q,flow,t6);if(uIlm.x>.5)ilme(p,n,q);}if(uRak.x!=0.&&t6.w>3.5&&t6.w<4.5)n=rakkoN(n,q);p*=.01;float th=0.,sd=0.;if(uSat.w>0.&&uRest<.5){th=thighs(sd);lie(p,n,q,th);}P=p;N=n;
+  if(uElo>.5){elo(p,t6.x>.5&&t6.x<1.5&&nt.w>.5?-n:n,q,flow,t6);if(uIlm.x>.5)ilme(p,n,q);}p*=.01;float th=0.,sd=0.;if(uSat.w>0.&&uRest<.5){th=thighs(sd);lie(p,n,q,th);}P=p;N=n;
   if(uRest<.5){vec4 w=bw/255.;ivec4 g=ivec4(bi+.5)*3;vec4 a=vec4(0.),b=a,c=a; /* the matrices are mixed first, then used once */
     if(w.x>0.){a=w.x*texelFetch(tB,ivec2(g.x,0),0);b=w.x*texelFetch(tB,ivec2(g.x+1,0),0);c=w.x*texelFetch(tB,ivec2(g.x+2,0),0);}
     if(w.y>0.){a+=w.y*texelFetch(tB,ivec2(g.y,0),0);b+=w.y*texelFetch(tB,ivec2(g.y+1,0),0);c+=w.y*texelFetch(tB,ivec2(g.y+2,0),0);}
@@ -176,7 +175,7 @@ void body(out vec3 P,out vec3 N){
     vec4 h=vec4(p,1.);P=vec3(dot(a,h),dot(b,h),dot(c,h));N=vec3(dot(a.xyz,n),dot(b.xyz,n),dot(c.xyz,n));
     vec3 pa_,pb_,na_,nb_;if(kierre(sk,bi,w,q,p,n,pa_,pb_,na_,nb_)){P=N=vec3(0.);for(int i=0;i<4;i++){float k=w[i];if(k<=0.)continue;bool r=rolls(bi[i])>.5;a=fetchB(bi[i],0);b=fetchB(bi[i],1);c=fetchB(bi[i],2);h=vec4(r?pb_:pa_,1.);vec3 m=r?nb_:na_;P+=k*vec3(dot(a,h),dot(b,h),dot(c,h));N+=k*vec3(dot(a.xyz,m),dot(b.xyz,m),dot(c.xyz,m));}} // between the bones of the forearm: kierre.js
   }
-  if(uRest<.5){if(uSat.z>0.&&uSat.w>0.)P=soft(P,q,th,sd,t6.x);if((uTo.x>-90.||uTo.y+uTo.z>0.)&&PT(5).x!=3.)yield_(P,N);}P+=PT(0).xyz;vRest=q;vW=P;float ao=floor(pa.w/256.);vAF=vec4((pa.w-ao*256.)/255.,ao/255.,t6.x>8.5?nt.w/255.:flow,lb);vPid=pid;vKas=dot(bw,vec4(limbW(bi.x),limbW(bi.y),limbW(bi.z),limbW(bi.w)))/255.;vEx=t6.x>9.5?sk?-fb.w/255.:max(fb.w,1.)/255.:0.;if(uHou>0.&&(sk||uHou>1.5)&&hou(q)>-40.&&!arm(bi.x))vEx=-2.;
+  if(uRest<.5){if(uSat.z>0.&&uSat.w>0.)P=soft(P,q,th,sd,t6.x);if((uTo.x>-90.||uTo.y+uTo.z>0.)&&PT(5).x!=3.)yield_(P,N);}P+=PT(0).xyz;vRest=q;vW=P;float ao=floor(pa.w/256.);vAF=vec4((pa.w-ao*256.)/255.,ao/255.,t6.x>8.5?nt.w/255.:flow,lb);vPid=pid.x;vKas=dot(bw,vec4(limbW(bi.x),limbW(bi.y),limbW(bi.z),limbW(bi.w)))/255.;vEx=t6.x>9.5?sk?-fb.w/255.:max(fb.w,1.)/255.:0.;if(uHou>0.&&(sk||uHou>1.5)&&hou(q)>-40.&&!arm(bi.x))vEx=-2.;
   vFib=t6.x>8.5&&t6.x<9.5?zup(sg(fb.xyz)):vec3(0.);
   #ifdef KIND
   #if KIND==4||KIND==3
@@ -213,7 +212,6 @@ void deform(inout vec3 p,vec3 n,vec3 q,float flow,vec4 t5,vec4 t6,out float mk){
     float bel=smoothstep(900.,1000.,q.y)*(1.-smoothstep(1080.,1160.,q.y))*tor;p.z+=uBr*uLev.y*bel*dz*9.;
   }
   ${BLINK}
-  if(uRak.x!=0.&&t6.w>3.5&&t6.w<5.5)rakko(p,q,t6.w);
   if(t6.x>6.5&&t6.x<7.5)p+=zup(sg(fb.xyz))*16.*valveAt(); // the free bytes of a semilunar valve hold the way of each point from shut to open
   else if(t6.x>7.5&&t6.x<8.5)p+=zup(sg(fb.xyz))*24.*avAt(); // mitral and tricuspid valve, chordae included
   if(t6.w>.5&&t6.w<1.5){ // heart: the apex stays, the plane of the valves is pulled towards it, ventricles narrow and twist, atria squeeze just before. The great vessels follow the same field and it dies out along them, so nothing comes apart
@@ -252,10 +250,10 @@ void body(out vec3 P,out vec3 N){
     if(fat&&uRel.x+uRel.y>0.)p+=n*relief(q,limb())*fb.w/255.;
     if(s<.5){vec3 a=vec3(1.,0.,0.)+(keh(q+vec3(6.,0.,0.),s).xyz-d)/6.,b=vec3(0.,1.,0.)+(keh(q+vec3(0.,6.,0.),s).xyz-d)/6.,c=vec3(0.,0.,1.)+(keh(q+vec3(0.,0.,6.),s).xyz-d)/6.;n=normalize(n.x*cross(b,c)+n.y*cross(c,a)+n.z*cross(a,b));}
     }if(uRel.x+uRel.y>0.&&sk)p+=n*relief(q,limb()); // the skin leans as the field stretches it; a lean one follows the veins and muscles
-  deform(p,t6.x>.5&&t6.x<1.5&&nt.w>.5?-n:n,q,flow,t5,t6,mk);if(uIlm.x>.5)ilme(p,n,q);if(uRak.x!=0.&&t6.w>3.5&&t6.w<4.5)n=rakkoN(n,q);p*=.01; /* the inside of a hollow artery moves with its outside */
+  deform(p,t6.x>.5&&t6.x<1.5&&nt.w>.5?-n:n,q,flow,t5,t6,mk);if(uIlm.x>.5)ilme(p,n,q);p*=.01; /* the inside of a hollow artery moves with its outside */
   vec4 w=bw/255.;vec3 o=vec3(0.),m=vec3(0.);float th=0.,sd=0.;if(uSat.w>0.&&uRest<.5){th=thighs(sd);lie(p,n,q,th);}
   vec3 pa_,pb_,na_,nb_;if(uRest>.5){o=p;m=n;}else {kierre(sk,bi,w,q,p,n,pa_,pb_,na_,nb_);for(int i=0;i<4;i++){float k=w[i];if(k<=0.)continue;float g=bi[i];bool r=rolls(g)>.5;vec4 a=fetchB(g,0),b=fetchB(g,1),c=fetchB(g,2);vec4 h=vec4(r?pb_:pa_,1.);vec3 l=r?nb_:na_;o+=k*vec3(dot(a,h),dot(b,h),dot(c,h));m+=k*vec3(dot(a.xyz,l),dot(b.xyz,l),dot(c.xyz,l));}}
-  if(uRest<.5){if(uSat.z>0.&&uSat.w>0.)o=soft(o,q,th,sd,t6.x);if((uTo.x>-90.||uTo.y+uTo.z>0.)&&t5.x!=3.)yield_(o,m);}P=o+t0.xyz;N=m;vRest=q;vW=P;vFib=t6.x>8.5?zup(sg(fb.xyz)):vec3(0.);float ao=floor(pa.w/256.);vAF=vec4((pa.w-ao*256.)/255.,ao/255.,t6.x>8.5?nt.w/255.:flow,mk);vPid=pid;vKas=dot(bw,vec4(limbW(bi.x),limbW(bi.y),limbW(bi.z),limbW(bi.w)))/255.;vEx=t6.x>9.5?sk?-fb.w/255.:max(fb.w,1.)/255.:0.;if(uHou>0.&&(sk||uHou>1.5)&&hou(q)>-40.&&!arm(bi.x))vEx=-2.;if(t6.x>9.5)vFib=vec3(0.);if(sk)vAF.w=limb();
+  if(uRest<.5){if(uSat.z>0.&&uSat.w>0.)o=soft(o,q,th,sd,t6.x);if((uTo.x>-90.||uTo.y+uTo.z>0.)&&t5.x!=3.)yield_(o,m);}P=o+t0.xyz;N=m;vRest=q;vW=P;vFib=t6.x>8.5?zup(sg(fb.xyz)):vec3(0.);float ao=floor(pa.w/256.);vAF=vec4((pa.w-ao*256.)/255.,ao/255.,t6.x>8.5?nt.w/255.:flow,mk);vPid=pid.x;vKas=dot(bw,vec4(limbW(bi.x),limbW(bi.y),limbW(bi.z),limbW(bi.w)))/255.;vEx=t6.x>9.5?sk?-fb.w/255.:max(fb.w,1.)/255.:0.;if(uHou>0.&&(sk||uHou>1.5)&&hou(q)>-40.&&!arm(bi.x))vEx=-2.;if(t6.x>9.5)vFib=vec3(0.);if(sk)vAF.w=limb();
   #ifdef KIND
   #if KIND==4||KIND==3
   vFib=n;
@@ -281,7 +279,7 @@ const FHEAD = HAM + `
 #ifdef CUTS
 uniform mat4 projectionMatrix;
 #endif
-uniform float uHou,uHuu,uKar;uniform vec2 uGl,uNen;${HOU}${EYEG}centroid varying vec3 vRest,vW,vFib;centroid varying vec4 vAF;centroid varying float vEx;varying float vPid,vKas;uniform highp sampler2D tP;uniform sampler2D tG;uniform highp sampler3D tN,tD;uniform float uCut,uGrp,uDis[16],uHeat;uniform vec4 uKal,uPl,uTau,uFx,uFlow,uRak;uniform vec4 uLev,uRyp;
+uniform float uHou,uHuu,uKar;uniform vec2 uGl,uNen;${HOU}${EYEG}centroid varying vec3 vRest,vW,vFib;centroid varying vec4 vAF;centroid varying float vEx;varying float vPid,vKas;uniform highp sampler2D tP;uniform sampler2D tG;uniform highp sampler3D tN,tD;uniform float uCut,uGrp,uDis[16],uHeat;uniform vec4 uKal,uPl,uTau,uFx,uFlow;uniform vec4 uLev,uRyp;
 ${LIDS}#define uLid lidC(vRest.x)
 #ifdef RAUHA
 #define t5 PF(5)
@@ -319,7 +317,6 @@ float fade(vec3 q){vec3 w=fwidth(q);return 1.-smoothstep(.22,.75,max(w.x,max(w.y
 float fill(float r,float f,vec3 R){return f<.1||f>.22?r:r*(1.-smoothstep(-.7,.7,R.y-mix(uGl.x,max(uGl.x,1103.),uGl.y*smoothstep(.135,.212,f))));}
 vec3 foodCol(float h){return h<.5?mix(vec3(1.,.72,.30),vec3(.80,.62,.16),h*2.):mix(vec3(.80,.62,.16),vec3(.24,.125,.05),h*2.-1.);}
 float pressF(float s){return s<0.?0.:smoothstep(0.,.07,s)*exp(-max(s-.12,0.)*4.2);}
-float urine(float w,float f){return w<4.5||w>6.5?0.:w>5.5?uRak.z:uRak.y>0.?exp(-pow((fract((f-uRak.w)/${ureterGap}.+(vRest.x>0.?.5:0.))-.5)*${ureterGap}./13.,2.)):0.;} // a spindle of urine in the ureter, the two sides by turns; the urethra while the bladder empties
 vec3 flowGlow(float ty,float f,float hotm){vec3 o=vec3(0.);
  if(uFx.x>0.&&ty>.5&&ty<2.5){bool ar=ty<1.5;float s=ar?fract((f-uFlow.x)/70.):fract((f+uFlow.y)/70.);float b=smoothstep(.0,.12,s)*(1.-smoothstep(.12,.55,s));float d=f/max(uTau.z,1.);float a=uTau.x-.09-d;float pw=ar?(a>=0.?pressF(a):pressF(uTau.y-.09-d)):.35;o+=(ar==(fract(ty+.05)<.15)?vec3(1.,.36,.22):vec3(.34,.55,1.))*(b*.75+pw*.35)*uFx.x;}
  if(uFx.z>0.&&ty>3.5&&ty<4.5&&hotm>0.){float s=(fract((f-uFlow.z)/520.)-.5)*520.;o+=vec3(1.,.93,.55)*exp(-s*s/900.)*2.2*uFx.z;}
@@ -358,11 +355,12 @@ const LIPCUT = `if(abs(vPid-uHuu)<.5){ // the lips in a cut under a whole skin: 
 const OFFSET = 'gl_Position.z+=(PT(6).x>9.5?0.:mod(vPid*7.,16.)+1.)*min(4e-7*gl_Position.w,3e-4*abs(projectionMatrix[3][2])/gl_Position.w);'; // surfaces that a cut goes through: parts that touch each other always lie in the same order
 const NEARER = 'if(uCut>.5&&uCut<1.5&&uRest<.5&&PT(6).x>9.5){vec3 vV=normalize(cameraPosition-gP);vec4 vQ=projectionMatrix*viewMatrix*vec4(gP+vV*.12*smoothstep(0.,.3,dot(normalize(gN),vV))*(uSat.z>0.&&gP.y<uSat.y+.8?smoothstep(.35,.6,abs(gP.x)):1.),1.);gl_Position.z=vQ.z/vQ.w*gl_Position.w;}'; // in a cut the skin of a bent body is drawn a little nearer, so that a bent muscle does not show through it
 const PUSH = 'if((uAlu.x|uAlu.y|uAlu.z|uAlu.w)!=0){vec4 k6=PT(6);if(k6.x<9.5&&PT(12).w<.5){float tk=taakse(vRest,vKas,k6.x>5.5&&k6.x<6.5);if(tk>0.){vec4 tq=viewMatrix*vec4(gP,1.);tq=projectionMatrix*vec4(tq.xyz*(1.+tk/length(tq.xyz)),1.);gl_Position.z=tq.z/tq.w*gl_Position.w;}}}'; // while an area is hidden, what lies under the rest of the skin is drawn too: it is set a little deeper, as in a cut
+const DEEPER = 'if(uSyv>.5&&pid.y>.5){vec4 dq=viewMatrix*vec4(gP,1.);dq=projectionMatrix*vec4(dq.xyz*(1.+pid.y*.01/length(dq.xyz)),1.);gl_Position.z=dq.z/dq.w*gl_Position.w;}'; // in a movement a bone that was under the muscles stays behind them: only its depth changes, not its place in the picture, so that no holes open where nothing covers it
 const ONPLANE = 'if(t8.y>15.5&&t8.y<19.5){vec4 cq=projectionMatrix*viewMatrix*vec4(X,1.);gl_FragDepth=uCut>1.5?gl_FragCoord.z-4e-4:clamp(cq.z/cq.w*.5+.5+dp*1.6e-5,0.,1.);}';
 const share = s => Object.assign(s.uniforms, U);
 export const vert = src => (HEAD + '\n' + TAAKSE + src).replace('#include <batching_pars_vertex>', '').replace('#include <batching_vertex>', 'vec3 gP,gN;body(gP,gN);')
   .replace('#include <beginnormal_vertex>', 'vec3 objectNormal=gN;').replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal=normalMatrix*gN;')
-  .replace('#include <begin_vertex>', 'vec3 transformed=gP;').replace('#include <project_vertex>', 'vec4 mvPosition=viewMatrix*vec4(gP,1.);gl_Position=projectionMatrix*mvPosition;\n#ifdef CUTS\n' + OFFSET + '\n#endif\n#if defined(KIND)||defined(VAATE)\n' + NEARER + PUSH + '\n#endif\n')
+  .replace('#include <begin_vertex>', 'vec3 transformed=gP;').replace('#include <project_vertex>', 'vec4 mvPosition=viewMatrix*vec4(gP,1.);gl_Position=projectionMatrix*mvPosition;\n#ifdef CUTS\n' + OFFSET + '\n#endif\n#if defined(KIND)||defined(VAATE)\n' + NEARER + PUSH + DEEPER + '\n#endif\n')
   .replace('#include <worldpos_vertex>', 'vec4 worldPosition=vec4(gP,1.);');
 
 export const LOOKS = {}; // extra shader defines; NAIS: the female body, whose face and hands are not where the painted details of the male skin are
@@ -587,7 +585,6 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
           else if(ty>1.5&&ty<2.5){float w=vn(vRest*.31+3.),v1=vn(vRest*.075+w*.55),v2=vn(vRest*.13+w*.35+11.);float su=.10+.75*smoothstep(1.,.62,occ);cA=mix(cA,vec3(.36,.10,.14),line(v1,.020*smoothstep(.35,.7,big)+.002)*su*smoothstep(.30,.55,n1));cA=mix(cA,vec3(.50,.08,.07),line(v2,.012*smoothstep(.7,.3,big)+.001)*su*.8);cA=mix(cA,vec3(.60,.33,.30),smoothstep(.75,.35,occ)*.45);} // pial veins and arteries
           else if(ty>2.5&&ty<3.5){float s=line(n1,.022);cA=mix(cA,cA*vec3(.62,.48,.50),s*.55*kf);cA=mix(cA,vec3(.20,.16,.18),smoothstep(.70,.86,g2.x)*smoothstep(.42,.75,big)*.42*k2);} // lobules and carbon specks of the lung
           else if(ty>4.5&&ty<5.5){float f=smoothstep(.98,1.62,(1.-AO.y)*1.5+(1.-AO.x)*.75+(big-.5)*.6+(n1-.5)*.22*kf);cA=mix(cA,mix(vec3(.84,.61,.31),vec3(.91,.74,.46),n1),f*.88);gh+=g1.yzw*.33*.5*kf*f;rgh+=.08*f;} // epicardial fat in the grooves and around the coronary vessels
-          if(uRak.y>0.&&t6.w>4.5)cA=mix(cA,vec3(.98,.74,.10),urine(t6.w,vAF.z)*.85);
           if(uFx.y>0.&&t6.x>2.5&&t6.x<3.5){vec4 g=texture2D(tG,vec2(vAF.z,.5));g.r=fill(g.r,vAF.z,vRest);cA=mix(cA,mix(vec3(.42,.66,.92),foodCol(g.b),g.a),g.r*.55*uFx.y);}
         #elif KIND==3
           vec3 q=RO*(vRest*.9);vec4 g1=vd(q);float n1=g1.x,kf=fade(q);vec3 qq=RO*(vRest*2.7)+4.;float k2=fade(qq);vec4 g2=vec4(.5,0.,0.,0.);if(k2>.01)g2=vd(qq);
@@ -839,7 +836,6 @@ export function ghostMaterial() {
     fragmentShader:FHEAD + `\nvarying vec3 vN,vV;void main(){${DISC}
       vec4 g=PF(7),t5=PF(5),t6=PF(6);if(uCut<.5&&!gl_FrontFacing&&(uFx.y<=0.||t6.x<2.5||t6.x>3.5||fill(texture2D(tG,vec2(vAF.z,.5)).r,vAF.z,vRest)*uFx.y<.16))discard; /* the far side is drawn only behind the contents of the gut, so that the open end of a filled loop is not seen as a cut pipe */ float f=1.-abs(dot(normalize(vN),normalize(vV)));vec3 c=g.rgb;float a=1.-pow(1.-min(1.,pow(f,3.)*g.a+g.a*.03),2.4);a=min(a+PF(0).w*.25,1.);
       if(t6.x>2.5&&t6.x<3.5&&uFx.y>0.){vec4 q=texture2D(tG,vec2(vAF.z,.5));q.r=fill(q.r,vAF.z,vRest);float w=smoothstep(.09,.24,q.r)*uFx.y,li=.42+.85*max(0.,dot(normalize(dot(vN,vV)<0.?-vN:vN),normalize(mat3(viewMatrix)*vec3(-.75,.95,1.1))));vec3 fc=mix(vec3(.50,.78,1.),foodCol(q.b),q.a)*li;c=mix(c,mix(fc,g.rgb*.62,smoothstep(.45,1.,f)*.75),w);a=mix(a,.93,w);} // the contents fill the inside, the wall shows at the edge of each loop
-      if(t6.w>3.5&&t6.w<4.5&&uRak.y>0.){float li=.50+.70*max(0.,dot(normalize(vN),normalize(mat3(viewMatrix)*vec3(-.75,.95,1.1))));c=mix(c,mix(vec3(.96,.76,.20)*li,g.rgb*.75,smoothstep(.40,.95,f)*.85),uRak.y);a=mix(a,.93,uRak.y);} // the bladder holds no air: urine fills all of it, and the wall shows at the edge
       vec4 s1=PF(9),s2=PF(10),s3=PF(11);float lit=1.; if(uSev>0.||s2.w>0.){vec3 N=normalize(vN);lit=.60+.75*max(0.,dot(N,normalize(mat3(viewMatrix)*vec3(-.75,.95,1.1))))+.25*f*f;}
       if(s2.w>0.){c=mix(c,PF(1).rgb,.75)*lit;a=max(a,s2.w*(.75+.6*f));}
       if(uSev>0.&&s1.a>0.){float w=span(s3,vAF.z)*s1.a*uSev*(s3.y>s3.x?1.:1.-.8*f);c=mix(c,s1.rgb*lit,w);if(s3.y>s3.x)a=mix(a,.95,min(1.,w*1.3));else a=mix(a,a*(1.-.45*f),w);}
@@ -853,7 +849,7 @@ export function ghostMaterial() {
 }
 function foodDepth() { // drawn before the see-through parts: a filled loop hides the filled loops behind it
   return new T.ShaderMaterial({uniforms:{...U}, side:T.DoubleSide, transparent:true, colorWrite:false, polygonOffset:true, polygonOffsetFactor:1, polygonOffsetUnits:2, defines:{CUTS:1}, vertexShader:HEAD + '\nvoid main(){vec3 p,n;body(p,n);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
-    fragmentShader:FHEAD + `\nvoid main(){${DISC}\n vec4 t6=PF(6);if(t6.w>3.5&&t6.w<4.5?!gl_FrontFacing||uRak.y<.5:t6.x<2.5||t6.x>3.5||fill(texture2D(tG,vec2(vAF.z,.5)).r,vAF.z,vRest)*uFx.y<.16)discard;gl_FragColor=vec4(1.);}`});
+    fragmentShader:FHEAD + `\nvoid main(){${DISC}\n vec4 t6=PF(6);if(t6.x<2.5||t6.x>3.5||fill(texture2D(tG,vec2(vAF.z,.5)).r,vAF.z,vRest)*uFx.y<.16)discard;gl_FragColor=vec4(1.);}`});
 }
 export function calmDepth() {
   const m = new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking, side:T.DoubleSide}); m.defines = {RAUHA:1};
@@ -864,7 +860,7 @@ function depthMaterial() {
   m.onBeforeCompile = s => {share(s); s.vertexShader = vert(s.vertexShader).replace('#include <common>', '#include <common>'); s.fragmentShader = FHEAD + '\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', DISC);}; m.customProgramCacheKey = () => 'depth'; return m;
 }
 function pickMaterial(uWhat, sliced) { // the choice under the pointer follows the surfaces of the picture. sliced: the parts that a cut goes through; uBack: the insides of their far walls are drawn too
-  return new T.ShaderMaterial({uniforms:{...U, uWhat, uBack:{value:1}}, side:sliced ? T.DoubleSide : T.FrontSide, defines:{CUTS:1, VALINTA:1}, blending:T.NoBlending, vertexShader:HEAD + TAAKSE + `\nvoid main(){vec3 gP,gN;body(gP,gN);gl_Position=projectionMatrix*viewMatrix*vec4(gP,1.);${sliced ? OFFSET : ''}${NEARER}${PUSH}}`,
+  return new T.ShaderMaterial({uniforms:{...U, uWhat, uBack:{value:1}}, side:sliced ? T.DoubleSide : T.FrontSide, defines:{CUTS:1, VALINTA:1}, blending:T.NoBlending, vertexShader:HEAD + TAAKSE + `\nvoid main(){vec3 gP,gN;body(gP,gN);gl_Position=projectionMatrix*viewMatrix*vec4(gP,1.);${sliced ? OFFSET : ''}${NEARER}${PUSH}${DEEPER}}`,
     fragmentShader:FHEAD + `\nuniform int uWhat;uniform float uBack;vec2 pk(float v){v=clamp(v,0.,1.)*65535.;float h=floor(v/256.);return vec2(h,floor(v-h*256.+.5))/255.;}
       void main(){${DISC}\n ${sliced ? `vec4 t8=PF(8);bool thin=t8.y>15.5&&t8.y<19.5;if(!gl_FrontFacing&&uBack<.5&&!thin&&!kuori)discard;${LIPCUT}
        gl_FragDepth=gl_FragCoord.z;if(thin&&!gl_FrontFacing){vec3 rd=vW-cameraPosition;float dn=dot(rd,uPl.xyz),t=(uPl.w-dot(cameraPosition,uPl.xyz))/(abs(dn)<1e-5?-1e-5:dn);if(t>0.&&t<1.){vec3 X=cameraPosition+rd*t;float dp=length(X-vW)*100.;${ONPLANE}}}` : 'if(!gl_FrontFacing&&!kuori)discard;'}
@@ -924,7 +920,7 @@ export class Core {
     const c = this.c = gl.getContext(), was = c.getParameter(c.VERTEX_ARRAY_BINDING), buf = (n, t = c.ARRAY_BUFFER) => {const b = c.createBuffer(); c.bindBuffer(t, b); c.bufferData(t, n, c.STATIC_DRAW); return b;};
     c.bindVertexArray(null); this.b = {v:buf(V*16), s:buf(V*8), id:buf(V*4), ix:buf(I*4, c.ELEMENT_ARRAY_BUFFER)}; c.bindVertexArray(was); // the first binding fixes what a buffer is for
     const g = this.geo = new T.BufferGeometry(), view = (b, type, elementSize, stride) => ({isGLBufferAttribute:true, buffer:b, type, elementSize, stride, count:V, version:1}), h = view(this.b.v, c.UNSIGNED_SHORT, 2, 8), q = view(this.b.v, c.UNSIGNED_BYTE, 1, 16), w = view(this.b.s, c.UNSIGNED_BYTE, 1, 8);
-    for (const [n, d, k, o] of [['pa', h, 4, 0], ['nt', q, 4, 8], ['fb', q, 4, 12], ['bi', w, 4, 0], ['bw', w, 4, 4], ['pid', view(this.b.id, c.UNSIGNED_SHORT, 2, 2), 1, 0]]) g.setAttribute(n, new T.InterleavedBufferAttribute(d, k, o));
+    for (const [n, d, k, o] of [['pa', h, 4, 0], ['nt', q, 4, 8], ['fb', q, 4, 12], ['bi', w, 4, 0], ['bw', w, 4, 4], ['pid', view(this.b.id, c.UNSIGNED_SHORT, 2, 2), 2, 0]]) g.setAttribute(n, new T.InterleavedBufferAttribute(d, k, o));
     g.index = new T.GLBufferAttribute(this.b.ix, c.UNSIGNED_INT, 1, 4, I); g.boundingSphere = new T.Sphere(new T.Vector3(0,8,0), 50);
     this.pd = new Float32Array(P.length*COLS*4); this.tp = new T.DataTexture(this.pd, COLS, P.length, T.RGBAFormat, T.FloatType); this.tp.needsUpdate = true; U.tP.value = this.tp;
     this.bd = new Float32Array(groups*12); for (let g = 0; g < groups; g++) for (let r = 0; r < 3; r++) this.bd[g*12 + r*5] = 1;
@@ -941,13 +937,17 @@ export class Core {
   job(p) {const T = p.full || p; return {k:p.k, v:p.v, v0:p.v0, o:p.o, b:p.b, end:p.b.reduce((a, b) => a + b, p.o), fine:p.fine, f1:T.f1, i0:T.i0, i1:T.i1, lite:T.f !== p.fine || T.i0 === T.i1, own:p.en === 'skin' && !LOOKS.NAIS};} // what avaus.js needs to know to open the part
   take(p, u) { // an opened part goes to the queue of the graphics card
     const {v0} = p, T = p.full ? {...p.full} : p; // T: where the figures of the true shape go; a sketch stays as it is until the new one is on the graphics card
-    if (u.whole) this.skin = {raw:u.raw, sk:u.sk, k:p.k, ix:u.whole}; this.hold(this.b.v, v0*16, u.raw); this.hold(this.b.s, v0*8, u.sk); this.hold(this.b.id, v0*4, u.id); for (const a of u.ix) {if (a.runs) T[a.first ? 'runs' : 'runl'] = a.runs; this.hold(this.b.ix, a.at*4, a.x);}
+    if (u.whole) this.skin = {raw:u.raw, sk:u.sk, k:p.k, ix:u.whole}; this.hold(this.b.v, v0*16, u.raw); this.hold(this.b.s, v0*8, u.sk); this.hold(this.b.id, v0*4, this.deepen(p, u.id)); for (const a of u.ix) {if (a.runs) T[a.first ? 'runs' : 'runl'] = a.runs; this.hold(this.b.ix, a.at*4, a.x);}
     if (p.full) {p.next = T; p.full = null;} this.place(p, u.m);
   }
   sketch(p, D, buf, o, v, f, b) { // the first, light shape of a part: it borrows the place of the light mesh
     const raw = new Uint8Array(v*16), sk = new Uint8Array(v*8), x = new Uint32Array(f), {v0} = p; D.decodeVertexBuffer(raw, v, 16, buf.subarray(o, o += b[0])); D.decodeVertexBuffer(sk, v, 8, buf.subarray(o, o += b[1])); D.decodeIndexBuffer(new Uint8Array(x.buffer), f, 4, buf.subarray(o, o + b[2])); for (let i = 0; i < f; i++) x[i] += v0;
-    this.hold(this.b.v, v0*16, raw); this.hold(this.b.s, v0*8, sk); this.hold(this.b.id, v0*4, new Uint16Array(v*2).fill(p.k)); this.hold(this.b.ix, p.i1*4, x); p.full = {f:p.f, f1:p.f1, i0:p.i0, i1:p.i1, suku:p.suku}; p.f = p.f1 = f; p.i0 = p.i1; p.suku = null; this.measure(p, raw, sk, v);
+    this.hold(this.b.v, v0*16, raw); this.hold(this.b.s, v0*8, sk); this.hold(this.b.id, v0*4, new Uint16Array(v*2).map((_, i) => i & 1 ? 0 : p.k)); this.hold(this.b.ix, p.i1*4, x); p.full = {f:p.f, f1:p.f1, i0:p.i0, i1:p.i1, suku:p.suku}; p.f = p.f1 = f; p.i0 = p.i1; p.suku = null; this.measure(p, raw, sk, v);
   }
+  deep(b) { // syva.muoto.json: a bit for each point of the body, 1 when nothing sees it in the scanned pose; before the bits the number of parts and the points of each, so that a part whose shape has changed without the file is left as it is
+    const n = new DataView(b), N = n.getUint32(0, true), at = new Map(), bits = new Uint8Array(b, 4 + N*4); let o = 0; for (let k = 0; k < N; k++) {const v = n.getUint32(4 + k*4, true); at.set(k, [o, v]); o += v;} this.syva = {at, bits};
+  }
+  deepen(p, id) {const a = this.syva?.at.get(p.k), d = p.s === 'skin' || p.s === 'fat' ? 0 : p.s === 'muscle' ? 15 : 30; if (!a || a[1] !== p.v || !d) return id; const {bits} = this.syva; for (let i = 0, o = a[0]; i < p.v; i++, o++) id[i*2+1] = bits[o >> 3] >> (o & 7) & 1 ? d : 0; return id;} // mm
   measure(p, raw, sk, v) {this.place(p, gauge(raw, sk, v, this.sc, this.lo));}
   place(p, m) { // the measures of a part (avaus.js) as the objects the page works with
     const V = a => new T.Vector3(...a), box = new T.Box3(); p.sub = m.sub.map(([g, ...a]) => {const b = new T.Box3(new T.Vector3(a[0], a[1], a[2]), new T.Vector3(a[3], a[4], a[5])); box.union(b); return {g, c:b.getCenter(new T.Vector3()), h:b.getSize(new T.Vector3()).multiplyScalar(.5)};}); p.dom = m.dom;

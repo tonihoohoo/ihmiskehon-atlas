@@ -44,6 +44,12 @@
      "t": "Sosiaali- ja terveysministeriö, Päivystysapu 116 117",
      "u": "https://stm.fi/-/mika-on-paivystysapu-116-117-"
     }
+   ],
+   "vaivat": [
+    "Vammojen ja sairauksien tiedot",
+    "Vammoja",
+    "Sairauksia",
+    "Sosiaali- ja terveysministeriö"
    ]
   },
   {
@@ -728,11 +734,11 @@
    "id": "toiminnot",
    "n": "Elintoiminnot ja ruoansulatus",
    "t": [
-    "Sydän, hengitys, hermot, ruoansulatus ja virtsan kulku liikkuvat julkaistujen lukujen mukaan. Alussa syke on 66 lyöntiä ja hengitys 14 kertaa minuutissa. Molempia voi muuttaa säätimellä.",
+    "Sydän, hengitys, hermot ja ruoansulatus liikkuvat julkaistujen lukujen mukaan. Alussa syke on 66 lyöntiä ja hengitys 14 kertaa minuutissa. Molempia voi muuttaa säätimellä.",
     "Aikaa on nopeutettu tai hidastettu, jotta tapahtuma näkyy. Esimerkiksi hermosignaali on oikeasti niin nopea, että se näytetään noin sata kertaa hidastettuna.",
     "Ruoka poistuu mahasta mitattujen käyrien mukaan. Tutkimuksissa mahan sisältöä on seurattu esimerkiksi magneettikuvilla, ultraäänellä tai heikosti säteilevällä merkkiaineella. Jokainen ruoka-annos kulkee oman mittauksensa mukaan. Mittauspisteiden välissä liike on piirretty tasaisena.",
     "Ohutsuolen ja paksusuolen ajat eivät tule samasta ateriasta kuin mahan käyrä. Ne on mitattu 66 terveeltä aikuiselta nieltävällä kapselilla. Luvut ovat keskilukuja, eli puolella aika oli lyhyempi ja puolella pidempi.",
-    "Virtsasta mitattiin vain kokonaismäärä juoman jälkeen. Wc-käyntien ajat on laskettu siitä. Ruoansulatuksen 43 lähteestä 27 on luettu vain tiivistelmästä.",
+    "Ruoansulatuksen 33 lähteestä 22 on luettu vain tiivistelmästä.",
     "Kasvojen ilmeet on mallinnettu. Ne on koottu osaliikkeistä, jotka tulevat ICT-FaceKit-aineistosta ja on sovitettu tämän mallin kasvoihin. Suun sisäpinta on kaavamainen, ja lihasten liike on laskettu ihon ja luiden liikkeestä."
    ],
    "luvut": [
@@ -847,20 +853,12 @@
      "u": "https://pubmed.ncbi.nlm.nih.gov/17545835/"
     },
     {
-     "t": "Virtsanjohtimen aaltoliike magneettikuvauksessa",
-     "u": "https://pubmed.ncbi.nlm.nih.gov/18972340/"
-    },
-    {
      "t": "StatPearls, Physiology, Glomerular Filtration Rate",
      "u": "https://www.ncbi.nlm.nih.gov/sites/books/NBK500032/"
     },
     {
      "t": "StatPearls, Physiology, Renal",
      "u": "https://www.ncbi.nlm.nih.gov/books/NBK538339/"
-    },
-    {
-     "t": "Kaynar ym. 2016, rakon täyttymisen tuntemus terveillä nuorilla miehillä",
-     "u": "https://pubmed.ncbi.nlm.nih.gov/25850360/"
     },
     {
      "t": "StatPearls, Physiology, Digestion",
@@ -1013,46 +1011,6 @@
     {
      "t": "Péronnet 2012, juodun veden imeytyminen, raskas vesi",
      "u": "https://doi.org/10.1007/s00421-011-2194-7"
-    },
-    {
-     "t": "Maughan 2016, juomien nesteytysindeksi",
-     "u": "https://doi.org/10.3945/ajcn.115.114769"
-    },
-    {
-     "t": "Peden 2024, rasvaton maito ja soijajuoma levossa",
-     "u": "https://pubmed.ncbi.nlm.nih.gov/38809478/"
-    },
-    {
-     "t": "Millard-Stafford 2025, kofeiinipitoiset energiajuomat ja vesi",
-     "u": "https://pubmed.ncbi.nlm.nih.gov/41010440/"
-    },
-    {
-     "t": "Medina Lucena 2019, vesikuormitus ja rakon tuntemukset",
-     "u": "https://pubmed.ncbi.nlm.nih.gov/30121702/"
-    },
-    {
-     "t": "Leitner 2016, virtsarakon toiminta 42 terveellä",
-     "u": "https://doi.org/10.1371/journal.pone.0163847"
-    },
-    {
-     "t": "Barapatre 2009, virtsan virtaus terveillä naisilla",
-     "u": "https://pubmed.ncbi.nlm.nih.gov/19260085/"
-    },
-    {
-     "t": "Alrabadi 2020, virtsan virtaus terveillä miehillä",
-     "u": "https://pubmed.ncbi.nlm.nih.gov/32660326/"
-    },
-    {
-     "t": "Yang 2014, virtsaamisen kesto nisäkkäillä",
-     "u": "https://doi.org/10.1073/pnas.1402289111"
-    },
-    {
-     "t": "Khatir 2015, munuaisten verenkierto, MRI",
-     "u": "https://doi.org/10.1053/j.ajkd.2014.11.022"
-    },
-    {
-     "t": "Perrier 2013, virtsan määrä vähän ja paljon juovilla",
-     "u": "https://doi.org/10.1017/S0007114512003601"
     }
    ]
   },
@@ -1095,7 +1053,8 @@
     "Mallin röntgenkuva lasketaan itse mallista. Ohjelma mittaa, kuinka paksun kerroksen kutakin kudosta säde läpäisee. Luu heikentää sädettä enemmän kuin lihas, ja ilma tuskin lainkaan. Siksi luu näkyy vaaleana ja keuhkot tummina.",
     "Jokaisella kudoksella on oma vaimennuskertoimensa. Se kertoo, kuinka paljon kudos heikentää sädettä. Kertoimet on laskettu kudosten koostumuksesta säteille, joiden energia on 50 kiloelektronivolttia (keV). Oikeassa laitteessa säteillä on monta eri energiaa, joten laskettu kuva on yksinkertaistus. Osien välisen kudoksen rasvan osuus, sydämen veren ja keuhkojen suonien vaimennus sekä hampaan kudosten ja hohkaluun vaimennus ovat arvioita. Vatsan ja suoliston kaasu on mallinnettu: noin 100 ml, josta suurin osa paksusuolessa (terveillä miehillä ja naisilla paaston jälkeen mediaani 95 ml). Mahan ja ohutsuolen välinen jako ja kuplien muoto ovat arvioita.",
     "Magneettikuva syntyy toisin. Kudosten vety antaa signaalin, joka hiipuu eri kudoksissa eri tahtia. Näitä aikoja sanotaan T1- ja T2-ajoiksi. Malli käyttää 3 teslan laitteilla mitattuja aikoja. Kuvan voi katsoa niin, että rasva on kirkas tai että neste on kirkas.",
-    "Vammat on lisätty kuvaan piirtämällä. Murtumaviiva, nesteen kertyminen ja luuytimen turvotus ovat havainnollistuksia, eivät mittauksia. Myös kuvan rakeisuus on lisätty. Kädet tai toinen jalka siirretään kuvassa syrjään.",
+    "Kuvan rakeisuus on lisätty. Kädet tai toinen jalka siirretään kuvassa syrjään.",
+    "Vammat on lisätty kuvaan piirtämällä. Murtumaviiva, nesteen kertyminen ja luuytimen turvotus ovat havainnollistuksia, eivät mittauksia.",
     "Vertailuksi mukana on oikeita potilaskuvia avoimista tieteellisistä artikkeleista. Tekijä, lisenssi ja muutokset lukevat kuvan alla. Joistakin sairauksista näytetään vain oikea kuva, koska mallista laskettu kuva johtaisi harhaan."
    ],
    "luvut": [
@@ -1129,6 +1088,13 @@
      "t": "Gold ym. 2004, tuki- ja liikuntaelinten T1- ja T2-ajat 3 teslassa",
      "u": "https://doi.org/10.2214/ajr.183.2.1830343"
     }
+   ],
+   "vaivat": [
+    "Vammat on lisätty",
+    "Vertailuksi mukana",
+    "Oikeita potilas",
+    "Vammoja ja",
+    "Sairauksia ilman"
    ]
   },
   {
@@ -1157,7 +1123,8 @@
      "t": "Sosiaali- ja terveysministeriö, Päivystysapu 116 117",
      "u": "https://stm.fi/-/mika-on-paivystysapu-116-117-"
     }
-   ]
+   ],
+   "vaivat": true
   },
   {
    "id": "ika",
@@ -1540,7 +1507,8 @@
     "Aineistoihin on tehty muutoksia: osia on yhdistetty, nimetty suomeksi ja kevennetty. Niihin on lisätty taipuminen, pintavärit ja ikääntymisen muodot.",
     "Liikkeenkaappauksen tekijät pyytävät tätä mainintaa: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
     "Raajojen ja vyötärön mitat tulevat Yhdysvaltain julkisesta NHANES-tutkimuksesta. Kuvan piirtää three.js, ja muodot on pakattu meshoptimizer-ohjelmalla. Molempien lisenssi on MIT.",
-    "Listassa on myös naisen mallin aineistoja, vaikka malli ei näy sivulla. Oikeiden potilaskuvien tekijät ja lisenssit lukevat kuvien alla."
+    "Listassa on myös naisen mallin aineistoja, vaikka malli ei näy sivulla.",
+    "Oikeiden potilaskuvien tekijät ja lisenssit lukevat kuvien alla."
    ],
    "src": [
     {
@@ -1667,6 +1635,9 @@
      "t": "ICT-FaceKit, USC Institute for Creative Technologies 2020, kasvojen osaliikkeet, MIT, sovitettu tämän mallin kasvoihin",
      "u": "https://github.com/ICT-VGL/ICT-FaceKit"
     }
+   ],
+   "vaivat": [
+    "Oikeiden potilaskuvien"
    ]
   }
  ]
