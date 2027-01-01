@@ -1,5 +1,5 @@
 # A vessel or nerve network drawn as one natural whole (issue 182): RAW=raw/ python3 tyokalut/luut/suoni.py ulos/ id …
-# The course and the thickness come from the old surface (pyorista.py). Loose stretches go on along their own bend into the next one, two stretches that meet become one way, branches melt into each other with a rounded crotch, and free ends run out thin. No straight pipes, no caps, no rims.
+# The course and the thickness come from the old surface (pyorista.py). Loose stretches go on along their own bend into the next one, two stretches that meet become one way, branches melt into each other with a rounded crotch, and free ends run out thin. No straight pipes, no caps, no rims. MUTKA=45 also rounds corners sharper than that many degrees.
 # The shape is the surface of a field: the distance to each way, softly joined where ways meet. Computed from the model itself, the joints follow general anatomy; nothing is measured from people.
 import sys, os, re, numpy as np, igl, manifold3d as m3
 from scipy.spatial import cKDTree
@@ -105,6 +105,34 @@ def ends(W, i0): # free ends: go on into the vessel of the next part, or thin ou
                 if not ok.any(): continue
                 j = np.where(ok, dd, 1e9).argmin(); m = bow(allp[j], unit(unit(o[0] - allp[j]) + .3*unit(v[j]*0 - out)), o[0], -out); n = min(len(o), int(max(8, 3*r/.4))); W.append(even(np.vstack([allp[j], m, o[1:n]]), np.r_[np.full(len(m) + 1, 1.05*r), r*np.linspace(1.04, .86, n - 1)])); note.append((K.P[k]['n'], o[0].round().astype(int).tolist(), round(float(dd[j]), 1), 'haara vastaan'))
     return W, note
+def soften(W, top=float(os.environ.get('MUTKA') or 55)): # sharp corners and hairpins become bends; only the stretch around the corner moves, and the branches come along
+    note = []; i = 0
+    while i < len(W): # a hairpin whose tip lies on another way is two branches of it
+        p, q = even(*W[i], .25); k = max(4, int(round(max(1.5*np.median(q), 1)/.25))); i += 1
+        if len(p) <= 4*k: continue
+        u, v = p[k:-2*k] - p[:-3*k], p[3*k:] - p[2*k:-k]; g = (u*v).sum(1)/(np.linalg.norm(u, axis=1)*np.linalg.norm(v, axis=1) + 1e-9); j = g.argmin(); m = j + int(1.5*k)
+        if g[j] > -.2: continue
+        m = m - k + np.linalg.norm(p[m - k:m + k] - (p[j] + p[min(j + 3*k, len(p) - 1)])/2, axis=1).argmax(); best = min(((np.linalg.norm(P - p[m], axis=1) - Q).min(), w) for w, (P, Q) in enumerate(W) if w != i - 1) if len(W) > 1 else (9, 0)
+        if best[0] > q[m] + 1.5: continue
+        P = W[best[1]][0]; to = P[np.linalg.norm(P - p[m], axis=1).argmin()]; note.append(('kaksi haaraa', to.round().astype(int).tolist(), round(float(best[0]), 1)))
+        W[i - 1] = even(np.vstack([p[:m], to]), q[:m + 1]); W.append(even(np.vstack([to, p[m + 1:]]), q[m:]))
+    for i in range(len(W)):
+        p, q = even(*W[i], .25); r = np.median(q); k = max(4, int(round(max(1.5*r, 1)/.25))); was = p.copy(); hit = np.zeros(len(p)); worst = 0
+        for turn in range(400):
+            if len(p) <= 4*k: break
+            u, v = p[k:-2*k] - p[:-3*k], p[3*k:] - p[2*k:-k]; u, v = (a/(np.linalg.norm(a, axis=1)[:, None] + 1e-9) for a in (u, v)); g = np.degrees(np.arccos(np.clip((u*v).sum(1), -1, 1))); worst = max(worst, g.max())
+            if g.max() < top: break
+            at = np.flatnonzero(g >= top) + int(1.5*k); d = np.abs(np.arange(len(p))[:, None] - at).min(1); hit = np.maximum(hit, np.clip(1.5 - d/(6*k), 0, 1))
+            for _ in range(10): p[1:-1] += .5*hit[1:-1, None]*((p[:-2] + p[2:])/2 - p[1:-1])
+        if not hit.any(): continue
+        note.append(('mutka', was[hit.argmax()].round().astype(int).tolist(), round(float(worst)), round(float(np.linalg.norm(p - was, axis=1).max()), 1)))
+        for w in range(len(W)):
+            for g in (0, -1):
+                x = W[w][0]; d = np.linalg.norm(was - x[g], axis=1); h = d.argmin(); mv = p[h] - was[h]; dist = np.linalg.norm(mv)
+                if w == i or d[h] > q[h] + .4 or dist < .2: continue
+                l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(x, axis=0), axis=1))]; l = l if g == 0 else l[-1] - l; x += mv*np.clip(1 - l/max(8, 4*dist), 0, 1)[:, None]**2
+        W[i] = even(p, q)
+    return W, note
 EI = os.environ.get('EI') # names of the vessels that this one does not belong to
 STUB = 9. # mm
 ROADS = {} # the ways of the parts next to this one
@@ -133,5 +161,5 @@ if __name__ == '__main__':
     for i in sys.argv[2:]:
         W = read(i)
         for a in filter(None, os.environ.get('POIS', '').split(';')): c = np.array(a.split(','), float); k = min(range(len(W)), key=lambda w: min(np.linalg.norm(W[w][0][e] - c) for e in (0, -1))); print('pois', W[k][0][0].round(), W[k][0][-1].round()); W.pop(k) # a way that does not belong here: a point at its free end
-        W, note = weave(W); W, more = ends(W, i); print(i, 'seuraavaan osaan', more); Y, G = field(W); vol = np.einsum('ij,ij->i', Y[G[:, 0]], np.cross(Y[G[:, 1]], Y[G[:, 2]])).sum(); G = G[:, ::-1] if vol < 0 else G; print(len(W), 'kulkua', len(G), 'kolmiota, liitoksia', len(note), 'pisimmät', sorted(note, key=lambda a: -a[2])[:6], flush=True)
+        W, note = weave(W); W, bent = soften(W) if os.environ.get('MUTKA') else (W, []); print(i, 'mutkat', bent); W, more = ends(W, i); print(i, 'seuraavaan osaan', more); Y, G = field(W); vol = np.einsum('ij,ij->i', Y[G[:, 0]], np.cross(Y[G[:, 1]], Y[G[:, 2]])).sum(); G = G[:, ::-1] if vol < 0 else G; print(len(W), 'kulkua', len(G), 'kolmiota, liitoksia', len(note), 'pisimmät', sorted(note, key=lambda a: -a[2])[:6], flush=True)
         M = m3.Manifold(m3.Mesh(Y.astype(np.float32), G.astype(np.uint32))); print('  ehjä', M.status(), len(M.decompose()), 'palaa'); M = M.to_mesh(); Y, G = np.array(M.vert_properties)[:, :3].astype(float), np.array(M.tri_verts); n = int(float(os.environ.get('TIHEYS', 6))*sum(np.linalg.norm(np.diff(p, axis=0), axis=1).sum() for p, _ in W)); r = igl.qslim(Y, G.astype(np.int32), n); Y, G = np.ascontiguousarray(r[0]), np.ascontiguousarray(r[1]).astype(np.int64); print('  ', n, len(G)); PY.save(out, i, Y, G)
