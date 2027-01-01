@@ -108,7 +108,7 @@ try {
   assert.deepEqual(await page.locator('#modes button').evaluateAll(L => L.map(b => b.dataset.k)), ['rakenne', 'liike', 'keho']);
   assert.deepEqual(await page.evaluate(() => atlas.F.finds.filter(o => /vamma|sairau/i.test(o.l + o.q) || ['akne', 'melanooma', 'sydäninfarkti'].includes(o.n.toLowerCase())).map(o => o.n)), []);
   for (const h of ['vaivat', 'vaivat-akne', 'vaivat-sydaninfarkti']) {await page.evaluate(h => {location.hash = '#liike-kyykky'; location.hash = '#' + h;}, h); await page.waitForFunction(() => atlas.F.tab === 'rakenne', null, {timeout:20000}).catch(() => assert.fail(`vanha linkki #${h} ei vie Rakenteeseen`)); assert.equal(await page.locator('#note').isVisible(), false, `vanha linkki #${h} näyttää selityksen`);}
-  await page.evaluate(() => {document.getElementById('tietoab').click();}); await page.locator('#tietoa-lisenssit').waitFor({state:'attached'}); assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#tietoa :is(h3, p, dt, nav button)')].map(e => e.textContent).filter(t => /vammat|vammoja|vammojen|sairau|potilask/i.test(t))), []);
+  await page.evaluate(() => {document.getElementById('tietoab').click();}); await page.locator('#tietoa-lisenssit').waitFor({state:'attached'}); assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#tietoa :is(h3, p, dt, nav button, #tietoa-mika a)')].map(e => e.textContent).filter(t => /vammat|vammoja|vammojen|sairau|potilask|päivystysapu/i.test(t))), []);
   assert.deepEqual(asked.filter(u => /data\/(sairaudet|vammat|kuvat)\.json/.test(u)), []);
 
   assert.deepEqual(errors, []);
