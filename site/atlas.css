@@ -227,7 +227,6 @@ body:not([data-tab=vaivat]) .vain{display:none}
 #keho.sisalla{position:static;display:flex!important;margin:0 0 10px}
 body.nainen #views button:not([aria-pressed=true]){background:color-mix(in srgb,var(--pinta) 62%,transparent)}body.nainen :is(#modes button,#layers){text-shadow:0 0 4px var(--varjo),0 0 8px var(--varjo)}body.nainen #layers [aria-pressed=true]{text-shadow:none}
 
-@media(min-width:1251px){#run.pitka .r1{flex-wrap:wrap}#run.pitka #runn{flex:1 1 0}#run.pitka #stop{order:2}#run.pitka #now:not([hidden]){order:3;flex:1 1 100%;padding-left:8px}}
 @media(min-width:1251px){#run #runn{flex:0 1 auto;max-width:44%;line-height:1.15}#run #scrub{min-width:170px}}
 @media(max-width:1000px) and (min-height:501px){body[data-tab=rakenne] #hint{bottom:calc(var(--bar,96px) + 74px + env(safe-area-inset-bottom))}}
 body #run #agel output{min-width:96px;font-size:20px;font-weight:600;color:var(--ink);text-align:right;white-space:nowrap}

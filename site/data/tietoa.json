@@ -728,11 +728,11 @@
    "id": "toiminnot",
    "n": "Elintoiminnot ja ruoansulatus",
    "t": [
-    "Sydän, hengitys, hermot, ruoansulatus ja virtsan kulku liikkuvat julkaistujen lukujen mukaan. Alussa syke on 66 lyöntiä ja hengitys 14 kertaa minuutissa. Molempia voi muuttaa säätimellä.",
+    "Sydän, hengitys, hermot ja ruoansulatus liikkuvat julkaistujen lukujen mukaan. Alussa syke on 66 lyöntiä ja hengitys 14 kertaa minuutissa. Molempia voi muuttaa säätimellä.",
     "Aikaa on nopeutettu tai hidastettu, jotta tapahtuma näkyy. Esimerkiksi hermosignaali on oikeasti niin nopea, että se näytetään noin sata kertaa hidastettuna.",
     "Ruoka poistuu mahasta mitattujen käyrien mukaan. Tutkimuksissa mahan sisältöä on seurattu esimerkiksi magneettikuvilla, ultraäänellä tai heikosti säteilevällä merkkiaineella. Jokainen ruoka-annos kulkee oman mittauksensa mukaan. Mittauspisteiden välissä liike on piirretty tasaisena.",
     "Ohutsuolen ja paksusuolen ajat eivät tule samasta ateriasta kuin mahan käyrä. Ne on mitattu 66 terveeltä aikuiselta nieltävällä kapselilla. Luvut ovat keskilukuja, eli puolella aika oli lyhyempi ja puolella pidempi.",
-    "Virtsasta mitattiin vain kokonaismäärä juoman jälkeen. Wc-käyntien ajat on laskettu siitä. Ruoansulatuksen 43 lähteestä 27 on luettu vain tiivistelmästä."
+    "Ruoansulatuksen 33 lähteestä 22 on luettu vain tiivistelmästä."
    ],
    "luvut": [
     [
@@ -846,20 +846,12 @@
      "u": "https://pubmed.ncbi.nlm.nih.gov/17545835/"
     },
     {
-     "t": "Virtsanjohtimen aaltoliike magneettikuvauksessa",
-     "u": "https://pubmed.ncbi.nlm.nih.gov/18972340/"
-    },
-    {
      "t": "StatPearls, Physiology, Glomerular Filtration Rate",
      "u": "https://www.ncbi.nlm.nih.gov/sites/books/NBK500032/"
     },
     {
      "t": "StatPearls, Physiology, Renal",
      "u": "https://www.ncbi.nlm.nih.gov/books/NBK538339/"
-    },
-    {
-     "t": "Kaynar ym. 2016, rakon täyttymisen tuntemus terveillä nuorilla miehillä",
-     "u": "https://pubmed.ncbi.nlm.nih.gov/25850360/"
     },
     {
      "t": "StatPearls, Physiology, Digestion",
@@ -1012,46 +1004,6 @@
     {
      "t": "Péronnet 2012, juodun veden imeytyminen, raskas vesi",
      "u": "https://doi.org/10.1007/s00421-011-2194-7"
-    },
-    {
-     "t": "Maughan 2016, juomien nesteytysindeksi",
-     "u": "https://doi.org/10.3945/ajcn.115.114769"
-    },
-    {
-     "t": "Peden 2024, rasvaton maito ja soijajuoma levossa",
-     "u": "https://pubmed.ncbi.nlm.nih.gov/38809478/"
-    },
-    {
-     "t": "Millard-Stafford 2025, kofeiinipitoiset energiajuomat ja vesi",
-     "u": "https://pubmed.ncbi.nlm.nih.gov/41010440/"
-    },
-    {
-     "t": "Medina Lucena 2019, vesikuormitus ja rakon tuntemukset",
-     "u": "https://pubmed.ncbi.nlm.nih.gov/30121702/"
-    },
-    {
-     "t": "Leitner 2016, virtsarakon toiminta 42 terveellä",
-     "u": "https://doi.org/10.1371/journal.pone.0163847"
-    },
-    {
-     "t": "Barapatre 2009, virtsan virtaus terveillä naisilla",
-     "u": "https://pubmed.ncbi.nlm.nih.gov/19260085/"
-    },
-    {
-     "t": "Alrabadi 2020, virtsan virtaus terveillä miehillä",
-     "u": "https://pubmed.ncbi.nlm.nih.gov/32660326/"
-    },
-    {
-     "t": "Yang 2014, virtsaamisen kesto nisäkkäillä",
-     "u": "https://doi.org/10.1073/pnas.1402289111"
-    },
-    {
-     "t": "Khatir 2015, munuaisten verenkierto, MRI",
-     "u": "https://doi.org/10.1053/j.ajkd.2014.11.022"
-    },
-    {
-     "t": "Perrier 2013, virtsan määrä vähän ja paljon juovilla",
-     "u": "https://doi.org/10.1017/S0007114512003601"
     }
    ]
   },
