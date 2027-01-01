@@ -312,6 +312,19 @@
 {"osa": "^(Iskiashermo|Reisihermo|Peittyneen aukon hermo|Häpyhermo|Nivusseudun hermot|Selkäytimen häntä)", "lapi": "^(Lanne-ristipunos|Selkäydinhermojen juuret)", "syy": "Hermo lähtee punoksesta tai juuresta, ja liitoksen tyvi on sen sisällä."},
 {"osa": "^(Yhteinen lonkkavaltimo|Ulompi lonkkavaltimo|Sisempi lonkkavaltimo|Ylempi pakaravaltimo|Alempi pakaravaltimo|Reisivaltimo|Syvä reisivaltimo)", "lapi": "^(Yhteinen lonkkavaltimo|Ulompi lonkkavaltimo|Sisempi lonkkavaltimo|Ylempi pakaravaltimo|Alempi pakaravaltimo|Reisivaltimo|Syvä reisivaltimo)", "syy": "Sama valtimo jatkuu osasta toiseen tai haara lähtee rungosta, ja liitoksen tyvi on rungon sisällä."},
 {"osa": "^(Yhteinen lonkkalaskimo|Sisempi lonkkalaskimo)", "lapi": "^(Yhteinen lonkkalaskimo|Sisempi lonkkalaskimo)", "syy": "Sama laskimo jatkuu osasta toiseen, ja liitoksen tyvi on rungon sisällä."},
-{"osa": "^Pakarahermot", "lapi": "^(Iso pakaralihas|Keskimmäinen pakaralihas|Pieni pakaralihas|Leveän peitinkalvon jännittäjä)", "ohuet": 2.5, "syy": "Hermon ohuet lihashaarat kulkevat lihaksissa, joita ne ohjaavat."}
+{"osa": "^Pakarahermot", "lapi": "^(Iso pakaralihas|Keskimmäinen pakaralihas|Pieni pakaralihas|Leveän peitinkalvon jännittäjä)", "ohuet": 2.5, "syy": "Hermon ohuet lihashaarat kulkevat lihaksissa, joita ne ohjaavat."},
+  {"osa": "^Leukavaltimo", "lapi": "^(Yläleuka|Suulakiluu|Alaleuka|Kitaluu|Ulompi siipilihas)", "syy": "Valtimon haarat kulkevat luukanavissa: keskimmäinen aivokalvovaltimo kitaluun, alaleuan hammasvaltimo alaleuan, ylähampaiden haarat yläleuan ja suulaen haarat suulakiluun läpi. Mallin luissa näitä kanavia ei ole. Runko kulkee ulomman siipilihaksen päiden välistä."},
+  {"osa": "^Yläleukahermo", "lapi": "^(Kitaluu|Yläleuka|Ylähuulen kohottaja|Kallonsisäiset veriviemärit)", "syy": "Hermo tulee kallosta kitaluun pyöreän aukon läpi onkaloveriviemärin reunalta, kulkee silmäkuopan pohjan kanavassa ja haarautuu ylähuulen kohottajan alla."},
+  {"osa": "^Kielen liikehermo", "lapi": "^Takaraivoluu", "syy": "Hermo tulee kallosta takaraivoluun kanavan läpi."},
+  {"osa": "^Sisempi kaulalaskimo", "lapi": "^(Ohimoluu|Käsivarren ja pään laskimo)", "syy": "Laskimo alkaa kallonpohjan aukosta ohimoluun vieressä ja jatkuu käsivarren ja pään laskimoon."},
+  {"osa": "^(Kallonsisäiset veriviemärit|Solislaskimo)", "lapi": "^Sisempi kaulalaskimo", "syy": "Sama laskimo jatkuu osasta toiseen, ja liitoksen tyvi on toisen osan sisällä."},
+  {"osa": "^Silmävaltimo", "lapi": "^Kitaluu", "syy": "Valtimo tulee silmäkuoppaan kitaluun näköhermon kanavan kautta."},
+  {"osa": "^Täryjouhen jatko", "lapi": "^Ohimoluu", "syy": "Hermo tulee välikorvasta ohimoluun raon läpi."},
+  {"osa": "^Puremalihaksen hermo", "lapi": "^Puremalihas", "syy": "Hermo päättyy lihakseen, jota se ohjaa."},
+  {"osa": "^Syvät ohimohermot", "lapi": "^Ohimolihas", "syy": "Hermot päättyvät lihakseen, jota ne ohjaavat."},
+  {"osa": "^Alaleukahermo", "lapi": "^(Poskilihas|Alaleuan hammashermo)", "syy": "Poskihermo lävistää poskilihaksen matkalla suun limakalvolle, ja alaleuan hammashermo on saman hermon jatko."},
+  {"osa": "^(Kasvovaltimo|Kasvolaskimo)", "lapi": "^(Suun kehälihas|Ylähuulen kohottaja|Nenälihas|Naurulihas|Leveä kaulalihas)", "syy": "Huulten ja nenän haarat kulkevat ohuiden kasvolihasten sisällä ja välissä."},
+  {"osa": "^Pinnallisen ohimovaltimon haarat", "lapi": "^Otsalihas", "syy": "Valtimon otsahaara päättyy otsalihakseen ja sen päällä olevaan ihoon."},
+  {"osa": "^(Pinnallisen ohimovaltimon haarat|Korva-ohimohermo|Korvantakavaltimo|V. retromandibularis|Ulompi kaulavaltimo)", "lapi": "^Ohimo-päälakilihas", "syy": "Ohimon pinnalliset suonet ja hermot kulkevat ohimo-päälakikalvossa, jossa myös tämä ohut lihas on."}
 ]
 }
