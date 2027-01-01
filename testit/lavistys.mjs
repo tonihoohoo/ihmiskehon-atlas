@@ -2,8 +2,8 @@
 // kerros.mjs measures how deep a part is in another and counts only what is deeper than .5 mm. A thin part can go right through a thin tendon and stay under that. Here the depth does not matter: a hidden stretch of the surface should have one rim, like a part that ends in another or dips into it from the side (that is for kerros.mjs). With two rims the part goes in at one place and comes out at another.
 // Counted: a rim where the surface goes on at least LONG mm and at least OUT mm away from the other part, within NEAR mm.
 // The places there were when the test was made are in taso/lavistys.json. They are not approved as right: they wait for their layer. More places for a pair, or a new pair, is a fault.
-// node testit/lavistys.mjs [--paivita [--pakota]] [--sivusto kansio] [--lista] [--luettelo tiedosto.json] [--vain "osan nimi"] [--ytimet 4] [--osa 1/2]   (CI runs the halves side by side)
-import fs from 'node:fs'; import os from 'node:os'; import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads';
+// node testit/lavistys.mjs [--paivita [--pakota]] [--sivusto kansio] [--lista] [--luettelo tiedosto.json] [--syyt kerros.json] [--vain "osan nimi"] [--ytimet 4] [--osa 1/2]   (CI runs the halves side by side)
+import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads';
 import {parts, judge, finish, has, opt} from './apu.mjs'; import {Solid, box} from './kappale.mjs';
 const CORES = isMainThread ? Math.max(1, Math.min(4, +opt('--ytimet', os.availableParallelism()))) : workerData.of, MINE = isMainThread ? 0 : workerData.i, [PART, PARTS] = (opt('--osa') || '1/1').split('/').map(Number);
 const others = isMainThread ? Array.from({length:CORES - 1}, (_, i) => new Promise((ok, no) => {const w = new Worker(new URL(import.meta.url), {argv:process.argv.slice(2), workerData:{i:i + 1, of:CORES}}); w.on('message', ok); w.on('error', no);})) : [];
@@ -43,7 +43,11 @@ for (const [o, k] of order.entries()) {
 if (!isMainThread) parentPort.postMessage(found); else {
   for (const f of await Promise.all(others)) found.push(...f); const got = {}, note = {}, L = [];
   for (const {a, b, spots} of found) {const t = X[a].id + '|' + X[b].id; spots.sort((p, q) => q.n - p.n); got[t] = {kohtia:spots.reduce((s, p) => s + p.n, 0)}; note[t] = {kohtia:`${name(X[a])} menee osan ${name(X[b])} läpi, esim. kohdassa ${spots[0].kohta.join(', ')}`}; L.push({osa:name(X[a]), lapi:name(X[b]), kerros:Math.max(LAYER[X[a].s], LAYER[X[b].s]), lajit:[X[a].s, X[b].s], idt:[X[a].id, X[b].id], kohdat:spots});}
-  L.sort((p, q) => p.kerros - q.kerros || q.kohdat.length - p.kohdat.length); if (opt('--luettelo')) fs.writeFileSync(opt('--luettelo'), JSON.stringify(L, null, 1)); if (has('--lista')) for (const l of L) console.log(`  ${l.kerros}  ${l.osa} osan ${l.lapi} läpi, kohtia ${l.kohdat.length}, esim. ${l.kohdat[0].kohta.join(', ')}`);
+  if (opt('--syyt')) { // the reasons kerros.mjs has for the pairs (its --luettelo), and those of what goes right through: the list then shows what is left to mend
+    const why = new Map(JSON.parse(fs.readFileSync(opt('--syyt'))).filter(r => r.laji === 'pari' && r.syy).map(r => [[...r.idt].sort().join('|'), r.syy])), RULES = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'kerros-luonnolliset.json'))).lavistykset.map(r => ({a:new RegExp(r.osa), b:new RegExp(r.lapi), syy:r.syy}));
+    for (const l of L) l.syy = why.get([...l.idt].sort().join('|')) || RULES.find(r => r.a.test(l.osa) && r.b.test(l.lapi))?.syy; const n = f => L.filter(f).reduce((s, l) => s + l.kohdat.length, 0); console.log(`Syy tiedossa ${n(l => l.syy)} kohdassa, korjattavia ${n(l => !l.syy)}, niistä suonissa ja hermoissa ${n(l => !l.syy && TUBE.has(l.lajit[0]))}`);
+  }
+  L.sort((p, q) => p.kerros - q.kerros || q.kohdat.length - p.kohdat.length); if (opt('--luettelo')) fs.writeFileSync(opt('--luettelo'), JSON.stringify(L, null, 1)); if (has('--lista')) for (const l of L) if (!l.syy) console.log(`  ${l.kerros}  ${l.osa} osan ${l.lapi} läpi, kohtia ${l.kohdat.length}, esim. ${l.kohdat[0].kohta.join(', ')}`);
   const sum = L.reduce((s, l) => s + l.kohdat.length, 0); if (only) finish(bad, `${sum} kohtaa, ${L.length} paria`);
   judge('lavistys', got, {kohtia:{raja:1e9, uusi:0, vara:0, yks:'kpl', nimi:'osa menee toisen läpi', saa_kadota:true}}, bad, note); finish(bad, `${X.length} osaa, läpi menee ${L.length} paria, ${sum} kohtaa, jotka odottavat kerroksensa korjausta (--lista)`);
 }
