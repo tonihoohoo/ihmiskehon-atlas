@@ -37,7 +37,10 @@ export const TAAKSE = ALUE + `float taakse(vec3 q,float w,bool fat){vec3 d=${way
 
 export const maski = L => [L].flat().reduce((m, id) => {const i = ALUEET.findIndex(a => a.id === id); if (i >= 0) return m | 1 << i; const two = ALUEET.reduce((s, a, k) => a.id.slice(0, -2) === id ? s | 1 << k : s, 0); if (!two) throw Error('tuntematon ihon alue: ' + id); return m | two;}, 0); // names into bits; a name without its side means both
 export const KAIKKI = (1 << ALUEET.length) - 1;
-export const LANTIO = 1 << N('lantio');
+export const LANTIO = 1 << N('lantio'), PAA = 1 << N('paa');
+/* the rows of the list of parts, from the head down; the two sides share a row. box: x, y and z of the skin of the area in the scanned pose, mm (left side): what the camera looks at */
+export const RIVIT = Object.entries({paa:[-94, 94, 1437, 1638, -4, 212], kaula:[-78, 77, 1355, 1487, 22, 183], rinta:[-184, 183, 1130, 1403, 60, 224], vatsa:[-157, 157, 848, 1130, 60, 225], selka:[-182, 184, 907, 1406, -33, 60], lantio:[-162, 161, 668, 925, -45, 206], olkapaa:[158, 232, 1230, 1357, -10, 126], olkavarsi:[157, 244, 1090, 1240, -2, 117], kyynarpaa:[171, 270, 998, 1101, 18, 108], kyynarvarsi:[178, 277, 840, 1009, 34, 130], kasi:[216, 328, 662, 847, 89, 194], reisi:[3, 175, 495, 842, -30, 168], polvi:[17, 141, 390, 495, 4, 151], saari:[29, 141, 81, 390, -15, 129], jalkatera:[41, 150, -12, 80, -6, 239]})
+  .map(([id, box]) => {const i = N(id), two = ALUEET[i].id !== id; return {id, n:ALUEET[i].n.split(',')[0], m:two ? 3 << i : 1 << i, L:two ? 1 << i : 0, R:two ? 2 << i : 0, box:two ? [-box[1], ...box.slice(1)] : box};});
 
 const KASI = g => g > 10 && g < 30 || g > 36 && g < 56; // the bones of the arm from the shoulder joint outwards, as limbW() in ydin.js
 /* which areas a part may reach: bits, from the boxes its bones carry (part.sub, dm). pad: mm around them */
