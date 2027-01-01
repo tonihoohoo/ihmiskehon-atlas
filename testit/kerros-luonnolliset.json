@@ -198,6 +198,8 @@
 {"osa":"^(Munuaisvaltimo|Sisusvaltimorunko|Ylempi suolilievevaltimo|Alempi suolilievevaltimo|Yhteinen lonkkavaltimo|Palleavaltimo|Lisämunuaisvaltimot|Kivesvaltimo|Lannevaltimot)","sisalla":"^Vatsa-aortta","max":10,"syy":"Haara lähtee rungosta, ja sen tyvi alkaa rungon sisältä."},
 {"osa":"^(Kylkivälivaltimot|Ruokatorven valtimot|Aortan kaari)","sisalla":"^Rinta-aortta","max":6,"syy":"Haara lähtee rungosta, ja sen tyvi alkaa rungon sisältä."},
 {"osa":"^Vatsa-aortta","sisalla":"^(Munuaisvaltimo|Sisusvaltimorunko|Ylempi suolilievevaltimo|Alempi suolilievevaltimo|Yhteinen lonkkavaltimo|Palleavaltimo|Lisämunuaisvaltimot|Kivesvaltimo|Lannevaltimot)","max":10,"syy":"Haara lähtee rungosta, ja sen tyvi alkaa rungon sisältä."},
+{"osa":"^(Käsivarren ja pään valtimorunko|Yhteinen kaulavaltimo|Solisvaltimo)","sisalla":"^Aortan kaari","max":6,"syy":"Haara lähtee aortan kaaresta, ja sen tyvi alkaa kaaren sisältä."},
+{"osa":"^Aortan kaari","sisalla":"^(Käsivarren ja pään valtimorunko|Yhteinen kaulavaltimo|Solisvaltimo)","max":6,"syy":"Haara lähtee aortan kaaresta, ja sen tyvi alkaa kaaren sisältä."},
 {"osa":"^Solisvaltimo L","sisalla":"^Aortan kaari","max":3,"syy":"Haara lähtee rungosta, ja sen tyvi alkaa rungon sisältä."},
 {"osa":"^Aortan kaari","sisalla":"^Solisvaltimo L","max":3,"syy":"Haara lähtee rungosta, ja sen tyvi alkaa rungon sisältä."},
 {"osa":"^(Munuaislaskimo|Lannelaskimot|Lisämunuaisen ja pallean laskimot|Kiveslaskimo|Yhteinen lonkkalaskimo)","sisalla":"^Alaonttolaskimo","max":8,"syy":"Haara lähtee rungosta, ja sen tyvi alkaa rungon sisältä."},
