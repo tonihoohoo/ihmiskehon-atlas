@@ -75,19 +75,20 @@ def bend(i):
             if h[e] is None: free[at[a]:at[a + 1]] *= ease((l if e == 0 else l[::-1])/25)
     if sk is not None and env('IHOLTA', 0): free *= ease((-sk0 - env('IHOLTA', 0))/5)
     for h in STAY: free *= ease((np.linalg.norm(P0 - h, axis=1) - 4)/12) # places that got worse before
-    D = np.zeros((N, 3)); order = sorted(range(len(W)), key=lambda a: -len(W[a][0])*np.median(W[a][1])); T = int(env('KIERROS', 160)); near = {}
+    D = np.zeros((N, 3)); order = sorted(range(len(W)), key=lambda a: -len(W[a][0])*np.median(W[a][1])); T = int(env('KIERROS', 160)); near = {k: [S0[k].copy(), P0.copy()] for k, _ in J}; nsk = [-sk0, P0.copy()] if sk is not None else None
+    def close(c, x, lim): return c[0] - np.linalg.norm(x - c[1], axis=1) < lim # a point that was far and has not moved enough since cannot be close: not measured again
     for it in range(T):
         x = P0 + D; push = np.zeros((N, 3)); w = np.zeros(N)
+        moved = np.abs(D).sum(1) > .02
         for k, kind, ix, t, X, M in pull:
             d, j = t.query(x[ix], 3); n = unit(M[j].sum(1) + 1e-9); gap = Q[ix]*(1 - LET) + (.15 if kind in HARD else 0) - ((x[ix] - X[j[:, 0]])*n).sum(1); g = np.clip(gap, 0, 2); push[ix] += g[:, None]*n; w[ix] += g > 0
         for k, kind in J:
-            if it % 4 == 0: near[k] = np.flatnonzero((S0[k] < Q + FAR + 1) & ~mine[k] & (np.abs(D).sum(1) > .02))
-            ix = near[k]
+            ix = np.flatnonzero(moved & ~mine[k] & close(near[k], x, Q))
             if not len(ix): continue
-            s, n = face(k).at(x[ix]); g = np.clip(np.minimum(Q[ix]*(1 - LET), S0[k][ix]) - (.1 if kind in HARD else .25) - s, 0, 2); push[ix] += g[:, None]*n; w[ix] += g > 0
+            s, n = face(k).at(x[ix]); near[k][0][ix] = s; near[k][1][ix] = x[ix]; g = np.clip(np.minimum(Q[ix]*(1 - LET), S0[k][ix]) - (.1 if kind in HARD else .25) - s, 0, 2); push[ix] += g[:, None]*n; w[ix] += g > 0
         if sk is not None:
-            ix = np.flatnonzero(np.abs(D).sum(1) > .02)
-            if len(ix): s, n = sk.at(x[ix]); g = np.clip(s + Q[ix] + np.minimum(2.5, np.maximum(-sk0[ix] - Q[ix], 0)), 0, 2); push[ix] -= g[:, None]*n; w[ix] += g > 0
+            ix = np.flatnonzero(moved & close(nsk, x, Q + 2.5))
+            if len(ix): s, n = sk.at(x[ix]); nsk[0][ix] = -s; nsk[1][ix] = x[ix]; g = np.clip(s + Q[ix] + np.minimum(2.5, np.maximum(-sk0[ix] - Q[ix], 0)), 0, 2); push[ix] -= g[:, None]*n; w[ix] += g > 0
         D = D*.99 + .6*push/np.maximum(w, 1)[:, None]; D *= np.minimum(1, FAR/np.maximum(np.linalg.norm(D, axis=1), 1e-9))[:, None]; D *= free[:, None]
         for a in order: # smooth along the way, branches follow their stems
             r = slice(at[a], at[a + 1]); d = D[r]
