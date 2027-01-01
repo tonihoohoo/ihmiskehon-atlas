@@ -8,6 +8,7 @@ from trimesh.ray.ray_pyembree import RayMeshIntersector as Rays
 from vaista import K
 import pyorista as PY
 SIGMA, ARC, STEP, TOP = float(os.environ.get('SILEYS', 2.5)), float(os.environ.get('KAARI', 6)), .5, float(os.environ.get('OHIRAJA', 1e9))
+WIDE = float(os.environ.get('LOIVUUS', 2.2)) # how long an arc is for its height
 unit = lambda v: v/(np.linalg.norm(v, axis=-1, keepdims=True) + 1e-9)
 def rings(i): # the tubes as (points, radii), and how many pieces are not plain tubes
     V = K.v(i).astype(float); U, q = np.unique(V.round(2), axis=0, return_inverse=True); W, odd = [], 0
@@ -64,22 +65,24 @@ class Wall: # parts that the ways go around
                 e[w[odd]] *= -1
             d[m] = np.minimum(d[m], e)
         return d
-def around(p, q, wall, skin): # one arc past each wall; the whole stretch to one side
+def bend(p, k=4): # the sharpest turn over 2 mm
+    return 0. if len(p) < 2*k + 2 else float(np.degrees(np.arccos(np.clip((unit(p[k:-k] - p[:-2*k])*unit(p[2*k:] - p[k:-k])).sum(1), -1, 1))).max())
+def around(p, q, wall, skin, care=None): # one arc past each wall; the whole stretch to one side
     note = []; give = .15; tried = set()
     for _ in range(40):
         d = wall.room(p) - q; bad = np.flatnonzero(d < 0); bad = [b for b in bad if b//4 not in tried]
         if not len(bad): break
         a = b = bad[0]
         while b + 1 < len(p) and d[b + 1] < 0: b += 1
-        mid, l = (a + b)//2, (b - a)*STEP; t = unit(p[min(b + 2, len(p) - 1)] - p[max(a - 2, 0)]); u = unit(np.cross(t, [0, 0, 1.]) if abs(t[2]) < .9 else np.cross(t, [1., 0, 0])); w = np.cross(t, u); best = None
+        mid, l = (a + b)//2, (b - a)*STEP; t = unit(p[min(b + 2, len(p) - 1)] - p[max(a - 2, 0)]); u = unit(np.cross(t, [0, 0, 1.]) if abs(t[2]) < .9 else np.cross(t, [1., 0, 0])); w = np.cross(t, u); best = None; top = max(38, bend(p[max(0, a - 30):b + 30]))
         was = np.minimum(d, 0).sum()
         for h in np.arange(.4, ARC + .01, .4):
-            reach = l/2 + 3 + 2.2*h; s = np.abs(np.arange(len(p)) - mid)*STEP; k = np.where(s < reach, np.cos(np.clip(s/reach, 0, 1)*np.pi/2)**2, 0); k = np.clip(k/max(k[a], k[b], .2), 0, 1); k = soft(k[:, None], 1.)[:, 0]; z = np.flatnonzero(k > .01)
+            reach = l/2 + 3 + WIDE*h; s = np.abs(np.arange(len(p)) - mid)*STEP; k = np.where(s < reach, np.cos(np.clip(s/reach, 0, 1)*np.pi/2)**2, 0); k = np.clip(k/max(k[a], k[b], .2), 0, 1); k = soft(k[:, None], 1.)[:, 0]; z = np.flatnonzero(k > .01)
             if mid*STEP < reach/3 or (len(p) - mid)*STEP < reach/3: continue
-            k *= np.minimum(1, np.minimum(np.arange(len(p)), np.arange(len(p))[::-1])*STEP/4)
+            k *= np.minimum(1, np.minimum(np.arange(len(p)), np.arange(len(p))[::-1])*STEP/max(4, 3*h))
             was = np.minimum(d[z], 0).sum(); N = [p + h*k[:, None]*(np.cos(g)*u + np.sin(g)*w) for g in np.arange(0, 2*np.pi, np.pi/8)]; E = wall.room(np.vstack([n[z] for n in N])).reshape(len(N), -1) - q[z]; here = (z >= a) & (z <= b)
             for n, e in sorted(zip(N, E), key=lambda c: -np.minimum(c[1], 0).sum()):
-                if np.minimum(e[here], 0).sum() > -1e-6 and np.minimum(e, 0).sum() > was + .01 and (skin is None or skin(n[z]).min() > min(.6, skin(p[z]).min())): best = n; break
+                if np.minimum(e[here], 0).sum() > -1e-6 and np.minimum(e, 0).sum() > was + .01 and bend(n[max(0, a - 30):b + 30]) <= top and (skin is None or skin(n[z]).min() > min(.6, skin(p[z]).min())) and (care is None or np.minimum(care.room(n[z]) - q[z], 0).sum() > np.minimum(care.room(p[z]) - q[z], 0).sum() - .5): best = n; break
             if best is not None: break
         if best is None: tried |= {k//4 for k in range(a, b + 1)}; note.append(('ei mahdu', p[mid].round().astype(int).tolist(), round(l, 1), round(float(-d[a:b + 1].min()), 1)))
         else: p = best; note.append(('ohi', p[mid].round().astype(int).tolist(), round(l, 1), round(float(h), 1)))
