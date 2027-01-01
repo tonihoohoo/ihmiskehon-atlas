@@ -11,7 +11,7 @@ const MID = 1467.7, BACK = 2, UP = x => {x = abs(x); return (x < 20 ? 188.3 - .0
 export const CONTROLS = [
   {id:'kulmatYlos', n:'Kulmakarvat ylös', r:'Silmät ja otsa', s:1, mix:(v, p) => {p('browOuterUp', v); p('browInnerUp', v*.75);}},
   {id:'sisaYlos', n:'Kulmien sisäpäät ylös', r:'Silmät ja otsa', s:1, mix:(v, p) => p('browInnerUp', v)},
-  {id:'kulmatAlas', n:'Kulmat alas ja yhteen', r:'Silmät ja otsa', s:1, mix:(v, p) => p('browDown', v)},
+  {id:'kulmatAlas', n:'Kulmat alas ja yhteen', r:'Silmät ja otsa', s:1, mix:(v, p) => {p('browDown', v*1.3); p('browInnerUp', -v*.62); p('browOuterUp', v*.16);}},
   {id:'luomet', n:'Silmät auki tai kiinni', r:'Silmät ja otsa', s:1, a:-1, mix:(v, p) => p('luomi', v > 0 ? v : v*.24)},
   {id:'siristys', n:'Silmien siristys', r:'Silmät ja otsa', s:1, mix:(v, p) => {p('eyeSquint', v); p('luomi', v*.16);}},
   {id:'sivulle', n:'Katse sivulle', r:'Silmät ja otsa', a:-1, mix:(v, p) => p('sivulle', v)},
@@ -35,23 +35,26 @@ export const FACES = [
   {id:'tavallinen', n:'Tavallinen', v:{}, t:'Kasvot ovat rentoina. Silmät räpähtävät välillä ja katse elää hieman.'},
   {id:'ilo', n:'Hymy', v:{hymy:[.80, .86], posket:[.62, .68], siristys:[.34, .38], ylahuuli:.14, alahuuli:.06, auki:.045}, t:'Aidossa hymyssä suupielet ja posket nousevat ja silmät siristyvät.', m:'iso poskiluulihas ja silmän kehälihas'},
   {id:'nauru', n:'Nauru', v:{hymy:[.95, .92], posket:[.85, .82], siristys:[.62, .60], ylahuuli:.34, alahuuli:.30, auki:.30, nena:.10, kulmatYlos:.10}, t:'Suu aukeaa, ja hampaat tulevat näkyviin.', m:'iso poskiluulihas, silmän kehälihas ja leuan avaajat'},
-  {id:'suru', n:'Suru', v:{sisaYlos:[.88, .82], kulmatAlas:.22, alas:[.66, .72], leukakuoppa:.34, luomet:.16, pystyyn:-.26, posket:.12}, t:'Kulmakarvojen sisäpäät nousevat ja suupielet laskevat.', m:'otsalihaksen sisäosa, kulmakarvojen rypistäjä ja suupielen alasvetäjä'},
-  {id:'viha', n:'Viha', v:{kulmatAlas:[.98, .94], siristys:.42, luomet:-.35, nena:[.30, .34], puristus:.62, leukakuoppa:.22, leukaEteen:.16}, t:'Kulmat painuvat alas ja yhteen, ja huulet puristuvat.', m:'kulmakarvojen rypistäjä, hoikkalihas ja suun kehälihas'},
-  {id:'pelko', n:'Pelko', v:{kulmatYlos:[.60, .56], sisaYlos:.42, kulmatAlas:.34, luomet:-.95, venytys:[.58, .62], alahuuli:.28, auki:.17}, t:'Kulmat nousevat ja vetäytyvät yhteen, silmät suurenevat ja suu venyy sivuille.', m:'otsalihas, kulmakarvojen rypistäjä, yläluomen kohottaja ja leveä kaulalihas'},
-  {id:'inho', n:'Inho', v:{nena:[.92, .86], ylahuuli:[.46, .40], kulmatAlas:.42, siristys:.45, posket:.38, alas:.26, leukakuoppa:.20}, t:'Nenä nyrpistyy ja ylähuuli nousee.', m:'ylähuulen ja nenänsiiven kohottaja'},
+  {id:'suru', n:'Suru', v:{sisaYlos:[.96, .90], kulmatAlas:.14, alas:[.66, .72], leukakuoppa:.34, luomet:.16, pystyyn:-.26, posket:.12}, t:'Kulmakarvojen sisäpäät nousevat ja suupielet laskevat.', m:'otsalihaksen sisäosa, kulmakarvojen rypistäjä ja suupielen alasvetäjä'},
+  {id:'viha', n:'Viha', v:{kulmatAlas:[1, .97], siristys:[.40, .36], luomet:-.62, nena:[.50, .56], ylahuuli:[.44, .50], alahuuli:.80, venytys:.46, alas:.20, auki:.12, leukaEteen:.40}, t:'Kulmat painuvat alas ja yhteen, katse kiristyy, nenä nyrpistyy ja hampaat tulevat esiin.', m:'kulmakarvojen rypistäjä, hoikkalihas, silmän kehälihas ja ylähuulen kohottajat'},
+  {id:'pelko', n:'Pelko', v:{kulmatYlos:[.60, .56], sisaYlos:.42, kulmatAlas:.25, luomet:-.95, venytys:[.58, .62], alahuuli:.28, auki:.17}, t:'Kulmat nousevat ja vetäytyvät yhteen, silmät suurenevat ja suu venyy sivuille.', m:'otsalihas, kulmakarvojen rypistäjä, yläluomen kohottaja ja leveä kaulalihas'},
+  {id:'inho', n:'Inho', v:{nena:[.92, .86], ylahuuli:[.46, .40], kulmatAlas:.34, siristys:.45, posket:.38, alas:.26, leukakuoppa:.20}, t:'Nenä nyrpistyy ja ylähuuli nousee.', m:'ylähuulen ja nenänsiiven kohottaja'},
   {id:'hammastys', n:'Hämmästys', v:{kulmatYlos:[.96, 1], luomet:-.9, auki:.42, suppu:.10}, t:'Kulmat nousevat, silmät suurenevat ja alaleuka putoaa auki.', m:'otsalihas ja yläluomen kohottaja'},
   {id:'halveksunta', n:'Halveksunta', v:{hymy:[.06, .58], posket:[0, .24], puristus:[.10, .30], luomet:.14, kulmatYlos:[0, .16]}, t:'Vain toinen suupieli kiristyy ja nousee.', m:'poskilihas ja iso poskiluulihas toiselta puolelta'},
-  {id:'silmanisku', n:'Silmänisku', v:{luomet:[0, 1], siristys:[.10, .78], posket:[.16, .62], hymy:[.36, .60], kulmatAlas:[0, .22], kulmatYlos:[.22, 0]}, t:'Toinen silmä sulkeutuu, ja sen puolen poski nousee.', m:'silmän kehälihas toiselta puolelta'},
+  {id:'silmanisku', n:'Silmänisku', v:{luomet:[0, 1], siristys:[.10, .78], posket:[.16, .62], hymy:[.36, .60], kulmatAlas:[0, .16], kulmatYlos:[.22, 0]}, t:'Toinen silmä sulkeutuu, ja sen puolen poski nousee.', m:'silmän kehälihas toiselta puolelta'},
   {id:'suukko', n:'Suukko', v:{suppu:.95, luomet:.22, siristys:.12, kulmatYlos:.12}, t:'Huulet työntyvät suppuun.', m:'suun kehälihas'},
   {id:'puhallus', n:'Posket pullollaan', v:{pullistus:[.92, .88], suppu:.22, puristus:.30, kulmatYlos:.18, luomet:-.15}, t:'Posket täyttyvät ilmasta, ja huulet pitävät suun kiinni.', m:'suun kehälihas, ja poskilihas antaa periksi'}];
 const two = v => Array.isArray(v) ? v : [v, v];
 /* state {id: [right, left]} -> amounts of the named movements, the lids [right, left] (-: wider), the eyes, and the lines of the skin */
 export function blend(S) {
   const c = {}, lid = [0, 0], eye = [0, 0], of = (id, i) => S[id]?.[i] || 0;
-  for (const k of CONTROLS) {const v = S[k.id]; if (!v) continue; for (let i = 0; i < 2; i++) {if (!v[i] || !k.s && i) continue; k.mix(v[i], (n, a) => {if (n === 'luomi') lid[i] += a; else if (n === 'sivulle') eye[0] += a; else if (n === 'pystyyn') eye[1] += a; else {const q = k.s ? n + (i ? '_L' : '_R') : n; c[q] = min(1.1, (c[q] || 0) + a);}});}}
+  for (const k of CONTROLS) {const v = S[k.id]; if (!v) continue; for (let i = 0; i < 2; i++) {if (!v[i] || !k.s && i) continue; k.mix(v[i], (n, a) => {if (n === 'luomi') lid[i] += a; else if (n === 'sivulle') eye[0] += a; else if (n === 'pystyyn') eye[1] += a; else {const q = k.s ? n + (i ? '_L' : '_R') : n; c[q] = min(n === 'browDown' ? 1.4 : 1.1, (c[q] || 0) + a);}});}}
   for (let i = 0; i < 2; i++) lid[i] = clamp(lid[i] - (eye[1] > 0 ? .10 : .42)*eye[1]*(1 - max(0, lid[i])), -.3, 1); // the upper lid goes with the gaze
-  const both = id => (of(id, 0) + of(id, 1))/2, smile = both('hymy')*.8 + both('ylahuuli')*.5 + both('nena')*.5;
-  return {c, lid, eye, lines:[max(both('kulmatYlos'), both('sisaYlos')*.75), both('kulmatAlas')*.9 + both('sisaYlos')*.15, min(1, both('siristys')*.9 + both('posket')*.35), min(1, smile)]};
+  const g = [0, 1].flatMap(i => {const v = id => clamp(of(id, i), 0, 1), o = k => of(k, 0), top = (...x) => min(1, x.reduce((a, b) => a + b, 0)), shut = max(0, lid[i]); return [ // how deep the lines are, right half and left half: see folds in ydin.js
+    [top(v('kulmatYlos')), top(v('sisaYlos')), top(v('kulmatAlas'), v('sisaYlos')*.25), top(v('siristys')*.85, v('posket')*.40, v('hymy')*.15, v('nena')*.2, max(0, shut - .6)*.5)],
+    [top(v('hymy')*.85, v('ylahuuli')*.4, v('nena')*.5, v('alas')*.25), top(v('nena'), v('siristys')*.12), top(v('siristys')*.6, v('posket')*.5, v('nena')*.3), top(v('hymy')*.8, v('venytys')*.5)],
+    [top(o('leukakuoppa'), v('alas')*.35, v('puristus')*.15), top(v('alas'), v('venytys')*.35), top(o('suppu'), v('puristus')*.35), v('venytys')]];});
+  return {c, lid, eye, lines:g};
 }
 /* the file: points on the skin, which lip they follow, and for each movement the points it takes and how far, mm; here turned to the axes of the view: height is y, forwards z */
 export function decode(j, b) {
@@ -149,7 +152,7 @@ export function ilmeet({F, A, core, U, P, sys, outer, view, el, chips, button, c
   const J = new Float64Array(12), jawAt = (x, y, z, r) => J[r*4]*x + J[r*4+1]*y + J[r*4+2]*z + J[r*4+3];
   let move = null;
   function paint(S) { // the picture of this moment
-    const b = blend(S), key = JSON.stringify([b.c, layer]); const shut = since < .3 ? lid(since) : 0; const c_ = (k, f) => max(b.c[k] || 0, b.c[k + '_L'] || 0, b.c[k + '_R'] || 0)*f, open = ss(.04, .20, c_('jawOpen', 1.5) + c_('mouthUpperUp', 1) + c_('mouthLowerDown', 1)); if (bag) bag.mesh.material.color.setScalar(.12 + .88*open); U.uIlm.value.set(layer === 'iho' ? 2 + open : 1, max(b.lid[0], shut), max(b.lid[1], shut), min(13, max(0, -jawAt(0, 1464, 183, 1) - 2)*.9)); const gx = (b.eye[0] + look[0]*.06)*.42, gy = (b.eye[1] + look[1]*.05)*.36; U.uKat.value.set(gx, gy, gx, gy); U.uRyp.value.set(...b.lines); if (key === painted) return; painted = key;
+    const b = blend(S), key = JSON.stringify([b.c, layer]); const shut = since < .3 ? lid(since) : 0; const c_ = (k, f) => max(b.c[k] || 0, b.c[k + '_L'] || 0, b.c[k + '_R'] || 0)*f, open = ss(.04, .20, c_('jawOpen', 1.5) + c_('mouthUpperUp', 1) + c_('mouthLowerDown', 1)); if (bag) bag.mesh.material.color.setScalar(.12 + .88*open); U.uIlm.value.set(layer === 'iho' ? 2 + open : 1, max(b.lid[0], shut), max(b.lid[1], shut), min(13, max(0, -jawAt(0, 1464, 183, 1) - 2)*.9)); const gx = (b.eye[0] + look[0]*.06)*.42, gy = (b.eye[1] + look[1]*.05)*.36; U.uKat.value.set(gx, gy, gx, gy); b.lines.forEach((v, i) => U.uRyp.value[i].set(...v)); if (key === painted) return; painted = key;
     move ||= new Float32Array(D.n*3); move.fill(0); J.fill(0); for (const k in b.c) {const w = b.c[k], m = D.M[k]; if (!m || !w) continue; for (let i = 0; i < m.ix.length; i++) {const o = m.ix[i]*3, e = i*3; move[o] += w*m.d[e]; move[o+1] += w*m.d[e+1]; move[o+2] += w*m.d[e+2];} const j = D.jaw[k]; if (j) for (let i = 0; i < 12; i++) J[i] += w*j[i];}
     for (let r = 0; r < 3; r++) U.uLeu.value[r].set(J[r*4], J[r*4+1], J[r*4+2], J[r*4+3]); const a = tex.image.data; for (const s of slots) if (!s.skin || layer === 'iho') carry(s, a); tex.needsUpdate = true; if (bag) line();
   }
@@ -200,6 +203,6 @@ export function ilmeet({F, A, core, U, P, sys, outer, view, el, chips, button, c
     },
     life(dt) {if (!ready) return; clock += dt; since += dt; hairs(); if (!calm) {if (since > .3 && (blink -= dt) <= 0) {since = 0; blink = 1.5 + Math.random()*4;} if ((turnAt -= dt) <= 0) {turnAt = .5 + Math.random()*1.8; glance = [Math.random()*2 - 1, Math.random()*2 - 1];} for (const i of [0, 1]) look[i] += (glance[i] - look[i])*min(1, dt*28);} settle(dt); paintSafe();},
     at(f) {set(f); settle(-1); since = 9; look = [0, 0]; paintSafe(); A.wake(2);}, blinkAt(s) {since = s; paintSafe(); A.wake(2);},
-    off() {going = false; clearTimeout(waits); core.ilme = null; U.uIlm.value.set(0, 0, 0, 0); U.uRyp.value.set(0, 0, 0, 0); cutMouth(false); if (bag) bag.mesh.visible = false; F.dressed = false; for (const k in rows) delete rows[k];},
+    off() {going = false; clearTimeout(waits); core.ilme = null; U.uIlm.value.set(0, 0, 0, 0); for (const v of U.uRyp.value) v.set(0, 0, 0, 0); cutMouth(false); if (bag) bag.mesh.visible = false; F.dressed = false; for (const k in rows) delete rows[k];},
     info};
 }
