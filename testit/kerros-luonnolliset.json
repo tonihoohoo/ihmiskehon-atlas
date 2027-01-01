@@ -112,7 +112,7 @@
 {"osa": "luu$|^Silmän liikelihakset|^Ohimolihas", "sisalla": "^Aivojen kovakalvo", "syy": "Kovakalvo on kiinni kallon sisäpinnassa, ja silmän lihakset lähtevät sen viereltä näköhermokanavan suulta.", "max": 1.2},
 {"osa": "^Kovakalvo \\(silmä\\)", "sisalla": "^Silmän liikelihakset", "syy": "Silmän liikelihakset kiinnittyvät silmän kovakalvoon.", "max": 1},
 {"osa": "^Silmän liikelihakset", "sisalla": "^Kovakalvo \\(silmä\\)", "syy": "Silmän liikelihakset kiinnittyvät silmän kovakalvoon.", "max": 1},
-{"osa": "^(Kyyneltiet|Silmän kehälihas, (silmäkuoppaosa|luomiosa))", "sisalla": "^(Kyyneltiet|Silmän kehälihas, (silmäkuoppaosa|luomiosa))", "syy": "Silmän kehälihaksen säikeet ympäröivät kyynelpussia.", "max": 1},
+{"osa": "^(Kyyneltiet|Silmän kehälihas, (silmäkuoppaosa|luomiosa))", "sisalla": "^(Kyyneltiet|Silmän kehälihas, (silmäkuoppaosa|luomiosa))", "syy": "Silmän kehälihaksen säikeet ympäröivät kyynelpussia.", "max": 1.2},
 {"osa": "^(Kyynelrauhanen|Yläluomen kohottaja)", "sisalla": "^(Kyynelrauhanen|Yläluomen kohottaja)", "syy": "Yläluomen kohottajan jännekalvo jakaa kyynelrauhasen kahteen lohkoon.", "max": 2.2},
 {"osa": "^Aivoturso|^Sukkulapoimu", "sisalla": "^Aivoturso|^Sukkulapoimu|^Tursopoimu", "syy": "Aivoturso on ohimolohkon poimun sisällä.", "max": 1.8},
 {"osa": "^(Vapaa|Vatsapaidan|Suoliliepeen) paksusuolijuoste", "sisalla": "^(Paksusuoli|Peräsuoli|Umpilisäke|Pohjukaissuoli)", "syy": "Paksusuolijuoste on suolen seinämän pitkittäistä lihasta ja kulkee seinämässä.", "max": 2.1},
