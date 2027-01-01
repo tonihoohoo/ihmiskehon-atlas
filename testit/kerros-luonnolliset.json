@@ -316,6 +316,10 @@
 {"osa": "^Pakarahermot", "lapi": "^Lanne-ristipunos", "syy": "Hermo lähtee punoksesta, ja liitoksen tyvi on punoksen sisällä."},
 {"osa": "^(Iskiashermo|Reisihermo|Peittyneen aukon hermo|Häpyhermo|Nivusseudun hermot|Selkäytimen häntä)", "lapi": "^(Lanne-ristipunos|Selkäydinhermojen juuret)", "syy": "Hermo lähtee punoksesta tai juuresta, ja liitoksen tyvi on sen sisällä."},
 {"osa": "^(Yhteinen lonkkavaltimo|Ulompi lonkkavaltimo|Sisempi lonkkavaltimo|Ylempi pakaravaltimo|Alempi pakaravaltimo|Reisivaltimo|Syvä reisivaltimo)", "lapi": "^(Yhteinen lonkkavaltimo|Ulompi lonkkavaltimo|Sisempi lonkkavaltimo|Ylempi pakaravaltimo|Alempi pakaravaltimo|Reisivaltimo|Syvä reisivaltimo)", "syy": "Sama valtimo jatkuu osasta toiseen tai haara lähtee rungosta, ja liitoksen tyvi on rungon sisällä."},
-{"osa": "^(Yhteinen lonkkalaskimo|Sisempi lonkkalaskimo)", "lapi": "^(Yhteinen lonkkalaskimo|Sisempi lonkkalaskimo)", "syy": "Sama laskimo jatkuu osasta toiseen, ja liitoksen tyvi on rungon sisällä."}
+{"osa": "^(Yhteinen lonkkalaskimo|Sisempi lonkkalaskimo)", "lapi": "^(Yhteinen lonkkalaskimo|Sisempi lonkkalaskimo)", "syy": "Sama laskimo jatkuu osasta toiseen, ja liitoksen tyvi on rungon sisällä."},
+{"osa": "^Kylkiväli(hermot|valtimot|laskimot)", "lapi": "^(Sisimmät kylkivälilihakset|Poikittainen vatsalihas)", "syy": "Kylkivälin suonet ja hermot kulkevat sisempien ja sisimpien kylkivälilihasten välissä ja jatkuvat alhaalla poikittaisen vatsalihaksen säikeiden välistä vatsan seinämään."},
+{"osa": "^Kylkivälihermot", "lapi": "^(Sisempi vino vatsalihas|Suora vatsalihas)", "syy": "Alimpien kylkivälihermojen haarat kulkevat vatsan lihaksissa, joita ne ohjaavat, ja lävistävät ne matkalla iholle."},
+{"osa": "^(Lanne-ristipunos|Lannevaltimot|Lannelaskimot)", "lapi": "^Iso lannelihas", "syy": "Lannepunos muodostuu ison lannelihaksen sisällä, ja lannesuonet kulkevat sen lähtöjen alta."},
+{"osa": "^(Lannevaltimot|Lannelaskimot)", "lapi": "^Poikittainen vatsalihas", "syy": "Lannesuonet lävistävät poikittaisen vatsalihaksen takareunan ja jatkuvat vatsalihasten väliin."}
 ]
 }
