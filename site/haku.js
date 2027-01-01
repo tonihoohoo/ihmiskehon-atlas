@@ -3,6 +3,7 @@ export const ALT = {hampaat:'hammas', hampaiden:'hammas', hampaan:'hammas', iken
 export const SKIP = new Set(['on', 'ja', 'mun', 'minun', 'mulla', 'minulla', 'kova', 'paha', 'miksi', 'mika']);
 // extra words by id: injuries, diseases, skin and movements
 export const SYN = {
+  ilmeet:'ilme kasvot kasvojen ilmeet hymy nauru suru viha pelko inho hammastys silmanisku suukko tunne tunteet kulmakarvat',
   lepo:'lepotila seisominen seisoo hengitys syke pulssi levossa elava ihminen huojunta tasapaino silmanrapays',
   alaselkakipu:'selkakipu noidannuoli lumbago selkasarky', valilevyn_pullistuma:'valilevytyra selkakipu iskias issias', alaselka:'selkakipu noidannuoli revahdys selka', selkaydinkanavan_ahtauma:'selkakipu spinaalistenoosi',
   kohonnut_verenpaine:'verenpainetauti korkea verenpaine hypertensio', sydaninfarkti:'sydankohtaus sydanveritulppa rintakipu', sepelvaltimotauti:'rintakipu angina pectoris', aivoinfarkti:'aivohalvaus halvaus aivoveritulppa stroke', aivoverenvuoto:'aivohalvaus halvaus sav', eteisvarina:'flimmeri rytmihairio', sydamen_vajaatoiminta:'rytmihairio', keuhkoembolia:'keuhkoveritulppa veritulppa', laskimotukos:'veritulppa', dyslipidemia:'kolesteroli',

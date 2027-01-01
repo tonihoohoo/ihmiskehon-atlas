@@ -32,6 +32,7 @@
 - **Uberon**, CC BY 3.0. https://github.com/obophenotype/uberon
 - **Velemínská ym. 2022**, kasvojen ikämuutosten mitat, CC BY 4.0. https://doi.org/10.1038/s41598-022-26376-8
 - **NHANES**, Yhdysvaltain julkinen väestötutkimus, ympärysmitat.
+- **ICT-FaceKit**, USC Institute for Creative Technologies 2020, MIT, kasvojen osaliikkeet, sovitettu tämän mallin kasvoihin. Lisenssin teksti: [ICT-FaceKit-LICENSE.txt](tyokalut/ilmeet/ICT-FaceKit-LICENSE.txt). https://github.com/ICT-VGL/ICT-FaceKit
 - **three.js**, MIT, ladataan jsDelivr-palvelusta. **meshoptimizer**, MIT.
 
 Muokattu kolmiulotteinen aineisto jaetaan lisenssillä CC BY-SA 4.0. Ohjelmakoodin lisenssi on PolyForm Noncommercial 1.0.0 ([LICENSE.md](LICENSE.md)). Muutokset: osien yhdistäminen, suomenkieliset nimet, kevennys, taivutuspainot, pintavärit ja ikääntymisen muodot. Mallinnuksessa on käytetty Sculta-ohjelmaa: https://github.com/wrong-nebula/sculta

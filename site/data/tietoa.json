@@ -732,7 +732,8 @@
     "Aikaa on nopeutettu tai hidastettu, jotta tapahtuma näkyy. Esimerkiksi hermosignaali on oikeasti niin nopea, että se näytetään noin sata kertaa hidastettuna.",
     "Ruoka poistuu mahasta mitattujen käyrien mukaan. Tutkimuksissa mahan sisältöä on seurattu esimerkiksi magneettikuvilla, ultraäänellä tai heikosti säteilevällä merkkiaineella. Jokainen ruoka-annos kulkee oman mittauksensa mukaan. Mittauspisteiden välissä liike on piirretty tasaisena.",
     "Ohutsuolen ja paksusuolen ajat eivät tule samasta ateriasta kuin mahan käyrä. Ne on mitattu 66 terveeltä aikuiselta nieltävällä kapselilla. Luvut ovat keskilukuja, eli puolella aika oli lyhyempi ja puolella pidempi.",
-    "Virtsasta mitattiin vain kokonaismäärä juoman jälkeen. Wc-käyntien ajat on laskettu siitä. Ruoansulatuksen 43 lähteestä 27 on luettu vain tiivistelmästä."
+    "Virtsasta mitattiin vain kokonaismäärä juoman jälkeen. Wc-käyntien ajat on laskettu siitä. Ruoansulatuksen 43 lähteestä 27 on luettu vain tiivistelmästä.",
+    "Kasvojen ilmeet on mallinnettu. Ne on koottu osaliikkeistä, jotka tulevat ICT-FaceKit-aineistosta ja on sovitettu tämän mallin kasvoihin. Suun sisäpinta on kaavamainen, ja lihasten liike on laskettu ihon ja luiden liikkeestä."
    ],
    "luvut": [
     [
@@ -1661,6 +1662,10 @@
     {
      "t": "NHANES 2011–2018, osien koostumus ja olkavarren ympärys, CC BY 4.0, muokattu: yhteydet laskettu miehistä",
      "u": "https://doi.org/10.5281/zenodo.7661039"
+    },
+    {
+     "t": "ICT-FaceKit, USC Institute for Creative Technologies 2020, kasvojen osaliikkeet, MIT, sovitettu tämän mallin kasvoihin",
+     "u": "https://github.com/ICT-VGL/ICT-FaceKit"
     }
    ]
   }
