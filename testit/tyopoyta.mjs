@@ -53,7 +53,9 @@ try {
   await page.evaluate(() => atlas.setView('koko')); await eye('Iho');
   /* the skin pressed on the model: the card takes off that area */
   await page.evaluate(() => {const {cam, ctl} = atlas; ctl.target.set(.9, 4.45, .8); cam.position.set(.9, 4.45, 6); ctl.dispatchEvent({type:'change'});}); await page.waitForFunction(() => !atlas.busy); await page.waitForTimeout(400);
-  const at = await page.evaluate(() => {atlas.cam.updateMatrixWorld(); const v = atlas.cam.position.clone().set(.9, 4.45, 1.3).project(atlas.cam); return [(v.x + 1)/2*innerWidth, (1 - v.y)/2*innerHeight];}); await page.mouse.click(...at); await page.locator('#info').getByText('Piilota iho: polvi, vasen', {exact:true}).click(); await page.waitForFunction(() => atlas.ihoalueet.iho); assert.equal((await bits()).split('|')[0], 'polvi_L'); await page.evaluate(() => atlas.setView('koko')); await eye('Iho');
+  const at = await page.evaluate(() => {atlas.cam.updateMatrixWorld(); const v = atlas.cam.position.clone().set(.9, 4.45, 1.3).project(atlas.cam); return [(v.x + 1)/2*innerWidth, (1 - v.y)/2*innerHeight];}); await page.mouse.click(...at); await page.locator('#info').getByText('Piilota iho: polvi, vasen', {exact:true}).click(); await page.waitForFunction(() => atlas.ihoalueet.iho); assert.equal((await bits()).split('|')[0], 'polvi_L');
+  /* in the view that follows, parts are found under the pointer at once: the hidden areas once held until its first picture, and the gullet was not found in the neck */
+  await page.waitForFunction(() => atlas.U.uAluR.value.y > 0); assert.deepEqual(await page.evaluate(() => {atlas.setView('koko'); atlas.setView('kaula'); const {uAlu, uAluR} = atlas.U; return [...uAlu.value.toArray(), ...uAluR.value.toArray()];}), [0, 0, 0, 0, 0, 0], 'alueet jäävät voimaan rajattuun näkymään'); await page.evaluate(() => atlas.setView('koko')); await eye('Iho');
 
   /* the areas: every part under the skin has its place, and in the trunk only one of the groups of an area has it */
   await by('alue'); assert.deepEqual(await top(), ['Pää', 'Kaula', 'Selkä', 'Rinta', 'Vatsa', 'Lantio', 'Kädet', 'Jalat']);

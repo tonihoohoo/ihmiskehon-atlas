@@ -282,6 +282,7 @@ function hideAreas(iho, ira = iho, karva = 0) { // names, a list of names or bit
 function patch(dt) { // the areas for the next picture
   const o = patches, a = U.uAlu.value, f = U.uAluF.value; if (o.f < 1) {o.f = Math.min(1, o.f + dt/.3); dirty = Math.max(dirty, 2); moveAt = performance.now();} if (o.f === 1) o.ennen = o.all;
   const on = o.on, x = on ? o.iho : 0, y = on ? o.ira : 0, z = on ? o.iho ^ o.ennen[0] : 0, w = on ? o.ira ^ o.ennen[1] : 0; if (a.x !== x || a.y !== y || a.z !== z || a.w !== w || z || w) shadowDirty = true; a.set(x, y, z, w); const k = on ? o.karva : 0, kz = on ? (o.iho | k) ^ (o.ennen[0] | o.ennen[2]) : 0; if (U.uKav.value.x !== k || kz) shadowDirty = true; U.uKav.value.set(k, kz);
+  if (!x && !z) U.uAluR.value.set(0, 0);
   const deep = core?.posed ? 1 : .4, whole = k => mode[k] === 2 && !dis[k].value && !exNow; f.y = o.f; f.z = on && whole('iho') ? .07*deep : 0; f.w = on && whole('ira') ? .05*deep : 0;
 }
 /* The buttons of the areas (puu.js). m: bits of areas, what: iho, ira (the fat) or karva. gone3(): the bits that do not show now, also when the whole layer is off */
@@ -312,7 +313,7 @@ let frameNo = 0, onAt = -1; const onL = [], onShow = () => {if (onAt !== frameNo
 function apply() { // recompute the exploded layout after a visibility change
   for (const y of SYS) if (scope) dis[y.k].value = 0;
   for (const p of P) if (p.m && /^Mykiö/.test(p.n)) {const i = P.find(q => q.m && /^Värikalvo/.test(q.n) && q.rc.x*p.rc.x > 0); core.set1(p, 8, 1, i && st(i) === 2 ? 15 : 13);}
-  core?.edge(scope && edges.get(scope) || null); layout(); ui(); if (plane) cutAt(); if (ready) {const L = live(); $('ex').disabled = (joint || nainen.on ? L : scope && shelled() ? [] : L.filter(p => !rides(p))).length < 2;} wish(); wake(1);
+  core?.edge(scope && edges.get(scope) || null); layout(); ui(); if (plane) cutAt(); patch(0); /* what is under the pointer goes by the new view at once, not only from its first picture on */ if (ready) {const L = live(); $('ex').disabled = (joint || nainen.on ? L : scope && shelled() ? [] : L.filter(p => !rides(p))).length < 2;} wish(); wake(1);
 }
 const surface = p => p.out ??= p.s === 'skin' || !nainen.on && (p.en === 'ear' || auricle(p) || /^(Värikalvo|Kovakalvo \(s|Sarveiskalvo|Mykiö|Kyynelnysty|Puolikuupoimu|Huulet|Nenäontelon)/.test(p.n) || p.s === 'uro' && p.rbox.max.y < 8.2);
 const fading = p => off(rowOf(p).k) && dis[rowOf(p).k].value > 0 && dis[rowOf(p).k].value < 1 && !hidden.has(p.k) && !calm;
