@@ -2,7 +2,7 @@
 # The tests that need no browser, as many at a time as there are processor cores: bash testit/nopeat.sh
 # CI runs them in two halves side by side: bash testit/nopeat.sh 1/2 and 2/2. The longest come first; keep the halves about equally long.
 cd "$(dirname "$0")/.." || exit 1
-A="lapi rakenne raot iho yksikko"
+A="lapi rakenne raot kevyt iho yksikko"
 B="kerros muoto kolot naapurit kaula suku imu paa suonet liike leikkaus puolet jalka osaluettelo data korva nena hammas napa kynsi"
 case "${1:-}" in 1/2) L=$A;; 2/2) L=$B;; '') L="$A $B";; *) echo "Osa on 1/2 tai 2/2, annettiin $1"; exit 1;; esac
 export OUT; OUT=$(mktemp -d); trap 'rm -rf "$OUT"' EXIT
