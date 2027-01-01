@@ -106,10 +106,17 @@ def part(X, F):
                 if not tip[e]: knot.setdefault(w[i], []).append((float(q[i]), p[i]))
         for q in knot.values(): r1 = sorted(v[0] for v in q)[-2:][0]; out.append(m3.Manifold.sphere(r1, SIDES).translate(tuple(float(v) for v in q[0][1]))) # as wide as the wider way going on
     join(out, mid); M = m3.Manifold.batch_boolean(out, m3.OpType.Add).to_mesh(); return np.array(M.vert_properties)[:, :3].astype(float), np.array(M.tri_verts).astype(np.int64)
+def weights(i, Y): # how the new points follow the bones: mixed over the nearest old triangle, as the nearest old corner can be far along the vessel or on another branch
+    X, F, _ = mesh(i); X, F = X.astype(float), F.astype(np.int64); _, t, c = igl.point_mesh_squared_distance(Y, X, F); a, b, d = X[F[t, 0]], X[F[t, 1]], X[F[t, 2]]; u, v, w = b - a, d - a, c - a
+    uu, uv, vv, wu, wv = [np.einsum('ij,ij->i', *k) for k in ((u, u), (u, v), (v, v), (w, u), (w, v))]; det = np.maximum(uu*vv - uv*uv, 1e-12); p = (vv*wu - uv*wv)/det; q = (uu*wv - uv*wu)/det; B = np.clip(np.stack([1 - p - q, p, q], 1), 0, 1); B /= B.sum(1, keepdims=True)
+    at = cKDTree(K.v(i)).query(X)[1][F[t]]; O = K.w(i).astype(float); J = np.zeros((len(Y), 256)); r = np.arange(len(Y))
+    for e in range(3):
+        for k in range(4): np.add.at(J, (r, O[at[:, e], k].astype(int)), B[:, e]*O[at[:, e], 4 + k])
+    top = np.argsort(-J, 1)[:, :4]; m = np.take_along_axis(J, top, 1); m = m/m.sum(1, keepdims=True)*255; z = np.floor(m); z[:, 0] += 255 - z.sum(1); return np.hstack([np.where(z > 0, top, 0), z]).astype(np.uint8)
 def save(out, i, Y, G):
     X0, F0, _ = mesh(i); X0, F0 = X0.astype(float), F0.astype(np.int64); j = cKDTree(K.v(i)).query(Y)[1]; r = K.r(i)[j].copy(); light = K.r(i)[:, 6:8]; r[:, 6:8] = np.percentile(light[cKDTree(K.v(i)).query(Y, k=min(40, len(light)))[1]], 85, axis=1).astype(np.uint8) # corners inside the old pieces were dark
     r[:, :6] = np.round((Y - K.lo)/K.sc*65535).astype('<u2').view(np.uint8).reshape(-1, 6); r[:, 8:11] = np.round(np.nan_to_num(np.array(igl.per_vertex_normals(Y, G)))*127).astype(np.int8).view(np.uint8)
-    d = igl.point_mesh_squared_distance(X0, Y, G)[0]**.5; json.dump(dict(id=i, V=Y.round(4).ravel().tolist(), raw=r.ravel().tolist(), W=K.w(i)[j].ravel().tolist(), F=G.ravel().tolist(), virhe=[.04, .5], t={}), open(os.path.join(out, i + '.json'), 'w')); print(i, K.P[i]['n'], K.P[i]['e'], '| kulmia %d, vanha pinta uudesta: 90 %% %.1f, enintään %.1f mm' % (len(Y), np.percentile(d, 90), d.max()), flush=True)
+    d = igl.point_mesh_squared_distance(X0, Y, G)[0]**.5; json.dump(dict(id=i, V=Y.round(4).ravel().tolist(), raw=r.ravel().tolist(), W=weights(i, Y).ravel().tolist(), F=G.ravel().tolist(), virhe=[.04, .5], t={}), open(os.path.join(out, i + '.json'), 'w')); print(i, K.P[i]['n'], K.P[i]['e'], '| kulmia %d, vanha pinta uudesta: 90 %% %.1f, enintään %.1f mm' % (len(Y), np.percentile(d, 90), d.max()), flush=True)
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     for i in sys.argv[2:]:
