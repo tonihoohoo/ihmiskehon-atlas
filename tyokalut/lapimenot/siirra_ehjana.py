@@ -111,12 +111,14 @@ def fit(i, fix):
     vol = lambda x: np.einsum('ij,ij->i', x[F[:, 0]], np.cross(x[F[:, 1]], x[F[:, 2]])).sum()/6
     print('%s %s %s: %d kierrosta, siirto enint. %.1f mm, liikkui yli 0,2 mm %.0f %%, tilavuus %.1f -> %.1f cm3, %.0f s\n%s' % (i, K.P[i]['n'], K.P[i].get('e') or '', it + 1, np.linalg.norm(U, axis=1).max(), (np.linalg.norm(U, axis=1) > .2).mean()*100, vol(X)/1e3, vol(Y)/1e3, time.time() - t0, '\n'.join(txt)), flush=True)
     NEW[i] = Y[back]
-def write():
-    for i, V in NEW.items():
+def write(ids):
+    for i in ids:
+        V = NEW[i]
         r = K.r(i).copy(); F = K.f(i); r[:, :6] = np.round((V - K.lo)/K.sc*65535).astype('<u2').view(np.uint8).reshape(-1, 6); _, a, b = np.unique(K.v(i).round(3), axis=0, return_index=True, return_inverse=True); b = b.reshape(-1)
         A, Z = (np.array(igl.per_vertex_normals(q[a], b[F].astype(np.int64))) for q in (K.v(i).astype(float), V)); old = r[:, 8:11].copy().view(np.int8)/127.; new = old + np.nan_to_num(Z - A)[b]; new /= np.maximum(np.linalg.norm(new, axis=1), 1e-9)[:, None]; r[:, 8:11] = np.round(new*127).astype(np.int8).view(np.uint8)
         json.dump(dict(id=i, V=V.round(4).ravel().tolist(), raw=r.ravel().tolist(), W=K.w(i).ravel().tolist(), F=F.ravel().tolist(), F1=K.j(i).ravel().tolist(), jarj=1, virhe=[0, 0], t={}), open(os.path.join(OUT, i + '.json'), 'w'))
 if __name__ == '__main__':
+    for i in PAIRS: # a run that stopped goes on from the parts that are ready
+        if os.path.exists(p := os.path.join(OUT, i + '.json')): NEW[i] = np.array(json.load(open(p))['V']).reshape(-1, 3)
     for i, fix in PAIRS.items():
-        if not ONLY or i in ONLY: fit(i, fix)
-    write()
+        if i not in NEW and (not ONLY or i in ONLY): fit(i, fix); write([i])
