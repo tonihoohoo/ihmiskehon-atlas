@@ -22,8 +22,12 @@ export const DOF = { // name, limits (deg), sign shown to the user
 export const ROM = {aE:[null, [174.7,6.5]], aP:[[-54.3,8.3], [130.7,8.6]], aR:[[-91.5,10.1], [58.4,10.9]], eF:[[-3.2,4.6], [141,5.1]], pS:[[-93.1,6.6], [84.7,6.1]], wF:[[-79,9.6], [87,8.5]], wD:[[-35.1,11.5], [23.4,10]],
   hF:[[-17.9,3.9], [126.7,5.1]], hA:[[-13.7,7.7], [32.1,4.1]], hR:[[-43.2,8.6], [41.4,7.5]], kF:[[-2,3.7], [147.1,6.4]], nF:[[-50.1,6.1], [22.3,6.8]], tF:[null, [82.8,12.2]], sFE:[[-24.9,9.4], [54.8,9.1]], sLB:[[-24.8,4.4], [24.8,4.4]], hN:[[-66,6], [61,8]], hY:[[-65.5,8], [65.5,8]], hT:[[-44.5,8.5], [44.5,8.5]]};
 const LOOSE = {eF:-12, kF:-13.4}; // hyperextension measured in hypermobile people, men and women together: elbow PMC11795088 (median of 11, 6 men), knee PMC13661152 (Beighton 6 or more, 13 people, under anaesthesia)
-export function range(k, mob) { // limits shown to the user, deg. mob.z: how many SDs from the mean, mob.loose: hypermobile
-  const [, a, b] = DOF[k], m = ROM[k]; if (!mob || !m) return [a, b]; let lo = m[0] ? m[0][0] - mob.z*m[0][1] : a, hi = m[1] ? m[1][0] + mob.z*m[1][1] : b; if (k === 'eF' || k === 'kF') lo = Math.min(lo, k === 'eF' ? 5 : 3); if (mob.loose && LOOSE[k]) lo = Math.min(lo, LOOSE[k]); if (k === 'aE') hi = Math.min(hi, 180); return [Math.round(lo), Math.round(hi)];
+/* The free pose stops earlier than a real joint, where the skin and the muscles of this model still keep a natural shape: how much skin is crushed or overstretched was measured over the whole range, and the ends were looked at (testit/yksikko.mjs keeps the shoulder and the neck within this). The model's own, not a measurement of people. A stiff or flexible person gets 5 % less or more for each SD. */
+export const TIGHT = {aE:[null, 110], aP:[-25, 100], aR:[-60, 45], eF:[null, 130], pS:[null, 60], wF:[-45, 45], wD:[-15, 20], hF:[-12, 105], hA:[-10, 25], hR:[-25, 25], kF:[null, 125], nF:[-35, 25], tF:[-25, 40], sFE:[-20, 40], sLB:[-16, 16], sAR:[-12, 12], hN:[-30, 22], hY:[-45, 45], hT:[-25, 25]};
+const TOP = [[-25, 60], [0, 85], [45, 95], [80, 110]], TURN = [[-25, -45], [0, -30], [45, -12], [90, 0]]; // direction of the arm, deg: how high it goes, and the middle of its turn when it is level
+const along = (L, x) => {let i = 1; while (i < L.length - 1 && x > L[i][0]) i++; const [a, b] = L[i-1], [c, d] = L[i], t = Math.max(0, Math.min(1, (x - a)/(c - a))); return b + (d - b)*t;};
+export function range(k, mob) { // limits shown to the user, deg. mob.z: how many SDs from the mean, mob.loose: hypermobile, mob.tight: the free pose
+  const [, a, b] = DOF[k], m = ROM[k] || [null, null]; if (!mob || !ROM[k] && !mob.tight) return [a, b]; let lo = m[0] ? m[0][0] - mob.z*m[0][1] : a, hi = m[1] ? m[1][0] + mob.z*m[1][1] : b; if (k === 'eF' || k === 'kF') lo = Math.min(lo, k === 'eF' ? 5 : 3); if (mob.loose && LOOSE[k]) lo = Math.min(lo, LOOSE[k]); if (k === 'aE') hi = Math.min(hi, 180); const t = mob.tight && TIGHT[k], e = 1 + .05*mob.z; if (t) {if (t[0] !== null) lo = Math.max(lo, t[0]*e); if (t[1] !== null) hi = Math.min(hi, t[1]*e);} return [Math.round(lo), Math.round(hi)];
 }
 export const MID = ['sFE','sLB','sAR','hN','hY','hT'];
 const CH = {arm:['aP','aE','aR','eF','pS','wD','wF','fF'], leg:['hF','hA','hR','kF','nF'], trunk:['sFE','sLB','sAR']};
@@ -41,6 +45,9 @@ export class Body {
   set(k, v) {const b = DOF[k] ? k : k.slice(0, -1); if (!DOF[b]) return; const [lo, hi] = this.lim(k); this.q[k] = Math.min(Math.max(hi, this.rest[k]), Math.max(Math.min(lo, this.rest[k]), v));}
   settle(q) { // an arm goes less high the further back it points: overhead in front, 90 degrees at the back end of the sideways swing
     if (this.mob) for (const s of 'RL') {const back = range('aP', this.mob)[0]*D, top = this.lim('aE' + s)[1], P = Math.min(0, q['aP' + s]); q['aE' + s] = Math.min(q['aE' + s], top + (Math.PI/2 - top)*Math.min(1, P/back));}
+    if (!this.mob?.tight) return; const e = 1 + .05*this.mob.z; // joints that share the same skin: the further one goes, the less is left for the others
+    for (const s of 'RL') {const P = q['aP' + s]/D, E = q['aE' + s] = Math.min(q['aE' + s], along(TOP, P)*e*D), u = Math.max(0, Math.min(1, (E/D - 45)/45)), w = u*u*(3 - 2*u), c = along(TURN, P)*w, h = (w*-8 + 45)*e, [lo, hi] = this.lim('aR' + s); q['aR' + s] = Math.max(Math.max(lo, (c - h)*D), Math.min(Math.min(hi, (c + h)*D), q['aR' + s]));}
+    for (const [K, most] of [[['hN', 'hY', 'hT'], 1.15], [['sFE', 'sLB', 'sAR'], 1.15], [['hAR', 'hRR'], 1.2], [['hAL', 'hRL'], 1.2]]) {const n = Math.hypot(...K.map(k => {const [a, b] = this.lim(k); return q[k]/(q[k] < 0 ? a : b);})); if (n > most) for (const k of K) q[k] *= most/n;}
   }
   fk(q, girdle) { // girdle: joint angles for collar bone and shoulder blade, when these are held still
     const o = [], all = q;
@@ -83,26 +90,27 @@ export class Body {
   static fl(L, a, b) {if (L <= a || L >= b) return 0; const p = .5*(a+1), r = .5*(1+b); let x; if (L <= p) {x = (L-a)/(p-a); return .5*x*x;} if (L <= 1) {x = (1-L)/(1-p); return 1-.5*x*x;} if (L <= r) {x = (L-1)/(r-1); return 1-.5*x*x;} x = (b-L)/(b-r); return .5*x*x;}
   static fp(L, b, m) {const r = .5*(1+b); if (L <= 1) return 0; if (L <= r) {const x = (L-1)/(r-1); return m*.5*x*x;} return m*(.5+(L-r)/(r-1));}
   // Plants the feet: turns and moves the whole body so that the standing foot lies flat on the floor, and leans at the ankles to keep the centre of mass over the feet.
+  // Every step of this is smooth: between two feet and one the weight moves over little by little, so that the body does not jump when a foot leaves the floor. hold {s, from, w, k, firm}: the foot that carries when a leg has been moved by hand; w: how far the weight has come over to it from the share it had (from), 0-1; k: how much of this is in force; firm: 1 while the leg is being moved, 0 when both feet may share the weight again near the floor.
   plant() {
-    const ix = this.ix;
+    const ix = this.ix, soft = (a, b, x) => {const t = Math.max(0, Math.min(1, (x - a)/(b - a))); return t*t*(3 - 2*t);}; let W = null;
     const run = () => {
       this.root = M.id(); let G = this.fk(this.q); const nor = {}, want = {};
       for (const s of 'RL') {const H = G[ix['foot'+s]]; nor[s] = [H[2], H[6], H[10]]; const h = Math.max(0, this.q['tF'+s] || 0); want[s] = [0, -Math.sin(h), Math.cos(h)];}
       const pit = s => Math.atan2(nor[s][1], nor[s][2]) - Math.atan2(want[s][1], want[s][2]);
-      const put = f => {let a = 0; for (const s of f) a += pit(s)/f.length; const R = M.rot([1,0,0], a, [0,0,0]);
+      const put = (r, l) => {const a = pit('R')*r + pit('L')*l, R = M.rot([1,0,0], a, [0,0,0]);
         // keep the heading: only tilt, then put the ankles back where they stood
         this.root = R; G = this.fk(this.q); const low = {}; for (const s of 'RL') low[s] = Math.min(...this.sole[s].map(p => M.pt(G[ix['foot'+s]], p)[2])); return low;};
-const ang = Math.abs(pit('R') - pit('L'))/D; let low = put('RL'), f = 'RL';
-      if (ang > 9 || Math.abs(low.R - low.L) > 22) {const a = put('R'), b = put('L'); f = a.R - a.L < b.L - b.R ? 'R' : 'L'; low = put(f);}
-      const z = f.length === 2 ? Math.min(low.R, low.L) : low[f]; let dx = 0, dy = 0; for (const s of f) {const p = [78*(s === 'L' ? 1 : -1), -60, 40], w = M.pt(G[ix['foot'+s]], p); dx += (p[0]-w[0])/f.length; dy += (p[1]-w[1])/f.length;}
-      this.root = M.mul([1,0,0,dx, 0,1,0,dy, 0,0,1,-z], this.root); this.on = [...f]; G = this.fk(this.q); let c = 0, m = 0, k = 0; for (const [i, p, w] of this.points()) {const y = M.pt(G[i], p); c += y[1]*w; k += y[0]*w; m += w;} return [c/m, k/m];
+      const ang = Math.abs(pit('R') - pit('L'))/D; let low = put(.5, .5), r = .5; const one = soft(.4, 1, Math.max(ang/9, Math.abs(low.R - low.L)/22)); // 0: both feet stand, 1: one of them
+      if (one) {const a = put(1, 0), b = put(0, 1); r += (soft(-12, 12, b.L - b.R - a.R + a.L) - .5)*one;} this.share = {ang, r}; const H = this.hold; if (H) {const to = H.from + ((H.s === 'R' ? 1 : 0) - H.from)*H.w; r += (to - r)*(one + (1 - one)*Math.max(1 - H.w, H.firm))*H.k; this.share.r = r;} low = put(r, 1 - r); W = {R:r, L:1 - r};
+      let dx = 0, dy = 0; for (const s of 'RL') {const p = [78*(s === 'L' ? 1 : -1), -60, 40], w = M.pt(G[ix['foot'+s]], p); dx += (p[0]-w[0])*W[s]; dy += (p[1]-w[1])*W[s];}
+      this.root = M.mul([1,0,0,dx, 0,1,0,dy, 0,0,1,-Math.min(low.R, low.L)], this.root); this.on = [...'RL'].filter(s => W[s] > .2); G = this.fk(this.q); let c = 0, m = 0, k = 0; for (const [i, p, w] of this.points()) {const y = M.pt(G[i], p); c += y[1]*w; k += y[0]*w; m += w;} return [c/m, k/m];
     };
     let c = run()[0];
-    if (this.balance) {const y = -113 - 45*Math.min(1, Math.max(0, this.q.tFR + this.q.tFL)/.6), q0 = {R:this.q.nFR, L:this.q.nFL}; let a = 0; for (let i = 0; i < 5 && Math.abs(c - y) > 4; i++) {a += Math.max(-.12, Math.min(.12, (c - y)/950)); a = Math.max(-.6, Math.min(.6, a)); for (const s of this.on) {const [lo, hi] = this.lim('nF'+s); this.q['nF'+s] = Math.max(lo, Math.min(hi, q0[s] + a));} c = run()[0];} this.lean = q0;}
+    if (this.balance) {const y = -113 - 45*Math.min(1, Math.max(0, this.q.tFR + this.q.tFL)/.6), q0 = {R:this.q.nFR, L:this.q.nFL}; let a = 0; for (let i = 0; i < 6 && Math.abs(c - y) > .3; i++) {a += Math.max(-.12, Math.min(.12, (c - y)/950)); a = Math.max(-.6, Math.min(.6, a)); for (const s of 'RL') {const [lo, hi] = this.lim('nF'+s); this.q['nF'+s] = Math.max(lo, Math.min(hi, q0[s] + a*Math.min(1, 2*W[s])));} c = run()[0];} this.lean = q0;}
   }
   // A leg that is pulled off the floor cannot carry the body: when the other foot is up as well, it comes down first, as in a step. s is the pulled leg. Gives the old angles of the other leg, or null when nothing had to change.
   step(s) {
-    const o = s === 'R' ? 'L' : 'R', K = ['hF','hA','hR','kF','nF','tF'], own = {R:this.q.nFR, L:this.q.nFL}, plant = () => {this.q.nFR = own.R; this.q.nFL = own.L; this.plant();}; plant();
+    const o = s === 'R' ? 'L' : 'R', K = ['hF','hA','hR','kF','nF','tF'], own = {R:this.q.nFR, L:this.q.nFL}, hold = this.hold, plant = () => {this.q.nFR = own.R; this.q.nFL = own.L; this.hold = null; this.plant(); this.hold = hold;}; plant();
     if (this.on.includes(o)) {this.q.nFR = own.R; this.q.nFL = own.L; return null;} const was = Object.fromEntries(K.map(k => [k+o, k === 'nF' ? own[o] : this.q[k+o]]));
     for (const u of [.75, .5, .25, 0]) {for (const k in was) this.q[k] = this.rest[k] + (was[k] - this.rest[k])*u; own[o] = this.q['nF'+o]; plant(); if (this.on.includes(o)) break;}
     this.q.nFR = own.R; this.q.nFL = own.L; return was;
