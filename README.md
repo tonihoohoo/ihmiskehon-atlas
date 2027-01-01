@@ -11,7 +11,7 @@ Opetuskäyttöön, ei diagnoosiin.
 - **Röntgen ja magneettikuva:** kuva lasketaan mallista kudosten mitatuilla vaimennus- ja relaksaatioarvoilla, ja murtuma tai repeämä näkyy siinä. Vertailuksi on oikeita potilaskuvia avoimista artikkeleista.
 - **Liikkuvuus:** vapaassa asennossa nivelet pysähtyvät miehiltä mitattuihin rajoihin. Säädin vie jäykästä notkeaan, ja yliliikkuvuutta voi kokeilla Beightonin testin liikkeillä.
 - **Liike:** 25 liikettä, joista osa on kuntosaliliikkeitä. Lihasten kuormitus lasketaan liikkeen aikana, ja vääriä suoritustekniikoita voi verrata oikeaan. Raajoja voi myös liikuttaa itse. Kerroksista saa näkyviin myös vähärasvaisen kehon suonet ja lihasten rajat ihon läpi. Hermot, suonet, sukuelimet ja lantionpohja ovat liikkeissä piilossa; hermot ja suonet saa takaisin kerroksista.
-- **Elintoiminnot:** muun muassa sydän, hengitys, ruoansulatus ja virtsan kulku säädettävällä nopeudella.
+- **Elintoiminnot:** muun muassa sydän, hengitys, ruoansulatus ja hermosignaali säädettävällä nopeudella.
 - **Kynnen rakenne:** halkaistu sormenpää, jossa on 26 valittavaa rakennetta kynsilevystä matriisiin ja kynnenpohjan suoniin.
 - **Luun ja lihaksen rakenne:** luun seinämä osteoneista hohkaluuhun ja lihas syykimpusta supistuviin säikeisiin.
 - **Hampaan rakenne:** halkaistu poskihammas, jossa on 20 valittavaa rakennetta kiilteestä ytimen hermoihin ja leukaluuhun.
@@ -84,7 +84,7 @@ Muotojen käsittely kulkee järjestyksessä `add.py`, `parts.py`, `ihovaihto.py`
 - Välikorva ja sisäkorva on mitattu toisen ihmisen ohimoluusta (OpenEar) ja sovitettu tähän kehoon 2–3 mm:n tarkkuudella. Oikea korva on peilikuva.
 - Korvalehti on mitattu toisen aikuiskokoisen ihmisen korvasta (AudioEar3D). Aineisto ei kerro sukupuolta eikä ikää. Takapinta on mallinnettu. Sama korva on liitetty ihoon, ja oikea on vasemman peilikuva. Rusto on johdettu korvan etupinnasta. Sen paksuutta ja rajoja ei ole mitattu.
 - Naisen selkä on kuvattu makuulla. Oikaistu muoto on laskettu, ja alkuperäisen saa näkyviin kytkimestä.
-- Ruoansulatuksen ajat ja virtsan määrät ovat julkaistuista mittauksista. Lukujen välissä liike on piirretty tasaisena.
+- Ruoansulatuksen ajat ovat julkaistuista mittauksista. Lukujen välissä liike on piirretty tasaisena.
 - Rypyt, harmaantumisen eteneminen, ryhti ja vaivojen kuvat ovat havainnollistuksia.
 - Palloliikkeissä kädet, sormet ja pallon rata on sovitettu mitattuun liikkeeseen. Niitä ei ole mitattu.
 
