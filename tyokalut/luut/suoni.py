@@ -1,7 +1,7 @@
 # A vessel or nerve network drawn as one natural whole (issue 182): RAW=raw/ python3 tyokalut/luut/suoni.py ulos/ id …
 # The course and the thickness come from the old surface (pyorista.py). Loose stretches go on along their own bend into the next one, two stretches that meet become one way, branches melt into each other with a rounded crotch, and free ends run out thin. No straight pipes, no caps, no rims.
 # The shape is the surface of a field: the distance to each way, softly joined where ways meet. Computed from the model itself, the joints follow general anatomy; nothing is measured from people.
-import sys, os, numpy as np, igl, manifold3d as m3
+import sys, os, re, numpy as np, igl, manifold3d as m3
 from scipy.spatial import cKDTree
 from vaista import K, mesh
 import pyorista as PY
@@ -52,7 +52,7 @@ def weave(W): # loose ends find their next stretch
         W[i] = even(np.vstack([m[::-1], p[c:]]), np.r_[r[::-1], q[c:]]) if e == 0 else even(np.vstack([p[:-c], m]), np.r_[q[:-c], r])
     return W, note
 def ends(W, i0): # free ends: go on into the vessel of the next part, or thin out
-    E = np.array([w[0][e] for w in W for e in (0, -1)]); allp = np.vstack([w[0] for w in W]); own = np.repeat(np.arange(len(W)), [len(w[0]) for w in W]); note = []; kind = {'nerve': 'nervep'}.get(K.P[i0]['s'], K.P[i0]['s']); mates = [k for k in K.P if k != i0 and {'nerve': 'nervep'}.get(K.P[k]['s'], K.P[k]['s']) == kind and len(K.v(k))]; box = {k: (K.v(k).min(0), K.v(k).max(0)) for k in mates}
+    E = np.array([w[0][e] for w in W for e in (0, -1)]); allp = np.vstack([w[0] for w in W]); own = np.repeat(np.arange(len(W)), [len(w[0]) for w in W]); note = []; kind = {'nerve': 'nervep'}.get(K.P[i0]['s'], K.P[i0]['s']); mates = [k for k in K.P if k != i0 and {'nerve': 'nervep'}.get(K.P[k]['s'], K.P[k]['s']) == kind and len(K.v(k)) and not (EI and re.search(EI, K.P[k]['n'])) and ('Keuhkov' in K.P[k]['n'] or 'Keuhkol' in K.P[k]['n']) == ('Keuhko' in K.P[i0]['n'])]; box = {k: (K.v(k).min(0), K.v(k).max(0)) for k in mates}
     for i in range(len(W)):
         for e in (0, -1):
             p, q = W[i]; a = p[e]
@@ -61,14 +61,14 @@ def ends(W, i0): # free ends: go on into the vessel of the next part, or thin ou
             for k in mates:
                 if (box[k][0] > a + REACH + q[e]).any() or (box[k][1] < a - REACH - q[e]).any() or cKDTree(K.v(k)).query(a)[0] > REACH + q[e]: continue
                 for P, Q in ROADS.setdefault(k, None) or ROADS.update({k: read(k)}) or ROADS[k]:
-                    P, Q = even(P, Q, .4); d = np.linalg.norm(P - a, axis=1); ok = (d < Q + 1.3*q[e] + .3) | ((P - a) @ ta > .5*d) & (d < Q + min(REACH, 5*q[e] + 1)); ok &= Q > .5*q[e]
+                    P, Q = even(P, Q, .4); d = np.linalg.norm(P - a, axis=1); ok = (d < Q + 1.3*q[e] + .3) | ((P - a) @ ta > .75*d) & (d < Q + min(REACH, 5*q[e] + 1)); ok &= Q > .5*q[e]
                     for g, h in ((0, min(8, len(P) - 1)), (-1, -min(9, len(P)))): ok[g] |= d[g] < REACH and (a - P[g]) @ ta < .2*d[g] and ta @ unit(P[h] - P[g]) > .2 and Q[g] > .4*q[e]
                     if ok.any(): j = np.where(ok, d, 1e9).argmin(); best = min(best, (d[j], (k, P, Q, int(j))), key=lambda c: c[0])
             if best[1]: # it runs a little way along inside the other one, so that no rim is seen
                 k, P, Q, j = best[1]; c = max(1, min(int(2*q[e]/.6), len(p)//3)); z = None
                 for f in (0, 1): # the free end of the other one lies here: the two become one, this one a hair wider over that end
                     o = P if f == 0 else P[::-1]; oq = Q if f == 0 else Q[::-1]; inn = unit(o[min(8, len(o) - 1)] - o[0])
-                    if np.linalg.norm(o[0] - P[j]) < 3*Q[j] + 5 and ta @ inn > 0 and len(o) > 8: z = (o, oq, inn)
+                    if np.linalg.norm(o[0] - P[j]) < 3*Q[j] + 5 and ta @ inn > 0 and len(o) > 8 and .5*q[e] < oq[2:9].mean() < 1.6*q[e]: z = (o, oq, inn)
                 if z:
                     o, oq, inn = z; walk = p if e == 0 else p[::-1]
                     while c < len(p)//2 and (walk[c] - o[0]) @ inn > -2*q[e] and np.linalg.norm(walk[c] - o[0]) < 3*q[e] + 1: c += 1
@@ -76,7 +76,8 @@ def ends(W, i0): # free ends: go on into the vessel of the next part, or thin ou
                 if z: # the width goes over into that of the other one little by little
                     away = np.r_[0, np.cumsum(np.linalg.norm(np.diff(walk, axis=0), axis=1))]; k0 = np.clip(1 - away/max(12, 10*q[e]), 0, 1)**1.5; k0 = k0 if e == 0 else k0[::-1]; q[:] = q*(1 - k0) + 1.04*oq[min(3, len(o) - 1)]*k0
                     n = min(len(o), int(max(8, 3*oq[0]/.4))); run = o[:n]; rq = oq[:n]*np.linspace(1.04, .86, n); m = bow(base, t0, run[0], inn); r = np.linspace(q[c if e == 0 else -c - 1], rq[0], len(m))
-                else: run, rq = P[j:j + 1], .8*Q[j:j + 1]; m = bow(base, t0, run[0], unit(unit(run[0] - base) + .5*t0)); r = np.linspace(q[e], min(q[e], rq[0]), len(m))
+                else: run, rq = P[j:j + 1] + unit(base - P[j])*max(0, Q[j] - 1.5*q[e]), .8*Q[j:j + 1]; # just inside the wall
+                if not z: m = bow(base, t0, run[0], unit(unit(run[0] - base) + .5*t0)); r = np.linspace(q[e], min(q[e], rq[0]), len(m))
                 tip = bool(z); add, ar = np.vstack([m, run[1:]]), np.r_[r, rq[1:]]
                 was = p.copy(), q.copy(); W[i] = even(np.vstack([add[::-1], p[c:]]), np.r_[ar[::-1], q[c:]]) if e == 0 else even(np.vstack([p[:-c], add]), np.r_[q[:-c], ar]); note.append((K.P[k]['n'], a.round().astype(int).tolist(), round(float(best[0]), 1), 'jatko' if tip else 'haara'))
                 for w in range(len(W)): # its branches come along
@@ -87,10 +88,11 @@ def ends(W, i0): # free ends: go on into the vessel of the next part, or thin ou
                         N = W[i][0]; mv = N[np.linalg.norm(N - x[g], axis=1).argmin()] - x[g]; dist = np.linalg.norm(mv)
                         if dist > .5: l = np.r_[0, np.cumsum(np.linalg.norm(np.diff(x, axis=0), axis=1))]; l = l if g == 0 else l[-1] - l; x += mv*np.clip(1 - l/max(8, 4*dist), 0, 1)[:, None]**2
                 continue
+            if q[e] > 1 and q[e] > .95*np.median(q): note.append(('paksu pää auki', a.round().astype(int).tolist(), round(float(q[e]), 1))); continue # the root of a branch, not its tip: to be looked at
             if np.linalg.norm(np.diff(p, axis=0), axis=1).sum() < STUB and np.delete(np.linalg.norm(E - a, axis=1), [2*i, 2*i + 1]).min(initial=9) > 4 and (np.linalg.norm(allp[own != i] - p[-1 if e == 0 else 0], axis=1).min(initial=9) < 1.5): W[i] = (p[:0], q[:0]); note.append(('tynkä pois', a.round().astype(int).tolist())); break # a cut stub: thinned it would be a thorn
             g = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p[::s], axis=0), axis=1))][::s]; q[:] = np.minimum(q, np.maximum(.22, q*np.clip(.3 + .7*g/max(6., 9*q[e]), 0, 1)))
     W = [w for w in W if len(w[0])]
-    for k in mates: # the other way round: a free end of the next part that points at this vessel gets a branch to meet it
+    for k in mates if os.environ.get('VASTAAN') else []: # the other way round, only when asked for (hands and feet), as it also finds vessels that do not belong here: a free end of the next part that points at this vessel gets a branch to meet it
         near = cKDTree(np.vstack([w[0] for w in W])); wide = np.concatenate([w[1] for w in W])
         if near.query(K.v(k))[0].min() > REACH + 1: continue
         for P, Q in ROADS.get(k) or ROADS.setdefault(k, read(k)):
@@ -98,11 +100,12 @@ def ends(W, i0): # free ends: go on into the vessel of the next part, or thin ou
             for o, oq in ((P, Q), (P[::-1], Q[::-1])):
                 if len(o) < 20: continue
                 out = unit(o[0] - o[8]); d, j = near.query(o[0]); allp = near.data; v = allp - o[0]; dd = np.linalg.norm(v, axis=1); r = max(oq[2:9].mean(), .4)
-                if d < wide[j] + .3*r or min((np.linalg.norm(c - o[0], axis=1).min() for m in mates if m != k and (box[m][0] < o[0] + 3).all() and (box[m][1] > o[0] - 3).all() for c in [K.v(m)]), default=9) < 1.5*r: continue
+                if r > 1.6*wide[j] or d < wide[j] + .3*r or min((np.linalg.norm(c - o[0], axis=1).min() for m in mates if m != k and (box[m][0] < o[0] + 3).all() and (box[m][1] > o[0] - 3).all() for c in [K.v(m)]), default=9) < 1.5*r: continue
                 ok = (dd < wide + REACH) & (v @ out > .35*dd)
                 if not ok.any(): continue
                 j = np.where(ok, dd, 1e9).argmin(); m = bow(allp[j], unit(unit(o[0] - allp[j]) + .3*unit(v[j]*0 - out)), o[0], -out); n = min(len(o), int(max(8, 3*r/.4))); W.append(even(np.vstack([allp[j], m, o[1:n]]), np.r_[np.full(len(m) + 1, 1.05*r), r*np.linspace(1.04, .86, n - 1)])); note.append((K.P[k]['n'], o[0].round().astype(int).tolist(), round(float(dd[j]), 1), 'haara vastaan'))
     return W, note
+EI = os.environ.get('EI') # names of the vessels that this one does not belong to
 STUB = 9. # mm
 ROADS = {} # the ways of the parts next to this one
 def field(W): # the surface of the softly joined ways, block by block
