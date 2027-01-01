@@ -28,7 +28,7 @@
     ],
     [
      "Liikkeitä",
-     "33"
+     "25"
     ],
     [
      "Vammoja",
@@ -397,10 +397,10 @@
    "id": "liike",
    "n": "Miten liikkeet on saatu",
    "t": [
-    "Suurin osa liikkeistä on mitattu oikeilta ihmisiltä. Esimerkiksi kävely, juoksu, hypyt ja pallopelien liikkeet on tallennettu liikkeenkaappauksella. Siinä kamerat seuraavat kehoa, ja nivelten asennot lasketaan kuvista. Takakyykyn mittaus on OpenCap-aineistosta, ja yhdeksän kuntosaliliikettä on arvioitu videosta.",
+    "Suurin osa liikkeistä on mitattu oikeilta ihmisiltä. Esimerkiksi kävely, juoksu, hypyt ja pallopelien liikkeet on tallennettu liikkeenkaappauksella. Siinä kamerat seuraavat kehoa, ja nivelten asennot lasketaan kuvista. Takakyykyn mittaus on OpenCap-aineistosta, ja seitsemän kuntosaliliikettä on arvioitu videosta.",
     "Mitattu liike on siirretty tämän kehon mittoihin. Siinä syntyy pieniä virheitä, joita on korjattu käsin. Useimmiten korjaus estää jalkoja painumasta lattian läpi. Liikkeen tiedoissa kerrotaan, mitä on korjattu.",
     "Kuusi liikettä on rakennettu tutkimusten luvuista: neljä uintitapaa, maastaveto ja pyöräily. Uinnissa rytmi, nivelkulmat ja kehon kierto tulevat mittauksista, ja käden rata on tehty tekniikan kuvauksen mukaan. Pyöräilyssä jalkojen liike on laskettu pyörän mitoista. Pallon potkussa ja lay-upissa tallennetta on sovitettu tutkimusten polvikulmiin. Takakyykyn rytmi on mitattu ilman tankoa, ja syvyyttä on korjattu käsin. Kunkin liikkeen lähteet näkyvät sen kortissa.",
-    "Pallojen, laatikoiden ja muiden välineiden radat ja käsien otteet ovat havainnollistus. Ne on sovitettu mitattuun liikkeeseen niin, että kädet koskevat välineeseen.",
+    "Pallojen ja muiden välineiden radat ja käsien otteet ovat havainnollistus. Ne on sovitettu mitattuun liikkeeseen niin, että kädet koskevat välineeseen.",
     "Kun liikutat raajoja itse, nivel pysähtyy yleensä rajaan, joka on mitattu nuorilta miehiltä. Suurin osa rajoista tulee 42 miehen mittauksista. Lonkan kierto on mitattu 117 mieheltä, alaselän taivutus 79 mieheltä ja kyynärvarren kierto 60 mieheltä. Säädin siirtää rajaa enintään kaksi keskihajontaa jäykempään tai notkeampaan suuntaan. Keskihajonta kertoo, kuinka paljon ihmiset eroavat toisistaan. Suurin osa ihmisistä mahtuu kahden keskihajonnan sisään.",
     "Yliliikkuvuus lisää kyynärpään ja polven yliojennusta. Luvut tulevat 11 ja 13 ihmisen ryhmistä, joissa oli miehiä ja naisia. Pelkkien yliliikkuvien miesten mittauksia ei löytynyt.",
     "Osassa kuntosaliliikkeistä voit katsoa myös tyypillisiä virheitä. Virhe on tehty oikeasta liikkeestä muuttamalla nivelkulmia. Vieressä kerrotaan, mitä malli laskee, mitä tutkimuksissa mitattiin ja kuinka vahvaa näyttö on. Virhe ei tarkoita, että liike varmasti aiheuttaa vamman.",
@@ -409,15 +409,15 @@
    "luvut": [
     [
      "Liikkeitä",
-     "33"
+     "25"
     ],
     [
      "Tallenteeseen tai mittaukseen perustuvia",
-     "27"
+     "19"
     ],
     [
      "Näistä arvioitu videosta",
-     "9"
+     "7"
     ],
     [
      "Tutkimusten luvuista rakennettuja",
@@ -425,7 +425,7 @@
     ],
     [
      "Suoritusvirheitä",
-     "20, 11 liikkeessä"
+     "19, 10 liikkeessä"
     ],
     [
      "Kyynärpään yliojennus yliliikkuvilla",
@@ -446,7 +446,7 @@
      "u": "https://simtk.org/home/nmbl_running"
     },
     {
-     "t": "CMU Graphics Lab Motion Capture Database, 13_35",
+     "t": "CMU Graphics Lab Motion Capture Database",
      "u": "http://mocap.cs.cmu.edu"
     },
     {
@@ -626,11 +626,11 @@
     ],
     [
      "Liikkeitä, joihin löytyi EMG-lukuja",
-     "12"
+     "9"
     ],
     [
      "EMG-tutkimuksia",
-     "16"
+     "14"
     ]
    ],
    "src": [
@@ -675,20 +675,12 @@
      "u": "https://pubmed.ncbi.nlm.nih.gov/33312291/"
     },
     {
-     "t": "Dicus ym. 2018, Int J Exerc Sci, pystypunnerrus käsipainolla ja kahvakuulalla",
-     "u": "https://pubmed.ncbi.nlm.nih.gov/29997723/"
-    },
-    {
      "t": "Youdas ym. 2016, J Strength Cond Res, soutu kehon painolla tangon alla",
      "u": "https://pubmed.ncbi.nlm.nih.gov/26422610/"
     },
     {
      "t": "Saeterbakken ym. 2015, Int J Sports Med, soutuliikkeet ja keskivartalo",
      "u": "https://pubmed.ncbi.nlm.nih.gov/26134664/"
-    },
-    {
-     "t": "Alves ym. 2018, J Sports Med Phys Fitness, ojentajaliikkeet käsipainolla",
-     "u": "https://pubmed.ncbi.nlm.nih.gov/28677940/"
     },
     {
      "t": "Maeo ym. 2014, BMC Res Notes, punnerrus lattialla ja hihnoissa",
@@ -1499,7 +1491,7 @@
     "Navan muoto ja napaan tulevien siteiden kulku on mallinnettu yleisen anatomisen tiedon mukaan. Maksan sirppiside ja vatsakalvo puuttuvat.",
     "Ohutsuolen mutkien järjestys on likimääräinen. Selkäydin ja osa hermoista ovat kaavamaisia. Kilpirauhanen on 9 millilitraa, ja 25 miehen keskiarvo oli 12,7 millilitraa.",
     "Osa liikerajoista perustuu pieniin ryhmiin. Ranteen taivutus sivuille on mitattu 15 mieheltä ja kaulan liike 10 mieheltä. Kaulan kierto oli 100 ihmisen mittauksessa yhtä suuri, 66° suuntaansa. Kaulan sivutaivutus oli 40°, kun mallissa se on 45°. Selän kierrolle ei ole mitattua rajaa, koska rintakehä ei mallissa kierry.",
-    "Lihasten kuormitus on arvio. Pystypunnerruksessa ja vipunostossa hartialihaksen etuosan osuus jää liian pieneksi. Etuosa vetää kättä myös eteen, ja malli välttää sitä, koska vastalihasten pitäisi kumota veto. Mallin lonkka on noin 2,5 kertaa mitattua vahvempi. Siksi pakaroiden ja takareisien prosentit ovat liian pieniä. Niiden järjestys muihin lihaksiin nähden vastaa silti mittauksia.",
+    "Lihasten kuormitus on arvio. Vipunostossa hartialihaksen etuosan osuus jää liian pieneksi. Etuosa vetää kättä myös eteen, ja malli välttää sitä, koska vastalihasten pitäisi kumota veto. Mallin lonkka on noin 2,5 kertaa mitattua vahvempi. Siksi pakaroiden ja takareisien prosentit ovat liian pieniä. Niiden järjestys muihin lihaksiin nähden vastaa silti mittauksia.",
     "Keho on pääosin yhden miehen keho. Naisen malli on toistaiseksi piilossa.",
     "Kiinnitysalueista yli puolet on mallinnettu, koska niitä ei löytynyt avoimista aineistoista. Selkärangan pienten lihasten alueet ovat niistä epävarmimpia. Isovarpaan lyhyen koukistajan lähtökohta puuttuu, koska mallin lihas ei ulotu oikeisiin luihin asti. Osa hermojen haaroista puuttuu. Kortissa lukee, jos reitti jää kesken. Osalla luiden kohdista on vain latinankielinen nimi, koska suomenkielistä ei ole varmistettu. Vain osa suomenkielisistä nimistä on tarkistettu lähteestä. Muut on johdettu tarkistetusta nimestä tai muodostettu latinasta yleisten suomenkielisten termien mukaan.",
     "Aivo-selkäydinneste on mallinnettu tilaksi aivojen ja kallon väliin. Kovakalvo on piirretty, mutta pehmeitä aivokalvoja ei. Aortan tyven poukamat ovat noin 3 mm kapeammat kuin miehillä keskimäärin, ja aortan kaari on noin 20 mm leveä. Laskeva aortta, haarat ja muut suonet ovat umpinaisia, eli niiden onteloa ei ole mallinnettu.",
