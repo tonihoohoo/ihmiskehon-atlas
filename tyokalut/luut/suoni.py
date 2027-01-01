@@ -131,5 +131,7 @@ def field(W): # the surface of the softly joined ways, block by block
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     for i in sys.argv[2:]:
-        W, note = weave(read(i)); W, more = ends(W, i); print(i, 'seuraavaan osaan', more); Y, G = field(W); vol = np.einsum('ij,ij->i', Y[G[:, 0]], np.cross(Y[G[:, 1]], Y[G[:, 2]])).sum(); G = G[:, ::-1] if vol < 0 else G; print(len(W), 'kulkua', len(G), 'kolmiota, liitoksia', len(note), 'pisimmät', sorted(note, key=lambda a: -a[2])[:6], flush=True)
+        W = read(i)
+        for a in filter(None, os.environ.get('POIS', '').split(';')): c = np.array(a.split(','), float); k = min(range(len(W)), key=lambda w: min(np.linalg.norm(W[w][0][e] - c) for e in (0, -1))); print('pois', W[k][0][0].round(), W[k][0][-1].round()); W.pop(k) # a way that does not belong here: a point at its free end
+        W, note = weave(W); W, more = ends(W, i); print(i, 'seuraavaan osaan', more); Y, G = field(W); vol = np.einsum('ij,ij->i', Y[G[:, 0]], np.cross(Y[G[:, 1]], Y[G[:, 2]])).sum(); G = G[:, ::-1] if vol < 0 else G; print(len(W), 'kulkua', len(G), 'kolmiota, liitoksia', len(note), 'pisimmät', sorted(note, key=lambda a: -a[2])[:6], flush=True)
         M = m3.Manifold(m3.Mesh(Y.astype(np.float32), G.astype(np.uint32))); print('  ehjä', M.status(), len(M.decompose()), 'palaa'); M = M.to_mesh(); Y, G = np.array(M.vert_properties)[:, :3].astype(float), np.array(M.tri_verts); n = int(float(os.environ.get('TIHEYS', 6))*sum(np.linalg.norm(np.diff(p, axis=0), axis=1).sum() for p, _ in W)); r = igl.qslim(Y, G.astype(np.int32), n); Y, G = np.ascontiguousarray(r[0]), np.ascontiguousarray(r[1]).astype(np.int64); print('  ', n, len(G)); PY.save(out, i, Y, G)
