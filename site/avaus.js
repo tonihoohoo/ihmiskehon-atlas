@@ -28,7 +28,7 @@ export function unpack(j, D, buf, sc, lo) {
   const {k, v, v0, b, own} = j, raw = new Uint8Array(v*16), sk = new Uint8Array(v*8), ix = []; let o = j.o, whole = null; D.decodeVertexBuffer(raw, v, 16, buf.subarray(o, o += b[0])); D.decodeVertexBuffer(sk, v, 8, buf.subarray(o, o += b[1]));
   for (const [n, at, len, first] of [[j.fine, j.i0, b[2], true], [j.f1, j.i1, b[3], false]]) {if (first && j.lite && !own) {o += len; continue;} const x = new Uint32Array(n); D.decodeIndexBuffer(new Uint8Array(x.buffer), n, 4, buf.subarray(o, o += len)); if (own && first) {whole = x.slice(); if (j.lite) continue;}
     const r = n > RUN*2 ? runs(x, raw, sc, lo) : null; for (let i = 0; i < n; i++) x[i] += v0; ix.push({at, x, first, runs:r});}
-  return {k, raw, sk, id:new Uint16Array(v*2).fill(k), ix, whole, m:gauge(raw, sk, v, sc, lo)}; // id is four bytes for each point: Metal has to rewrite anything narrower; and no "flat" in the shaders, for which it rewrites the triangles of every part in every picture
+  return {k, raw, sk, id:new Uint16Array(v*2).map((_, i) => i & 1 ? 0 : k), ix, whole, m:gauge(raw, sk, v, sc, lo)}; // id is the number of the part and a depth (Core.deepen), four bytes for each point: Metal has to rewrite anything narrower; and no "flat" in the shaders, for which it rewrites the triangles of every part in every picture
 }
 export const buffers = u => [u.raw, u.sk, u.id, u.whole, ...u.ix.flatMap(a => [a.x, a.runs])].filter(Boolean).map(a => a.buffer);
 export const size = u => u.raw.length + u.sk.length + u.id.byteLength + u.ix.reduce((s, a) => s + a.x.byteLength, 0);
