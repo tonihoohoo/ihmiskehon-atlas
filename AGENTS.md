@@ -31,9 +31,9 @@ Jos `kokoa` muutti isoja tiedostoja etkä muuta mallia, palauta ne ennen commiti
 
 ## Työn kulku
 
-1. **Issue.** Ota työn alle vain omistajan pyytämä tai hyväksymä työ (tunniste `hyväksytty`). Omistajan suora pyyntö on hyväksyntä: tee siitä issue. Omaa ehdotusta ei hyväksytä itse. Kirjoita issueen haara ja lisää `työn alla`. Tunnisteella `tauolla` merkittyyn ei kosketa.
+1. **Aloitus.** Omistajan pyytämä muutos menee suoraan PR:ksi ilman issueta. Muu työ otetaan issueista, joilla on tunniste `hyväksytty`. Omaa ehdotusta ei hyväksytä itse. Jos työllä on issue, kirjoita siihen haara ja lisää `työn alla`. Tunnisteella `tauolla` merkittyyn ei kosketa. Katso avoimet PR:t, ettei samaa tehdä kahdesti.
 2. **Haara** uusimmasta mainista omaan työkansioon. Mainiin ei viedä suoraan eikä koskaan pakoteta.
-3. **PR** yhdestä aiheesta: mitä muuttui, mitä tarkistettiin, mikä jäi epävarmaksi ja `Closes #numero`.
+3. **PR** yhdestä aiheesta: mitä muuttui, mitä tarkistettiin, mikä jäi epävarmaksi, ja `Closes #numero`, jos issue on.
 4. **Yhdistäminen.** Oman PR:n saa yhdistää squash-tavalla, kun **Testit** on vihreä, haara on ajan tasalla ja muuttuneet kuvat on katsottu. Valmiit muutokset saa viedä yhdessä PR:ssä. Poista haara lopuksi.
 5. **Rinnakkainen työ.** Toisen haaraan, PR:ään tai varaukseen ei kosketa sopimatta. Mallin alue varataan kommentilla issueen #182. Ristiriidassa säilytetään molempien muutos. Koko `site/`-kansiota ei kopioida mainin päälle.
 6. **Viat.** Kuvassa näkyvä vika kirjataan heti issueen: osan nimi, puoli, tunnus ja paikka. Kahden yrityksen jälkeen kirjaa tilanne ja siirry eteenpäin.
