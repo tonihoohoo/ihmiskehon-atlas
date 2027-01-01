@@ -202,6 +202,9 @@
 {"osa":"^Aortan kaari","sisalla":"^(Käsivarren ja pään valtimorunko|Yhteinen kaulavaltimo|Solisvaltimo)","max":6,"syy":"Haara lähtee aortan kaaresta, ja sen tyvi alkaa kaaren sisältä."},
 {"osa":"^Solisvaltimo L","sisalla":"^Aortan kaari","max":3,"syy":"Haara lähtee rungosta, ja sen tyvi alkaa rungon sisältä."},
 {"osa":"^Aortan kaari","sisalla":"^Solisvaltimo L","max":3,"syy":"Haara lähtee rungosta, ja sen tyvi alkaa rungon sisältä."},
+{"osa":"^Säärihermo","sisalla":"^(Takimmainen säärilihas|Leveä kantalihas|Kaksoiskantalihas|Polvitaivelihas|Varpaiden pitkä koukistaja|Isovarpaan pitkä koukistaja)","max":2,"syy":"Säärihermon ohuet lihashaarat päättyvät lihaksiin, joita ne ohjaavat."},
+{"osa":"^(Takimmaiset säärilaskimot|Polvitaivelaskimo)","sisalla":"^(Takimmaiset säärilaskimot|Polvitaivelaskimo)","max":3,"syy":"Säärilaskimot laskevat polvitaivelaskimoon, ja liitoksen tyvi on rungon sisällä."},
+{"osa":"^(Pohjelaskimot|Takimmaiset säärilaskimot)","sisalla":"^(Pohjelaskimot|Takimmaiset säärilaskimot)","max":2,"syy":"Pohjelaskimot laskevat takimmaisiin säärilaskimoihin, ja liitoksen tyvi on rungon sisällä."},
 {"osa":"^(Munuaislaskimo|Lannelaskimot|Lisämunuaisen ja pallean laskimot|Kiveslaskimo|Yhteinen lonkkalaskimo)","sisalla":"^Alaonttolaskimo","max":8,"syy":"Haara lähtee rungosta, ja sen tyvi alkaa rungon sisältä."},
 {"osa":"^Alaonttolaskimo","sisalla":"^(Munuaislaskimo|Lannelaskimot|Lisämunuaisen ja pallean laskimot|Kiveslaskimo|Yhteinen lonkkalaskimo)","max":8,"syy":"Haara lähtee rungosta, ja sen tyvi alkaa rungon sisältä."},
 {"osa":"^Sisempi lonkkalaskimo","sisalla":"^Yhteinen lonkkalaskimo","max":3,"syy":"Haara lähtee rungosta, ja sen tyvi alkaa rungon sisältä."},
@@ -288,6 +291,7 @@
 {"osa": "^Safeenushermo", "lapi": "^Polven nivelkapseli|^Polvilumpion sisempi tukiside", "syy": "Hermon haara lävistää polven sisäsivun kalvot matkalla iholle ja niveleen."},
 {"osa": "^Pakarahermot", "lapi": "^(Lanneselkäkalvo|Leveä selkälihas)", "syy": "Pakaran ylemmät ihohermot lävistävät lanneselkäkalvon ja leveän selkälihaksen kalvojänteen suoliluun harjun yllä."},
 {"osa": "^(Peittyneen aukon|Sisempi lonkka)", "lapi": "^Peittyneen aukon kalvo", "syy": "Hermo ja suonet kulkevat peittyneen aukon kanavan läpi."},
-{"osa": "^Etummai(nen säärivaltimo|set säärilaskimot)", "lapi": "^Säären luuvälikalvo", "syy": "Suonet tulevat säären etupuolelle luuvälikalvon yläaukosta."}
+{"osa": "^Etummai(nen säärivaltimo|set säärilaskimot)", "lapi": "^Säären luuvälikalvo", "syy": "Suonet tulevat säären etupuolelle luuvälikalvon yläaukosta."},
+{"osa": "^Säärihermo", "lapi": "^(Takimmainen säärilihas|Leveä kantalihas|Kaksoiskantalihas|Polvitaivelihas|Varpaiden pitkä koukistaja|Isovarpaan pitkä koukistaja)", "syy": "Säärihermon ohuet lihashaarat kulkevat lihaksissa, joita ne ohjaavat."}
 ]
 }
