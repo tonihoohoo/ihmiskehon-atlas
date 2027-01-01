@@ -4,10 +4,14 @@
  "nimi": "Näköhermoristi",
  "uusi": false,
  "pohja": {
-  "tiedot": {},
+  "tiedot": {
+   "d": "Näköhermojen syyt risteävät osittain."
+  },
   "muoto": "e373c71f69d98b2c"
  },
- "tiedot": {},
+ "tiedot": {
+  "d": "Näköhermojen syyt risteävät osittain. Muotoa on muokattu yleisen anatomisen tiedon mukaan, joten muokattu kohta on mallinnettu."
+ },
  "siirto": null,
  "v": 1202,
  "f": 7200,

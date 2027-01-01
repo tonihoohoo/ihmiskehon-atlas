@@ -4,10 +4,14 @@
  "nimi": "Yläleuan ien",
  "uusi": false,
  "pohja": {
-  "tiedot": {},
+  "tiedot": {
+   "d": "Limakalvo, joka ympäröi ylähampaiden kauloja ja peittää hammaskuoppien reunat."
+  },
   "muoto": "95e4f536088321fb"
  },
- "tiedot": {},
+ "tiedot": {
+  "d": "Limakalvo, joka ympäröi ylähampaiden kauloja ja peittää hammaskuoppien reunat. Muotoa on muokattu yleisen anatomisen tiedon mukaan, joten muokattu kohta on mallinnettu."
+ },
  "siirto": null,
  "v": 2986,
  "f": 18000,
