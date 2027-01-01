@@ -3,6 +3,7 @@
 // scattered black strokes: there a thin hair is drawn a pixel wide but as see-through as it is thin, and at most three of four are left out.
 import * as T from 'three';
 import {HEAD, U, MARKS, NOR} from './ydin.js';
+import {POISSA} from './ihoalueet.js';
 import {groups} from './karvaryhmat.js';
 
 const ss = (a, b, x) => {const t = Math.min(1, Math.max(0, (x - a)/(b - a))); return t*t*(3 - 2*t);}, g2 = (x, s) => Math.exp(-(x*x)/(s*s)), {sqrt, abs, min, max, hypot, cos, sin} = Math;
@@ -128,8 +129,8 @@ export async function grow(core, {small}) {
     Object.assign(s.uniforms, U, un, {uAlfa:{value:thin ? 1 : 0}});
     s.vertexShader = (VS + '\n' + s.vertexShader).replace('#include <batching_pars_vertex>', '').replace('#include <batching_vertex>', 'vec3 gP,gN;strand(gP,gN);').replace('#include <beginnormal_vertex>', 'vec3 objectNormal=gN;').replace('#include <defaultnormal_vertex>', 'vec3 transformedNormal=normalMatrix*gN;')
       .replace('#include <begin_vertex>', 'vec3 transformed=gP;').replace('#include <project_vertex>', 'vec4 mvPosition=viewMatrix*vec4(gP,1.);gl_Position=projectionMatrix*mvPosition;').replace('#include <worldpos_vertex>', 'vec4 worldPosition=vec4(gP,1.);');
-    s.fragmentShader = ('varying vec3 vC,vT;varying float vO,vA;centroid varying vec3 vRest,vW;uniform float uCut,uDis[16];uniform vec4 uPl;uniform vec3 uKh;\n' + s.fragmentShader)
-      .replace('#include <clipping_planes_fragment>', 'if(uCut>.5&&dot(vW,uPl.xyz)>uPl.w)discard;if(uDis[0]>0.&&vRest.y/1685.>1.25-uDis[0]*1.5)discard;')
+    s.fragmentShader = ('varying vec3 vC,vT;varying float vO,vA,vKas;centroid varying vec3 vRest,vW;uniform float uCut,uDis[16];uniform vec4 uPl;uniform vec3 uKh;uniform vec2 uRaj;\n' + POISSA + s.fragmentShader)
+      .replace('#include <clipping_planes_fragment>', 'if(uCut>.5&&dot(vW,uPl.xyz)>uPl.w)discard;if(poissa(vRest,vKas,uAlu.x,uAlu.z))discard;if(uDis[0]>0.&&vRest.y/1685.>1.25-uDis[0]*1.5)discard;')
       .replace('#include <color_fragment>', 'diffuseColor=vec4(vC*vO,vA);').replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;')
       .replace('#include <aomap_fragment>', `reflectedLight.indirectDiffuse*=vO;reflectedLight.indirectSpecular*=.25*vO;
         #if NUM_DIR_LIGHTS>0
