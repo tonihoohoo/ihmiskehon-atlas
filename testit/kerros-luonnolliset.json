@@ -305,6 +305,10 @@
 {"osa": "^Peittyneen aukon hermo", "lapi": "^(Pitkä lähentäjälihas|Lyhyt lähentäjälihas|Iso lähentäjälihas|Hoikkalihas|Ulompi peittäjälihas|Harjannelihas)", "ohuet": 2.5, "syy": "Hermon ohuet lihashaarat kulkevat lihaksissa, joita ne ohjaavat."},
 {"osa": "^Reisihermo", "lapi": "^(Suora reisilihas|Ulompi reisilihas|Sisempi reisilihas|Keskimmäinen reisilihas|Räätälinlihas|Suoliluulihas|Harjannelihas)", "ohuet": 2.5, "syy": "Hermon ohuet lihashaarat kulkevat lihaksissa, joita ne ohjaavat."},
 {"osa": "^Iskiashermo", "lapi": "^(Kaksipäinen reisilihas|Puolijänteinen lihas|Puolikalvoinen lihas|Iso lähentäjälihas)", "ohuet": 2.5, "syy": "Hermon ohuet lihashaarat kulkevat lihaksissa, joita ne ohjaavat."},
-{"osa": "^Pakarahermot", "lapi": "^(Iso pakaralihas|Keskimmäinen pakaralihas|Pieni pakaralihas|Leveän peitinkalvon jännittäjä)", "ohuet": 2.5, "syy": "Hermon ohuet lihashaarat kulkevat lihaksissa, joita ne ohjaavat."}
+{"osa": "^Pakarahermot", "lapi": "^(Iso pakaralihas|Keskimmäinen pakaralihas|Pieni pakaralihas|Leveän peitinkalvon jännittäjä)", "ohuet": 2.5, "syy": "Hermon ohuet lihashaarat kulkevat lihaksissa, joita ne ohjaavat."},
+{"osa": "^Hartiapunoksen vartalohaarat", "lapi": "^(Ylempi lapalihas|Alempi lapalihas|Lavanaluslihas|Iso liereälihas|Pieni rintalihas)", "ohuet": 2.5, "syy": "Hermon ohuet lihashaarat kulkevat lihaksissa, joita ne ohjaavat. Rintalihasten hermo lävistää pienen rintalihaksen."},
+{"osa": "^Hartiapunoksen vartalohaarat", "lapi": "^(Hartiapunos|Keskihermo|Värttinähermo)", "ohuet": 2.5, "syy": "Haara lähtee punoksen johdosta, ja sen tyvi alkaa rungon sisältä."},
+{"osa": "^(Olkaluuta kiertävät valtimot|Kainalolaskimo)", "lapi": "^Hartialihas", "ohuet": 3, "syy": "Olkaluuta kiertävien suonten ohuet haarat kulkevat hartialihaksen syvässä pinnassa ja lihaksessa, jota ne ravitsevat."},
+{"osa": "^Syvä olkavarsivaltimo", "lapi": "^Kolmipäinen olkalihas", "syy": "Valtimo kulkee värttinähermon vieressä lihaksen päiden välissä."}
 ]
 }
