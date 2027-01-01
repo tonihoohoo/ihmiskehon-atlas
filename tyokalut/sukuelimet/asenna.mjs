@@ -1,6 +1,6 @@
 // Puts new parts into the site, or gives an old part a new shape: node asenna.mjs <site> <file or folder of parts made by kirjasto.py>...
 // Changes only the parts named in the files; a second run with the same files changes nothing. Also brings the light first body, the table of what is seen, the counts and the marks of the files up to date.
-import fs from 'node:fs'; import path from 'node:path'; import {createHash} from 'node:crypto'; import {gzipSync, gunzipSync} from 'node:zlib'; import {createRequire} from 'node:module'; import {TUBES, slim} from '../ohut.mjs';
+import fs from 'node:fs'; import path from 'node:path'; import {createHash} from 'node:crypto'; import {gzipSync, gunzipSync} from 'node:zlib'; import {createRequire} from 'node:module'; import {TUBES, slim, calm} from '../ohut.mjs';
 const need = createRequire(path.join(process.env.ATLAS_NPM || process.cwd(), 'x.js')), at0 = need.resolve('meshoptimizer'), {MeshoptEncoder:M, MeshoptDecoder:D, MeshoptSimplifier:Q} = await import(path.join(path.dirname(at0), 'index.js')).then(m => m.MeshoptEncoder ? m : m.default); await M.ready; await D.ready; await Q.ready;
 const VB = (b, n, k) => M.encodeVertexBufferLevel(b, n, k, 2, 0); // the page falls back on an older decoder, which reads version 0
 const [,, SITE, ...IN] = process.argv, DD = path.join(SITE, 'data'), file = f => path.join(DD, f), read = f => JSON.parse(fs.readFileSync(file(f), 'utf8')), open = f => gunzipSync(Buffer.from(read(f).data, 'base64'));
@@ -10,7 +10,7 @@ const files = IN.filter(f => !f.startsWith('--')).flatMap(f => fs.statSync(f).is
 for (const z of list) {
   const n = z.V.length/3, X = Float32Array.from(z.V), raw = Uint8Array.from(z.raw), W = Uint8Array.from(z.W), F0 = Uint32Array.from(z.F); let f, l, re, nv, light;
   if (z.jarj) {if (!z.F1?.length) throw Error(z.id + ': jarj vaatii kevyen pinnan F1'); f = F0; l = Uint32Array.from(z.F1); re = Uint32Array.from({length:n}, (_, i) => i); nv = n;} // the skin: other files point at its vertices, the order stays
-  else {f = z.virhe[0] ? Q.simplify(F0, X, 3, 90, z.virhe[0], ['ErrorAbsolute'])[0] : F0; l = TUBES.has(z.t.s || P[num.get(z.id)]?.s) ? slim(Q, f, X, z.virhe[1]) : Q.simplify(f, X, 3, Math.min(60, f.length), z.virhe[1], ['ErrorAbsolute'])[0]; const all = new Uint32Array(l.length + f.length); all.set(l); all.set(f, l.length); [re, nv] = M.reorderMesh(all, true, false);}
+  else {f = z.virhe[0] ? Q.simplify(F0, X, 3, 90, z.virhe[0], ['ErrorAbsolute'])[0] : F0; l = TUBES.has(z.t.s || P[num.get(z.id)]?.s) ? slim(Q, f, X, z.virhe[1]) : calm(Q, f, X, raw, z.virhe[1], z.kevyt); const all = new Uint32Array(l.length + f.length); all.set(l); all.set(f, l.length); [re, nv] = M.reorderMesh(all, true, false);}
   const a = new Uint8Array(nv*16), b = new Uint8Array(nv*8); for (let i = 0; i < re.length; i++) if (re[i] < nv) {a.set(raw.subarray(i*16, i*16 + 16), re[i]*16); b.set(W.subarray(i*8, i*8 + 8), re[i]*8);}
   const map = q => new Uint8Array(Uint32Array.from(q, i => re[i]).buffer), s = [VB(a, nv, 16), VB(b, nv, 8), M.encodeIndexBuffer(map(f), f.length, 4), M.encodeIndexBuffer(map(l), l.length, 4)].map(x => Buffer.from(x));
   const old = num.get(z.id), had = old === undefined ? null : segs[old]; const T = {...z.t}; delete T.g;
