@@ -1,6 +1,6 @@
 # Vessels and nerves that weave through their neighbours find the gap between them: RAW=raw/ python3 tyokalut/luut/jousto.py ulos/ id …
 # kaarelle.py goes around the walls it is given and may press into something else. Here the course is an elastic band among all its neighbours at once: a stretch that dips into a part, or goes through it and comes back, is pulled out to the side where the rest of the course lies; everywhere else it may not get closer to a neighbour than it was. A course that really crosses to the other side of a part stays as it is.
-# The old surface is kept and only shifted, as in kaarelle.py. MATKA (40) is the longest stretch in mm that is brought back from the wrong side, SIIRTO (8) the longest shift, LIHAS (5) the depth to which muscles and organs count, EI lists parts that are not gone around, PIDA="x,y,z;…" places that stay as they were, IHOLTA (0) leaves everything alone that is nearer to the skin in mm.
+# The old surface is kept and only shifted, as in kaarelle.py. MATKA (40) is the longest stretch in mm that is brought back from the wrong side, SIIRTO (8) the longest shift, LIHAS (5) the depth to which muscles and organs count, EI lists parts that are not gone around, PIDA="x,y,z;…" places that stay as they were, IHOLTA (0) leaves everything alone that is nearer to the skin in mm, VAPAA (25) the mm over which a free end is held; a small one lets the tip move too.
 # The new course follows general anatomy; nothing is measured from people.
 import sys, os, json, numpy as np
 from scipy.spatial import cKDTree
@@ -72,7 +72,7 @@ def bend(i):
     for a, h in enumerate(hold):
         l = np.arange(at[a + 1] - at[a])*STEP
         for e in (0, 1):
-            if h[e] is None: free[at[a]:at[a + 1]] *= ease((l if e == 0 else l[::-1])/25)
+            if h[e] is None: free[at[a]:at[a + 1]] *= ease((l if e == 0 else l[::-1])/env('VAPAA', 25))
     if sk is not None and env('IHOLTA', 0): free *= ease((-sk0 - env('IHOLTA', 0))/5)
     for h in STAY: free *= ease((np.linalg.norm(P0 - h, axis=1) - 4)/12) # places that got worse before
     D = np.zeros((N, 3)); order = sorted(range(len(W)), key=lambda a: -len(W[a][0])*np.median(W[a][1])); T = int(env('KIERROS', 160)); near = {k: [S0[k].copy(), P0.copy()] for k, _ in J}; nsk = [-sk0, P0.copy()] if sk is not None else None
