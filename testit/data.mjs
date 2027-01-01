@@ -11,6 +11,9 @@ for (const [f, k] of [['liikkeet.json', 'klipit'], ['sairaudet.json', 'sairaudet
 { // the shading of aged skin has a value for every point of the skin; the page leaves it out if the counts differ (tyokalut/ikamuoto/siirra.py)
   const n = J['vanha.muoto.json']?.tavut/4, v = m?.parts.find(p => p.id === 'FMA7163')?.v; ok(n === v, `vanha.muoto.json on ${n} pisteelle, mutta ihossa on ${v}: ikääntyneen ihon varjostus ei näy, aja tyokalut/ikamuoto/siirra.py`);
 }
+{ // what is hidden at rest stays hidden in a movement; a part whose number of points differs is left out by the page
+  const z = J['syva.muoto.json'], b = z && (await import('node:zlib')).gunzipSync(Buffer.from(z.data, 'base64')), P = m?.parts || []; if (!b) bad.push('syva.muoto.json puuttuu, aja tyokalut/laskenta/syva.mjs'); else {const off = P.filter((p, k) => k >= b.readUInt32LE(0) || b.readUInt32LE(4 + k*4) !== p.v); ok(!off.length && b.readUInt32LE(0) === P.length, `syva.muoto.json on toisesta mallista, ${off.length} osaa eroaa (${off.slice(0, 3).map(p => p.n).join(', ')}): aja node tyokalut/laskenta/syva.mjs site`);}
+}
 // bone weights: every point must hang on real bones with a sum of 255, or the part bursts into shards when the body moves
 { // the light body of the first picture must belong to the present shapes: run alku.mjs after every change of shapes
   const {gunzipSync} = await import('node:zlib'), f = path.join(S, 'data', 'alku.muoto.json'), P = JSON.parse(fs.readFileSync(path.join(S, 'data', 'osat.json'), 'utf8')).parts; if (!fs.existsSync(f)) bad.push('alku.muoto.json puuttuu, aja alku.mjs'); else {
