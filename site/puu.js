@@ -52,7 +52,8 @@ export function tree(A) {
   const roots = L => by === 'sys' ? systems(L, '', 1) : AREAS.map(a => zoneNode(a, narrowed() ? L : null, '')).filter(Boolean);
 
   /* ---------- rows ---------- */
-  const state = L => {let a = 0, g = 0, n = 0; const M = L.some(p => !aside(p)) ? L.filter(p => !aside(p)) : L; for (const p of M) {const v = A.shown(p); if (v === 3) return 3; n++; if (v === 2) a++; else if (v) g++;} return !a && !g ? 0 : a === n ? 2 : !a ? 1 : 3;}; // 3: some of them
+  const asked = L => L.some(p => p.s !== 'lymf') ? L.filter(p => p.s !== 'lymf' || A.st(p)) : L; // an area is whole without its lymph nodes, and they come only from a row of their own
+  const state = all => {let a = 0, g = 0, n = 0; const L = asked(all), M = L.some(p => !aside(p)) ? L.filter(p => !aside(p)) : L; for (const p of M) {const v = A.shown(p); if (v === 3) return 3; n++; if (v === 2) a++; else if (v) g++;} return !a && !g ? 0 : a === n ? 2 : !a ? 1 : 3;}; // 3: some of them
   const ownArea = (g, p) => A.rides(p) && p.kind !== 4 && !!(g.ala.m & A.spot()); // the area that was pressed on the model
   const TELL = {2:'näkyvissä', 1:'haalea', 0:'piilossa', 3:'osa näkyvissä'};
   const areaState = (m, what) => {const z = A.areas(), b = z[what] & m; return !b ? 2 : b !== m ? 3 : what === 'iho' && z.pale ? 1 : 0;};
@@ -60,7 +61,7 @@ export function tree(A) {
   // The areas are places under the skin: whatever is done to one of them, the skin and the fat step aside. They are in the list of layers.
   const does = Object.fromEntries(['set', 'only', 'dim', 'choose', 'view'].map(k => [k, (...a) => {if (by === 'alue') A.peel(); A[k](...a);}]));
   function row(g, level, into) {
-    const e = html('div'), line = html('div'), name = words('', () => press(g)), eye = words('', () => g.ala ? A.setAreas(g.ala.m, areaState(g.ala.m, 'iho') === 2 ? 0 : 1) : does.set(g.parts, state(g.parts) === 2 ? 0 : 2) /* only what is wholly on show is put away: showing a group always brings all of it, solid */), n = html('span'), kids = g.leaf ? null : html('div'), r = {g, e, eye, kids, level};
+    const e = html('div'), line = html('div'), name = words('', () => press(g)), eye = words('', () => g.ala ? A.setAreas(g.ala.m, areaState(g.ala.m, 'iho') === 2 ? 0 : 1) : does.set(asked(g.parts), state(g.parts) === 2 ? 0 : 2) /* only what is wholly on show is put away: showing a group always brings all of it, solid */), n = html('span'), kids = g.leaf ? null : html('div'), r = {g, e, eye, kids, level};
     e.className = 'oksa' + (g.leaf ? ' lehti' : ''); line.className = 'rivi'; name.className = 'nimi'; eye.className = 'silma'; e.style.setProperty('--t', level); if (g.c) e.style.setProperty('--c', g.c); else e.classList.add('alue'); e.setAttribute('role', 'treeitem'); e.setAttribute('aria-level', level + 1);
     n.textContent = g.n; name.innerHTML = g.leaf ? '' : ARROW; if (g.c && !level) name.append(html('i')); name.append(n);
     if (g.leaf ? g.parts.length > 1 : true) {const c = html('small'), pair = g.leaf && g.parts[0].e; c.textContent = g.leaf ? pair ? 'V + O' : '' : g.iho ? 'alueittain' : g.parts.length; if (pair) c.title = 'Vasen ja oikea'; name.append(c);}
@@ -81,7 +82,7 @@ export function tree(A) {
   }
   function tools(r) { // what can be done to the row that was pressed last
     if (r.g.ala) return areaTools(r);
-    const g = r.g, t = html('div'), some = () => {if (g.leaf && g.parts.includes(A.sel()) && r.one) return [A.sel()]; const on = g.leaf ? g.parts.filter(p => A.st(p)) : []; return on.length ? on : g.parts;}; /* in a view of one knee the other one is not brought along */ t.className = 'teot';
+    const g = r.g, t = html('div'), some = () => {if (g.leaf && g.parts.includes(A.sel()) && r.one) return [A.sel()]; const on = g.leaf ? g.parts.filter(p => A.st(p)) : []; return on.length ? on : asked(g.parts);}; /* in a view of one knee the other one is not brought along */ t.className = 'teot';
     if (g.leaf && g.parts.length > 1 && g.parts[0].e) for (const [k, n] of [['', 'Molemmat'], ['L', 'Vasen'], ['R', 'Oikea']]) {const b = words(n, () => {r.one = k; does.choose(g.parts.find(p => p.e === k) || g.parts[0]);}, 'puoli'); b.dataset.k = k; t.append(b);}
     if (g.puoli) for (const [k, n] of [['', 'Molemmat'], ['L', 'Vasen'], ['R', 'Oikea']]) {const b = words(n, () => {r.one = k; does.view(g.view, k); r.act();}, 'puoli'); b.dataset.k = k; t.append(b);}
     if (t.childElementCount) t.append(html('hr'));
