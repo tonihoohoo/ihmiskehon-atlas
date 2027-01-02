@@ -739,7 +739,7 @@
     "Ruoka poistuu mahasta mitattujen käyrien mukaan. Tutkimuksissa mahan sisältöä on seurattu esimerkiksi magneettikuvilla, ultraäänellä tai heikosti säteilevällä merkkiaineella. Jokainen ruoka-annos kulkee oman mittauksensa mukaan. Mittauspisteiden välissä liike on piirretty tasaisena.",
     "Ohutsuolen ja paksusuolen ajat eivät tule samasta ateriasta kuin mahan käyrä. Ne on mitattu 66 terveeltä aikuiselta nieltävällä kapselilla. Luvut ovat keskilukuja, eli puolella aika oli lyhyempi ja puolella pidempi.",
     "Ruoansulatuksen 33 lähteestä 22 on luettu vain tiivistelmästä.",
-    "Kasvojen ilmeet on mallinnettu. Ne on koottu osaliikkeistä, jotka tulevat ICT-FaceKit-aineistosta ja on sovitettu tämän mallin kasvoihin. Suun sisäpinta on kaavamainen, ja lihasten liike on laskettu ihon ja luiden liikkeestä. Rypyt on piirretty yleisen anatomisen tiedon mukaan kohtiin, joihin lihakset taittavat ihoa."
+    "Kasvojen ilmeet on mallinnettu. Ne on koottu osaliikkeistä, jotka tulevat ICT-FaceKit-aineistosta ja on sovitettu tämän mallin kasvoihin. Ilmeiden taipuva kieli sekä sen liikkeet ja pinnat on tehty yleisen anatomisen tiedon mukaan, ei mitattu. Suun sisäpinta on kaavamainen, ja lihasten liike on laskettu ihon ja luiden liikkeestä. Rypyt on piirretty yleisen anatomisen tiedon mukaan kohtiin, joihin lihakset taittavat ihoa."
    ],
    "luvut": [
     [

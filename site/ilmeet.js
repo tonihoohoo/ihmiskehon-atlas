@@ -2,6 +2,7 @@
 // the skin, hair and muscles by place, and given to the graphics card as one small texture (ILME in ydin.js). The model itself is not changed. The lids slide on the globe of the eye by its own measures, the jaw turns as one piece.
 import * as T from 'three';
 import {shape} from './muoto.js';
+import {makeTongue, lips} from './kieli.js';
 
 const {min, max, abs, hypot, sqrt, exp, sign} = Math, ss = (a, b, x) => {const t = min(1, max(0, (x - a)/(b - a))); return t*t*(3 - 2*t);}, clamp = (v, a, b) => min(b, max(a, v));
 export const EYES = [[27.85, 1527.6, 157.8], [-29.5, 1527.4, 157.5]], POCKET = 11.8, GLOBE = 13.6; // mm: nearer than POCKET to the middle of the eye lies the lining of the socket, which stays; the lids stay outside GLOBE
@@ -29,7 +30,12 @@ export const CONTROLS = [
   {id:'leukakuoppa', n:'Alahuuli ja leuan iho ylös', r:'Suu', mix:(v, p) => {p('mouthShrugLower', v); p('mouthShrugUpper', v*.35);}},
   {id:'auki', n:'Suu auki', r:'Leuka', mix:(v, p) => p('jawOpen', v)},
   {id:'leukaEteen', n:'Leuka eteen', r:'Leuka', mix:(v, p) => p('jawForward', v)},
-  {id:'leukaSivulle', n:'Leuka sivulle', r:'Leuka', a:-1, mix:(v, p) => p(v > 0 ? 'jawLeft' : 'jawRight', abs(v))}];
+  {id:'leukaSivulle', n:'Leuka sivulle', r:'Leuka', a:-1, mix:(v, p) => p(v > 0 ? 'jawLeft' : 'jawRight', abs(v))},
+  {id:'kieliUlos', n:'Kieli ulos', r:'Kieli', mix:(v, p) => {p('kieli0', v); const o = ss(0, .45, v); p('jawOpen', .50*o); p('mouthLowerDown_L', .22*o); p('mouthLowerDown_R', .22*o); p('mouthUpperUp_L', .12*o); p('mouthUpperUp_R', .12*o);}},
+  {id:'kieliYlos', n:'Kieli ylös tai alas', r:'Kieli', a:-1, mix:(v, p) => p('kieli1', v)},
+  {id:'kieliSivulle', n:'Kieli sivulle', r:'Kieli', a:-1, mix:(v, p) => p('kieli2', v)},
+  {id:'kieliRulla', n:'Kielen reunat rullalle', r:'Kieli', mix:(v, p) => p('kieli3', v)},
+  {id:'kieliKippura', n:'Kielen kärki kippuraan', r:'Kieli', a:-1, mix:(v, p) => p('kieli4', v)}];
 /* Ready expressions. A number: both sides; [right, left]: a little uneven, as faces are. m: the muscles that do the work */
 export const FACES = [
   {id:'tavallinen', n:'Tavallinen', v:{}, t:'Kasvot ovat rentoina. Silmät räpähtävät välillä ja katse elää hieman.'},
@@ -43,18 +49,21 @@ export const FACES = [
   {id:'halveksunta', n:'Halveksunta', v:{hymy:[.06, .58], posket:[0, .24], puristus:[.10, .30], luomet:.14, kulmatYlos:[0, .16]}, t:'Vain toinen suupieli kiristyy ja nousee.', m:'poskilihas ja iso poskiluulihas toiselta puolelta'},
   {id:'silmanisku', n:'Silmänisku', v:{luomet:[0, 1], siristys:[.10, .78], posket:[.16, .62], hymy:[.36, .60], kulmatAlas:[0, .16], kulmatYlos:[.22, 0]}, t:'Toinen silmä sulkeutuu, ja sen puolen poski nousee.', m:'silmän kehälihas toiselta puolelta'},
   {id:'suukko', n:'Suukko', v:{suppu:.95, luomet:.22, siristys:.12, kulmatYlos:.12}, t:'Huulet työntyvät suppuun.', m:'suun kehälihas'},
-  {id:'puhallus', n:'Posket pullollaan', v:{pullistus:[.92, .88], suppu:.22, puristus:.30, kulmatYlos:.18, luomet:-.15}, t:'Posket täyttyvät ilmasta, ja huulet pitävät suun kiinni.', m:'suun kehälihas, ja poskilihas antaa periksi'}];
+  {id:'puhallus', n:'Posket pullollaan', v:{pullistus:[.92, .88], suppu:.22, puristus:.30, kulmatYlos:.18, luomet:-.15}, t:'Posket täyttyvät ilmasta, ja huulet pitävät suun kiinni.', m:'suun kehälihas, ja poskilihas antaa periksi'},
+  {id:'kieliulos', n:'Kieli ulos', v:{kieliUlos:.92, kulmatYlos:[.34, .26], siristys:.14, hymy:[.14, .20]}, t:'Kieli työntyy ulos suusta. Säätimillä sitä voi kääntää ja rullata.', m:'leuka-kielilihas'},
+  {id:'kielirulla', n:'Kieli rullalla', v:{kieliUlos:.80, kieliRulla:.95, kulmatYlos:.20, luomet:-.10}, t:'Kielen reunat kääntyvät ylös putkeksi. Kaikilta se ei onnistu.', m:'kielen sisäiset lihakset'}];
 const two = v => Array.isArray(v) ? v : [v, v];
 /* state {id: [right, left]} -> amounts of the named movements, the lids [right, left] (-: wider), the eyes, and the lines of the skin */
 export function blend(S) {
-  const c = {}, lid = [0, 0], eye = [0, 0], of = (id, i) => S[id]?.[i] || 0;
-  for (const k of CONTROLS) {const v = S[k.id]; if (!v) continue; for (let i = 0; i < 2; i++) {if (!v[i] || !k.s && i) continue; k.mix(v[i], (n, a) => {if (n === 'luomi') lid[i] += a; else if (n === 'sivulle') eye[0] += a; else if (n === 'pystyyn') eye[1] += a; else {const q = k.s ? n + (i ? '_L' : '_R') : n; c[q] = min(n === 'browDown' || n === 'mouthPucker' ? 1.4 : 1.1, (c[q] || 0) + a);}});}}
+  const c = {}, lid = [0, 0], eye = [0, 0], tongue = [0, 0, 0, 0, 0], of = (id, i) => S[id]?.[i] || 0;
+  for (const k of CONTROLS) {const v = S[k.id]; if (!v) continue; for (let i = 0; i < 2; i++) {if (!v[i] || !k.s && i) continue; k.mix(v[i], (n, a) => {if (n === 'luomi') lid[i] += a; else if (n === 'sivulle') eye[0] += a; else if (n === 'pystyyn') eye[1] += a; else if (n.startsWith('kieli')) tongue[+n[5]] += a; else {const q = k.s ? n + (i ? '_L' : '_R') : n; c[q] = min(n === 'browDown' || n === 'mouthPucker' ? 1.4 : 1.1, (c[q] || 0) + a);}});}}
+  if (tongue[3]) {const a = tongue[3]*tongue[0]; for (const [n, v] of [['jawOpen', .05], ['mouthPucker', .62]]) c[n] = min(1.1, (c[n] || 0) + v*a);} // a rolled tongue is higher than a flat one, and the lips close round it
   for (let i = 0; i < 2; i++) lid[i] = clamp(lid[i] - (eye[1] > 0 ? .10 : .42)*eye[1]*(1 - max(0, lid[i])), -.3, 1); // the upper lid goes with the gaze
   const g = [0, 1].flatMap(i => {const v = id => clamp(of(id, i), 0, 1), o = k => of(k, 0), top = (...x) => min(1, x.reduce((a, b) => a + b, 0)), shut = max(0, lid[i]); return [ // how deep the lines are, right half and left half: see folds in ydin.js
     [top(v('kulmatYlos')), top(v('sisaYlos')), top(v('kulmatAlas'), v('sisaYlos')*.25), top(v('siristys')*.85, v('posket')*.40, v('hymy')*.15, v('nena')*.2, max(0, shut - .6)*.5)],
     [top(v('hymy')*.85, v('ylahuuli')*.4, v('nena')*.5, v('alas')*.25), top(v('nena'), v('siristys')*.12), top(v('siristys')*.6, v('posket')*.5, v('nena')*.3), top(v('hymy')*.8, v('venytys')*.5)],
     [top(o('leukakuoppa'), v('alas')*.35, v('puristus')*.15), top(v('alas'), v('venytys')*.35), top(o('suppu'), v('puristus')*.35), v('venytys')]];});
-  return {c, lid, eye, lines:g};
+  return {c, lid, eye, lines:g, tongue};
 }
 /* the file: points on the skin, which lip they follow, and for each movement the points it takes and how far, mm; here turned to the axes of the view: height is y, forwards z */
 export function decode(j, b) {
@@ -105,10 +114,10 @@ export function mouth(X, I) { // X: points of the skin round the mouth, I: trian
 }
 
 export function ilmeet({F, A, core, U, P, sys, outer, view, el, chips, button, calm}) {
-  let D = null, grid = null, Sk = null, bound = '', tex = null, slots = [], layer = 'iho', face = 'ilo', side = 2, ready = false, late = '', clock = 0, blink = 2, since = 9, look = [0, 0], glance = [0, 0], turnAt = 1, waits = 0, painted = '', bag = null, going = false; const now = {}, goal = {}, speed = {}, dir = [.16, .02, 1], rows = {};
+  let D = null, grid = null, Sk = null, bound = '', tex = null, slots = [], layer = 'iho', face = 'ilo', side = 2, ready = false, late = '', clock = 0, blink = 2, since = 9, look = [0, 0], glance = [0, 0], turnAt = 1, waits = 0, painted = '', bag = null, kieli = null, going = false; const now = {}, goal = {}, speed = {}, dir = [.16, .02, 1], rows = {};
   const mimic = /frontalis|temporoparietalis|sternocleidomastoid|corrugator|procerus|orbicularis (oculi|oris)|zygomaticus|risorius|levator (labii|anguli)|depressor (anguli|labii|septi)|mentalis|nasalis|buccinator|masseter|temporalis|platysma/, head = p => p.rc && p.rc.y > 14.35;
   const teeth = p => p.s === 'tooth' && p.ham === undefined && !/^hammas_|viisaus/.test(p.id), gum = p => /gingiva/.test(p.en), tongue = p => p.n === 'Kieli', lower = p => p.en === 'mandible' || p.en === 'gingiva of lower jaw' || tongue(p) || teeth(p) && /^Alaleuan/.test(p.n), ball = p => p.s === 'sense' && /^(Kovakalvo \(s|Sarveiskalvo|Värikalvo|Mykiö)/.test(p.n);
-  const skull = p => p.s === 'bone' && head(p) && !/vertebra|hyoid|malleus|incus|stapes/.test(p.en), muscle = p => p.s === 'muscle' && mimic.test(p.en) && p.rc?.y > 13.6, mouthful = p => teeth(p) || gum(p) || tongue(p), gristle = p => p.id === 'FMA71704' /* cartilages of the nose */, rest = p => gristle(p) || p.id === 'Zed4e5' || /^(korvarusto|nenaontelo|korva_kaytava|kyynelnysty|puolikuupoimu|kasvot_parotis)_/.test(p.id) || /^(nenanielu|suulaki|FMA46768)$/.test(p.id);
+  const skull = p => p.s === 'bone' && head(p) && !/vertebra|hyoid|malleus|incus|stapes/.test(p.en), muscle = p => p.s === 'muscle' && mimic.test(p.en) && p.rc?.y > 13.6, mouthful = p => teeth(p) || gum(p), gristle = p => p.id === 'FMA71704' /* cartilages of the nose */, rest = p => gristle(p) || p.id === 'Zed4e5' || /^(korvarusto|nenaontelo|korva_kaytava|kyynelnysty|puolikuupoimu|kasvot_parotis)_/.test(p.id) || /^(nenanielu|suulaki|FMA46768)$/.test(p.id);
   const SEE = {iho:() => [...P.filter(outer), ...P.filter(mouthful)], lihas:() => P.filter(p => muscle(p) || skull(p) || mouthful(p) || ball(p) || rest(p))};
   const back = (b, at, a) => {const c = core.c; c.bindBuffer(c.COPY_READ_BUFFER, b); c.getBufferSubData(c.COPY_READ_BUFFER, at, a); c.bindBuffer(c.COPY_READ_BUFFER, null); return a;};
   const points = p => {const raw = back(core.b.v, p.v0*16, new Uint16Array(p.v*8)), X = new Float32Array(p.v*3), k = core.sc/65535; for (let i = 0; i < p.v; i++) {X[i*3] = raw[i*8]*k + core.lo[0]; X[i*3+1] = raw[i*8+2]*k + core.lo[2]; X[i*3+2] = -(raw[i*8+1]*k + core.lo[1]);} return X;}, tris = p => back(core.b.ix, p.i0*4, new Uint32Array(p.f)).map(v => v - p.v0);
@@ -130,7 +139,7 @@ export function ilmeet({F, A, core, U, P, sys, outer, view, el, chips, button, c
   const sets = {};
   function bind() { // the places of all the numbers in the texture
     const L = [sets.iho ||= takeSkin(), ...layer === 'lihas' ? sets.lihas ||= takeMuscles() : sets.nena ||= takeNose()], W = 512, head_ = Math.ceil(P.length/2), idx = []; let at = head_*4; for (const s of L) {idx.push(at); at += s.p.v;} let o = Math.ceil(at/4) + 1; for (const s of L) {s.at = o; o += s.X.length/3*2;}
-    const a = new Float32Array(Math.ceil(o/W)*W*4), put = (p, x, y = 0) => {a[p.k*2] = x; a[p.k*2+1] = y;}; for (const p of P) if (tongue(p)) put(p, -4); else if (layer === 'iho' && (teeth(p) || gum(p))) put(p, lower(p) ? -6 : -5); else if (lower(p)) put(p, -1); else if (ball(p)) put(p, p.rc.x > 0 ? -2 : -3);
+    const a = new Float32Array(Math.ceil(o/W)*W*4), put = (p, x, y = 0) => {a[p.k*2] = x; a[p.k*2+1] = y;}; for (const p of P) if (layer === 'iho' && (teeth(p) || gum(p))) put(p, lower(p) ? -6 : -5); else if (lower(p)) put(p, -1); else if (ball(p)) put(p, p.rc.x > 0 ? -2 : -3);
     L.forEach((s, i) => {put(s.p, idx[i], s.p.v0); for (let v = 0, n = s.X.length/3; v < n; v++) a[idx[i] + (s.own ? s.own[v] : v)] = s.at + v*2; s.N0 ||= normals(s.X, s.I, new Float32Array(s.X.length)); s.Y ||= new Float32Array(s.X.length); s.N ||= new Float32Array(s.X.length);});
     tex?.dispose(); tex = new T.DataTexture(a, W, a.length/W/4, T.RGBAFormat, T.FloatType); tex.needsUpdate = true; U.tI.value = tex; slots = L; bound = layer; painted = ''; hairs(true);
   }
@@ -160,14 +169,15 @@ export function ilmeet({F, A, core, U, P, sys, outer, view, el, chips, button, c
   const LIFT = [5, 9.5], RAISE = [1.5, 3.5], CORNER = [8, 12.5]; /* mm: an upper lip that is lifted by many movements at once slows down after the first and never comes to the second: in a wide smile a few millimetres of the gum show, not all of it. RAISE: the same for the middle of the lower lip, which otherwise covered the teeth of a smile */
   function calmLip() {const slow = (y, [a, b]) => y > a ? a + (b - a)*Math.tanh((y - a)/(b - a)) : y; for (let i = 0; i < D.n; i++) {const o = i*3, y = move[o+1], h = D.X[o+1]; if (y < 1 || h > 1492) continue; const up = h > MID, k = ss(up ? 12 : 9, 25, abs(D.X[o])), m = (up ? LIFT : RAISE).map((v, j) => v + (CORNER[j] - v)*k); move[o+1] = y + (slow(y, m) - y)*ss(1420, 1450, h)*(1 - ss(1478, 1492, h)*k);}}
   function paint(S) { // the picture of this moment
-    const b = blend(S), key = JSON.stringify([b.c, layer]); const shut = since < .3 ? lid(since) : 0; const light = () => {if (bag) bag.mesh.material.color.setScalar(.12 + .88*open); if (layer === 'iho') U.uIlm.value.x = 2 + open;};  U.uIlm.value.set(layer === 'iho' ? 2 + open : 1, max(b.lid[0], shut), max(b.lid[1], shut), min(13, max(0, -jawAt(0, 1464, 183, 1) - 2)*.9)); const gx = (b.eye[0] + look[0]*.06)*.42, gy = (b.eye[1] + look[1]*.05)*.36; U.uKat.value.set(gx, gy, gx, gy); b.lines.forEach((v, i) => U.uRyp.value[i].set(...v)); light(); if (key === painted) return; painted = key;
+    const b = blend(S), key = JSON.stringify([b.c, b.tongue, layer]); const shut = since < .3 ? lid(since) : 0; const light = () => {if (bag) bag.mesh.material.color.setScalar(.12 + .88*open); if (layer === 'iho') U.uIlm.value.x = 2 + open;};  U.uIlm.value.set(layer === 'iho' ? 2 + open : 1, max(b.lid[0], shut), max(b.lid[1], shut), min(13, max(0, -jawAt(0, 1464, 183, 1) - 2)*.9)); const gx = (b.eye[0] + look[0]*.06)*.42, gy = (b.eye[1] + look[1]*.05)*.36; U.uKat.value.set(gx, gy, gx, gy); b.lines.forEach((v, i) => U.uRyp.value[i].set(...v)); light(); if (key === painted) return; painted = key;
     move ||= new Float32Array(D.n*3); move.fill(0); J.fill(0); for (const k in b.c) {const w = b.c[k], m = D.M[k]; if (!m || !w) continue; for (let i = 0; i < m.ix.length; i++) {const o = m.ix[i]*3, e = i*3; move[o] += w*m.d[e]; move[o+1] += w*m.d[e+1]; move[o+2] += w*m.d[e+2];} const j = D.jaw[k]; if (j) for (let i = 0; i < 12; i++) J[i] += w*j[i];}
     calmLip(); calmNose();
     for (const k of [0, 1]) {const c = k ? -6 : 6, v = U.uSie.value[k].set(0, 0, 0); let t = 0; for (let i = 0; i < D.n; i++) {const e = hypot(D.X[i*3] - c, D.X[i*3+1] - 1489, D.X[i*3+2] - 200); if (e < 9) {const w = exp(-e*e/20); t += w; v.x += w*move[i*3]; v.y += w*move[i*3+1]; v.z += w*move[i*3+2];}} if (t) v.multiplyScalar(1/t);}
-    for (let r = 0; r < 3; r++) U.uLeu.value[r].set(J[r*4], J[r*4+1], J[r*4+2], J[r*4+3]); const a = tex.image.data; for (const s of slots) if (!s.skin || layer === 'iho') carry(s, a); tex.needsUpdate = true; if (bag) line(); open = ss(.8, 3.5, gap()); light();
+    for (let r = 0; r < 3; r++) U.uLeu.value[r].set(J[r*4], J[r*4+1], J[r*4+2], J[r*4+3]); const a = tex.image.data; for (const s of slots) if (!s.skin || layer === 'iho') carry(s, a); tex.needsUpdate = true; if (bag) line(); kieli ||= makeTongue(core.scene, U); kieli.mesh.visible = going; kieli.update({out:b.tongue[0], up:b.tongue[1], side:b.tongue[2], roll:b.tongue[3], curl:b.tongue[4]}, J, U.uIlm.value.w, b.tongue[0] > .02 && lipsNow()); open = ss(.8, 3.5, gap()); light();
   }
   const around = s => {const near = new Map(), box = i => abs(s.X[i*3]) < 40 && abs(s.X[i*3+1] - MID) < 26 && s.X[i*3+2] > 135, ids = []; for (let t = 0; t < s.I.length; t += 3) for (let k = 0; k < 3; k++) {const a = s.I[t+k]; if (box(a)) (near.get(a) || near.set(a, new Set()).get(a)).add(s.I[t+(k+1)%3]).add(s.I[t+(k+2)%3]);} for (const [i, L] of near) {ids.push(i); near.set(i, [...L]);} return {ids, near};};
   let open = 0;
+  function lipsNow() {const s = sets.iho; if (!s?.Y) return null; if (!s.lips) {const on = new Set(s.rim), L = [[], []], R = s.rim.map(v => [s.X[v*3], s.X[v*3+1], s.X[v*3+2]]); for (let v = 0; v < s.label.length; v++) {if (!s.label[v] || s.inside?.[v]) continue; const o = v*3; if (on.has(v) || R.some(r => (r[0] - s.X[o])**2 + (r[1] - s.X[o+1])**2 + (r[2] - s.X[o+2])**2 < 50)) L[s.label[v] === 2 ? 0 : 1].push(v);} s.lips = L;} return lips(s.Y, ...s.lips, s.rim);}
   function gap() { // mm between the lips in the middle: so much light falls on the teeth, whichever movement parted the lips
     const s = sets.iho, t = [0, 0, 0, 0]; if (!s?.Y) return 0; for (const v of s.rim) if (abs(s.X[v*3]) < 8) {const k = s.label[v] === 2 ? 2 : 0; t[k] += s.Y[v*3+1]; t[k+1]++;} return t[1] && t[3] ? t[0]/t[1] - t[2]/t[3] : 0;
   }
@@ -221,7 +231,7 @@ export function ilmeet({F, A, core, U, P, sys, outer, view, el, chips, button, c
   const whole = () => [...SEE.iho(), ...SEE[layer]()].every(p => p.m && !p.full && !p.next);
   function begin() {clearTimeout(waits); if (!going) return; if (!whole()) {late = 'Ladataan…'; waits = setTimeout(begin, 200); return;}
     try {U.uIlm.value.x = 1; bind(); cutMouth(true); if (!bag) makeBag(); if (bag) bag.mesh.visible = layer === 'iho'; if (calm) settle(-1); paint(now); late = ''; still();} catch (e) {console.warn('ilmeet', e); stopFace(); late = 'Ilmeitä ei voi näyttää tässä laitteessa.'; still();} A.wake(2);}
-  function stopFace() {ready = false; U.uIlm.value.set(0, 0, 0, 0); cutMouth(false); if (bag) bag.mesh.visible = false;}
+  function stopFace() {ready = false; U.uIlm.value.set(0, 0, 0, 0); cutMouth(false); if (bag) bag.mesh.visible = false; if (kieli) kieli.mesh.visible = false;}
   const frame = () => A.frame([{box:new T.Box3(new T.Vector3(-.88, 13.95, .2), new T.Vector3(.88, 16.45, 2.1)), to:new T.Vector3(), dom:0}], dir);
   const text = () => {const f = FACES.find(x => x.id === face); return f ? f.t + (f.m ? ` Työtä tekevät eniten ${f.m}.` : '') : 'Oma ilme säätimillä.';};
   let pickOne = CONTROLS[0].id, oneAt = null;
@@ -241,13 +251,13 @@ export function ilmeet({F, A, core, U, P, sys, outer, view, el, chips, button, c
   const still = () => {if (!F.playing) {settle(-1); paintSafe();} const now_ = document.getElementById('now'); if (now_) now_.textContent = info();}; // a stopped face goes to the chosen one at once
   const info = () => late || FACES.find(x => x.id === face)?.n || 'Oma ilme';
   const paintSafe = () => {if (ready && going && !late) {if (bound !== layer) bind(); paint(now);}};
-  return {n:'Ilmeet', dir, FACES, elava:true, see:() => ({solid:SEE[layer]()}), card, frame, set, CONTROLS, state:{now, goal}, get ready() {return ready;}, sets, get bag() {return bag;}, show,
+  return {n:'Ilmeet', dir, FACES, elava:true, see:() => ({solid:SEE[layer]()}), card, frame, set, CONTROLS, state:{now, goal}, get ready() {return ready;}, sets, get bag() {return bag;}, get kieli() {return kieli;}, show,
     on() {
       document.body.classList.add('ilmeet'); going = true; layer = 'iho'; F.dressed = true; face = 'ilo'; late = ready ? '' : 'Ladataan…'; for (const c of CONTROLS) {now[c.id] = [0, 0]; speed[c.id] = [0, 0];} set(face); core.ilme = new Set(SEE.iho()); since = 9; blink = 2.2;
       if (ready) begin(); else load().then(([j, b]) => {D = decode(j, b); grid = new Grid(D.X, 4); ready = true; begin();}).catch(e => {console.warn('ilmeet', e); late = 'Ilmeitä ei saatu ladattua. Yritä uudelleen.'; A.wake(1);});
     },
     life(dt) {if (!ready) return; clock += dt; since += dt; hairs(); if (!calm) {if (since > .3 && (blink -= dt) <= 0) {since = 0; blink = 1.5 + Math.random()*4;} if ((turnAt -= dt) <= 0) {turnAt = .5 + Math.random()*1.8; glance = [Math.random()*2 - 1, Math.random()*2 - 1];} for (const i of [0, 1]) look[i] += (glance[i] - look[i])*min(1, dt*28);} settle(dt); paintSafe();},
     at(f) {set(f); settle(-1); since = 9; look = [0, 0]; paintSafe(); A.wake(2);}, blinkAt(s) {since = s; paintSafe(); A.wake(2);},
-    off() {document.body.classList.remove('ilmeet'); going = false; clearTimeout(waits); core.ilme = null; U.uIlm.value.set(0, 0, 0, 0); for (const v of U.uRyp.value) v.set(0, 0, 0, 0); cutMouth(false); if (bag) bag.mesh.visible = false; F.dressed = false; for (const k in rows) delete rows[k];},
+    off() {document.body.classList.remove('ilmeet'); going = false; clearTimeout(waits); core.ilme = null; U.uIlm.value.set(0, 0, 0, 0); for (const v of U.uRyp.value) v.set(0, 0, 0, 0); cutMouth(false); if (bag) bag.mesh.visible = false; if (kieli) kieli.mesh.visible = false; F.dressed = false; for (const k in rows) delete rows[k];},
     info};
 }

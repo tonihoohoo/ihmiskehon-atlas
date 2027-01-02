@@ -47,6 +47,7 @@ npx serve site
 | `site/ihoalueet.js` | ihon 24 aluetta: iho, rasva ja karvat piiloon alue kerrallaan, sama sääntö varjostimelle ja testeille |
 | `site/ydin.js` | piirto: varjostimet, luurangon taivutus, aineiston purku |
 | `site/toiminnot.js` | liike, elintoiminnot ja ikääntyminen sekä vammat ja sairaudet, jotka eivät nyt näy sivulla (`VAIVAT` tiedostossa `site/index.html`) |
+| `site/kieli.js` | taipuva kieli ilmeisiin: muoto, liikkeet, ylä- ja alapinta (mallinnettu) |
 | `site/ilmeet.js` | kasvojen ilmeet: valmiit ilmeet, säätimet, huulet ja suun sisäpinta; aineiston tekee `tyokalut/ilmeet/` |
 | `site/liike.js` | tuki- ja liikuntaelinmalli ja lihasvoimien ratkaisu |
 | `site/kierre.js` | kyynärvarren kierto: iho ja lihakset kiertyvät akselin ympäri eivätkä litisty, sama sääntö varjostimelle ja testeille |
