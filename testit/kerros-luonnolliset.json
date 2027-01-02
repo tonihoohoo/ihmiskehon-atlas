@@ -265,7 +265,11 @@
 {"osa": "^Pohje(valtimo|laskimot)", "sisalla": "^Isovarpaan pitkä koukistaja", "max": 6, "syy": "Pohjevaltimo kulkee laskimoineen tavallisesti isovarpaan pitkän koukistajan sisällä tai sen ja takimmaisen säärilihaksen välisessä kanavassa (Kenhub, Fibular artery)."},
 {"osa": "^Käden (valtimot|laskimot)", "sisalla": "^(Peukalon lähentäjä|Käden selänpuoleiset luuvälilihakset)", "max": 3, "syy": "Värttinävaltimo kulkee laskimoineen kämmeneen ensimmäisen selänpuoleisen luuvälilihaksen päiden välistä ja sitten peukalon lähentäjän päiden välistä."},
 {"osa":"HERMO_SUONI","sisalla":"PEHMEÄ","max":1.5,"syy":"Suoni tai hermo lepää lihaksen tai elimen pinnan uomassa enintään 1,5 mm syvällä. Omistajan päätös 1.1.2027: matala uoma on luonnollinen eikä näy vikana. Läpi menevät kohdat löytää lavistys.mjs, ja ne korjataan."},
-{"osa": "^(Polvitaivevaltimo|Polvitaivelaskimo|Etummainen säärivaltimo)", "sisalla": "^Leveä kantalihas", "max": 4, "syy": "Suonet kulkevat leveän kantalihaksen jännekaaren alta, ja lihaksen muodosta puuttuu kaaren aukko."}
+{"osa": "^(Polvitaivevaltimo|Polvitaivelaskimo|Etummainen säärivaltimo)", "sisalla": "^Leveä kantalihas", "max": 4, "syy": "Suonet kulkevat leveän kantalihaksen jännekaaren alta, ja lihaksen muodosta puuttuu kaaren aukko."},
+{"osa": "^Leveä kantalihas", "sisalla": "^(Polvitaivevaltimo|Polvitaivelaskimo|Etummainen säärivaltimo)", "max": 4, "syy": "Sama jännekaari toisin päin mitattuna: lihaksen reuna on suonen sisällä."},
+{"osa": "^Säären luuvälikalvo", "sisalla": "^(Etummainen säärivaltimo|Etummaiset säärilaskimot)", "max": 3, "syy": "Suonet tulevat säären etulokeroon luuvälikalvon yläreunan aukosta. Kalvon muodossa aukko on kapeampi kuin suonet."},
+{"osa": "^Syvä pohjehermo", "sisalla": "^Pitkä pohjeluulihas", "max": 7, "syy": "Hermo kulkee pohjeluun kaulan ympäri pitkän pohjeluulihaksen sisällä säären etulokeroon."},
+{"osa": "^Pitkä pohjeluulihas", "sisalla": "^Syvä pohjehermo", "max": 7, "syy": "Sama kohta toisin päin mitattuna."}
 ],
 "jatkokset":[
 {"osa": "^Kiveksen laskimopunos", "syy": "Mutkitteleva laskimopunos, jonka haarat kulkevat vierekkäin."}
