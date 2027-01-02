@@ -152,3 +152,11 @@ body.vaaka #kam{left:calc(8px + env(safe-area-inset-left));right:auto}.pysty #ka
 .pysty #ala #note.tall>.valittu{margin-inline:-16px;padding-inline:16px}
 /* the free pose on a wide screen: the key of the load gets a row of its own, so that it does not run into the weight */
 @media(min-width:1001px){body[data-tab=liike]:has(#free:not([hidden])) #run:not([hidden]){flex-wrap:wrap;row-gap:0}body[data-tab=liike]:has(#free:not([hidden])) #run #lampo:not([hidden]){flex:1 1 100%;order:4;margin:0 0 4px}body[data-tab=liike]:has(#free:not([hidden])) #run #kgl{min-width:180px}body[data-tab=liike]:has(#free:not([hidden])) #hint{bottom:152px}}
+/* faces: the face gets the screen. On a phone the card is one row of faces, and one slider at a time comes out with "Säädä ilmettä" */
+.ilmesaadin{display:none}
+.pysty.ilmeet:has(#note:not([hidden])) #ala #run{display:none}
+.pysty.ilmeet #ala #note:not(.tall){padding:8px 16px 2px}.pysty.ilmeet #ala #note:not(.tall) .hd{position:absolute;right:0;top:0;margin:0;padding:0;width:100px;height:58px;z-index:3;background:linear-gradient(90deg,transparent,var(--pinta) 16px)}.pysty.ilmeet #ala #note:not(.tall) .hd h2{display:none}
+.pysty.ilmeet #ala #note:not(.tall) .chips.ilmeet{padding-right:92px}
+.pysty.ilmeet #ala[data-tool=ilme] #note:not(.tall) .ilmesaadin{display:block!important}
+#note .ilmesaadin .sl{display:grid;grid-template:46px/auto 1fr 52px;align-items:center;gap:0 12px;margin:0;padding:0}#note .ilmesaadin .sl>*{grid-row:1;grid-column:auto;margin:0}#note .ilmesaadin .sl input{grid-column:2;width:100%;min-height:44px}#note .ilmesaadin .sl output{grid-column:3;text-align:right;font-size:14px}#note .ilmesaadin .sl button{grid-column:1;min-width:92px;min-height:40px;border:1px solid var(--line);border-radius:20px;padding:0 10px;font-size:14px}
+.pysty.ilmeet #ala #note.tall{max-height:52vh}
