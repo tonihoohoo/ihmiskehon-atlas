@@ -172,3 +172,11 @@ body.puh #ala #kuori{display:none}body.puh #ala[data-tool=kuori] #kuori:not([hid
 #pois[aria-pressed=true],body.pois #tyo .pois{background:var(--hot)!important;color:var(--kaan)!important}body.puh:has(#piilot:not([hidden])) #hint{bottom:calc(var(--ala,48px) + 62px)!important}
 @media(min-width:1001px) and (max-width:1200px){#cutl{display:none}#bar button{padding-inline:8px}}
 @media(min-width:641px) and (max-width:1000px) and (min-height:501px){#kuori{top:270px}}
+/* faces: the face gets the screen. On a phone the card is one row of faces, and one slider at a time comes out with "Säädä ilmettä" */
+.ilmesaadin{display:none}
+.pysty.ilmeet:has(#note:not([hidden])) #ala #run{display:none}
+.pysty.ilmeet #ala #note:not(.tall){padding:8px 16px 2px}.pysty.ilmeet #ala #note:not(.tall) .hd{position:absolute;right:0;top:0;margin:0;padding:0;width:100px;height:58px;z-index:3;background:linear-gradient(90deg,transparent,var(--pinta) 16px)}.pysty.ilmeet #ala #note:not(.tall) .hd h2{display:none}
+.pysty.ilmeet #ala #note:not(.tall) .chips.ilmeet{padding-right:92px}
+.pysty.ilmeet #ala[data-tool=ilme] #note:not(.tall) .ilmesaadin{display:block!important}
+#note .ilmesaadin .sl{display:grid;grid-template:46px/auto 1fr 52px;align-items:center;gap:0 12px;margin:0;padding:0}#note .ilmesaadin .sl>*{grid-row:1;grid-column:auto;margin:0}#note .ilmesaadin .sl input{grid-column:2;width:100%;min-height:44px}#note .ilmesaadin .sl output{grid-column:3;text-align:right;font-size:14px}#note .ilmesaadin .sl button{grid-column:1;min-width:92px;min-height:40px;border:1px solid var(--line);border-radius:20px;padding:0 10px;font-size:14px}
+.pysty.ilmeet #ala #note.tall{max-height:52vh}
