@@ -30,7 +30,7 @@ export function mobile({$, button, html, nudge}) {
     const f = $('free'), v = on && !!f && !f.hidden && body.dataset.tab === 'liike'; if (v && f.parentNode !== dock) {spot = document.createComment('free'); f.before(spot); dock.insertBefore(f, row);} else if (!v && f && f.parentNode === dock) {spot.isConnected ? spot.replaceWith(f) : f.remove();} return v;
   }
   function sync() {
-    if (!on) return; const t = body.dataset.tab; if (t !== tab) {tab = t; tool = '';}
+    if (!on) return; if (!body.classList.contains('sheet') && body.classList.contains('koko')) tall(false); const t = body.dataset.tab; if (t !== tab) {tab = t; tool = '';}
     const P = pose(), L = shows('run') ? ['spdl', 'ratel', 'agel', 'kgl', 'sevl'].filter(shows) : [], age = L.includes('agel'); if (age && !aged) tool = 'saadot'; aged = age;
     const there = {nivel:P, asento:P, notkeus:P, saadot:L.length, osat:shows('ymp') && !$('ymp').classList.contains('paljas'), auki:true, halki:true}; if (tool && !there[tool]) tool = '';
     chips.saadot.textContent = L.length === 1 && !body.classList.contains('pyoraily') ? {spdl:'Nopeus', ratel:$('raten').textContent, agel:'Ikä', kgl:'Paino', sevl:'Vaikeus'}[L[0]] : 'Säädöt';
@@ -50,5 +50,21 @@ export function mobile({$, button, html, nudge}) {
     c.addEventListener('touchstart', e => {y0 = e.touches.length === 1 && (!c.classList.contains('tall') || e.target.closest('.hd')) ? [e.touches[0].clientX, e.touches[0].clientY] : null;}, {passive:true});
     c.addEventListener('touchend', e => {if (!y0) return; const t = e.changedTouches[0], dx = t.clientX - y0[0], dy = t.clientY - y0[1]; y0 = null; if (Math.abs(dy) > 28 && Math.abs(dy) > Math.abs(dx)*1.5) flip(dy < 0);}, {passive:true});
   }
-  upright.addEventListener('change', seat); side.addEventListener('change', seat); seat();
+  /* the list from below rests at two heights, half and whole: pulled by its top edge, or pressed there. Pulled down it closes. */
+  const lay = $('layers'), grips = [], tall = v => {lay.style.height = ''; body.classList.toggle('koko', v); for (const g of grips) {g.setAttribute('aria-expanded', v); g.setAttribute('aria-label', v ? 'Pienennä luettelo' : 'Suurenna luettelo');}};
+  const grip = top => {const g = button('', () => tall(!body.classList.contains('koko')), 'kahva'); g.setAttribute('aria-controls', 'layers'); g.dataset.heti = ''; grips.push(g); top.prepend(g); tall(false);}; grip(document.querySelector('.sheeth'));
+  let pull = null, pulled = false; const room = () => innerHeight - 52, top = e => e.target.closest?.('#layers .sheeth, #layers .ylos');
+  lay.addEventListener('pointerdown', e => {pulled = false; pull = e.isPrimary && !e.button && upright.matches && body.classList.contains('sheet') && top(e) ? {x:e.clientX, y:e.clientY, h:lay.offsetHeight, id:e.pointerId, at:[[e.timeStamp, e.clientY]]} : null;});
+  addEventListener('pointermove', e => { // a mouse leaves the list at once when it pulls up
+    if (!pull || e.pointerId !== pull.id) return; const d = e.clientY - pull.y; if (!pull.on) {if (Math.hypot(d, e.clientX - pull.x) < 8) return; if (Math.abs(d) < Math.abs(e.clientX - pull.x)) {pull = null; return;} pull.on = pulled = true; lay.setPointerCapture(e.pointerId); document.activeElement?.blur?.();}
+    pull.at.push([e.timeStamp, e.clientY]); if (pull.at.length > 5) pull.at.shift(); lay.style.height = Math.max(60, Math.min(room(), pull.h - d)) + 'px';
+  });
+  const drop = e => { // where it was going decides: a quick flick needs no long way
+    if (!pull || e.pointerId !== pull.id) return; const p = pull; pull = null; if (!p.on) return; if (e.type === 'pointercancel') return tall(body.classList.contains('koko'));
+    const [t0, y0] = p.at[0], v = (e.clientY - y0)/Math.max(16, e.timeStamp - t0), h = lay.offsetHeight - v*160, half = innerHeight*.53; if (h < half*.62) {lay.style.height = ''; pulled = false; $('sheetx').click(); pulled = true;} else tall(h > (half + room())/2);
+  };
+  addEventListener('pointerup', drop); addEventListener('pointercancel', drop); lay.addEventListener('click', e => {if (pulled) {pulled = false; e.stopPropagation(); e.preventDefault();}}, true); // the end of a pull presses nothing
+  lay.addEventListener('focusin', e => {if (on && upright.matches && e.target.id === 'puuq') tall(true);}); // the keyboard takes the lower half: what is found shows above it
+  lay.addEventListener('click', e => {if (e.target.closest('.lehti .nimi, .lehti .teot button:not([data-v]), .muu')) tall(false);}); // a part was chosen: the body comes to sight
+  upright.addEventListener('change', seat); side.addEventListener('change', seat); seat(); return {grip};
 }

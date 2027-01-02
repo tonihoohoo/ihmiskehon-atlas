@@ -388,7 +388,7 @@ function pads() { // room taken by panels, so that the subject sits in the free 
   if (w > 1000) {r = 40; t = Math.max(t, (box('korva')?.bottom || 0) + 6);}
   const sw = w <= 640 && !lay && !note && box('keho'); if (sw) b = Math.max(b, h - sw.top + 4); // the feet stay clear of the Mies/Nainen switch
   if (h <= 500 && run && !lay && !$('ala')) {b = 12; l = Math.min(run.right + 12, w*.62);} // phone on its side: the strip stands beside the body, not under it
-  if (lay) {if (lay.width > w*.6) b = Math.max(b, h - lay.top + 8); else l = lay.right + 16;}
+  if (lay) {if (lay.width > w*.6) b = Math.max(b, Math.min(h - lay.top, h*.56) + 8); /* a list pulled over the whole screen does not squeeze the body into what is left: it stays as it was behind the list */ else l = lay.right + 16;}
   if (note?.width) {if (note.width > w*.6) b = Math.max(b, h - note.top + 8); else r = w - note.left + 16;}
   return {l, r, t, b, ob:['menu', 'keho', 'korva', 'piilot', 'jaa', 'vainm', 'kam'].map(box).filter(Boolean)};
 }
@@ -817,7 +817,7 @@ const share = sharing({goal:() => fly ? [fly.t1.clone().addScaledVector(fly.d1, 
   redraw() {cam.updateMatrixWorld(); if (F?.kuva && F.kuvaus) F.kuvaus.render(cam, F.kuva, hidden); else if (acc > 0 && quad) {const m = quad.m.uniforms; m.a.value = aRT.sum[0].texture; m.out1.value = 1; gl.render(quad.s, quad.c);} else gl.render(scene, cam);}});
 
 document.body.append(theme({store, html, nudge}));
-mobile({$, button, html, nudge}); // the dock of the phones
+const dock = mobile({$, button, html, nudge}); // the dock of the phones
 $('hakun').addEventListener('click', e => {if (F?.tab !== 'rakenne' || !browser || document.body.classList.contains('haku')) return; e.stopImmediatePropagation(); sheet(true); browser.focus();}, true); // one search: in this tab it is the tree
 
 /* ---------- loop ---------- */
@@ -999,7 +999,7 @@ function still() {
     for (const k in ac) axisC[k] = ac[k].reduce((a, c) => a.add(c), new T.Vector3()).divideScalar(ac[k].length);
     const ctx = {soon, whole:allDone, $, look:lookFrom, flying:() => !!fly, plane:() => plane, T, around:(L, o) => {spreadFrom = null; if (L) near.start(L, o); else near.clear(); nearSeat();}, core, comeBack, keep:() => {if (!routing && ready) kept = [(here || location.hash).slice(1).split('-nakyma-')[0], share.pack(), before];}, setMode, alone, ASKED, ground, U, touches:() => fingers.size, twoFingers(a, b) {for (const id of fingers.keys()) if (id !== a && id !== b) fingers.delete(id); recount(); const L = [...fingers]; if (L.length < 2) return; const [id, q] = L.pop(); ctl._pointers.pop(); try {canvas.setPointerCapture(a);} catch {} ctl._onTouchStart({pointerId:L[0][0], pageX:L[0][1][0], pageY:L[0][1][1]});}, cam, ctl, gl, scene, rig, mus, small, calm, layout, flow:m.flow, html, button, get P() {return P;}, st, live, coated, auricle, wake, frame, setView, setEx, setPlane, hideAreas, patches, through, cutAt, CUTDIR, select, sysOf, SYS, mode, dis, apply, ui, hit, get sel() {return sel;}, get ratio() {return ratio;}, setScope(s, v) {if (s) keepBefore(); scope = s; joint = false; show(); view = v || null;}, get scope() {return scope;}, info, link, sheet, nudge, hint, grower, slide(d) {if (fly) for (const k of ['p0', 't0', 't1']) fly[k].add(d);}, keho:{without:nainen.without, only:nainen.only, open:(b, h) => nainen.open(b, h, routing)}, nainen:nainen.on && nainen.conditions}; F = await features(ctx); Object.defineProperties(ctx, {exploded:{value:() => ex}, pick:{value:pick}}); if (!nainen.on) (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => import('./kiinnitys.js').then(k => k.start(ctx, F)).catch(() => {}), {timeout:4000}); if (!nainen.on) import('./kamera.js').then(k => k.start(ctx)).catch(() => {});
     nainen.panel({button, html}); if (nainen.on) {nainen.about(m, html, hint); nainen.start({P, VIEWS, SYS, U, core, apply, button, html}); nainen.tabs(F, {button, html, names:F.names, select});}
-    ready = true; if (!nainen.on) browser = partsTree(); let d = hot?.data || {}; hot?.snapshot?.(() => ({view, ex})); hot?.ready?.(x => {d = x || d;});
+    ready = true; if (!nainen.on) {browser = partsTree(); dock.grip(document.querySelector('#puu .ylos'));} let d = hot?.data || {}; hot?.snapshot?.(() => ({view, ex})); hot?.ready?.(x => {d = x || d;});
     if (scope && view || d.view) setView(d.view || view, 1); else if (view === 'koko' && !touched) setView('koko', 1); else apply(); if (d.ex) setEx(d.ex); // a view chosen while loading stays
     routing = false; if (!d.view && location.hash.length > 1) route();
     else if (!store.get('atlas-ohje')) {hint(matchMedia('(pointer:coarse)').matches ? 'Pyöritä vetämällä, zoomaa nipistämällä, napauta osaa' : 'Pyöritä vetämällä, zoomaa rullalla, napsauta osaa', 1); nudge();}
