@@ -6,7 +6,7 @@ Opetuskäyttöön, ei diagnoosiin.
 
 ## Mitä siinä on
 
-- **Rakenne:** miehen kehossa on yli 2 200 osaa suomeksi ja latinaksi. Osat ovat puumaisessa luettelossa kerroksittain ja alueittain, ja niitä voi hakea, suodattaa, piilottaa, haalentaa, eristää, räjäyttää ja leikata. Iho, rasva ja karvat saa pois myös alue kerrallaan, esimerkiksi vain vasemmasta polvesta. Mukana ovat myös korvan sisäosat: kuuloluut, simpukka ja kaarikäytävät. Hammas-näkymä avaa hampaan kerroksiksi: kiille, hammasluu, ydin, juurisementti ja juurikalvo.
+- **Rakenne:** miehen kehossa on yli 2 200 osaa suomeksi ja latinaksi. Osat ovat puumaisessa luettelossa kerroksittain ja alueittain, ja niitä voi hakea, suodattaa, piilottaa, haalentaa, eristää, räjäyttää ja leikata. Kuori-liuku vie ihosta luihin, ja Piilota-tilassa napautettu osa häviää. Iho, rasva ja karvat saa pois myös alue kerrallaan, esimerkiksi vain vasemmasta polvesta. Mukana ovat myös korvan sisäosat: kuuloluut, simpukka ja kaarikäytävät. Hammas-näkymä avaa hampaan kerroksiksi: kiille, hammasluu, ydin, juurisementti ja juurikalvo.
 - **Kiinnitysalueet ja reitit:** lihasten lähtö- ja kiinnitysalueet luissa, hermon ja valtimon reitti lihakseen sekä luiden nimetyt kohdat.
 - **Röntgen ja magneettikuva:** kuva lasketaan mallista kudosten mitatuilla vaimennus- ja relaksaatioarvoilla, ja murtuma tai repeämä näkyy siinä. Vertailuksi on oikeita potilaskuvia avoimista artikkeleista.
 - **Vapaa asento:** nivelet pysähtyvät ennen kuin mallin muoto alkaa vääristyä. Nämä rajat ovat mallin omia ja mitattuja tiukempia. Kehon osat eivät mene toistensa sisään, ja kädessä oleva paino pysähtyy ihoon.
@@ -19,7 +19,7 @@ Opetuskäyttöön, ei diagnoosiin.
 - **Tietoa mallista:** sivu, jolla kerrotaan, miten malli on tehty, miten liikkeet, kuormitus ja röntgenkuvat lasketaan, mitä puuttuu ja mistä tiedot ovat peräisin.
 - **Ikääntyminen ja kehonkoostumus:** vanheneminen, ylipaino, sisäelinrasva, lihaksikkuus ja kiellettyjen aineiden vaikutukset.
 - **Sumennus:** sukupuolielinten ja peräaukon alue on oletuksena sumennettu aina, kun se näkyy, myös tallennetussa kuvassa. Yksi kytkin poistaa sumennuksen, ja valinta muistetaan.
-- **Jaa:** linkki juuri siihen näkymään, jota katsoo, ja kuvan tallennus. Piilotetut osat voi palauttaa yksitellen listasta.
+- **Jaa:** linkki juuri siihen näkymään, jota katsoo, ja kuvan tallennus. Piilotukset voi kumota ja tehdä uudelleen mallin vieressä.
 
 Naisen keho on toistaiseksi piilossa. Malli on tallessa kansiossa `site/data/`, ja sen saa takaisin vaihtamalla kaksi kytkintä: `SHOWN` tiedostossa `site/nainen.js` ja `NAINEN` tiedostossa `site/index.html`. Malli perustuu yhden 59-vuotiaan naisen kuviin (Visible Human Female), eikä siihen ole otettu mitään miehen mallista.
 
