@@ -269,7 +269,12 @@
 {"osa": "^Leveä kantalihas", "sisalla": "^(Polvitaivevaltimo|Polvitaivelaskimo|Etummainen säärivaltimo)", "max": 4, "syy": "Sama jännekaari toisin päin mitattuna: lihaksen reuna on suonen sisällä."},
 {"osa": "^Säären luuvälikalvo", "sisalla": "^(Etummainen säärivaltimo|Etummaiset säärilaskimot)", "max": 3, "syy": "Suonet tulevat säären etulokeroon luuvälikalvon yläreunan aukosta. Kalvon muodossa aukko on kapeampi kuin suonet."},
 {"osa": "^Syvä pohjehermo", "sisalla": "^Pitkä pohjeluulihas", "max": 7, "syy": "Hermo kulkee pohjeluun kaulan ympäri pitkän pohjeluulihaksen sisällä säären etulokeroon."},
-{"osa": "^Pitkä pohjeluulihas", "sisalla": "^Syvä pohjehermo", "max": 7, "syy": "Sama kohta toisin päin mitattuna."}
+{"osa": "^Pitkä pohjeluulihas", "sisalla": "^Syvä pohjehermo", "max": 7, "syy": "Sama kohta toisin päin mitattuna."},
+{"osa": "^(Reisivaltimo|Reisilaskimo|Polvitaivevaltimo|Polvitaivelaskimo)", "sisalla": "^Iso lähentäjälihas", "max": 4.5, "syy": "Suonet kulkevat reiden etupuolelta polvitaipeeseen lihaksen jänneaukon läpi, ja lihaksen muodosta puuttuu aukko."},
+{"osa": "^Virtsaputken paisuvaisen valtimo", "sisalla": "^Virtsaputken paisuvainen", "max": 4, "syy": "Valtimo päättyy paisuvaiseen, jolle se tuo veren."},
+{"osa": "^Peittyneen aukon hermo", "sisalla": "^Peittyneen aukon kalvo", "max": 3, "syy": "Hermo kulkee peittyneen aukon kanavan läpi kalvon yläreunassa."},
+{"osa": "^(Nivusseudun hermot|Reiden ulompi ihohermo)", "sisalla": "^Suoliluu-sääriside", "max": 3, "syy": "Ihohaarat lävistävät reiden leveän peitinkalvon, jonka paksuuntuma side on."},
+{"osa": "^Pakarahermot", "sisalla": "^Suoliluu-sääriside", "max": 2.4, "syy": "Ylempi pakarahermo päättyy leveän peitinkalvon jännittäjään, joka on siteen lehtien välissä."}
 ],
 "jatkokset":[
 {"osa": "^Kiveksen laskimopunos", "syy": "Mutkitteleva laskimopunos, jonka haarat kulkevat vierekkäin."}
@@ -290,6 +295,8 @@
 {"osa": "^Vaajaluiden ja veneluun väliset selkäpuolen siteet L", "syy": "Leveän levyn kulmat kaareutuvat luiden reunan yli. Levy on kiinni luissa keskeltä."}
 ],
 "lavistykset":[
+{"osa": "^(Nivusseudun hermot|Reiden ulompi ihohermo)", "lapi": "^Suoliluu-sääriside", "syy": "Ihohaarat lävistävät reiden leveän peitinkalvon, jonka paksuuntuma side on."},
+{"osa": "^Sisempi lonkkalaskimo", "lapi": "^Risti-istuin(kyhmy|kärki)side", "syy": "Alemman pakaralaskimon ohuet haarat lävistävät siteen häntäluun vieressä."},
 {"osa": "^(Jalkapohjan hermot|Jalkaterän valtimot|Jalkaterän laskimot)", "lapi": "^Jalkapohjan jännekalvo", "syy": "Varpaiden suonet ja hermot tulevat esiin jännekalvon säikeiden välistä."},
 {"osa": "^(Keskihermo|Kyynärhermo|Käden valtimot|Käden laskimot)", "lapi": "^Kämmenen jännekalvo", "syy": "Sormien suonet ja hermot tulevat esiin jännekalvon säikeiden välistä, ja kämmenen ihohaarat lävistävät sen."},
 {"osa": "^(Polvinivelen valtimoverkko|Kyynärnivelen valtimoverkko|Olkaluuta kiertävät valtimot|Syvä reisivaltimo)", "lapi": "kapseli", "syy": "Nivelhaarat lävistävät nivelkapselin."},
