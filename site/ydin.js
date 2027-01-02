@@ -870,7 +870,7 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
         if(!(outgoingLight.x+outgoingLight.y+outgoingLight.z>=0.))outgoingLight=cA.x+cA.y+cA.z>=0.?cA*.55:uB*.6;outgoingLight=clamp(outgoingLight,vec3(0.),vec3(6.)); // no fireflies in the averaged picture
         #if !defined(NAIS)&&KIND!=3
         if(uIlm.x>.5&&vPid>uNen.x-.5&&vPid<uNen.y+.5)outgoingLight*=mix(.04,.55,smoothstep(1503.,1490.,vRest.y)); // up in the nose it is dark
-        if(uIlm.x>1.5&&abs(vRest.x)<42.&&abs(vRest.y-1465.)<32.&&vRest.z>100.)outgoingLight=(totalDiffuse+(outgoingLight-totalDiffuse)*(KIND==2?.06:mix(.10,.6,smoothstep(162.,178.,vRest.z))))*mix(.10,1.,min(1.,uIlm.x-2.+.02))*mix(.10,1.,smoothstep(153.,182.,vRest.z+.006*vRest.x*vRest.x)); // little light comes into the mouth of a face that has its skin on, and the room does not mirror in the wet tongue
+        if(uIlm.x>1.5&&abs(vRest.x)<42.&&abs(vRest.y-1465.)<32.&&vRest.z>100.)outgoingLight=(totalDiffuse+(outgoingLight-totalDiffuse)*(KIND==2?.06:mix(.10,.6,smoothstep(162.,178.,vRest.z))))*mix(.10,1.,min(1.,uIlm.x-2.+.02))*mix(.36,1.,smoothstep(146.,182.,vRest.z+.006*vRest.x*vRest.x)); // little light comes into the mouth of a face that has its skin on, and the room does not mirror in the wet tongue
         #endif
         #if !defined(NAIS)&&KIND==3
         if(uIlm.x>1.5&&abs(vRest.x)<30.&&abs(vRest.y-1453.)<11.&&vRest.z>140.){float w=smoothstep(30.,20.,abs(vRest.x))*smoothstep(11.,6.,abs(vRest.y-1453.));outgoingLight=mix(outgoingLight,totalDiffuse+(outgoingLight-totalDiffuse)*.15,w);} // the hollow under a pouting or an open lower lip: the room did mirror there as on metal
