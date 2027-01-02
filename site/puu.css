@@ -52,7 +52,6 @@ body[data-tab=rakenne] #views,#t-rakenne>:is(#sys,#unhide,#reset){display:none}
 }
 body.pysty[data-tab=rakenne]:not(#x#y)::before{height:calc(58px + env(safe-area-inset-top))}
 body.puh #teema{right:8px;top:calc(204px + env(safe-area-inset-top));background:color-mix(in srgb,var(--pinta) 86%,transparent)}body.puh[data-tab=rakenne]:not(#x#y) #vainm{top:calc(54px + env(safe-area-inset-top))}body.puh[data-tab=rakenne]:not(#x#y) #jaa{top:calc(104px + env(safe-area-inset-top))}body.puh[data-tab=rakenne]:not(#x#y) #kam{top:calc(154px + env(safe-area-inset-top))}body.vaaka #teema{left:calc(8px + env(safe-area-inset-left));right:auto}body.puh.vain #teema,body.kierros #teema{display:none}
-body.pysty.sheet[data-tab=rakenne] #layers{min-height:56%;max-height:56%}
 
 #layers:has(#puu){scroll-padding:150px 0 60px}@media(min-width:1001px){#puu{min-height:calc(100dvh - 60px)}}
 

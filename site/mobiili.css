@@ -152,6 +152,26 @@ body.vaaka #kam{left:calc(8px + env(safe-area-inset-left));right:auto}.pysty #ka
 .pysty #ala #note.tall>.valittu{margin-inline:-16px;padding-inline:16px}
 /* the free pose on a wide screen: the key of the load gets a row of its own, so that it does not run into the weight */
 @media(min-width:1001px){body[data-tab=liike]:has(#free:not([hidden])) #run:not([hidden]){flex-wrap:wrap;row-gap:0}body[data-tab=liike]:has(#free:not([hidden])) #run #lampo:not([hidden]){flex:1 1 100%;order:4;margin:0 0 4px}body[data-tab=liike]:has(#free:not([hidden])) #run #kgl{min-width:180px}body[data-tab=liike]:has(#free:not([hidden])) #hint{bottom:152px}}
+/* the list from below at two heights (body.koko: the whole screen), and its handle */
+.kahva{display:none}
+body.pysty.sheet #layers:not(#x){height:50%;min-height:0;max-height:calc(100% - 52px - env(safe-area-inset-top));overscroll-behavior:contain;transition:height .22s ease-out}body.pysty.sheet[data-tab=rakenne] #layers:not(#x){height:56%}body.pysty.sheet.koko #layers:not(#x){height:calc(100% - 52px - env(safe-area-inset-top))}
+.pysty #layers[style*=height]{transition:none!important}
+.pysty #layers :is(.sheeth,.ylos){touch-action:none;padding-top:20px!important}.pysty #layers .ylos .suodin{touch-action:pan-x}
+.pysty #layers button.kahva{display:block;position:absolute;left:50%;top:0;width:120px;height:24px;min-height:0;margin-left:-60px;padding:0;border:0;background:none;cursor:grab;touch-action:none}.pysty .kahva::before{content:"";display:block;width:36px;height:4px;margin:0 auto 4px;border-radius:2px;background:color-mix(in srgb,var(--ink) 30%,transparent)}
+/* in a movement the tools for the body wait behind a button, and the movement's own bar stands alone at the bottom */
+#tyon{display:none}@media(min-width:1001px){body:not(.puh) #tyon{display:block;flex:none;order:3}body:not(.puh) #stop{order:4}body:not(.puh) #tyon[aria-expanded=true]{background:color-mix(in srgb,var(--ink) 14%,transparent)}body:not(.puh):not(.palkki):has(#run:not([hidden])) #bar{display:none}body:not(.puh):not(.palkki) #run{bottom:16px}body:not(.puh):not(.palkki):has(#run:not([hidden])) #hint{bottom:124px}}
+#piilot .askel{display:flex;gap:4px;padding:2px;border-radius:24px;background:var(--panel);border:1px solid var(--line)}#piilot .askel[hidden]{display:none}#piilot .askel button{width:44px;min-height:44px;padding:0;border:0;background:none;display:grid;place-items:center}#piilot .askel button:disabled{opacity:.35}#piilot .askel svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#piilot .uudelleen svg{transform:scaleX(-1)}
+/* the search looks the same in every tab */
+#q{border-radius:10px;height:42px;padding:0 14px;background:color-mix(in srgb,var(--ink) 6%,transparent);font-size:16px;backdrop-filter:none}
+/* peeling from the skin to the bones: upright beside the body on a computer, a row in the dock on a phone */
+body:not([data-tab=rakenne]) #pois{display:none}body.pois canvas{cursor:crosshair}
+#kuori{position:fixed;left:20px;top:132px;z-index:2;width:112px;display:grid;justify-items:start;gap:2px;font-size:14px;color:var(--dim)}#kuori[hidden],body:not([data-tab=rakenne]) #kuori,body.sheet #kuori{display:none}#kuori label{display:contents}#kuori b{order:3;color:var(--ink);font-weight:600}#kuori .ala{order:2}#kuori span{min-width:30px;text-align:center}
+body:not(.puh) #kuoris{writing-mode:vertical-lr;width:30px;height:200px}body:not(.puh) #kuoris::-webkit-slider-runnable-track{width:4px;height:100%;background:linear-gradient(180deg,var(--hot) var(--p,0%),color-mix(in srgb,var(--ink) 25%,transparent) var(--p,0%))}body:not(.puh) #kuoris::-webkit-slider-thumb{margin:0 0 0 -10px}body:not(.puh) #kuoris::-moz-range-track,body:not(.puh) #kuoris::-moz-range-progress{width:4px;height:auto}
+@media(min-width:1001px){body:not(.kapea) #kuori{left:344px}}
+body.puh #ala #kuori{display:none}body.puh #ala[data-tool=kuori] #kuori:not([hidden]){position:static;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:0 10px;width:auto;padding:4px 16px 0}body.puh #ala #kuori b{order:-1;grid-column:1/-1;justify-self:center;color:var(--ink);font-size:15px}body.puh #ala #kuori .ala{order:3}body.puh #ala #kuoris{order:1;width:100%}body.puh #ala #kuori .ala{order:2}
+#pois[aria-pressed=true],body.pois #tyo .pois{background:var(--hot)!important;color:var(--kaan)!important}body.puh:has(#piilot:not([hidden])) #hint{bottom:calc(var(--ala,48px) + 62px)!important}
+@media(min-width:1001px) and (max-width:1200px){#cutl{display:none}#bar button{padding-inline:8px}}
+@media(min-width:641px) and (max-width:1000px) and (min-height:501px){#kuori{top:270px}}
 /* faces: the face gets the screen. On a phone the card is one row of faces, and one slider at a time comes out with "Säädä ilmettä" */
 .ilmesaadin{display:none}
 .pysty.ilmeet:has(#note:not([hidden])) #ala #run{display:none}
