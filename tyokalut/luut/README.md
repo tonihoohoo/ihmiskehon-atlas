@@ -27,6 +27,7 @@ Tee alueen osat ja molemmat puolet samassa erässä ja mittaa ne yhdessä. `--ci
 - Paksun rungon liitokset sulatetaan työkalulla `sula.py`, joka säilyttää ehjän pinnan, ja aortan kaltainen putki tehdään työkalulla `runko.py`.
 - Kahden paksun osan välinen porras tai rako tasoitetaan työkalulla `porras.py`.
 - Haaran tyvi levitetään rungon pintaan työkalulla `lahto.py`, ohuemman suonen päällä oleva irtoreuna painetaan kiinni työkalulla `kaulus.py`, rutistunut paksu suoni piirretään omaa kulkuaan pitkin työkalulla `putki.py`, ja tylppä vapaa pää ohennetaan vähitellen työkalulla `suippo.py`.
+- Ohut side, jonka kuuluu olla hermojen ja suonten takana, väistää niitä taaksepäin työkalulla `taakse.py`. Siirto on yksi sileä kenttä, joten siteen paksuus säilyy eikä siihen tule taitteita.
 - Sormen nivelkapselin piirtää ehjäksi holkiksi `kapseli.py`, joka myös taivuttaa sen luiden mukana.
 - Kun repaleinen osa tehdään uudelleen ehjän puolen mukaan työkalulla `peilaa.py`, `paalla.py` palauttaa vanhan pinnan kohtiin, joissa se oli ehjä.
 - Jos peilattu osa painuu luuhun, `ulos.py` nostaa sen siitä pehmeästi.
