@@ -732,7 +732,7 @@ const byArea = p => !scope && spot && p.kind !== 4 && (rides(p) || p.s === 'fat'
 /* hiding by pressing: every part pressed on the model goes at once, of the skin and the fat the area under the finger */
 let taking = false; function pluck(on) {if (taking === on) return; taking = on; document.body.classList.toggle('pois', on); $('pois').setAttribute('aria-pressed', on); hint(); if (on) {select(null); hint('Napauta osaa, niin se häviää.', 1);}}
 $('pois').onclick = () => pluck(!taking);
-new MutationObserver(() => {if (document.body.dataset.tab !== 'rakenne') pluck(false);}).observe(document.body, {attributes:true, attributeFilter:['data-tab']});
+let tabWas = ''; new MutationObserver(() => {const t = document.body.dataset.tab; if (t === tabWas) return; tabWas = t; if (t !== 'rakenne') pluck(false); tools(ex > 0 || !!plane); /* the bar of one tab does not stay open in the next one */}).observe(document.body, {attributes:true, attributeFilter:['data-tab']});
 /* on a phone the card is low, so that the body shows; the arrow, or opening more text in it, makes it taller */
 function tall(e, on) {if (innerWidth > 640 || e.classList.contains('tall') === on) return; e.classList.toggle('tall', on); const b = e.querySelector('.grow'); b?.setAttribute('aria-expanded', on); b?.setAttribute('aria-label', on ? 'Pienennä kortti' : 'Suurenna kortti'); nudge();}
 function grower(e) {const on = e.classList.contains('tall'), b = button('', () => tall(e, !e.classList.contains('tall')), 'grow'); b.innerHTML = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 11.5l5-5 5 5"/></svg>'; b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? 'Pienennä kortti' : 'Suurenna kortti'); return b;}
