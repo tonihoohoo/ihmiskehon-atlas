@@ -111,6 +111,25 @@ try {
   }
   await page.locator('#sivuun').click();
 
+  /* keys: undo and redo, also while the pointer has just pressed a button; in the search field the keys belong to the text */
+  await page.evaluate(() => {atlas.F.go('rakenne'); atlas.setView('koko');}); await by('sys'); await eye('Lihakset'); assert.equal(await sees('Lihakset'), '0'); await page.keyboard.press('Control+z'); assert.equal(await sees('Lihakset'), '2', 'Ctrl+Z kumoaa'); await page.keyboard.press('Control+Shift+z'); assert.equal(await sees('Lihakset'), '0', 'Ctrl+Shift+Z tekee uudelleen');
+  await tree.locator('input').focus(); await page.keyboard.press('Control+z'); assert.equal(await sees('Lihakset'), '0', 'hakukentässä Ctrl+Z ei koske mallia'); await page.evaluate(() => document.activeElement.blur()); await page.keyboard.press('Meta+z'); assert.equal(await sees('Lihakset'), '2', 'Cmd+Z kumoaa');
+  /* the row under the mouse lights up its part on the model, and only as long as the mouse is there */
+  const hot = () => page.evaluate(() => atlas.P.filter(p => p.hot > .2).map(p => p.n).join()); await tree.locator('input').fill('patella'); await row('Polvilumpio').waitFor(); await row('Polvilumpio').locator('.nimi').first().hover(); await page.waitForFunction(() => atlas.P.some(p => p.n === 'Polvilumpio' && p.hot > .2), null, {timeout:20000}).catch(() => assert.fail('luettelon rivi ei korosta osaa mallissa'));
+  await page.mouse.move(700, 30); await page.waitForFunction(() => !atlas.P.some(p => p.hot > .2), null, {timeout:20000}).catch(async () => assert.fail('korostus jäi päälle: ' + await hot())); await tree.locator('input').fill('');
+  /* the space bar stops and starts a movement, and does not press again the button that was pressed with the mouse */
+  await page.evaluate(() => atlas.F.go('liike')); await page.locator('#t-liike button').filter({hasText:/^Kävely/}).first().click(); await page.waitForFunction(() => atlas.F.playing, null, {timeout:30000});
+  await page.keyboard.press('Space'); assert.equal(await page.evaluate(() => atlas.F.playing), false, 'välilyönti pysäyttää'); await page.waitForTimeout(300); assert.equal(await page.evaluate(() => atlas.F.playing), false, 'liike ei ala alusta'); await page.keyboard.press('Space'); assert.equal(await page.evaluate(() => atlas.F.playing), true, 'välilyönti jatkaa');
+  await page.evaluate(() => {atlas.F.go('rakenne'); atlas.setView('koko');});
+
+  /* an instruction leaves with the first thing done, a notice of a fault stays */
+  const hinted = (how, t = 'koe') => page.evaluate(([t, how]) => {atlas.hint(t, how); document.getElementById('lab').click(); return !document.getElementById('hint').hidden;}, [t, how]); assert.equal(await hinted(1), false, 'ohje jäi näkyviin'); assert.equal(await hinted(), true, 'vikailmoitus hävisi'); await page.evaluate(() => atlas.hint());
+
+  /* a phone: when all the tools do not fit, an arrow tells it, and it brings the last one */
+  await page.setViewportSize({width:402, height:780}); await page.evaluate(() => {atlas.F.go('liike'); document.getElementById('sheetx').click();}); const arrow = page.locator('#tyolisaa'); await arrow.waitFor({timeout:20000}).catch(() => assert.fail('mikään ei kerro, että työkaluja on lisää'));
+  for (let i = 0; i < 4 && await arrow.isVisible(); i++) {await arrow.evaluate(e => e.click()); await page.waitForTimeout(700);} assert.equal(await arrow.isVisible(), false); assert.ok(await page.evaluate(() => {const r = [...document.querySelectorAll('#tyo>button')].filter(b => b.offsetWidth && b.id !== 'tyolisaa').pop().getBoundingClientRect(); return r.right <= innerWidth + 1;}), 'viimeinen työkalu jää ruudun ulkopuolelle');
+  await page.evaluate(() => atlas.F.go('rakenne')); await page.setViewportSize({width:1280, height:760}); await page.evaluate(() => atlas.setView('koko'));
+
   /* search, and the two sides of a pair */
   await tree.locator('input').fill('patella'); await name('Polvilumpio');
   for (const [b, side] of [['Vasen', 'vasen'], ['Oikea', 'oikea']]) {await does('Polvilumpio', b); await page.locator('#info .k').filter({hasText:'kehon ' + side + ' puoli'}).waitFor(); assert.equal(await page.locator('#info h2').textContent(), 'Polvilumpio');}

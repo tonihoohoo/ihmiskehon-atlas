@@ -194,7 +194,7 @@ function dress(p) {
 let P = [], ready = false, dirty = 2, shadowDirty = true;
 const mode = {}, dis = {};           // per system: 2 solid, 1 ghost, 0 off
 SYS.forEach(y => {mode[y.k] = y.off ? 0 : 2; dis[y.k] = {value:0};}); // off: a layer that is shown only when asked for (the fat of the female body)
-let F = null, scope = null, hidden = new Set(), faint = new Set(), sel = null, hov = null, joint = false, ex = 0, exNow = 0, plane = null, uncut = false, view = 'koko', names = true;
+let F = null, scope = null, hidden = new Set(), faint = new Set(), sel = null, hov = null, joint = false, lit = [], ex = 0, exNow = 0, plane = null, uncut = false, view = 'koko', names = true;
 let anew = true; /* what is on show may have changed */ const wake = (sh) => {dirty = 3; if (sh) {anew = shadowDirty = true; settled = 0;}};
 
 /* ---------- loading ---------- */
@@ -428,7 +428,9 @@ function sheet(open) { // the left panel on phones and tablets
   $('layers').classList.toggle('open', open); document.body.classList.toggle('sheet', open); $('menu').setAttribute('aria-expanded', !!open); if (open) $('layers').scrollTop = 0;
   if (keys) $(open ? 'sheetx' : 'menu').focus(); nudge();
 }
-function hint(t) {$('hint').textContent = t || ''; $('hint').hidden = !t;}
+let guide = false; /* the hint on the screen tells how to do something: the first thing done takes it away. A notice of a fault stays until the model is touched */
+function hint(t, how) {guide = !!how; $('hint').textContent = t || ''; $('hint').hidden = !t;}
+for (const n of ['click', 'input', 'wheel']) addEventListener(n, () => {if (guide && ready) hint();}, {capture:true, passive:true});
 
 /* ---------- address: every view, part, movement and condition has its own link, and Back works ---------- */
 let routing = true, here = location.hash; const slug = s => s.replace(/[^A-Za-z0-9]+/g, '-'); // only plain #names survive in a shared link
@@ -669,6 +671,7 @@ function onlyParts(L) {
 function dimOthers(L) {L = skinned(L); const S = new Set(L.map(p => p.k)); setParts(L, 2); for (const p of P) if (!S.has(p.k) && st(p) === 2) faint.add(p.k); apply(); frameWide(L);}
 function frameWide(L) {frame(L, null, 1); if (fly) fly.r1 *= T.MathUtils.clamp(3.2 - centre(L).getSize(new T.Vector3()).length()*.45, 1.15, 3);} // with what is around it, around a small part more
 const partsTree = () => tree({$, html, button, SYS, VIEWS, P:() => P, st, shown:areaShow, rowOf, RIVIT:nainen.on ? [] : RIVIT, areas:gone3, setAreas, frameArea, spot:() => spot, fold, auricle, rides, sel:() => sel, phone:() => innerWidth <= 1000, set:setParts, swapped:p => CUTTEETH.has(p.k) && layered(p), only:onlyParts, dim:dimOthers, view:(k, side) => setView(k, 0, side), side:() => limbSide, at:() => view, zones:zonesNow, whole:() => $('reset').onclick(), find:lookup, away:o => {sheet(false); o.go();}, tell:() => sheet(false),
+  point(L) {if (L.length || lit.length) {lit = L.filter(p => p.m && st(p)); wake();}}, /* the row under the pointer shows its part on the model */
   peel:stripSkin, choose(p) {spot = 0; if (!st(p)) setParts([p], 2); else if (peeled) apply(); peeled = false; select(p); frameWide([p]);},
   snap() {return {key:[view, plane, fur, SYS.map(y => mode[y.k]).join(''), [...hidden].sort().join(), [...faint].sort().join(), scope ? [...scope].sort().join() : '-', !!scope && fatted.has(scope), edges.get(scope)?.own.size, patches.all].join('|'), areas:patches.all, view, scope, hidden:new Set(hidden), faint:new Set(faint), mode:{...mode}, fur};},
   back(o) {const moved = o.scope !== scope && (view !== o.view || !o.scope !== !scope); fur = o.fur; view = o.view; scope = o.scope; joint = false; hidden = new Set(o.hidden); faint = new Set(o.faint); Object.assign(mode, o.mode); hideAreas(...o.areas); SYS.forEach(y => {dis[y.k].value = 0;}); if (sel && !st(sel)) select(null, 1); apply(); if (moved) frame(live(), null, 1);}
@@ -857,7 +860,7 @@ function step(now) {
         if (!p.m) continue; const o = p.off, w = turned(p, Rd.copy(p.to)).multiplyScalar(exNow), x = w.x - o.x, y = w.y - o.y, z = w.z - o.z;
         if (Math.abs(x) + Math.abs(y) + Math.abs(z) > .0015) {const k = F?.playing ? 1 : g; o.x += x*k; o.y += y*k; o.z += z*k; core.put(p, 0, o.x, o.y, o.z); moved = any = true;}
       } settled = any || exNow !== ex ? 0 : settled + 1;}
-    for (const p of [sel, hov, ...warm]) if (p) {const want = p === sel ? (joint ? .55 : 1) : p === hov ? .4 : 0; if (Math.abs(want - p.hot) > .01) {p.hot += (want - p.hot)*Math.min(1, dt*12); if (Math.abs(want - p.hot) <= .01) p.hot = want; core.set1(p, 0, 3, p.hot); warm.add(p); dirty = Math.max(dirty, 1);} else if (!want) warm.delete(p);}
+    for (const p of [sel, hov, ...lit, ...warm]) if (p) {const want = p === sel ? (joint ? .55 : 1) : p === hov || lit.includes(p) ? .4 : 0; if (Math.abs(want - p.hot) > .01) {p.hot += (want - p.hot)*Math.min(1, dt*12); if (Math.abs(want - p.hot) <= .01) p.hot = want; core.set1(p, 0, 3, p.hot); warm.add(p); dirty = Math.max(dirty, 1);} else if (!want) warm.delete(p);}
     const fades = SYS.some(y => dis[y.k].value > 0 && dis[y.k].value !== (off(y.k) ? 1 : 0)), fd = fade(now, fades, dt); // by the clock: on a slow device a layer that came by the picture stayed in patches for half a minute
     for (const y of SYS) {const d = dis[y.k], to = off(y.k) ? 1 : 0; if (d.value > 0 && d.value !== to) {d.value = to ? Math.min(1, d.value + fd*1.1) : Math.max(0, d.value - fd*1.1); dirty = 2; if (d.value === to) apply();}}
     const full = (scope ? !nainen.on && shelled() /* the body from outside has the same shade of the eyelids as the whole body */ : mode.lih === 2) ? 1 : scope && !joint ? (F?.tab === 'rakenne' ? .8 : .12) : .35, gw = full*(1 - Math.min(1, exNow*5)); if (Math.abs(U.uGrp.value - gw) > .004) {U.uGrp.value += (gw - U.uGrp.value)*Math.min(1, dt*8); dirty = Math.max(dirty, 1);}
@@ -999,7 +1002,7 @@ function still() {
     ready = true; if (!nainen.on) browser = partsTree(); let d = hot?.data || {}; hot?.snapshot?.(() => ({view, ex})); hot?.ready?.(x => {d = x || d;});
     if (scope && view || d.view) setView(d.view || view, 1); else if (view === 'koko' && !touched) setView('koko', 1); else apply(); if (d.ex) setEx(d.ex); // a view chosen while loading stays
     routing = false; if (!d.view && location.hash.length > 1) route();
-    else if (!store.get('atlas-ohje')) {hint(matchMedia('(pointer:coarse)').matches ? 'Pyöritä vetämällä, zoomaa nipistämällä, napauta osaa' : 'Pyöritä vetämällä, zoomaa rullalla, napsauta osaa'); nudge();}
+    else if (!store.get('atlas-ohje')) {hint(matchMedia('(pointer:coarse)').matches ? 'Pyöritä vetämällä, zoomaa nipistämällä, napauta osaa' : 'Pyöritä vetämällä, zoomaa rullalla, napsauta osaa', 1); nudge();}
     const after = f => light ? allDone.then(f) : f(); // the skin and the big surfaces first, one file at a time
     if (light) (async () => {const order = [5, 2, 1, 0, 3, 4, 6]; /* the skin and the eyes are small, and the first picture waits for them */ try {await renewAll(order);} catch (e) {console.warn('purkaja', e); const broken = e.g; for (const i of order) for (let n = 0; P.some(p => p.g === i && p.full); n++) try {await load(m.chunks[i], i, n > 0 || i === broken /* only a file that failed is fetched past the kept copy */); hair(); unveil();} catch (e) {console.warn('muodot', e); if (gl.getContext().isContextLost()) throw e; if (n === 2) {allDone.stuck = true; if (veiled) {$('loadt').textContent = 'Lataus takkuaa. Tarkista verkkoyhteys. Latausta yritetään uudelleen.'; $('retry').hidden = false;} else hint('Tarkkoja muotoja ei saatu ladattua. Keho näkyy karkeampana, ja latausta yritetään uudelleen.');} await again(n);}} /* without the worker the page does it itself */ if (ex) layout(); allIn = true; vaihe('koko keho tarkkana'); hair(); unveil(); gone(); wake(1); told1();})().catch(e => {console.error(e); if (veiled) loadFail('Mallin lataus epäonnistui. Tarkista verkkoyhteys.'); else hint('Tarkkoja muotoja ei saatu ladattua. Keho näkyy karkeampana.');});
     after(() => setTimeout(() => {steady = performance.now(); fall.ok(); vaihe.ok(); if (fall.n) hint('Kevyt kuva ilman karvoja, koska edellinen lataus katkesi. Tarkan kuvan saa takaisin: Kerrokset, Kuvan sujuvuus.');}, light ? 2000 : 6000));
@@ -1009,4 +1012,4 @@ function still() {
   } catch (e) {console.error(e); loadFail('Mallin lataus epäonnistui. Tarkista verkkoyhteys.');}
 })();
 size(); poster.begin(); requestAnimationFrame(tick);
-if (location.hostname === 'localhost' || /[?&]testi\b/.test(location.search)) window.atlas = {ihoalueet:{ALUEET, alue, piilota:hideAreas, get iho() {return patches.iho;}, get ira() {return patches.ira;}, get karva() {return patches.karva;}, aseta:setAreas, get valmis() {return patches.f === 1;}}, info, st, share, blur, get hidden() {return hidden;}, get P() {return P;}, setView, isolate, setEx, setPlane, setMode, select, frame, live, cam, ctl, gl, get F() {return F;}, get core() {return core;}, U, get slow() {return slow;}, beat, get acc() {return acc;}, get light() {return ready && !allIn;}, get busy() {return !!fly || !ready || !allIn || Math.abs(ex-exNow) > .001;}};
+if (location.hostname === 'localhost' || /[?&]testi\b/.test(location.search)) window.atlas = {hint, ihoalueet:{ALUEET, alue, piilota:hideAreas, get iho() {return patches.iho;}, get ira() {return patches.ira;}, get karva() {return patches.karva;}, aseta:setAreas, get valmis() {return patches.f === 1;}}, info, st, share, blur, get hidden() {return hidden;}, get P() {return P;}, setView, isolate, setEx, setPlane, setMode, select, frame, live, cam, ctl, gl, get F() {return F;}, get core() {return core;}, U, get slow() {return slow;}, beat, get acc() {return acc;}, get light() {return ready && !allIn;}, get busy() {return !!fly || !ready || !allIn || Math.abs(ex-exNow) > .001;}};

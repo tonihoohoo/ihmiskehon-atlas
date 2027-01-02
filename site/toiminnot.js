@@ -9,6 +9,14 @@ import {cycling} from './pyora.js';
 import {lepotila} from './lepotila.js'; import {ilmeet} from './ilmeet.js'; import {LOHKOT} from './lohkot.js';
 import {Contact, things, FLOOR} from './painauma.js';
 
+/* the space bar starts and stops what moves, unless it belongs to a field or to a button reached with the keyboard. A button pressed with the mouse keeps the focus too, but is not pressed again. */
+function spaceKey(play) {
+  let held = false, mouse = null; addEventListener('pointerdown', e => {mouse = e.target.closest?.('button, a, summary');}, true);
+  addEventListener('keydown', e => {
+    if (e.key === 'Tab') mouse = null; if (e.key !== ' ' || e.ctrlKey || e.metaKey || e.altKey || !play.getClientRects().length) return; const t = e.target; if (t.closest?.('input:not([type=range]), select, textarea, dialog') || t.closest?.('button, a, summary') && t !== mouse) return;
+    e.preventDefault(); held = true; if (!e.repeat) play.click();
+  }); addEventListener('keyup', e => {if (e.key === ' ' && held) {held = false; e.preventDefault();}}); // Firefox presses the button when the key comes up
+}
 const D = Math.PI/180, NF = [], fi = (v, d = 0) => (NF[d] ||= new Intl.NumberFormat('fi', {maximumFractionDigits:d, minimumFractionDigits:0})).format(v), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), smooth = (a, b, x) => {const t = clamp((x-a)/(b-a), 0, 1); return t*t*(3-2*t);};
 const zup = v => [v[0], v[2], -v[1]]; // atlas millimetres -> viewer axes
 
@@ -311,7 +319,7 @@ const h = body.hold; if (h) {const t = performance.now(); h.w = h.at ? ease(t - 
     r.classList.toggle('still', !!o.still); r.classList.toggle('bare', !!o.still && !o.kg && !o.sev && !o.rate && !o.age); speed = o.speed || 1; $('spd').value = Math.log2(speed); setSpd();
   }
   const setSpd = () => {speed = 2**$('spd').value; $('spdv').textContent = clip?.pyora ? fi(Math.round(speed*90)) + ' /min' : fi(speed, speed < 1 ? 2 : 1) + '×'; pct($('spd'));}, setKg = () => {anew(); load = +$('kg').value; $('kgv').textContent = fi(load) + ' kg'; pct($('kg')); if (posed) {if (clip) {body.load = load; if (!F.playing) poseClip(true);} else {untangle(); sync(); dirtyPose = true;}} A.wake(1);}, setRate = () => {const e = $('rate'); vital[e.dataset.k] = +e.value; if (demo?.info) $('now').textContent = demo.info(); $('ratev').textContent = fi(+e.value); pct(e);}, setSev = () => {setTimeout(tooth); const raw = +$('sev').value; sev = well ? 0 : cond?.hammas ? raw : .22 + .78*raw; U.uSev.value = sev; if (cond?.siirto) pose(cond); if (cond) pinned(cond.marks || [], byId.get(cond.hot?.[0])); bands(cond); grow(); pct($('sev')); effects(); if (cond?.fys?.rytmi) $('now').textContent = afText(); A.wake(1);};
-  $('age').oninput = e => {agePlay = 0; ageFn(+e.target.value);}; $('spd').oninput = setSpd; $('kg').oninput = setKg; $('rate').oninput = setRate; $('sev').oninput = setSev; $('play').onclick = () => play(!F.playing); $('stop').onclick = F.escape = () => {if ($('run').hidden && $('note').hidden) return go('rakenne'); close();};
+  $('age').oninput = e => {agePlay = 0; ageFn(+e.target.value);}; $('spd').oninput = setSpd; $('kg').oninput = setKg; $('rate').oninput = setRate; $('sev').oninput = setSev; $('play').onclick = () => play(!F.playing); spaceKey($('play')); $('stop').onclick = F.escape = () => {if ($('run').hidden && $('note').hidden) return go('rakenne'); close();};
   const close = () => {stop(); F.hot = null; $('about')?.replaceChildren(); meters(); whole(); A.link(F.tab); A.sheet(true); A.frame(P.filter(p => p.s === 'bone'), [.32,.05,1]);};
   $('topm').onclick = () => {A.sheet(true); $('meters').scrollIntoView();};
   $('more').onclick = () => {$('note').hidden = false; $('more').hidden = true; A.select(null); A.nudge();};
@@ -418,7 +426,7 @@ const h = body.hold; if (h) {const t = performance.now(); h.w = h.at ? ease(t - 
     const m = await import('./koostumuskuva.js').catch(() => null), ok = m && await m.charts(core); if (ok) relief = m; else {veins = false; veinb.setAttribute('aria-pressed', false); A.hint('Suonten kuviota ei saatu ladattua. Yritä uudelleen.');} showVeins();
   };
   function whole() {F.quiet = true; F.ghosts.clear(); A.setScope(null, 'koko'); for (const y of A.SYS) A.mode[y.k] = F.tab === 'liike' && F.kerros ? F.kerros[y.k] : y.off || y.k === 'iho' || F.tab === 'liike' && !A.nainen && A.ASKED.has(y.k) ? 0 : y.s?.includes?.('uro') ? 0 : 2; A.setPlane(null); A.setEx(0); A.apply(); showVeins();}
-  function free() {A.link('liike/vapaa'); mark($('moves')); fingers = null; $('free').hidden = false; A.hint('Vedä ympyröistä'); stopKeep(); clip = null; load = 0; at = 'hand'; heat = true; body.hold = null; whole(); dirtyPose = true; sync(); $('liiken').textContent = 'Vapaa asento'; transport({n:'Vapaa asento', still:1, kg:[0, 120]}); $('about').replaceChildren(el('p', '', 'Vedä ympyröistä tai käytä nivelten säätimiä. Muualta vetämällä malli kääntyy. Laskenta pitää kehon jaloillaan ja etsii lihaksille pienimmän mahdollisen kuormituksen.')); A.frame(P.filter(p => p.s === 'bone'), [.6,.06,1]);}
+  function free() {A.link('liike/vapaa'); mark($('moves')); fingers = null; $('free').hidden = false; A.hint('Vedä ympyröistä', 1); stopKeep(); clip = null; load = 0; at = 'hand'; heat = true; body.hold = null; whole(); dirtyPose = true; sync(); $('liiken').textContent = 'Vapaa asento'; transport({n:'Vapaa asento', still:1, kg:[0, 120]}); $('about').replaceChildren(el('p', '', 'Vedä ympyröistä tai käytä nivelten säätimiä. Muualta vetämällä malli kääntyy. Laskenta pitää kehon jaloillaan ja etsii lihaksille pienimmän mahdollisen kuormituksen.')); A.frame(P.filter(p => p.s === 'bone'), [.6,.06,1]);}
   const stopKeep = () => {reset(); demo = cond = null; play(false); $('note').hidden = true;};
   const PRE = {'Perusasento':{}, 'T-asento':{aE:85, aP:0}, 'Kädet koholla':{aE:110, aP:80}, 'Hauiskoukistus':{eF:95, pS:-70, fF:1}, 'Kyykky':{hF:105, kF:100, nF:28, sFE:-12, aE:75, aP:90}, 'Etunoja':{hF:70, kF:18, sFE:-28, aE:55, aP:90}, 'Varpaille nousu':{nF:-27, tF:28}, 'Yhdellä jalalla':{hFL:75, kFL:85}};
   const sliders = {}; let area = () => {}, pick = () => {}; // on a phone the sliders of one joint at a time stand under the body
