@@ -60,6 +60,10 @@ try {
   /* in the view that follows, parts are found under the pointer at once: the hidden areas once held until its first picture, and the gullet was not found in the neck */
   await page.waitForFunction(() => atlas.U.uAluR.value.y > 0); assert.deepEqual(await page.evaluate(() => {atlas.setView('koko'); atlas.setView('kaula'); const {uAlu, uAluR} = atlas.U; return [...uAlu.value.toArray(), ...uAluR.value.toArray()];}), [0, 0, 0, 0, 0, 0], 'alueet jäävät voimaan rajattuun näkymään'); await page.evaluate(() => atlas.setView('koko')); await eye('Iho');
 
+  /* the lymph nodes are off in the whole body and in its areas until they are asked for; the slider leaves them as they are, and the whole body puts them away again */
+  const nodes = () => page.evaluate(() => atlas.P.filter(p => p.m && p.s === 'lymf' && atlas.st(p)).length); assert.equal(await nodes(), 0, 'imusolmukkeet näkyvät avattaessa'); await eye('Imusolmukkeet ja imutiet'); assert.ok(await nodes() > 20, 'imusolmukkeet eivät tule luettelosta');
+  await page.evaluate(() => atlas.setView('kaula')); assert.equal(await nodes(), 0, 'imusolmukkeet näkyvät kaulan näkymässä'); assert.equal(await page.evaluate(() => document.getElementById('unhide').hidden), true, 'kukaan ei ole piilottanut mitään'); await eye('Imusolmukkeet ja imutiet'); assert.ok(await nodes() > 0, 'imusolmukkeet eivät tule kaulan näkymään'); await page.evaluate(() => atlas.setView('koko')); assert.equal(await nodes(), 0, 'Koko keho palauttaa oletuksen'); await eye('Iho');
+
   /* the areas: every part under the skin has its place, and in the trunk only one of the groups of an area has it */
   await by('alue'); assert.deepEqual(await top(), ['Pää', 'Kaula', 'Selkä', 'Rinta', 'Vatsa', 'Lantio', 'Kädet', 'Jalat']);
   const holes = await page.evaluate(async () => {
@@ -71,13 +75,13 @@ try {
 
   /* what is done in the areas takes the skin off, opening a row does not; undo brings both back; an area put away comes back as it was */
   await name('Kaula'); assert.equal(await st('Iho'), '2'); const was = await snap();
-  await eye('Kaula'); assert.equal(await st('Iho', 'Kieliluu'), '00'); await tree.locator('.alas button').first().click(); assert.equal(await snap(), was, 'kumoaminen');
+  await eye('Kaula'); assert.equal(await st('Iho', 'Kieliluu'), '00', 'alue on kokonaan näkyvissä ilman imusolmukkeita, joten silmä piilottaa sen heti'); await tree.locator('.alas button').first().click(); assert.equal(await snap(), was, 'kumoaminen');
   await does('Kaula', 'Korosta'); assert.equal(await st('Iho', 'Kieliluu', 'Maksa'), '021'); await tree.locator('.alas button').last().click();
   await name('Kaula'); await name('Kaula'); await does('Kaula', 'Haalea'); await does('Kaula', 'Kokonaan'); const before = await snap(); for (const a of ['Pää', 'Kädet']) {await eye(a); assert.notEqual(await snap(), before); await eye(a); assert.equal(await snap(), before, a + ': piilotus ja palautus');}
 
   /* the eye of a group that is partly on show brings all of it, solid; the next press puts it away. It once went round between nothing and the part that was there, and the rest stayed hidden or an outline */
   const whole = () => tree.locator('.alas button').last().click(), eyeOf = t => row(t).locator('.silma').first(), told = t => eyeOf(t).getAttribute('title');
-  const legs = () => page.evaluate(async () => {const {sort} = await import('./alueet.js'), L = sort(atlas.P.filter(p => p.m), p => ({z0:p.rbox.min.y*100, z1:p.rbox.max.y*100, r:p.r})).get('alaraaja').parts; return [...new Set(L.map(p => atlas.st(p)))].sort().join('');});
+  const legs = () => page.evaluate(async () => {const {sort} = await import('./alueet.js'), L = sort(atlas.P.filter(p => p.m), p => ({z0:p.rbox.min.y*100, z1:p.rbox.max.y*100, r:p.r})).get('alaraaja').parts.filter(p => p.s !== 'lymf'); return [...new Set(L.map(p => atlas.st(p)))].sort().join('');});
   await whole(); await name('Jalat'); await name('Polvi'); await does('Polvi', 'Vain tämä'); assert.equal(await legs(), '02'); assert.equal(await told('Jalat'), 'Näytä kokonaan');
   for (const want of ['2', '0', '2']) {await eye('Jalat'); assert.equal(await legs(), want, 'Vain tämä: Polvi, sitten Jalat-silmä');}
   await whole(); await name('Kaula'); await name('Kaula'); await does('Kaula', 'Korosta'); await eye('Reisi'); assert.equal(await legs(), '12');
@@ -148,7 +152,7 @@ try {
 
   /* the slider peels the body: each stop shows its own layers, one pull is one step of undo, and the slider follows what is chosen elsewhere */
   const stop = () => page.evaluate(() => [document.getElementById('kuoris').value, document.getElementById('kuorin').textContent].join()), to = (v, end = true) => page.locator('#kuoris').evaluate((e, [v, end]) => {e.value = v; e.dispatchEvent(new Event('input', {bubbles:true})); if (end) e.dispatchEvent(new Event('change', {bubbles:true}));}, [v, end]), on = () => page.evaluate(() => ['skin', 'fat', 'muscle', 'digest', 'bone'].map(s => Math.max(...atlas.P.filter(p => p.m && p.s === s && !atlas.hidden.has(p.k)).map(p => atlas.st(p)))).join(''));
-  assert.equal(await stop(), '3,Lihakset'); for (const [v, w] of [[0, '20222'], [1, '12222'], [3, '10222'], [4, '10122'], [5, '10022'], [7, '10002']]) {await to(v); assert.equal(await on(), w, 'kuori ' + v);} await to(3); for (const v of [4, 5, 6]) await to(v, false); await to(7); await side.nth(0).click(); await till(stop, '3,Lihakset', 'yksi veto on yksi kumottava muutos');
+  assert.equal(await stop(), '3,Lihakset'); for (const [v, w] of [[0, '20222'], [1, '12222'], [3, '10222'], [4, '10122'], [5, '10022'], [7, '10002']]) {await to(v); assert.equal(await on(), w, 'kuori ' + v);} await to(3); for (const v of [4, 5, 6]) await to(v, false); await to(7); await side.nth(0).click(); await till(stop, '3,Lihakset', 'yksi veto on yksi kumottava muutos'); await eye('Imusolmukkeet ja imutiet'); await to(5); await to(3); assert.ok(await page.evaluate(() => atlas.P.some(p => p.s === 'lymf' && atlas.st(p) === 2)), 'liuku jättää valitut imusolmukkeet'); assert.equal(await stop(), '3,Lihakset'); await eye('Imusolmukkeet ja imutiet');
   await eye('Lihakset'); await till(stop, '5,Elimet ja suonet', 'liuku seuraa luettelon silmiä'); await page.evaluate(() => atlas.setView('koko')); await page.evaluate(() => {atlas.choosePart(atlas.P.find(p => p.n === 'Sääriluu')); document.activeElement.blur();}); await page.keyboard.press('Control+i'); assert.equal(await page.locator('#kuori').isVisible(), false, 'liuku koskee vain koko kehoa'); await page.evaluate(() => atlas.setView('koko'));
 
   /* hiding by pressing: each part pressed goes at once, no card opens, and Esc ends it */
