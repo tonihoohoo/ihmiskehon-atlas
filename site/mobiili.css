@@ -12,6 +12,9 @@ body.puh #ala :is(#run,#bar,#ymp){position:static;transform:none;width:auto;min-
 .puh #tyo>button{flex:none;font-size:15px;padding:0 6px;min-width:44px;border-radius:14px;position:static;background:none;border:0;display:block}
 .puh #tyo>button[aria-pressed=true]:not(.vaihto){background:var(--ink);color:var(--kaan);font-weight:500}.puh #tyo>.vaihto{color:var(--dim)}.puh #tyo>.vaihto[aria-pressed=true]{color:var(--ink);background:color-mix(in srgb,var(--ink) 14%,transparent)}
 body.puh #tyo #menu{display:block!important}.puh .chips button{min-width:44px}.puh .tehty{font-size:14px}
+/* the arrow to the tools that did not fit; it lies over the row and takes no room of its own */
+.puh #tyo>#tyolisaa{position:sticky;right:-6px;width:44px;min-width:44px;margin-left:-44px;padding:0 0 3px;font-size:24px;border-radius:0;color:var(--ink);background:linear-gradient(90deg,transparent,var(--pinta) 45%)}.puh #tyo>#tyolisaa[hidden]{display:none}
+.puh #tyo.alusta{mask-image:linear-gradient(90deg,transparent,#000 28px)}
 .vaaka #tyo{justify-content:flex-start;gap:8px;min-height:46px;padding-block:1px}.vaaka #tyo>button{padding:0 12px}
 
 /* one tool at a time */

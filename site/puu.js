@@ -122,6 +122,12 @@ export function tree(A) {
     if (e.key === 'ArrowDown') go(all[i + 1]); else if (e.key === 'ArrowUp') go(all[i - 1] || q); else if (e.key === 'ArrowRight' && !g.g.leaf) open.has(g.g.id) ? go(all[i + 1]) : press(g.g); else if (e.key === 'ArrowLeft') !g.g.leaf && open.has(g.g.id) ? press(g.g) : go(o.parentElement.closest('.oksa')?.querySelector('.nimi')); else return; e.preventDefault();
   };
   addEventListener('keydown', e => {if (document.body.dataset.tab === 'rakenne' && !e.target.closest?.('input, textarea, dialog') && e.key === '/') {e.preventDefault(); q.focus(); q.select();}});
+  addEventListener('keydown', e => { // Ctrl+Z or Cmd+Z, with Shift (or Ctrl+Y) the other way; in a field of text the keys belong to the text
+    const k = e.key.toLowerCase(), z = k === 'z', y = k === 'y' && e.ctrlKey; if (!(e.ctrlKey || e.metaKey) || e.altKey || !z && !y || document.body.dataset.tab !== 'rakenne' || e.target.closest?.('input:not([type=range]), textarea, dialog')) return;
+    e.preventDefault(); if (y || e.shiftKey) step(forth, back); else step(back, forth);
+  });
+  let under = null; const point = r => {if (r === under) return; under = r; A.point(r ? r.g.parts : []);}; // the part of the row under the mouse lights up on the model
+  list.addEventListener('pointerover', e => {if (e.pointerType !== 'mouse') return; const o = e.target.closest('.oksa.lehti'); point(o && [...rows.values()].find(r => r.e === o && !r.g.ala) || null);}); list.addEventListener('pointerleave', () => point(null));
 
   /* a part pressed on the model is looked up in the tree */
   let last = null, lastAt = 0;
