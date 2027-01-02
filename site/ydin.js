@@ -51,7 +51,7 @@ vec4 knob(vec3 p){vec3 c=floor(p),b=vec3(0.);float d=9.;for(int i=0;i<27;i++){ve
 float mb(float w){return w<0.?w:w<1000.?mod(w,100.):mod(w,100.)-50.;}
 float span(vec4 s,float f){if(s.y<=s.x)return 1.;float e=max((s.y-s.x)*s.w,1e-5);return smoothstep(s.x,s.x+e,f)*(1.-smoothstep(s.y-e,s.y,f));}`;
 /* The eye by measures: its own frame (outwards, up, forwards, mm from the middle of the globe), edges of the lids for t from the inner corner 0 to the outer 1, front of the globe and cornea. The same curves shaped the lids of the skin. */
-/* Faces (ilmeet.js). tI: first two numbers for each part: 0 nothing, -1 moves with the jaw, -4 so does the tongue, -5 and -6 the upper and the lower teeth and gums, a little backwards (BACK), -2 and -3 turns with the left and the right eye, otherwise where its own points are told, and the number of its first point;
+/* Faces (ilmeet.js). tI: first two numbers for each part: 0 nothing, -1 moves with the jaw, -5 and -6 the upper and the lower teeth and gums, a little backwards (BACK), -2 and -3 turns with the left and the right eye, otherwise where its own points are told, and the number of its first point;
    then for each of those points the place of its way (mm) and of the change of its normal. uIlm: 1 when on and 2..3 with the skin, more when the lips are further apart, extra closing of the lids of the right and the left eye (-: wider), how much lower the tongue lies, mm; uLeu: how the jaw moves; uKat: turn of the left and the right eye, radians; uRyp: lines of the forehead, between the brows, beside the eyes, from the nose to the mouth */
 const LIDS = `uniform vec4 uIlm;float lidC(float x){return clamp(uLev.z+(x>0.?uIlm.z:uIlm.y),-.35,1.);}
 `, ILME = `uniform highp sampler2D tI;uniform vec4 uLeu[3],uKat;vec4 iT(int i){return texelFetch(tI,ivec2(i&511,i>>9),0);}
@@ -62,7 +62,7 @@ void ilme(inout vec3 p,inout vec3 n,vec3 q){
   int k=int(pid+.5);vec4 h=iT(k>>1);vec2 b=(k&1)==0?h.xy:h.zw;if(b.x==0.)return;
   if(b.x<-1.5&&b.x>-3.5){vec2 r=b.x>-2.5?uKat.xy:uKat.zw;vec3 C=b.x>-2.5?vec3(27.85,1527.6,157.8):vec3(-29.5,1527.4,157.5);vec2 c=cos(r),e=sin(r);mat3 m=mat3(c.x,0.,-e.x,0.,1.,0.,e.x,0.,c.x)*mat3(1.,0.,0.,0.,c.y,e.y,0.,-e.y,c.y);p=C+m*(p-C);n=m*n;return;}
   if(b.x<-4.5)p.z-=2.;if(b.x<-4.5&&b.x>-5.5)return;
-  if(b.x<0.){vec4 a=vec4(q,1.);if(b.x<-3.5&&b.x>-4.5){float t=uIlm.w*smoothstep(1452.,1474.,q.y);p.y-=t;p.z-=t*.5;} /* the tongue lies lower in an open mouth */p+=vec3(dot(uLeu[0],a),dot(uLeu[1],a),dot(uLeu[2],a));n=normalize(n+vec3(dot(uLeu[0].xyz,n),dot(uLeu[1].xyz,n),dot(uLeu[2].xyz,n)));return;}
+  if(b.x<0.){vec4 a=vec4(q,1.);p+=vec3(dot(uLeu[0],a),dot(uLeu[1],a),dot(uLeu[2],a));n=normalize(n+vec3(dot(uLeu[0].xyz,n),dot(uLeu[1].xyz,n),dot(uLeu[2].xyz,n)));return;}
   int j=gl_VertexID-int(b.y+.5)+int(b.x+.5),s=int(iT(j>>2)[j&3]+.5);
   #endif
   if(s>0){float e=length((q.xy-vec2(q.x>0.?28.:-28.,1531.))*vec2(1.,1.25)),u=uIlm.x<1.5||q.z<140.?1.:1.-max(lidC(q.x),0.)*(1.-smoothstep(15.,24.,e)); /* a shut eye: the lids meet where the blink puts them */
