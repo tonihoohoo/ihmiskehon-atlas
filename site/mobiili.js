@@ -9,8 +9,8 @@ export function mobile({$, button, html, nudge}) {
   const dock = html('div'), row = html('div'), chips = {}; dock.id = 'ala'; row.id = 'tyo'; row.setAttribute('role', 'toolbar'); row.setAttribute('aria-label', 'Työkalut');
   let tool = '', on = false, tab = '', aged = false;
   const choose = k => {tool = tool === k ? '' : k; sync();};
-  for (const [k, n] of [['nivel', 'Nivelet'], ['asento', 'Asennot'], ['notkeus', 'Liikkuvuus'], ['saadot', 'Säädöt'], ['osat', 'Lisää osia'], ['auki', 'Räjäytä'], ['halki', 'Leikkaa']]) {const b = chips[k] = button(n, () => choose(k)); b.dataset.k = k; row.append(b);}
-  const names = button('Nimet', () => $('lab').click(), 'vaihto'), soft = button('Sumennus', () => $('sum').click(), 'vaihto'); row.append(names, soft);
+  for (const [k, n] of [['kuori', 'Kuori'], ['nivel', 'Nivelet'], ['asento', 'Asennot'], ['notkeus', 'Liikkuvuus'], ['saadot', 'Säädöt'], ['osat', 'Lisää osia'], ['auki', 'Räjäytä'], ['halki', 'Leikkaa']]) {const b = chips[k] = button(n, () => choose(k)); b.dataset.k = k; row.append(b);}
+  const names = button('Nimet', () => $('lab').click(), 'vaihto'), soft = button('Sumennus', () => $('sum').click(), 'vaihto'); const off = button('Piilota', () => $('pois').click(), 'vaihto pois'); row.append(off, names, soft);
   /* more tools than fit: an arrow at the edge tells it, and brings the rest */
   const rest = button('›', () => row.scrollBy({left:row.clientWidth*.7, behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'})), edge = () => {rest.hidden = true; const d = row.scrollWidth - row.clientWidth - row.scrollLeft; rest.hidden = !(d > 6); row.classList.toggle('alusta', row.scrollLeft > 6);}; rest.id = 'tyolisaa'; rest.tabIndex = -1; rest.setAttribute('aria-hidden', true); row.append(rest); row.addEventListener('scroll', edge, {passive:true}); new ResizeObserver(edge).observe(row);
   /* only the model on the screen, and one button back */
@@ -19,7 +19,7 @@ export function mobile({$, button, html, nudge}) {
   $('jaa').innerHTML = svg('jaa') + '<span class="nimi">Jaa</span>';
   /* the search opens over the tabs */
   const find = v => {body.classList.toggle('haku', v); seek.setAttribute('aria-expanded', v); seek.setAttribute('aria-label', v ? 'Sulje haku' : 'Etsi'); seek.innerHTML = svg(v ? 'kiinni' : 'haku'); if (v) $('q').focus(); else {$('hits').hidden = true; $('q').value = '';}}, seek = button('', () => find(!body.classList.contains('haku'))); seek.id = 'hakun'; find(false); document.querySelector('header').append(seek);
-  const LEAD = ['info', 'note', 'run', 'bar', 'ymp'], home = new Map();
+  const LEAD = ['info', 'note', 'run', 'kuori', 'bar', 'ymp'], home = new Map();
   function seat() { // to the dock on a phone, back to their own places elsewhere
     const v = upright.matches || side.matches; body.classList.toggle('pysty', upright.matches); body.classList.toggle('vaaka', side.matches); if (v === on) return sync(); on = v; body.classList.toggle('puh', v); full.hidden = !v; body.classList.remove('vain'); find(false);
     if (v) {for (const i of [...LEAD, 'menu']) {const m = document.createComment(i); home.set(i, m); $(i).before(m);} body.append(dock); for (const i of LEAD) dock.append($(i)); dock.append(row); row.prepend($('menu')); size.observe(dock);}
@@ -32,13 +32,13 @@ export function mobile({$, button, html, nudge}) {
   function sync() {
     if (!on) return; if (!body.classList.contains('sheet') && body.classList.contains('koko')) tall(false); const t = body.dataset.tab; if (t !== tab) {tab = t; tool = '';}
     const P = pose(), L = shows('run') ? ['spdl', 'ratel', 'agel', 'kgl', 'sevl'].filter(shows) : [], age = L.includes('agel'); if (age && !aged) tool = 'saadot'; aged = age;
-    const there = {nivel:P, asento:P, notkeus:P, saadot:L.length, osat:shows('ymp') && !$('ymp').classList.contains('paljas'), auki:true, halki:true}; if (tool && !there[tool]) tool = '';
+    const there = {kuori:t === 'rakenne' && shows('kuori'), nivel:P, asento:P, notkeus:P, saadot:L.length, osat:shows('ymp') && !$('ymp').classList.contains('paljas'), auki:true, halki:true}; if (tool && !there[tool]) tool = '';
     chips.saadot.textContent = L.length === 1 && !body.classList.contains('pyoraily') ? {spdl:'Nopeus', ratel:$('raten').textContent, agel:'Ikä', kgl:'Paino', sevl:'Vaikeus'}[L[0]] : 'Säädöt';
-    for (const k in chips) {chips[k].hidden = !there[k]; chips[k].setAttribute('aria-pressed', tool === k);} names.setAttribute('aria-pressed', $('lab').getAttribute('aria-pressed')); soft.hidden = $('sum').hidden; soft.setAttribute('aria-pressed', $('sum').getAttribute('aria-pressed')); dock.dataset.tool = tool; edge();
+    for (const k in chips) {chips[k].hidden = !there[k]; chips[k].setAttribute('aria-pressed', tool === k);} names.setAttribute('aria-pressed', $('lab').getAttribute('aria-pressed')); off.hidden = t !== 'rakenne'; off.setAttribute('aria-pressed', $('pois').getAttribute('aria-pressed')); soft.hidden = $('sum').hidden; soft.setAttribute('aria-pressed', $('sum').getAttribute('aria-pressed')); dock.dataset.tool = tool; edge();
     for (const i of ['info', 'note']) if (!$(i).classList.contains('tall')) $(i).scrollTop = 0;
   }
   let was = 0; const size = new ResizeObserver(() => {const h = body.classList.contains('vain') ? 0 : dock.offsetHeight; if (!h || h === was) return; was = h; body.style.setProperty('--ala', h + 'px'); nudge();});
-  const eye = new MutationObserver(sync), see = {attributes:true, attributeFilter:['hidden', 'class', 'data-tab', 'aria-pressed']}; for (const i of ['info', 'note', 'run', 'ymp', 'lab', 'sum', 'spdl', 'ratel', 'agel', 'kgl', 'sevl']) eye.observe($(i), see); eye.observe(body, see);
+  const eye = new MutationObserver(sync), see = {attributes:true, attributeFilter:['hidden', 'class', 'data-tab', 'aria-pressed']}; for (const i of ['info', 'note', 'run', 'ymp', 'lab', 'sum', 'pois', 'kuori', 'spdl', 'ratel', 'agel', 'kgl', 'sevl']) eye.observe($(i), see); eye.observe(body, see);
   new MutationObserver(() => {if ($('hits').hidden && !$('q').value && document.activeElement !== $('q') && body.classList.contains('haku')) find(false);}).observe($('hits'), {attributes:true, attributeFilter:['hidden']}); // something was picked
   addEventListener('pointerdown', e => {if (body.classList.contains('haku') && !e.target.closest('header')) find(false);}, true);
   addEventListener('hashchange', () => {if (body.classList.contains('vain')) only(false);});

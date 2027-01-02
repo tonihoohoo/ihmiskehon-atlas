@@ -139,14 +139,17 @@ export function tree(A) {
 
   /* ---------- undo: every change of what is on show, whoever made it ---------- */
   const back = [], forth = []; let now = null;
-  const undo = words('', () => step(back, forth)), redo = words('', () => step(forth, back)), whole = words('Koko keho', () => A.whole());
-  undo.innerHTML = UNDO; redo.innerHTML = UNDO; redo.className = 'uudelleen'; for (const [b, t] of [[undo, 'Kumoa'], [redo, 'Tee uudelleen']]) {b.title = t; b.setAttribute('aria-label', t);} foot.append(undo, redo, whole);
-  function note() {const s = A.snap(); if (now && s.key === now.key) {now = s; return;} if (now) {back.push(now); if (back.length > 40) back.shift(); forth.length = 0;} now = s;}
+  const pairs = [], pair = () => { // the same two buttons under the list and beside the model
+    const o = [words('', () => step(back, forth)), words('', () => step(forth, back))]; o.forEach((b, i) => {b.innerHTML = UNDO; b.title = ['Kumoa', 'Tee uudelleen'][i]; b.setAttribute('aria-label', b.title);}); o[1].className = 'uudelleen'; pairs.push(o); return o;
+  }, whole = words('Koko keho', () => A.whole());
+  foot.append(...pair(), whole);
+  let held = false; // a slider on its way is one change
+  function note() {if (held) return; const s = A.snap(); if (now && s.key === now.key) {now = s; return;} if (now) {back.push(now); if (back.length > 40) back.shift(); forth.length = 0;} now = s;}
   function step(a, b) {if (!a.length) return; b.push(now); now = a.pop(); A.back(now); sync();}
   function sync() {
-    if (document.body.dataset.tab !== 'rakenne') return; if (typing) return; note(); undo.disabled = !back.length; redo.disabled = !forth.length; for (const r of rows.values()) paint(r);
+    if (document.body.dataset.tab !== 'rakenne') return; if (typing) return; note(); for (const [u, r] of pairs) {u.disabled = !back.length; r.disabled = !forth.length;} for (const r of rows.values()) paint(r);
     if (A.sel() !== last || A.spot() !== lastAt) {last = A.sel(); lastAt = A.spot(); if (last) reveal(last);}
   }
   box.append(top, list, foot); root.prepend(box); draw(); note(); sync();
-  return {sync, undo:() => step(back, forth), can:() => back.length > 0, focus() {q.focus();}, hidden() {show = 'off'; q.value = ''; draw();}, foot};
+  return {sync, hold(v) {held = v; if (!v) sync();}, pair, can:() => back.length + forth.length > 0, focus() {q.focus();}, hidden() {show = 'off'; q.value = ''; draw();}, foot};
 }
