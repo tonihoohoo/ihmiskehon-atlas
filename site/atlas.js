@@ -571,7 +571,7 @@ function select(p, quiet) {
   const had = !!sel; sel = p; if (esiin && p !== esiin) {esiin = null; apply();} if (!p) joint = false; info(); if (p) $('say').textContent = p.lab; if (!quiet) {ui(); if (had !== !!p && innerWidth <= 1250) nudge();} wake();
 }
 /* in a movement the bar for spreading and cutting waits behind a button, unless it is in use; closing it puts the body back whole */
-function tools(on) {document.body.classList.toggle('palkki', on); $('tyon').setAttribute('aria-expanded', on); nudge();}
+function tools(on) {if (document.body.classList.contains('palkki') === on) return; document.body.classList.toggle('palkki', on); $('tyon').setAttribute('aria-expanded', on); nudge();}
 $('tyon').onclick = () => {const on = !document.body.classList.contains('palkki'); if (!on) {if (ex) setEx(0); setPlane(null);} tools(on);};
 function setEx(v) {ex = +v; if (ex && !document.body.classList.contains('palkki')) tools(true); if (ex && stale) layout(); $('ex').value = ex; $('ex').style.setProperty('--p', ex*100 + '%'); wake(1);}
 /* what was on the screen before a part was taken apart from it, so that the way back leads there and not to the bare part or the whole body */
