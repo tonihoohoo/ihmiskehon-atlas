@@ -26,4 +26,4 @@ for q in filter(None,(sys.argv[6] if len(sys.argv)>6 else '').split(';')):
     a,b=q.split('>');d,w=b.split(':');c=float(a.split(',')[2]);D+=np.exp(-((Z-c)/float(w))**2)[:,None]*np.array([float(t) for t in d.split(',')])*f[:,None]
 X=V.copy()
 for k in(0,1):X[:,k]+=np.interp(V[:,2],Z,D[:,k],left=0,right=0)
-print('siirto',np.linalg.norm(D,axis=1).max().round(1));PY.save(out,i,X,F);p=f'{out}/{i}.json';j=json.load(open(p));j['virhe']=[0,.4];json.dump(j,open(p,'w'))
+print('siirto',np.linalg.norm(D,axis=1).max().round(1));PY.save(out,i,X,F);p=f'{out}/{i}.json';j=json.load(open(p));j['virhe']=[0,.4];j['W']=PY.weights(i,V).ravel().tolist();json.dump(j,open(p,'w'))
