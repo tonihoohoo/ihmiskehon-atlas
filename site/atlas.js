@@ -71,7 +71,7 @@ const SYS = [ // panel rows
   {k:'ruo',n:'Ruoansulatus',c:'#cf7d62',s:['digest']},
   {k:'vir',n:'Virtsa- ja sukuelimet',c:'#a86a86',s:['uro']},
   {k:'umr',n:'Rauhaset ja perna',c:'#dba04f',s:['endo']},
-  {k:'imu',n:'Imusolmukkeet ja imutiet',c:'#a9c46c',s:['lymf']},
+  {k:'imu',n:'Imusolmukkeet ja imutiet',c:'#a9c46c',s:['lymf'],off:1}, // the nodes would float round the muscles, because the fat they lie in is hidden too
 ];
 if (nainen.on) nainen.layers(SYS, LOOK, SURFS); else {SYS.push({k:'ira',n:'Ihonalainen rasva',c:'#e3c07c',s:['fat'],off:1}); LOOK.fat = {a:'#e6c887', b:'#d3ab66', r:.5, cc:.3, kind:2}; SURFS.fat = [3,.3,.8];} // last in the list, so that old shared links keep their layers
 const ASKED = new Set(['syd', 'las', 'her', 'imu']); // layers that a movement leaves out until they are asked for
@@ -562,6 +562,7 @@ function setView(k, quiet, side = 'L') {
   const limb = !zone && /^kasi$|^kasisiteet$|^jalkatera$|^jalkasiteet$/.test(k); if (limb || k === 'kasi') for (const p of P) if (p.id.startsWith('kasi_jannekalvo')) faint.add(p.k); if (limb) for (const p of P) if (p.m && f(p) && p.rbox.max.y - p.rbox.min.y > (k[0] === 'j' ? 3 : 1.9)) faint.add(p.k); // what reaches far up the limb is only an outline
   if (k === 'hammas') for (const p of P) if (p.en === 'mandible') faint.add(p.k);
   if (k === 'korva') for (const p of P) if (auricle(p)) {if (earMode === 1) faint.add(p.k); else if (!earMode) hidden.add(p.k);} // whole, as an outline round the small parts, or off
+  if (zone) for (const p of P) if (p.s === 'lymf' && scope.has(p.k)) hidden.add(p.k); // as in the whole body: they come from the list
   if (k === 'paa') for (const p of P) if (auricle(p)) hidden.add(p.k); // the skin is off, so the ear is its cartilage; the auricle comes back from the list
   $('korva').hidden = k !== 'korva';
   if (!quiet) hint(); if (plane) $('cutpos').value = .5; setEx(k === 'hammas' ? .7 : f ? 0 : ex > .02 && !quiet ? 0 : ex); apply(); const near = zone && (k !== 'korva' || earMode > 1) ? of(zone.parts.filter(p => !zone.long.has(p))) : limb ? live().filter(p => p.s === 'bone') : nainen.on ? nainen.near(k, live()) : k === 'korva' && earMode < 2 ? [...live(), ...earMode ? P.filter(p => p.m && p.e === 'L' && auricle(p)) : []].filter(p => /cochlea|semicirc|malleus|incus|stapes|tympanic/.test(p.en) || auricle(p)) /* an outline is not among the live ones, but it must fit in the picture */ : k === 'hammas' ? live().filter(p => p.ham !== undefined) : k === 'polvi' ? live().filter(p => /patella/.test(p.en) || p.s === 'lig' && p.rbox.max.y - p.rbox.min.y < 1.5) : []; frame(near.length ? near : nainen.on && !f ? P.filter(p => p.m && st(p)) : live(), plane ? CUTDIR[plane] : k === 'korva' && earMode < 2 ? [.18,.22,1] : zone ? zone.puoli && limbSide === 'R' ? [-zone.suunta[0], zone.suunta[1], zone.suunta[2]] : zone.suunta : DIR[k] || DIR.koko); F?.kuvaView?.(k);
@@ -691,12 +692,13 @@ const partsTree = () => tree({$, html, button, SYS, VIEWS, P:() => P, st, shown:
   back(o) {const moved = o.scope !== scope && (view !== o.view || !o.scope !== !scope); fur = o.fur; view = o.view; scope = o.scope; joint = false; hidden = new Set(o.hidden); faint = new Set(o.faint); Object.assign(mode, o.mode); hideAreas(...o.areas); SYS.forEach(y => {dis[y.k].value = 0;}); if (sel && !st(sel)) select(null, 1); apply(); if (moved) frame(live(), null, 1);}
 });
 let browser = null;
+const unasked = () => scope && ZONE.has(view) && !nainen.on ? P.filter(p => p.s === 'lymf' && scope.has(p.k) && hidden.has(p.k)).map(p => p.k) : []; // the nodes that a view of an area leaves out: nobody hid them
 function ui() {
   browser?.sync();
   nearSeat();
   [...$('views').children].forEach(b => {const on = b.dataset.k === view; b.setAttribute('aria-pressed', on); if (on && chip !== view && $('views').clientWidth) {chip = view; $('views').scrollLeft = b.offsetLeft - ($('views').clientWidth - b.offsetWidth)/2;}});
   SYS.forEach(y => {const L = scope && P.filter(p => p.m && rowOf(p) === y && scope.has(p.k)), v = scope ? Math.max(0, ...L.map(st)) : mode[y.k]; y.b.forEach((b, i) => {b.setAttribute('aria-pressed', v === 2 - i); b.disabled = scope && !L.length;});}); {const s = P.find(p => p.en === 'skin'), on = !bald() && skinOn(); furB.forEach((b, i) => {b.setAttribute('aria-pressed', on === !i); b.disabled = !!scope && !(s && scope.has(s.k));});}
-  if ($('ihokoko')) $('ihokoko').hidden = !!scope || !patches.some; $('unhide').hidden = !hidden.size; $('unhide').textContent = `Näytä piilotetut (${hidden.size})`; putAway(); peelAt();
+  if ($('ihokoko')) $('ihokoko').hidden = !!scope || !patches.some; {const n = hidden.size - unasked().length; $('unhide').hidden = !n; $('unhide').textContent = `Näytä piilotetut (${n})`;} putAway(); peelAt();
 }
 /* parts taken away one by one: the last one comes back with one press, any other from the list */
 const gone = html('div'), goneL = html('div'), goneR = html('div'); gone.id = 'piilot'; gone.hidden = goneL.hidden = true; goneL.className = 'lista'; goneR.className = 'rivi'; gone.append(goneL, goneR); document.body.append(gone);
@@ -779,17 +781,17 @@ addEventListener('pointerdown', e => {if (!e.target.closest('.find')) $('hits').
 { // on a computer the left panel folds away to give the body more room
   const b = button('', () => fold(!document.body.classList.contains('kapea'))), fold = v => {document.body.classList.toggle('kapea', v); b.textContent = v ? '›' : '‹'; b.title = v ? 'Näytä paneeli' : 'Piilota paneeli'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', !v); store.set('atlas-paneeli', v ? '1' : ''); nudge();}; b.id = 'sivuun'; b.setAttribute('aria-controls', 'layers'); document.body.append(b); fold(!!store.get('atlas-paneeli'));
 }
-$('menu').onclick = () => {if (F?.tab !== 'rakenne') select(null); sheet(true);}; $('sheetx').onclick = () => sheet(false); $('unhide').onclick = () => {show(); apply();};
-/* one slider peels the whole body, from the skin to the bones. Between two layers the outer one is pale. The third stop is the view the page opens with. */
-const INNER = ['sid', 'luu', 'rus', 'syd', 'las', 'her', 'ais', 'hen', 'ruo', 'vir', 'umr', 'imu'], BONES = ['luu', 'rus'];
+$('menu').onclick = () => {if (F?.tab !== 'rakenne') select(null); sheet(true);}; $('sheetx').onclick = () => sheet(false); $('unhide').onclick = () => {const L = unasked(); show(); for (const k of L) hidden.add(k); apply();};
+/* one slider peels the whole body, from the skin to the bones. Between two layers the outer one is pale. The third stop is the view the page opens with. The lymph nodes are in no stop: they stay as they were chosen. */
+const INNER = ['sid', 'luu', 'rus', 'syd', 'las', 'her', 'ais', 'hen', 'ruo', 'vir', 'umr'], BONES = ['luu', 'rus'];
 const PEEL = [['Iho', 2, 0, 2, 2], ['Rasva', 1, 2, 2, 2], ['Rasva haaleana', 1, 1, 2, 2], ['Lihakset', 1, 0, 2, 2], ['Lihakset haaleina', 1, 0, 1, 2], ['Elimet ja suonet', 1, 0, 0, 2], ['Elimet haaleina', 1, 0, 0, 1], ['Luut', 1, 0, 0, 0]].map(([n, iho, ira, lih, sis]) => ({n, m:{iho, ira, lih, ...Object.fromEntries(INNER.map(k => [k, BONES.includes(k) ? 2 : sis]))}}));
 const levels = () => {const o = {}; for (const p of P) if (p.m) {const k = rowOf(p).k; o[k] = Math.max(o[k] || 0, own(p));} if (shed) o.iho = mode.iho; return o;}; // what each layer shows at most: a layer can also be taken off part by part
 function peelTo(i) {
-  const o = PEEL[i], now = levels(); for (const p of P) {const k = rowOf(p).k; if (mode[k] && now[k] < mode[k]) {hidden.delete(p.k); faint.delete(p.k);}} // a layer that was hidden as a whole comes back, single parts stay hidden
-  for (const p of P) if (rides(p) || p.s === 'fat') hidden.delete(p.k); hideAreas(0); for (const y of SYS) {mode[y.k] = o.m[y.k] ?? 2; dis[y.k].value = 0;} if (i === 0) {fur = true; if (shed) setEx(0);} if (sel && !st(sel)) select(null, 1); apply();
+  const o = PEEL[i], now = levels(); for (const p of P) {const k = rowOf(p).k; if (k in o.m && mode[k] && now[k] < mode[k]) {hidden.delete(p.k); faint.delete(p.k);}} // a layer that was hidden as a whole comes back, single parts stay hidden
+  for (const p of P) if (rides(p) || p.s === 'fat') hidden.delete(p.k); hideAreas(0); for (const y of SYS) {mode[y.k] = o.m[y.k] ?? mode[y.k]; dis[y.k].value = 0;} if (i === 0) {fur = true; if (shed) setEx(0);} if (sel && !st(sel)) select(null, 1); apply();
 }
 function peelAt() { // where the slider stands follows what is on show, however it was chosen
-  const e = $('kuori'); e.hidden = !!scope || nainen.on; if (e.hidden) return; const now = levels(), i = patches.some ? -1 : PEEL.findIndex(o => SYS.every(y => now[y.k] === o.m[y.k])), s = $('kuoris'); if (i >= 0) s.value = i; const n = i < 0 ? 'Oma valinta' : PEEL[i].n; s.style.setProperty('--p', s.value/(PEEL.length - 1)*100 + '%'); s.setAttribute('aria-valuetext', n); $('kuorin').textContent = n;
+  const e = $('kuori'); e.hidden = !!scope || nainen.on; if (e.hidden) return; const now = levels(), i = patches.some ? -1 : PEEL.findIndex(o => SYS.every(y => !(y.k in o.m) || now[y.k] === o.m[y.k])), s = $('kuoris'); if (i >= 0) s.value = i; const n = i < 0 ? 'Oma valinta' : PEEL[i].n; s.style.setProperty('--p', s.value/(PEEL.length - 1)*100 + '%'); s.setAttribute('aria-valuetext', n); $('kuorin').textContent = n;
 }
 $('kuoris').oninput = e => {browser?.hold(true); peelTo(+e.target.value);}; $('kuoris').onchange = () => {browser?.hold(false); putAway();};
 $('reset').onclick = () => {fur = true; setPlane(null); setEx(0); setView('koko');};
