@@ -1,0 +1,84 @@
+// The tongue of a face that makes expressions (ilmeet.js): a body that stretches, bends and rolls. The tongue of the model is too sparse a mesh to bend, so this one is drawn in its place, with the same place and measures.
+// The shape and the movements are general knowledge of anatomy, not measured. Lengths in mm, axes of the view: height y, forwards z.
+import * as T from 'three';
+
+const {min, max, abs, sin, cos, sqrt, PI, exp} = Math, ss = (a, b, x) => {const t = min(1, max(0, (x - a)/(b - a))); return t*t*(3 - 2*t);}, mix = (a, b, t) => a + (b - a)*t;
+/* slices of the tongue of the model at rest: place from back to front, half of the width, height of the back, of the underside and of the edge */
+const REST = [[120, 12.5, 1463, 1441, 1453], [127, 16.6, 1470, 1442, 1455], [133, 18.4, 1475, 1446, 1459], [139, 18.7, 1477.6, 1448, 1461.5], [145, 18.1, 1477.9, 1446.5, 1463.5], [151, 17.1, 1477.4, 1445, 1465], [157, 16.4, 1476.8, 1446.5, 1465.5], [163, 15.5, 1475.3, 1455, 1465.6], [169, 15.5, 1473.2, 1460.5, 1466.2], [176.4, 15.5, 1471.4, 1464, 1467]];
+const M = 84, N = 64, TIP = 176.4, LIP = 196, LONG = 50; // slices, points round a slice, the tip at rest, where the tongue comes free of the lips, how much it stretches
+function slice(z) {let i = 1; while (i < REST.length - 1 && z > REST[i][0]) i++; const a = REST[i-1], b = REST[i], t = (z - a[0])/(b[0] - a[0]), A = REST[max(0, i-2)], B = REST[min(REST.length-1, i+1)]; return [1, 2, 3, 4].map(k => {const d = b[0] - a[0], m = (b[k] - A[k])/(b[0] - A[0])*d, n = (B[k] - a[k])/(B[0] - a[0])*d, q = t*t, c = q*t; return a[k]*(2*c - 3*q + 1) + m*(c - 2*q + t) + b[k]*(3*q - 2*c) + n*(c - q);});}
+/* slices close to each other at the round tip */
+export const SLICES = Array.from({length:M}, (_, i) => {const t = i/(M-1), z = t < .72 ? 120 + 46*t/.72 : 166 + (TIP - 166)*sin((t - .72)/.28*PI/2), [w, top, low, edge] = slice(z), r = z > 163 ? sqrt(max(0, 1 - ((z - 163)/(TIP - 163))**2)) : 1, h = r**.8; return {z, w:w*r, up:(top - edge)*h, down:(edge - low)*h, edge};});
+const ROUND = Array.from({length:N}, (_, j) => {const a = 2*PI*j/N, u = cos(a); return {u, v:sin(a)};}); // v > 0: the back of the tongue
+/* S: out 0..1, up and side -1..1, roll 0..1 (edges up), curl -1..1 (tip); drop: how much lower it lies in an open mouth. Writes the points, still fixed to the jaw */
+export function pose(S, Y, drop = 0) {
+  const p = S.out, on = ss(0, .5, p), inn = 1 - on, free = S.up || S.side || S.curl; let x = 0, y = 0, z = 0, pitch = 0, yaw = 0, zb = 0, yb = 0, s = 0; const len = [0]; for (let i = 1; i < M; i++) {const a = SLICES[i].z; len.push(len[i-1] + (a - SLICES[i-1].z)*(1 + p*LONG/38*ss(120, 132, a)*(1 - ss(158, 170, a))));}
+  const path = (e, z) => mix(e, 1473.4 - 1.2*ss(176, 190, z), on*ss(135, 172, z)); for (let i = 0; i < M; i++) {
+    const q = SLICES[i], ds = i ? len[i] - len[i-1] : 0, z1 = i ? zb + ds : q.z, y1 = path(q.edge, z1), rest = len[M-1] - len[i];
+    if (!i) {z = z1; y = y1;} else {
+      const f = max(ss(LIP - 5, LIP + 3, zb), inn*ss(148, 158, q.z)*.62), tip = ss(30, 20, rest); pitch += ds*(f*(S.up > 0 ? S.up*.056 : S.up*.046) - .008*p*ss(LIP, LIP + 8, zb)*(1 - max(0, S.up)) + S.curl*.155*tip*max(f, inn*.5)); yaw += ds*f*S.side*.036*(1 + .3*inn);
+      const dy = y1 - yb, fw = ds*cos(pitch) - dy*sin(pitch); y += ds*sin(pitch) + dy*cos(pitch); z += fw*cos(yaw); x += fw*sin(yaw);}
+    zb = z1; yb = y1; const k = on*ss(150, 182, zb), roll = S.roll*max(ss(164, 192, zb)*on, inn*.55*ss(148, 162, q.z)), thin = 1 - .30*roll, far = ss(6, 34, rest), nose = sqrt(max(0, 1 - (1 - min(1, rest/(30 - 15*S.roll)))**2.3)), thick = max(0, 1 - (1 - min(1, rest/15))**2.2)**.5,
+      up = mix(q.up, (3.5 + 1.5*far)*thick, k)*thin, low = mix(q.down, min(mix(q.down, 9, k), max(3.5 + 1.1*far, yb - 1446 - 22.6*ss(156, 178, zb)))*mix(1, thick, k), on)*thin, w = mix(q.w, 17.4*nose*(1 + .018*sin(rest*.31 + 1)), k)*(1 + .05*k*(1 - roll)), cp = cos(pitch), sp = sin(pitch), cw = cos(yaw), sw = sin(yaw), d = drop*ss(1452, 1474, q.edge + 4)*inn;
+    for (let j = 0; j < N; j++) {const {u, v} = ROUND[j], b = v > 0 ? v**.86 : -((-v)**.9), a = u*w*(1 + k*.016*sin(rest*.47 + 2*u)); let lx = a, h = b > 0 ? b*up - (.75*exp(-((a/1.9)**2)) + k*.55*exp(-((a/6)**2)))*ss(0, .5, b)*ss(126, 138, q.z)*(1 - ss(163, 172, q.z)) : b*low; if (roll > .001) {const r = 6.1/roll, t = a/r; lx = (r - h)*sin(t); h = r - (r - h)*cos(t);}
+      const o = (i*N + j)*3; Y[o] = x - .6 + lx*cw - h*sp*sw; Y[o+1] = y + h*cp - d; Y[o+2] = z - lx*sw - h*sp*cw - d*.5;}}
+  return Y;
+}
+/* the lips as they lie now: for every mm from side to side the top of the lower one, the underside of the upper one and how far forwards they are; corners: where they meet. R: {x0, low, high, z, left, right} */
+const A = 32; export function lips(Y, lower, upper, rim) {
+  const n = 2*A + 1, low = new Float32Array(n).fill(-1e9), high = new Float32Array(n).fill(1e9), z = new Float32Array(n), blur = a => {const b = a.slice(); for (let i = 0; i < n; i++) {let t = 0, k = 0; for (let j = -2; j <= 2; j++) {const v = b[i+j]; if (v !== undefined && abs(v) < 1e8) {t += v; k++;}} if (k) a[i] = t/k;}};
+  for (const v of lower) {const i = Math.round(Y[v*3]) + A; if (i >= 0 && i < n && Y[v*3+1] > low[i]) {low[i] = Y[v*3+1]; z[i] = Y[v*3+2];}} for (const v of upper) {const i = Math.round(Y[v*3]) + A; if (i >= 0 && i < n) high[i] = min(high[i], Y[v*3+1]);}
+  for (let i = 1; i < n; i++) if (low[i] < -1e8) {low[i] = low[i-1]; z[i] = z[i-1];} for (let i = n - 2; i >= 0; i--) if (low[i] < -1e8) {low[i] = low[i+1]; z[i] = z[i+1];} blur(low); blur(high); blur(z);
+  let left = -1e9, right = 1e9; for (const v of rim) {left = max(left, Y[v*3]); right = min(right, Y[v*3]);} return {low, high, z, left, right};
+}
+/* the tongue lies on the lower lip and its edges give way to the lips, as soft as they are */
+const H = N/2 + 1, lift = new Float32Array(M*H), press = new Float32Array(M*H), soft = new Float32Array(M*H);
+const smooth = (a, times) => {for (let k = 0; k < times; k++) {for (let i = 0; i < M; i++) for (let j = 0; j < H; j++) {const o = i*H + j; soft[o] = (2*a[o] + a[max(0, i-1)*H+j] + a[min(M-1, i+1)*H+j] + a[i*H+max(0, j-1)] + a[i*H+min(H-1, j+1)])/6;} a.set(soft);}};
+export function rest(Y, R) {
+  const get = (a, x) => {const t = min(2*A - .001, max(0, x + A)), i = t|0; return mix(a[i], a[i+1], t - i);}, top = (i, j) => (i*N + j)*3, under = (i, j) => (i*N + (N - j)%N)*3, near = (x, z) => {const zl = get(R.z, x); return ss(zl - 16, zl - 4, z)*(1 - ss(zl + 2, zl + 13, z));}; lift.fill(0); press.fill(0);
+  for (let i = 1; i < M; i++) {const z = Y[i*N*3+2], g = ss(160, 176, z)*(1 - ss(197, 212, z)); for (let j = 0; j < N; j++) {const o = top(i, j), x = Y[o], lim = (x > 0 ? R.left : -R.right) - 3.5, a = abs(x)/lim; if (g && a > .6) Y[o] = mix(x, Math.sign(x)*lim*(.6 + .4*(1 - exp(-(a - .6)/.4))), g);}
+    for (let j = 0; j < H; j++) {const b = under(i, j), g = near(Y[b], Y[b+2]); if (g) lift[i*H+j] = max(0, get(R.low, Y[b]) + .7 - Y[b+1])*g;}}
+  smooth(lift, 8); for (let i = 1; i < M; i++) for (let j = 0; j < H; j++) {const t = top(i, j), b = under(i, j), up = lift[i*H+j]; Y[t+1] += up; if (b !== t) Y[b+1] += up; const g = near(Y[t], Y[t+2]); if (g) press[i*H+j] = max(0, Y[t+1] - get(R.high, Y[t]) + .6)*g;}
+  smooth(press, 5); for (let i = 1; i < M; i++) for (let j = 0; j < H; j++) {const t = top(i, j), b = under(i, j), d = press[i*H+j]; const h = Y[t+1] - Y[b+1]; if (d && b !== t && h > .3) Y[t+1] -= min(d*h/(h + d*.4), .8*h);}
+}
+const LOOK = `
+float kh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float kn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(kh(i),kh(i+vec2(1.,0.)),f.x),mix(kh(i+vec2(0.,1.)),kh(i+1.),f.x),f.y);}
+float kf(vec2 p){return .55*kn(p)+.3*kn(p*2.1+7.)+.15*kn(p*4.3+3.);}
+vec2 kc(vec2 p){vec2 g=floor(p);float a=9.,h=0.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){vec2 c=g+vec2(i,j);float k=kh(c+5.);vec2 o=c+.2+.6*vec2(k,kh(c+19.));float d=length(p-o);if(d<a){a=d;h=k;}}return vec2(a,h);}
+float kline(float d,float w){return exp(-d*d/(w*w));}
+`;
+/* the way along the surface from the middle to the edge, so that the pattern does not stretch there */
+const round = (w, u) => {let t = 0; const e = Math.acos(min(1, abs(u))); for (let a = PI/2, k = 0; k < 24; k++) {const m = a - (a - e)*(k + .5)/24; t += Math.hypot(w*sin(m), 4.5*min(1, w/8)*cos(m))*(PI/2 - e)/24;} return t;};
+export function makeTongue(scene, U) {
+  const Y = new Float32Array(M*N*3), at = new Float32Array(M*N*3), ix = [], g = new T.BufferGeometry(); let along = 0;
+  SLICES.forEach((q, i) => {if (i) {const d = q.z - SLICES[i-1].z; along += Math.hypot(d*(1 + .5*LONG/38*ss(120, 132, q.z)*(1 - ss(158, 170, q.z))), q.up - SLICES[i-1].up, .5*(q.w - SLICES[i-1].w));} ROUND.forEach(({u, v}, j) => {at.set([Math.sign(u)*round(q.w, u), along, v], (i*N + j)*3); if (i < M - 1) {const a = i*N + j, b = i*N + (j+1)%N; ix.push(a, b, a + N, b, b + N, a + N);}});});
+  g.setAttribute('position', new T.BufferAttribute(new Float32Array(M*N*3), 3)); g.setAttribute('paikka', new T.BufferAttribute(at, 3)); g.setIndex(ix);
+  const m = new T.MeshPhysicalMaterial({color:0xffffff, roughness:.42, specularIntensity:.40, envMapIntensity:.42, shadowSide:T.BackSide}), END = along.toFixed(1), rolled = {value:0};
+  m.onBeforeCompile = o => {o.uniforms.uIlm = U.uIlm; o.uniforms.uRulla = rolled; o.vertexShader = o.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 paikka;varying vec3 vPaikka,vMaa;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPaikka=paikka;vMaa=(modelMatrix*vec4(position,1.)).xyz*100.;');
+    o.fragmentShader = o.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPaikka,vMaa;uniform vec4 uIlm;uniform float uRulla;' + LOOK).replace('#include <color_fragment>', `
+      vec2 kp=vPaikka.xy;float top=smoothstep(-.22,.20,vPaikka.z),ax=abs(kp.x),fr=${END}-kp.y,px=length(fwidth(kp)),nr=smoothstep(.45,.10,px),bump=0.,wet=0.;
+      float big=kf(kp*.13+4.),mid=kf(kp*.55+9.);
+      vec3 back=mix(vec3(.50,.150,.135),vec3(.64,.255,.225),big),under=mix(vec3(.50,.110,.105),vec3(.62,.190,.170),kf(kp*.22));
+      { // the back: velvet of thread-like papillae, pale in the middle and behind, red mushroom-like ones between them, most at the tip and the sides, a groove in the middle
+        vec2 t=kc(kp*vec2(3.3,2.7)+1.5*vec2(kn(kp*.9),kn(kp*.9+31.)));float coat=smoothstep(20.,6.,ax)*smoothstep(4.,26.,fr)*(.35+.65*big);
+        back=mix(back,vec3(.70,.43,.385),coat*.38);back*=1.-.26*mix(.35,1.,nr)*smoothstep(.28,.62,t.x);back*=.90+.2*mid;bump+=top*nr*.055*(1.-smoothstep(.1,.62,t.x));
+        vec2 f=kc(kp/2.5+3.);float on=step(.34+.30*smoothstep(8.,40.,fr)-.22*smoothstep(8.,15.,ax),f.y),R=.13+.07*fract(f.y*57.),w=(1.-smoothstep(R*.35,R*1.3,f.x))*on*smoothstep(.95,.22,px);back=mix(back,vec3(.62,.120,.105),w*.62);bump+=top*w*.11;
+        float gx=kp.x+1.3*(kn(vec2(kp.y*.12,2.))-.5),gr=kline(gx,1.15)*smoothstep(7.,20.,fr);back*=1.-.34*gr;bump-=top*gr*.20;
+        float cr=abs(kf(vec2(kp.x*.34,kp.y*.20)+12.)-.5);back*=1.-.16*smoothstep(.035,0.,cr)*smoothstep(6.,20.,fr);}
+      { // the underside: thin shiny skin, a string in the middle, a blue vein on both sides of it with its branches, and a fringed fold outside them
+        float sd=sign(kp.x),wob=1.6*(kf(vec2(kp.y*.11,sd*3.))-.5),vx=ax-(3.1+.4*sd+.13*min(fr,34.))-3.4*wob-.5*sin(kp.y*.42+sd*2.),len=smoothstep(4.+2.*sd,15.,fr)*(.55+.45*smoothstep(8.,26.,fr)),v=kline(vx,.70+.45*kn(vec2(kp.y*.25,sd*7.)))*len*(.6+.6*kn(vec2(kp.y*.16,sd*11.)));
+        float br=abs(kf(kp*vec2(.30,.19)+21.)-.5),tw=smoothstep(.030,.004,br)*smoothstep(.9,.2,px)*len*smoothstep(13.,6.,ax);
+        under=mix(under,vec3(.235,.085,.150),min(1.,v)*.60+tw*.34);bump+=(1.-top)*v*.12;
+        float red=smoothstep(.022,0.,abs(kf(kp*vec2(.62,.45)+33.)-.5));under=mix(under,vec3(.55,.05,.055),red*.28*nr);
+        float fd=ax-(8.2+.06*min(fr,30.))+1.1*sin(kp.y*.9+2.*wob)*.35-wob,fo=kline(fd,.38)*smoothstep(10.,22.,fr)*smoothstep(.25,.6,kn(vec2(kp.y*.55,sd*5.)));under=mix(under,vec3(.66,.27,.245),fo*.20);bump+=(1.-top)*fo*.05;
+        float st=kline(kp.x+.4*wob,.62+.03*fr)*smoothstep(9.,20.,fr);under=mix(under,vec3(.72,.36,.32),st*.55);bump+=(1.-top)*st*.30;bump+=(1.-top)*.05*mid;}
+      vec3 skinC=mix(under,back,top);skinC*=1.-.10*kline(vPaikka.z-.02,.10);diffuseColor.rgb=skinC;`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.44,.52,top)+.14*(mid-.5);roughnessFactor=mix(roughnessFactor,.85,uRulla*top);')
+      .replace('#include <normal_fragment_maps>', `{vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition),r1=cross(dy,normal),r2=cross(normal,dx);float det=dot(dx,r1);vec2 dh=vec2(dFdx(bump),dFdy(bump))*.01;vec3 gr=sign(det)*(dh.x*r1+dh.y*r2);normal=normalize(abs(det)*normal-gr);}`)
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular*=mix(.16,.6,top);')
+      .replace('#include <opaque_fragment>', `if(uIlm.x>1.5){float q=smoothstep(184.,193.,vMaa.z);outgoingLight*=mix(mix(.10,1.,min(1.,uIlm.x-2.+.02))*mix(.10,.92,smoothstep(146.,178.,max(vMaa.z,176.4-.75*fr)+.006*vMaa.x*vMaa.x)),1.,q);outgoingLight*=1.-.62*uRulla*top*smoothstep(17.,5.,ax)*smoothstep(0.,16.,fr);}
+      #include <opaque_fragment>`);};
+  const mesh = new T.Mesh(g, m); mesh.name = 'kieli'; mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.castShadow = true; mesh.visible = false; scene.add(mesh);
+  return {mesh, Y, round:N, update(S, J, drop, R) {rolled.value = S.roll*ss(.2, .8, S.out); pose(S, Y, drop); const p = g.attributes.position.array; for (let i = 0; i < Y.length; i += 3) {const x = Y[i], y = Y[i+1], z = Y[i+2]; for (let c = 0; c < 3; c++) Y[i+c] += J[c*4]*x + J[c*4+1]*y + J[c*4+2]*z + J[c*4+3];} if (R && S.out > .02) rest(Y, R); for (let i = 0; i < Y.length; i++) p[i] = Y[i]*.01; g.attributes.position.needsUpdate = true; g.computeVertexNormals();}};
+}
