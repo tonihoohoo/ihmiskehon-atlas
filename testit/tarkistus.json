@@ -863,7 +863,7 @@
 "Z7cfe3":{"tila":"kunnossa","jalki":"f250fddbcc","pvm":"2027-01-02","naytto":"Katsottu yksinään ja naapureineen 2.1.2027: ehjä, sileä ja paikallaan"},
 "Z7d515":{"tila":"kunnossa","jalki":"299b87b779","pvm":"2027-01-01","naytto":"ehjä pinta, istuu naapureihin"},
 "Z7d91c":{"tila":"kunnossa","jalki":"83f06ff9c0","pvm":"2026-12-31","naytto":"ehjä pinta, istuu naapureihin (31.12.2026)"},
-"Z8007e":{"tila":"korjattava","jalki":"b2b66bc7c3","pvm":"2027-01-02","syy":"runko ehjä; vielä sisäkkäin naapurien kanssa yli 0,5 mm; keskimmäinen ruokatorven haara korjattu, ylimmän ja alimman ohuen haaran pää jatkuu vielä ruokatorven ohi oikealle","issue":189},
+"Z8007e":{"tila":"korjattava","jalki":"d0dd83829e","pvm":"2027-01-02","syy":"runko ja haarat ehjät, ohuet haarat päättyvät ruokatorven seinämään; vielä yli 0,5 mm sisäkkäin naapurien kanssa (nikamat, lannelaskimot, haima)","issue":189},
 "Z80fe9":{"tila":"korjattava","jalki":"566f9dbe08","pvm":"2026-12-31","syy":"suoni on litistynyt ja sivussa on pitkä terävä poimu","issue":189},
 "Z82236":{"tila":"kunnossa","jalki":"a70a5ee596","pvm":"2026-12-31","naytto":"ehjä pinta ja reuna, istuu luihin ja naapureihin, puolet vastaavat toisiaan"},
 "Z83670":{"tila":"kunnossa","jalki":"8a3a82dad6","pvm":"2027-01-02","naytto":"Katsottu yksinään ja naapureineen 2.1.2027: ehjä, sileä ja paikallaan"},
