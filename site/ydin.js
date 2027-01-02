@@ -677,7 +677,7 @@ export function tissue(kind, cuts, deep = cuts, calm = false) { // deep: sets th
           }
           #endif
           #ifndef NAIS
-          if(hd>0.&&vEx>-.99)folds(a,vRest,uRyp[0],uRyp[1],uRyp[2],uRyp[3],uRyp[4],uRyp[5],n1,blo,cA,gh,rgh,occ,matt);
+          if(hd>0.&&vEx>-.99)folds(a,vRest,uRyp[0],uRyp[1],uRyp[2],uRyp[3],uRyp[4],uRyp[5],n1,blo,cA,gh,rgh,occ,matt);if(uIlm.x>2.&&vRest.z>140.)occ=mix(occ,1.,.9*min(uIlm.x-2.,1.)*smoothstep(33.,24.,abs(vRest.x))*smoothstep(17.,9.,abs(vRest.y-1466.)));if(uIlm.x>2.&&abs(vRest.x)<27.&&vRest.z>150.){float e=vRest.y-1467.65;cA*=mix(vec3(1.),vec3(1.10,1.22,1.24),min(uIlm.x-2.,1.)*exp(-e*e/6.)*smoothstep(27.,21.,abs(vRest.x)));} // the shade between closed lips goes away when they part
           #endif
           #ifndef RAUHA
           if(t6.x>9.5&&uAge.y>0.){ // wrinkles where the face folds: across the forehead, between the brows and fanning out from the eyes; fine crepe elsewhere
